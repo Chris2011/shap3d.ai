@@ -4,6 +4,14 @@
 
 Nothing yet.
 
+## [1.2.0] – 2026-11-28 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Drilling** (tab _Drill_): holes into the faces of boards – diameter, depth, and if wished a row of holes a set spacing apart along or across the board. _Drill into a board_ starts the drill: its circles follow the pointer on a board, green where they fit, red where not; a click drills them, one undo step. A depth of at least the board’s thickness drills through, a smaller one leaves a blind hole with a bottom.
+- Ready-made holes: dowel 8 mm, shelf-pin row 5 mm in the 32 mm system, hinge cup 35 mm.
+- `s3d.drill(board, { at, diameter, depth, count, spacing, along })` for scripts; the demo drills two rows of shelf-pin holes.
+
 ## [1.1.0] – 2026-11-27 · Shap3D.ai 0.12.0
 
 ### Added

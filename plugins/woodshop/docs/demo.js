@@ -12,7 +12,7 @@ const board = (name, at, w, d, h, options, material = 'Eiche hell') => {
 };
 
 const left = board('Seite', [0, 0, 0], t, depth, height, { bandLong: 1 });
-board('Seite', [width - t, 0, 0], t, depth, height, { bandLong: 1 });
+const right = board('Seite', [width - t, 0, 0], t, depth, height, { bandLong: 1 });
 board('Deckel', [t, 0, height - t], width - 2 * t, depth, t, { bandLong: 1 });
 board('Boden', [t, 0, 0.06], width - 2 * t, depth, t, { bandLong: 1 });
 for (const z of [0.5, 0.95]) {
@@ -20,5 +20,10 @@ for (const z of [0.5, 0.95]) {
 }
 board('Sockel', [t, 0.02, 0], width - 2 * t, t, 0.06, {});
 board('Rückwand', [0, depth, 0], width, 0.004, height, {}, 'Holz lackiert weiß');
+
+// two rows of shelf-pin holes inside the right side, 5 mm in the 32 mm system
+for (const y of [0.037, depth - 0.037]) {
+  s3d.drill(right, { at: [width - t, y, 0.25], diameter: 0.005, depth: 0.012, count: 30, spacing: 0.032, along: 'length' });
+}
 
 s3d.editor.select([{ kind: 'instance', id: left.inst.id }]);

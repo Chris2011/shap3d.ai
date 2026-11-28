@@ -46,11 +46,13 @@
         "mark": "Als Brett markieren",
         "unmark": "Kein Brett mehr",
         "change": "Brett ändern",
-        "sheet": "Platte ändern"
+        "sheet": "Platte ändern",
+        "drill": "Löcher bohren"
       },
       "script": {
         "board": "Markiert eine Gruppe oder Komponente als Brett für die Zuschnittliste: Faser entlang der längsten Seite (length) oder quer (width), Umleimer längs und quer zur Faser (0–2).",
-        "noGroup": "s3d.board braucht eine Gruppe oder Komponente, z. B. von s3d.box()."
+        "noGroup": "s3d.board braucht eine Gruppe oder Komponente, z. B. von s3d.box().",
+        "drill": "Bohrt Löcher in die Fläche eines Bretts, auf der der Punkt at liegt: eines, oder eine Reihe aus count Löchern im Abstand spacing, längs oder quer zum Brett. Maße in Metern; eine Tiefe ab Brettstärke bohrt durch."
       },
       "nesting": {
         "length": "Plattenlänge (mm)",
@@ -65,7 +67,30 @@
       },
       "tabs": {
         "cutList": "Zuschnittliste",
-        "nesting": "Plattenaufteilung"
+        "nesting": "Plattenaufteilung",
+        "drill": "Bohren"
+      },
+      "drill": {
+        "diameter": "Durchmesser (mm)",
+        "depth": "Tiefe (mm)",
+        "spacing": "Abstand (mm)",
+        "count": "Löcher in der Reihe",
+        "along": "Reihe läuft",
+        "alongLength": "Längs zum Brett",
+        "alongWidth": "Quer zum Brett",
+        "presets": {
+          "dowel": "Dübel 8",
+          "shelfPins": "Lochreihe 5 × 32",
+          "hingeCup": "Topfband 35"
+        },
+        "start": "In ein Brett bohren",
+        "tool": "Bohren",
+        "hint": "Dann auf eine Fläche eines Bretts klicken: die Kreise zeigen grün, wo die Löcher passen. Eine Reihe beginnt am Mauszeiger und läuft längs oder quer zum Brett. Eine Tiefe ab Brettstärke bohrt durch.",
+        "status": "Auf die Fläche eines Bretts klicken, um zu bohren. Esc beendet.",
+        "noRoom": "Die Löcher passen nicht auf diese Fläche.",
+        "failed": "Das Loch ließ sich hier nicht bohren.",
+        "noBoard": "Löcher gehen nur in Bretter – die Gruppe erst als Brett markieren.",
+        "noFace": "An dieser Stelle ist keine Fläche des Bretts."
       }
     }
   }

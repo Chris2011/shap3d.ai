@@ -46,11 +46,13 @@
         "mark": "Mark as board",
         "unmark": "No longer a board",
         "change": "Change board",
-        "sheet": "Change sheet"
+        "sheet": "Change sheet",
+        "drill": "Drill holes"
       },
       "script": {
         "board": "Marks a group or component as a board for the cut list: grain along the longest side (length) or across it (width), edge banding along and across the grain (0–2).",
-        "noGroup": "s3d.board needs a group or component, e.g. from s3d.box()."
+        "noGroup": "s3d.board needs a group or component, e.g. from s3d.box().",
+        "drill": "Drills holes into the face of a board that the point at lies on: one, or a row of count holes spacing apart along or across the board. Sizes in metres; a depth of at least the board’s thickness drills through."
       },
       "nesting": {
         "length": "Sheet length (mm)",
@@ -65,7 +67,30 @@
       },
       "tabs": {
         "cutList": "Cut list",
-        "nesting": "Nesting"
+        "nesting": "Nesting",
+        "drill": "Drill"
+      },
+      "drill": {
+        "diameter": "Diameter (mm)",
+        "depth": "Depth (mm)",
+        "spacing": "Spacing (mm)",
+        "count": "Holes in a row",
+        "along": "Row runs",
+        "alongLength": "Along the board",
+        "alongWidth": "Across the board",
+        "presets": {
+          "dowel": "Dowel 8",
+          "shelfPins": "Shelf pins 5 × 32",
+          "hingeCup": "Hinge cup 35"
+        },
+        "start": "Drill into a board",
+        "tool": "Drill",
+        "hint": "Then click on a face of a board: the circles show green where the holes fit. A row starts at the pointer and runs along or across the board. A depth of at least the board’s thickness drills through.",
+        "status": "Click on a board’s face to drill. Esc stops.",
+        "noRoom": "The holes do not fit on this face.",
+        "failed": "The hole could not be drilled here.",
+        "noBoard": "Holes go into boards only – mark the group as a board first.",
+        "noFace": "No face of the board at this point."
       }
     }
   }

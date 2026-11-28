@@ -46,11 +46,13 @@
         "mark": "Marquer comme planche",
         "unmark": "Plus une planche",
         "change": "Modifier la planche",
-        "sheet": "Modifier le panneau"
+        "sheet": "Modifier le panneau",
+        "drill": "Percer des trous"
       },
       "script": {
         "board": "Marque un groupe ou un composant comme planche pour la liste de débit : fil le long du plus grand côté (length) ou en travers (width), chants dans le sens du fil et en travers (0–2).",
-        "noGroup": "s3d.board attend un groupe ou un composant, p. ex. de s3d.box()."
+        "noGroup": "s3d.board attend un groupe ou un composant, p. ex. de s3d.box().",
+        "drill": "Perce des trous dans la face d’un panneau sur laquelle se trouve le point at : un seul, ou une rangée de count trous espacés de spacing, en long ou en large. Tailles en mètres ; une profondeur d’au moins l’épaisseur perce de part en part."
       },
       "nesting": {
         "length": "Longueur du panneau (mm)",
@@ -65,7 +67,30 @@
       },
       "tabs": {
         "cutList": "Liste de débit",
-        "nesting": "Calepinage"
+        "nesting": "Calepinage",
+        "drill": "Perçage"
+      },
+      "drill": {
+        "diameter": "Diamètre (mm)",
+        "depth": "Profondeur (mm)",
+        "spacing": "Entraxe (mm)",
+        "count": "Trous dans la rangée",
+        "along": "La rangée suit",
+        "alongLength": "La longueur du panneau",
+        "alongWidth": "La largeur du panneau",
+        "presets": {
+          "dowel": "Tourillon 8",
+          "shelfPins": "Taquets 5 × 32",
+          "hingeCup": "Charnière 35"
+        },
+        "start": "Percer un panneau",
+        "tool": "Percer",
+        "hint": "Puis cliquez sur une face d’un panneau : les cercles sont verts là où les trous tiennent. Une rangée part du pointeur et suit la longueur ou la largeur. Une profondeur d’au moins l’épaisseur perce de part en part.",
+        "status": "Cliquez sur la face d’un panneau pour percer. Échap arrête.",
+        "noRoom": "Les trous ne tiennent pas sur cette face.",
+        "failed": "Le trou n’a pas pu être percé ici.",
+        "noBoard": "Les trous ne vont que dans des panneaux – marquez d’abord le groupe comme panneau.",
+        "noFace": "Pas de face du panneau à cet endroit."
       }
     }
   }

@@ -46,11 +46,13 @@
         "mark": "Marcar como tablero",
         "unmark": "Ya no es un tablero",
         "change": "Cambiar tablero",
-        "sheet": "Cambiar tablero"
+        "sheet": "Cambiar tablero",
+        "drill": "Taladrar agujeros"
       },
       "script": {
         "board": "Marca un grupo o componente como tablero para la lista de corte: veta a lo largo del lado más largo (length) o a lo ancho (width), cantos a lo largo y a lo ancho de la veta (0–2).",
-        "noGroup": "s3d.board necesita un grupo o componente, p. ej. de s3d.box()."
+        "noGroup": "s3d.board necesita un grupo o componente, p. ej. de s3d.box().",
+        "drill": "Taladra agujeros en la cara de un tablero en la que está el punto at: uno, o una fila de count agujeros separados spacing, a lo largo o a lo ancho. Medidas en metros; una profundidad igual o mayor al grosor atraviesa."
       },
       "nesting": {
         "length": "Largo del tablero (mm)",
@@ -65,7 +67,30 @@
       },
       "tabs": {
         "cutList": "Lista de corte",
-        "nesting": "Despiece"
+        "nesting": "Despiece",
+        "drill": "Taladrar"
+      },
+      "drill": {
+        "diameter": "Diámetro (mm)",
+        "depth": "Profundidad (mm)",
+        "spacing": "Separación (mm)",
+        "count": "Agujeros en la fila",
+        "along": "La fila va",
+        "alongLength": "A lo largo del tablero",
+        "alongWidth": "A lo ancho del tablero",
+        "presets": {
+          "dowel": "Espiga 8",
+          "shelfPins": "Fila 5 × 32",
+          "hingeCup": "Bisagra de cazoleta 35"
+        },
+        "start": "Taladrar un tablero",
+        "tool": "Taladrar",
+        "hint": "Luego haz clic en una cara de un tablero: los círculos se ven verdes donde caben los agujeros. Una fila empieza en el puntero y va a lo largo o a lo ancho. Una profundidad igual o mayor al grosor atraviesa.",
+        "status": "Haz clic en la cara de un tablero para taladrar. Esc termina.",
+        "noRoom": "Los agujeros no caben en esta cara.",
+        "failed": "No se pudo taladrar el agujero aquí.",
+        "noBoard": "Los agujeros solo van en tableros – marca primero el grupo como tablero.",
+        "noFace": "No hay una cara del tablero en este punto."
       }
     }
   }
