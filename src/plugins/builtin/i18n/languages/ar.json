@@ -133,7 +133,8 @@
       "toggleGumball": "مقبض التحويل عند التحديد",
       "mirrorProcedure": "انعكاس (يبقى قابلاً للتعديل)",
       "patternProcedure": "نمط (يبقى قابلاً للتعديل)",
-      "toggleDrawLabels": "المقاسات أثناء الرسم"
+      "toggleDrawLabels": "المقاسات أثناء الرسم",
+      "saveVersion": "حفظ نسخة…"
     },
     "names": {
       "model": "نموذج",
@@ -1886,6 +1887,31 @@
       "undoAdd": "إضافة متغير",
       "undoChange": "تغيير متغير",
       "undoRemove": "حذف متغير"
+    },
+    "versions": {
+      "title": "النسخ",
+      "hint": "حالات مسمّاة لهذا النموذج محفوظة في هذا المتصفح. استرجع واحدة (خطوة تراجع واحدة) أو افتحها كنسخة.",
+      "name": "اسم النسخة",
+      "suggested": "النسخة {number}",
+      "save": "حفظ النسخة",
+      "none": "لا توجد نسخ لهذا النموذج بعد.",
+      "restore": "استرجاع",
+      "openCopy": "فتح كنسخة",
+      "same": "مثل الآن",
+      "saved": "حُفظت النسخة «{name}»",
+      "restored": "استُرجعت النسخة «{name}»",
+      "confirmRemove": "حذف النسخة «{name}»؟ لا يمكن التراجع.",
+      "copyName": "{model} – {version}",
+      "failed": "النسخ: {message}",
+      "stats": {
+        "faces": "الأوجه",
+        "edges": "الحواف",
+        "groups": "المجموعات",
+        "materials": "المواد"
+      },
+      "undo": {
+        "restore": "استرجاع نسخة"
+      }
     }
   }
 }

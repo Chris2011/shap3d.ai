@@ -9,7 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                          |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Snapping holds at the rim for edges, axes and lines too                                  |
+| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions of a model, and snapping that holds at the rim for edges, axes and lines too |
 | [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups |
 | [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import |
 | [0.10.0](#0100--2026-11-01) | 2026-11-01 | A bigger plugin API – workspaces, modes, lights, display, data – and scripts in a worker |
@@ -35,6 +35,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
 ## [0.13.0] – 2026-11-28
+
+### Added
+
+- **Versions** (_Model info › Versions_, or _File › Save version…_): named states of a model, kept in this browser with a small preview. Each one says how the model differs from it now (e.g. _Faces +12 · Materials −1_). _Bring back_ puts a version into the model as one undo step, _Open as copy_ opens it as a model of its own; deleting asks first. Local only – no branches, no merging.
 
 ### Fixed
 

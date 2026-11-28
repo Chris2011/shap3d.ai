@@ -133,7 +133,8 @@
       "toggleGumball": "Gumball at the selection",
       "mirrorProcedure": "Mirror (stays editable)",
       "patternProcedure": "Pattern (stays editable)",
-      "toggleDrawLabels": "Sizes while drawing"
+      "toggleDrawLabels": "Sizes while drawing",
+      "saveVersion": "Save version…"
     },
     "names": {
       "model": "Model",
@@ -1868,6 +1869,31 @@
       "undoAdd": "Add variable",
       "undoChange": "Change variable",
       "undoRemove": "Delete variable"
+    },
+    "versions": {
+      "title": "Versions",
+      "hint": "Named states of this model, kept in this browser. Bring one back (one undo step) or open it as a copy.",
+      "name": "Name of the version",
+      "suggested": "Version {number}",
+      "save": "Save version",
+      "none": "No versions of this model yet.",
+      "restore": "Bring back",
+      "openCopy": "Open as copy",
+      "same": "Same as now",
+      "saved": "Version “{name}” saved",
+      "restored": "Version “{name}” brought back",
+      "confirmRemove": "Delete version “{name}”? This cannot be undone.",
+      "copyName": "{model} – {version}",
+      "failed": "Versions: {message}",
+      "stats": {
+        "faces": "Faces",
+        "edges": "Edges",
+        "groups": "Groups",
+        "materials": "Materials"
+      },
+      "undo": {
+        "restore": "Bring back version"
+      }
     }
   }
 }

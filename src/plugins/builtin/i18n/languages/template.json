@@ -434,7 +434,9 @@
       "patternProcedure": "",
       "patternProcedure#en": "Pattern (stays editable)",
       "toggleDrawLabels": "",
-      "toggleDrawLabels#en": "Sizes while drawing"
+      "toggleDrawLabels#en": "Sizes while drawing",
+      "saveVersion": "",
+      "saveVersion#en": "Save version…"
     },
     "names": {
       "model": "",
@@ -3553,6 +3555,50 @@
       "undoChange#en": "Change variable",
       "undoRemove": "",
       "undoRemove#en": "Delete variable"
+    },
+    "versions": {
+      "title": "",
+      "title#en": "Versions",
+      "hint": "",
+      "hint#en": "Named states of this model, kept in this browser. Bring one back (one undo step) or open it as a copy.",
+      "name": "",
+      "name#en": "Name of the version",
+      "suggested": "",
+      "suggested#en": "Version {number}",
+      "save": "",
+      "save#en": "Save version",
+      "none": "",
+      "none#en": "No versions of this model yet.",
+      "restore": "",
+      "restore#en": "Bring back",
+      "openCopy": "",
+      "openCopy#en": "Open as copy",
+      "same": "",
+      "same#en": "Same as now",
+      "saved": "",
+      "saved#en": "Version “{name}” saved",
+      "restored": "",
+      "restored#en": "Version “{name}” brought back",
+      "confirmRemove": "",
+      "confirmRemove#en": "Delete version “{name}”? This cannot be undone.",
+      "copyName": "",
+      "copyName#en": "{model} – {version}",
+      "failed": "",
+      "failed#en": "Versions: {message}",
+      "stats": {
+        "faces": "",
+        "faces#en": "Faces",
+        "edges": "",
+        "edges#en": "Edges",
+        "groups": "",
+        "groups#en": "Groups",
+        "materials": "",
+        "materials#en": "Materials"
+      },
+      "undo": {
+        "restore": "",
+        "restore#en": "Bring back version"
+      }
     },
     "brand": {
       "tagline": "",

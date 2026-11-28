@@ -7,6 +7,7 @@ import { pickFile, purgeReminder, saveModel, exportAs } from './files';
 import { importFile, IMPORT_EXTS } from './importFile';
 import { pluginImporters } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
+import { listVersions, saveVersion } from '../versions';
 import { openProjects } from '../../components/projectsState';
 
 /** The commands of the File menu – in menu order */
@@ -35,6 +36,17 @@ export const FILE_COMMANDS: CommandDefinition[] = [
   },
   { id: 'projects', group: 'file', run: () => openProjects() },
   { id: 'save', shortcut: 'Ctrl+S', group: 'file', run: (editor) => saveModel(editor) },
+  {
+    id: 'saveVersion',
+    group: 'file',
+    run: async (editor) => {
+      const name = await editor.prompt(t('versions.name'), t('versions.suggested', { number: (await listVersions(editor)).length + 1 }));
+      if (name?.trim()) {
+        const saved = await saveVersion(editor, name.trim());
+        editor.toast(t('versions.saved', { name: saved.name }));
+      }
+    },
+  },
   {
     id: 'toggleAutosave',
     group: 'file',

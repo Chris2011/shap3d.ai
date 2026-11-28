@@ -133,7 +133,8 @@
       "toggleGumball": "Gumball sur la sélection",
       "mirrorProcedure": "Symétrie (reste modifiable)",
       "patternProcedure": "Réseau (reste modifiable)",
-      "toggleDrawLabels": "Dimensions pendant le dessin"
+      "toggleDrawLabels": "Dimensions pendant le dessin",
+      "saveVersion": "Enregistrer une version…"
     },
     "names": {
       "model": "Modèle",
@@ -1886,6 +1887,31 @@
       "undoAdd": "Ajouter une variable",
       "undoChange": "Modifier une variable",
       "undoRemove": "Supprimer une variable"
+    },
+    "versions": {
+      "title": "Versions",
+      "hint": "États nommés de ce modèle, gardés dans ce navigateur. En rétablir un (une étape d’annulation) ou l’ouvrir en copie.",
+      "name": "Nom de la version",
+      "suggested": "Version {number}",
+      "save": "Enregistrer la version",
+      "none": "Aucune version de ce modèle.",
+      "restore": "Rétablir",
+      "openCopy": "Ouvrir en copie",
+      "same": "Comme maintenant",
+      "saved": "Version « {name} » enregistrée",
+      "restored": "Version « {name} » rétablie",
+      "confirmRemove": "Supprimer la version « {name} » ? Impossible d’annuler.",
+      "copyName": "{model} – {version}",
+      "failed": "Versions : {message}",
+      "stats": {
+        "faces": "Faces",
+        "edges": "Arêtes",
+        "groups": "Groupes",
+        "materials": "Matériaux"
+      },
+      "undo": {
+        "restore": "Rétablir une version"
+      }
     }
   }
 }
