@@ -4,6 +4,17 @@
 
 Nothing yet.
 
+## [1.3.0] – 2026-11-28 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Joints** (tab _Joints_): a **tenon** on the end of a board (it stays in the middle of the thickness with a shoulder at each side, everything around it is pushed back by its length), a **mortise** in a face (a slot along the board round the pointer, as long, wide and deep as set) and a **finger joint** across the end (every other strip cut away; the mating board starts the other way, so the fingers fit into each other). _Cut the joint_ starts the tool: the rectangles follow the pointer on a board, green where they fit, red where not; a click cuts them, one undo step.
+- `s3d.joint(board, { at, kind, length, thickness, shoulder, depth, count, startWithFinger })` for scripts, and a demo with all three.
+
+### Changed
+
+- Shorter tab names (_Cut list_, _Sheets_, _Drill_, _Joints_), so four fit side by side.
+
 ## [1.2.0] – 2026-11-28 · Shap3D.ai 0.13.0
 
 ### Added

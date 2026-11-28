@@ -47,12 +47,16 @@
         "unmark": "Ya no es un tablero",
         "change": "Cambiar tablero",
         "sheet": "Cambiar tablero",
-        "drill": "Taladrar agujeros"
+        "drill": "Taladrar agujeros",
+        "tenon": "Cortar espiga",
+        "mortise": "Cortar caja",
+        "fingers": "Cortar unión de dedos"
       },
       "script": {
         "board": "Marca un grupo o componente como tablero para la lista de corte: veta a lo largo del lado más largo (length) o a lo ancho (width), cantos a lo largo y a lo ancho de la veta (0–2).",
         "noGroup": "s3d.board necesita un grupo o componente, p. ej. de s3d.box().",
-        "drill": "Taladra agujeros en la cara de un tablero en la que está el punto at: uno, o una fila de count agujeros separados spacing, a lo largo o a lo ancho. Medidas en metros; una profundidad igual o mayor al grosor atraviesa."
+        "drill": "Taladra agujeros en la cara de un tablero en la que está el punto at: uno, o una fila de count agujeros separados spacing, a lo largo o a lo ancho. Medidas en metros; una profundidad igual o mayor al grosor atraviesa.",
+        "joint": "Corta una unión en la cara de un tablero en la que está el punto at: una espiga (el resto de la cara retrocede), una caja (una ranura alrededor del punto) o una unión de dedos (una de cada dos franjas se quita). Medidas en metros."
       },
       "nesting": {
         "length": "Largo del tablero (mm)",
@@ -66,9 +70,10 @@
         "tooBig": "Demasiado grande para el tablero: {names}"
       },
       "tabs": {
-        "cutList": "Lista de corte",
-        "nesting": "Despiece",
-        "drill": "Taladrar"
+        "cutList": "Corte",
+        "nesting": "Tableros",
+        "drill": "Taladrar",
+        "joints": "Uniones"
       },
       "drill": {
         "diameter": "Diámetro (mm)",
@@ -91,6 +96,41 @@
         "failed": "No se pudo taladrar el agujero aquí.",
         "noBoard": "Los agujeros solo van en tableros – marca primero el grupo como tablero.",
         "noFace": "No hay una cara del tablero en este punto."
+      },
+      "joints": {
+        "kind": "Unión",
+        "kinds": {
+          "tenon": "Espiga",
+          "mortise": "Caja",
+          "fingers": "Unión de dedos"
+        },
+        "fields": {
+          "tenon": {
+            "length": "Largo de la espiga (mm)",
+            "thickness": "Grosor de la espiga (mm)",
+            "shoulder": "Hombro (mm)"
+          },
+          "mortise": {
+            "length": "Largo (mm)",
+            "thickness": "Ancho (mm)",
+            "depth": "Profundidad (mm)"
+          },
+          "fingers": {
+            "depth": "Profundidad – grosor de la pieza opuesta (mm)",
+            "count": "Dedos y huecos",
+            "startWithFinger": "Empieza con un dedo (la pieza opuesta: con un hueco)"
+          }
+        },
+        "hints": {
+          "tenon": "Haz clic en el canto de testa de un tablero: la espiga queda en medio del grosor, todo lo demás retrocede su largo.",
+          "mortise": "Haz clic en una cara de un tablero: la caja queda alrededor del puntero, a lo largo del tablero – tan larga, ancha y profunda como se indique.",
+          "fingers": "Haz clic en el canto de testa de un tablero: una de cada dos franjas se quita. Corta la pieza opuesta con el otro inicio para que los dedos encajen."
+        },
+        "start": "Cortar la unión",
+        "tool": "Cortar unión",
+        "status": "Haz clic en la cara de un tablero para cortar la unión. Esc termina.",
+        "noRoom": "La unión no cabe en esta cara.",
+        "failed": "No se pudo cortar la unión aquí."
       }
     }
   }

@@ -36,6 +36,7 @@
       </button>
     </div>
     <S3dWoodshopDrill v-if="tab === 'drill'" />
+    <S3dWoodshopJoints v-else-if="tab === 'joints'" />
     <p v-else-if="!rows.length" class="s3d-ws-hint">{{ t('woodshop.cutList.empty') }}</p>
     <S3dWoodshopNesting v-else-if="tab === 'nesting'" :rows="rows" />
     <template v-else>
@@ -60,6 +61,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import S3dWoodshopDrill from './S3dWoodshopDrill.vue';
+import S3dWoodshopJoints from './S3dWoodshopJoints.vue';
 import S3dWoodshopNesting from './S3dWoodshopNesting.vue';
 import { DEFAULT_BOARD, boardSides, cutList, type BoardData } from './boards';
 import { boardOf, boardSize, collectBoards, setBoards } from './collect';
@@ -68,7 +70,7 @@ import { pluginContext, t } from './runtime';
 /** Woodshop: mark groups as boards (grain, edge banding) and see the cut list of all boards in the model. */
 const context = pluginContext();
 const editor = context.editor;
-const TABS = ['cutList', 'nesting', 'drill'] as const;
+const TABS = ['cutList', 'nesting', 'drill', 'joints'] as const;
 const tab = ref<(typeof TABS)[number]>('cutList');
 const BANDS = ['bandLong', 'bandShort'] as const;
 

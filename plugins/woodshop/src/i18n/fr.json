@@ -47,12 +47,16 @@
         "unmark": "Plus une planche",
         "change": "Modifier la planche",
         "sheet": "Modifier le panneau",
-        "drill": "Percer des trous"
+        "drill": "Percer des trous",
+        "tenon": "Couper un tenon",
+        "mortise": "Couper une mortaise",
+        "fingers": "Couper des entures"
       },
       "script": {
         "board": "Marque un groupe ou un composant comme planche pour la liste de débit : fil le long du plus grand côté (length) ou en travers (width), chants dans le sens du fil et en travers (0–2).",
         "noGroup": "s3d.board attend un groupe ou un composant, p. ex. de s3d.box().",
-        "drill": "Perce des trous dans la face d’un panneau sur laquelle se trouve le point at : un seul, ou une rangée de count trous espacés de spacing, en long ou en large. Tailles en mètres ; une profondeur d’au moins l’épaisseur perce de part en part."
+        "drill": "Perce des trous dans la face d’un panneau sur laquelle se trouve le point at : un seul, ou une rangée de count trous espacés de spacing, en long ou en large. Tailles en mètres ; une profondeur d’au moins l’épaisseur perce de part en part.",
+        "joint": "Coupe un assemblage dans la face d’un panneau sur laquelle se trouve le point at : un tenon (le reste de la face recule), une mortaise (une fente autour du point) ou des entures droites (une bande sur deux enlevée). Tailles en mètres."
       },
       "nesting": {
         "length": "Longueur du panneau (mm)",
@@ -66,9 +70,10 @@
         "tooBig": "Trop grand pour le panneau : {names}"
       },
       "tabs": {
-        "cutList": "Liste de débit",
-        "nesting": "Calepinage",
-        "drill": "Perçage"
+        "cutList": "Débit",
+        "nesting": "Panneaux",
+        "drill": "Perçage",
+        "joints": "Assemblages"
       },
       "drill": {
         "diameter": "Diamètre (mm)",
@@ -91,6 +96,41 @@
         "failed": "Le trou n’a pas pu être percé ici.",
         "noBoard": "Les trous ne vont que dans des panneaux – marquez d’abord le groupe comme panneau.",
         "noFace": "Pas de face du panneau à cet endroit."
+      },
+      "joints": {
+        "kind": "Assemblage",
+        "kinds": {
+          "tenon": "Tenon",
+          "mortise": "Mortaise",
+          "fingers": "Entures droites"
+        },
+        "fields": {
+          "tenon": {
+            "length": "Longueur du tenon (mm)",
+            "thickness": "Épaisseur du tenon (mm)",
+            "shoulder": "Épaulement (mm)"
+          },
+          "mortise": {
+            "length": "Longueur (mm)",
+            "thickness": "Largeur (mm)",
+            "depth": "Profondeur (mm)"
+          },
+          "fingers": {
+            "depth": "Profondeur – épaisseur de la pièce opposée (mm)",
+            "count": "Doigts et creux",
+            "startWithFinger": "Commence par un doigt (la pièce opposée : par un creux)"
+          }
+        },
+        "hints": {
+          "tenon": "Cliquez sur le bout d’un panneau : le tenon reste au milieu de l’épaisseur, tout autour recule de sa longueur.",
+          "mortise": "Cliquez sur une face d’un panneau : la mortaise entoure le pointeur, dans le sens du panneau – aussi longue, large et profonde que réglé.",
+          "fingers": "Cliquez sur le bout d’un panneau : une bande sur deux est enlevée. Coupez la pièce opposée avec l’autre départ pour que les doigts s’emboîtent."
+        },
+        "start": "Couper l’assemblage",
+        "tool": "Couper l’assemblage",
+        "status": "Cliquez sur la face d’un panneau pour couper l’assemblage. Échap arrête.",
+        "noRoom": "L’assemblage ne tient pas sur cette face.",
+        "failed": "L’assemblage n’a pas pu être coupé ici."
       }
     }
   }

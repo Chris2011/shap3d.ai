@@ -16,7 +16,7 @@ const CSS = `
 .s3d-ws-table .count, .s3d-ws-table .size { text-align: end; white-space: nowrap; }
 .s3d-ws-table .material { color: var(--s3d-text-2); }
 .s3d-ws-tabs { display: flex; margin-top: 0.5rem; border: 1px solid var(--s3d-line-2); border-radius: 4px; overflow: hidden; }
-.s3d-ws-tabs button { flex: 1; padding: 0.3rem 0.2rem; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 0.75rem; }
+.s3d-ws-tabs button { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.3rem 0.2rem; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 0.75rem; }
 .s3d-ws-tabs button.active { background: var(--s3d-navy-bg); color: #fff; font-weight: 600; }
 .s3d-ws-presets { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .s3d-ws-presets .s3d-btn { flex: 1; font-size: 0.75rem; }

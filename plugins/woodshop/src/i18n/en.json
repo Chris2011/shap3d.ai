@@ -47,12 +47,16 @@
         "unmark": "No longer a board",
         "change": "Change board",
         "sheet": "Change sheet",
-        "drill": "Drill holes"
+        "drill": "Drill holes",
+        "tenon": "Cut tenon",
+        "mortise": "Cut mortise",
+        "fingers": "Cut finger joint"
       },
       "script": {
         "board": "Marks a group or component as a board for the cut list: grain along the longest side (length) or across it (width), edge banding along and across the grain (0–2).",
         "noGroup": "s3d.board needs a group or component, e.g. from s3d.box().",
-        "drill": "Drills holes into the face of a board that the point at lies on: one, or a row of count holes spacing apart along or across the board. Sizes in metres; a depth of at least the board’s thickness drills through."
+        "drill": "Drills holes into the face of a board that the point at lies on: one, or a row of count holes spacing apart along or across the board. Sizes in metres; a depth of at least the board’s thickness drills through.",
+        "joint": "Cuts a joint into the face of a board that the point at lies on: a tenon (the rest of the face pushed back), a mortise (a slot round the point) or a finger joint (every other strip cut away). Sizes in metres."
       },
       "nesting": {
         "length": "Sheet length (mm)",
@@ -67,8 +71,9 @@
       },
       "tabs": {
         "cutList": "Cut list",
-        "nesting": "Nesting",
-        "drill": "Drill"
+        "nesting": "Sheets",
+        "drill": "Drill",
+        "joints": "Joints"
       },
       "drill": {
         "diameter": "Diameter (mm)",
@@ -91,6 +96,41 @@
         "failed": "The hole could not be drilled here.",
         "noBoard": "Holes go into boards only – mark the group as a board first.",
         "noFace": "No face of the board at this point."
+      },
+      "joints": {
+        "kind": "Joint",
+        "kinds": {
+          "tenon": "Tenon",
+          "mortise": "Mortise",
+          "fingers": "Finger joint"
+        },
+        "fields": {
+          "tenon": {
+            "length": "Tenon length (mm)",
+            "thickness": "Tenon thickness (mm)",
+            "shoulder": "Shoulder (mm)"
+          },
+          "mortise": {
+            "length": "Mortise length (mm)",
+            "thickness": "Mortise width (mm)",
+            "depth": "Depth (mm)"
+          },
+          "fingers": {
+            "depth": "Depth – the mating board’s thickness (mm)",
+            "count": "Fingers and gaps",
+            "startWithFinger": "Starts with a finger (the mating board: with a gap)"
+          }
+        },
+        "hints": {
+          "tenon": "Click on the end of a board: the tenon stays in the middle of its thickness, everything around it is pushed back by its length.",
+          "mortise": "Click on a face of a board: the mortise lies round the pointer, along the board – as long, wide and deep as set.",
+          "fingers": "Click on the end of a board: every other strip across it is cut away. Cut the mating board with the other start, so the fingers fit into each other."
+        },
+        "start": "Cut the joint",
+        "tool": "Cut joint",
+        "status": "Click on a board’s face to cut the joint. Esc stops.",
+        "noRoom": "The joint does not fit on this face.",
+        "failed": "The joint could not be cut here."
       }
     }
   }

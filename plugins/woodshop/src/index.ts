@@ -1,5 +1,5 @@
 // Woodshop for Shap3D.ai – woodworking: groups and components become boards (grain, edge banding); the cut list counts
-// equal boards and goes out as CSV, nesting lays them out on sheets, the drill makes holes and rows of holes. s3d.board() and s3d.drill() for scripts.
+// equal boards and goes out as CSV, nesting lays them out on sheets, the drill makes holes and rows of holes, joints are cut into the boards. s3d.board(), s3d.drill() and s3d.joint() for scripts.
 import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dWoodshopPanel from './S3dWoodshopPanel.vue';
@@ -10,13 +10,16 @@ import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 import { boardAt, drillHoles, useDrillSettings } from './drill';
 import { createDrillTool } from './drillTool';
+import { cutJoint, useJointSettings } from './joint';
+import { createJointTool } from './jointTool';
+import type { JointSettings } from './joinery';
 import type { DrillSettings } from './drilling';
 import type { ScriptApi } from '../../../src/scripting/api';
 
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   description: 'woodshop.plugin.description',
   messages: MESSAGES,
@@ -26,6 +29,7 @@ const woodshopPlugin: S3dPlugin = {
     context.onDispose(injectStyles());
     // without a tile: the app adds the command "Woodshop…" (menu Plugins, command palette)
     context.panels.register({ id: 'panel', label: 'woodshop.plugin.name', component: S3dWoodshopPanel, icon: 'component' });
+    context.tools.register({ id: 'joint', name: 'woodshop.joints.tool', icon: 'component', create: createJointTool });
     context.tools.register({ id: 'drill', name: 'woodshop.drill.tool', icon: 'component', create: createDrillTool });
     context.files.registerExporter({
       id: 'cut-list',
@@ -77,6 +81,35 @@ const woodshopPlugin: S3dPlugin = {
       description: 'woodshop.script.drill',
       example:
         "const side = s3d.box([0, 0, 0], 0.4, 0.019, 1.8);\ns3d.board(side);\ns3d.drill(side, { at: [0.037, 0, 0.1], diameter: 0.005, count: 10, along: 'length' });",
+    });
+    /** a joint from a script: into the face of the board `board` that the point `at` (model coordinates) lies on */
+    const scriptJoint = (
+      _api: ScriptApi,
+      board: { inst?: Instance },
+      call: Partial<JointSettings> & { at?: [number, number, number] } = {},
+    ) => {
+      if (!board?.inst || !boardAt(context, [board.inst])) {
+        throw new Error(context.i18n.t('woodshop.drill.noBoard'));
+      }
+      const entities = board.inst.definition.entities;
+      const at = new context.THREE.Vector3(...(call.at ?? [0, 0, 0])).applyMatrix4(board.inst.matrix.clone().invert());
+      const face = [...entities.faces.values()].find((candidate) => entities.pointInFace(candidate, at, false));
+      if (!face) {
+        throw new Error(context.i18n.t('woodshop.drill.noFace'));
+      }
+      const problem = cutJoint(context, entities, face.id, at, { ...useJointSettings(), ...call });
+      if (problem) {
+        throw new Error(problem);
+      }
+      return board;
+    };
+    context.script.extend('joint', scriptJoint, {
+      category: 'Plugins',
+      signature:
+        "s3d.joint(board, { at: [x, y, z], kind: 'tenon' | 'mortise' | 'fingers', length, thickness, shoulder, depth, count, startWithFinger })",
+      description: 'woodshop.script.joint',
+      example:
+        "const rail = s3d.box([0, 0, 0], 0.6, 0.019, 0.1);\ns3d.board(rail);\ns3d.joint(rail, { at: [0.6, 0.01, 0.05], kind: 'tenon', length: 0.03, thickness: 0.006 });",
     });
   },
 };

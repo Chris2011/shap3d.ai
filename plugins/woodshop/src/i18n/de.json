@@ -47,12 +47,16 @@
         "unmark": "Kein Brett mehr",
         "change": "Brett ändern",
         "sheet": "Platte ändern",
-        "drill": "Löcher bohren"
+        "drill": "Löcher bohren",
+        "tenon": "Zapfen schneiden",
+        "mortise": "Zapfenloch schneiden",
+        "fingers": "Fingerzinken schneiden"
       },
       "script": {
         "board": "Markiert eine Gruppe oder Komponente als Brett für die Zuschnittliste: Faser entlang der längsten Seite (length) oder quer (width), Umleimer längs und quer zur Faser (0–2).",
         "noGroup": "s3d.board braucht eine Gruppe oder Komponente, z. B. von s3d.box().",
-        "drill": "Bohrt Löcher in die Fläche eines Bretts, auf der der Punkt at liegt: eines, oder eine Reihe aus count Löchern im Abstand spacing, längs oder quer zum Brett. Maße in Metern; eine Tiefe ab Brettstärke bohrt durch."
+        "drill": "Bohrt Löcher in die Fläche eines Bretts, auf der der Punkt at liegt: eines, oder eine Reihe aus count Löchern im Abstand spacing, längs oder quer zum Brett. Maße in Metern; eine Tiefe ab Brettstärke bohrt durch.",
+        "joint": "Schneidet eine Verbindung in die Fläche eines Bretts, auf der der Punkt at liegt: einen Zapfen (der Rest der Fläche wird zurückgesetzt), ein Zapfenloch (ein Schlitz um den Punkt) oder Fingerzinken (jeder zweite Streifen fällt weg). Maße in Metern."
       },
       "nesting": {
         "length": "Plattenlänge (mm)",
@@ -66,9 +70,10 @@
         "tooBig": "Zu groß für die Platte: {names}"
       },
       "tabs": {
-        "cutList": "Zuschnittliste",
-        "nesting": "Plattenaufteilung",
-        "drill": "Bohren"
+        "cutList": "Zuschnitt",
+        "nesting": "Platten",
+        "drill": "Bohren",
+        "joints": "Verbindungen"
       },
       "drill": {
         "diameter": "Durchmesser (mm)",
@@ -91,6 +96,41 @@
         "failed": "Das Loch ließ sich hier nicht bohren.",
         "noBoard": "Löcher gehen nur in Bretter – die Gruppe erst als Brett markieren.",
         "noFace": "An dieser Stelle ist keine Fläche des Bretts."
+      },
+      "joints": {
+        "kind": "Verbindung",
+        "kinds": {
+          "tenon": "Zapfen",
+          "mortise": "Zapfenloch",
+          "fingers": "Fingerzinken"
+        },
+        "fields": {
+          "tenon": {
+            "length": "Zapfenlänge (mm)",
+            "thickness": "Zapfenstärke (mm)",
+            "shoulder": "Absatz (mm)"
+          },
+          "mortise": {
+            "length": "Länge (mm)",
+            "thickness": "Breite (mm)",
+            "depth": "Tiefe (mm)"
+          },
+          "fingers": {
+            "depth": "Tiefe – Stärke des Gegenstücks (mm)",
+            "count": "Zinken und Lücken",
+            "startWithFinger": "Beginnt mit einer Zinke (das Gegenstück: mit einer Lücke)"
+          }
+        },
+        "hints": {
+          "tenon": "Auf die Stirnseite eines Bretts klicken: der Zapfen bleibt mittig in der Stärke stehen, alles rundherum wird um die Zapfenlänge zurückgesetzt.",
+          "mortise": "Auf eine Fläche eines Bretts klicken: das Zapfenloch liegt um den Mauszeiger, längs zum Brett – so lang, breit und tief wie eingestellt.",
+          "fingers": "Auf die Stirnseite eines Bretts klicken: jeder zweite Streifen quer darüber wird weggenommen. Das Gegenstück mit dem anderen Anfang schneiden, dann greifen die Zinken ineinander."
+        },
+        "start": "Verbindung schneiden",
+        "tool": "Verbindung schneiden",
+        "status": "Auf die Fläche eines Bretts klicken, um die Verbindung zu schneiden. Esc beendet.",
+        "noRoom": "Die Verbindung passt nicht auf diese Fläche.",
+        "failed": "Die Verbindung ließ sich hier nicht schneiden."
       }
     }
   }

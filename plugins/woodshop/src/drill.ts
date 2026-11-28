@@ -22,7 +22,7 @@ export const boardAt = (context: PluginContext, path: Instance[]) => {
 };
 
 /** the board's length and width axes (its own coordinates): its longest and its middle side */
-const boardAxes = (entities: Entities): [Vec, Vec] => {
+export const boardAxes = (entities: Entities): [Vec, Vec] => {
   const size = entities.bounds().getSize(new THREE.Vector3()).toArray();
   const order = [0, 1, 2].sort((a, b) => size[b] - size[a]);
   const axis = (index: number): Vec => [index === 0 ? 1 : 0, index === 1 ? 1 : 0, index === 2 ? 1 : 0];

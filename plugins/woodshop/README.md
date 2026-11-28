@@ -6,6 +6,8 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 
 ![Drilling: two rows of shelf-pin holes inside the bookcase’s right side; the panel’s Drill tab with diameter, depth, row and the ready-made holes](docs/woodshop-drill.png)
 
+![Joints: a rail with a tenon beside the stile with its mortise, and two boards with finger joints cut the opposite way round; the panel’s Joints tab](docs/woodshop-joints.png)
+
 ![Nesting: the same bookcase; the panel lays its oak boards out on one sheet and the white back panel on another](docs/woodshop-nesting.png)
 
 ## Use
@@ -18,6 +20,8 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 
 6. The tab _Drill_: diameter, depth and a row of holes (count, spacing, along or across the board) – or one of the ready-made holes (dowel, shelf pins in the 32 mm system, hinge cup). _Drill into a board_, then click on a board’s face: green circles show where the holes fit. A depth of at least the board’s thickness drills through. Drilling into a component drills all its copies.
 
+7. The tab _Joints_: a tenon (length, thickness, shoulder), a mortise (length, width, depth) or a finger joint (fingers and gaps, depth = the mating board’s thickness, starting with a finger or a gap). _Cut the joint_, then click on a board: on its end for a tenon or fingers, on a face for a mortise. Cut the mating finger board with the other start.
+
 The material of a line is the group's material, else the one most of its faces have.
 
 ## Scripts
@@ -25,6 +29,7 @@ The material of a line is the group's material, else the one most of its faces h
 ```js
 const side = s3d.box([0, 0, 0], 0.018, 0.4, 1.8).material('Eiche hell');
 s3d.board(side, { grain: 'length', bandLong: 1, bandShort: 0 });
+s3d.joint(side, { at: [0.009, 0.2, 1.8], kind: 'fingers', count: 5, depth: 0.019 });
 s3d.drill(side, { at: [0, 0.037, 0.1], diameter: 0.005, depth: 0.012, count: 10, spacing: 0.032 });
 ```
 
@@ -37,4 +42,4 @@ npm test        # the checks of the cut list and the nesting
 
 ## Planned
 
-Joints (mortise and tenon, finger joints, dovetails, pocket holes), nesting as SVG/DXF for CNC, shop drawings through LayOut, SVG and DXF.
+Dovetails and pocket holes, joints that find their mating board by themselves, nesting as SVG/DXF for CNC, shop drawings through LayOut, SVG and DXF.
