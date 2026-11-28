@@ -134,7 +134,8 @@
       "mirrorProcedure": "Symétrie (reste modifiable)",
       "patternProcedure": "Réseau (reste modifiable)",
       "toggleDrawLabels": "Dimensions pendant le dessin",
-      "saveVersion": "Enregistrer une version…"
+      "saveVersion": "Enregistrer une version…",
+      "shell": "Coque…"
     },
     "names": {
       "model": "Modèle",
@@ -261,7 +262,8 @@
       "unroundNoCorner": "Cet arc ne se trouve pas entre deux arêtes droites qui se rejoignent en un coin.",
       "snapPointNeedsGroup": "Les points d’ancrage appartiennent à un groupe ou un composant. Cliquez sur l’un d’eux.",
       "invalidLength": "Longueur invalide : {value}",
-      "selectGroups": "Sélectionnez d’abord des groupes ou des composants."
+      "selectGroups": "Sélectionnez d’abord des groupes ou des composants.",
+      "selectShell": "Sélectionnez un groupe fermé à évider – ou ouvrez-le et sélectionnez les faces qui restent ouvertes."
     },
     "confirm": {
       "discardChanges": "Abandonner les modifications non enregistrées ?",
@@ -1817,7 +1819,8 @@
         "copyalong": "Procédure : Copier le long",
         "edges": "Reste modifiable : arêtes arrondies",
         "mirror": "Reste modifiable : symétrie",
-        "pattern": "Reste modifiable : réseau"
+        "pattern": "Reste modifiable : réseau",
+        "shell": "Reste modifiable : coque"
       },
       "operation": "Opération",
       "distribute": "Répartir",
@@ -1852,7 +1855,8 @@
         "noPath": "Le chemin de la procédure n’est pas une seule ligne d’arêtes – le dernier résultat reste.",
         "followMe": "Le profil n’a pas pu suivre ce chemin – le dernier résultat reste.",
         "tooMany": "Cela ferait plus de 2000 copies – le dernier résultat reste.",
-        "failed": "La procédure n’a pas pu être construite – le dernier résultat reste."
+        "failed": "La procédure n’a pas pu être construite – le dernier résultat reste.",
+        "shellFailed": "La coque n’a pas pu être créée – les parois sont peut-être trop épaisses pour le solide."
       },
       "mirrorAxis": "Symétrie selon",
       "mirrorPlane": "Plan à",
@@ -1862,7 +1866,10 @@
       "patternAlong": "Le long de",
       "patternAbout": "Autour de",
       "patternAngle": "Angle",
-      "patternCenter": "Centre"
+      "patternCenter": "Centre",
+      "thickness": "Épaisseur de paroi",
+      "openFaces": "Faces ouvertes",
+      "thicknessPrompt": "Épaisseur de paroi de la coque"
     },
     "projects": {
       "title": "Projets",
@@ -1933,7 +1940,8 @@
         "copyalong": "Copie le long",
         "edges": "Arêtes arrondies",
         "mirror": "Symétrie",
-        "pattern": "Réseau"
+        "pattern": "Réseau",
+        "shell": "Coque"
       }
     }
   }

@@ -8,6 +8,7 @@ import { deleteSelection, copySelection, paste, hideSelection, unhideAll, clearA
 import { reverseFaces, orientFaces, softenSelection, intersectSelection } from './faces';
 import { flipSelection, alignSelection, distributeSelection } from './arrange';
 import { treatSelectedEdges } from './edges';
+import { shellSelection } from './shell';
 import { setSelectionFlag } from '../selectionEdits';
 import { runSolid } from './solids';
 import { alignAxesToFace, resetAxes, canAlignAxes } from './axes';
@@ -149,6 +150,7 @@ export const EDIT_COMMANDS: CommandDefinition[] = [
   { id: 'resetAxes', group: 'edit', run: resetAxes, enabled: (editor) => !!editor.model.settings.drawingAxes },
   { id: 'roundEdges', group: 'edit', run: (editor) => treatSelectedEdges(editor, 'round') },
   { id: 'chamferEdges', group: 'edit', run: (editor) => treatSelectedEdges(editor, 'chamfer') },
+  { id: 'shell', group: 'edit', run: shellSelection },
   ...(['mirror', 'pattern'] as const).map((kind) => ({
     id: `${kind}Procedure`,
     group: 'edit',

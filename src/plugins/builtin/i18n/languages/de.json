@@ -134,7 +134,8 @@
       "mirrorProcedure": "Spiegeln (bleibt bearbeitbar)",
       "patternProcedure": "Muster (bleibt bearbeitbar)",
       "toggleDrawLabels": "Maße beim Zeichnen",
-      "saveVersion": "Version speichern…"
+      "saveVersion": "Version speichern…",
+      "shell": "Aushöhlen…"
     },
     "names": {
       "model": "Modell",
@@ -261,7 +262,8 @@
       "unroundNoCorner": "Dieser Bogen liegt nicht zwischen zwei geraden Kanten, die sich in einer Ecke treffen.",
       "snapPointNeedsGroup": "Andockpunkte gehören zu einer Gruppe oder Komponente. Klicke auf eine.",
       "invalidLength": "Ungültige Länge: {value}",
-      "selectGroups": "Erst Gruppen oder Komponenten wählen."
+      "selectGroups": "Erst Gruppen oder Komponenten wählen.",
+      "selectShell": "Eine geschlossene Gruppe zum Aushöhlen wählen – oder sie öffnen und die Flächen wählen, die offen bleiben."
     },
     "confirm": {
       "discardChanges": "Ungespeicherte Änderungen verwerfen?",
@@ -1817,7 +1819,8 @@
         "copyalong": "Bleibt bearbeitbar: Entlang kopieren",
         "edges": "Bleibt bearbeitbar: Kanten abgerundet",
         "mirror": "Bleibt bearbeitbar: Spiegeln",
-        "pattern": "Bleibt bearbeitbar: Muster"
+        "pattern": "Bleibt bearbeitbar: Muster",
+        "shell": "Bleibt bearbeitbar: Schale"
       },
       "operation": "Operation",
       "distribute": "Verteilen",
@@ -1852,7 +1855,8 @@
         "noPath": "Der Pfad ist keine einzelne Linie aus Kanten – das letzte Ergebnis bleibt.",
         "followMe": "Das Profil konnte diesem Pfad nicht folgen – das letzte Ergebnis bleibt.",
         "tooMany": "Das wären mehr als 2000 Kopien – das letzte Ergebnis bleibt.",
-        "failed": "Das Ergebnis ließ sich nicht berechnen – das letzte Ergebnis bleibt."
+        "failed": "Das Ergebnis ließ sich nicht berechnen – das letzte Ergebnis bleibt.",
+        "shellFailed": "Die Schale ließ sich nicht bilden – die Wände sind vielleicht zu dick für den Körper."
       },
       "mirrorAxis": "Spiegeln quer zu",
       "mirrorPlane": "Ebene bei",
@@ -1862,7 +1866,10 @@
       "patternAlong": "Entlang",
       "patternAbout": "Um",
       "patternAngle": "Winkel",
-      "patternCenter": "Mittelpunkt"
+      "patternCenter": "Mittelpunkt",
+      "thickness": "Wandstärke",
+      "openFaces": "Offene Flächen",
+      "thicknessPrompt": "Wandstärke der Schale"
     },
     "projects": {
       "title": "Projekte",
@@ -1933,7 +1940,8 @@
         "copyalong": "Kopieren entlang Pfad",
         "edges": "Kanten abrunden",
         "mirror": "Spiegeln",
-        "pattern": "Muster"
+        "pattern": "Muster",
+        "shell": "Aushöhlen"
       }
     }
   }

@@ -6,12 +6,14 @@ import {
   isProcedureInput,
   type DefinitionRegistry,
   type Instance,
+  type ProcedureData,
   type ProcedureRole,
 } from './model';
 import { cutKeepingGroups, isSolid, solidOp, type SolidOp } from './solids';
 import { treatEdges, type EdgeSpec, type EdgeTreatment } from './roundEdges';
 import { buildMirror, mirrorPlaneAt } from './mirrorProcedure';
 import { buildPattern, patternDefaults } from './patternProcedure';
+import { buildShell, type OpenFaceSpec } from './shellProcedure';
 
 /**
  * Procedures: non-destructive modelling. A procedural group keeps what it was made from – its inputs, as child groups
@@ -349,7 +351,9 @@ export const rebuildProcedure = (definition: Definition, defs: ProcedureModel): 
               ? buildMirror(definition, fresh)
               : procedure.kind === 'pattern'
                 ? buildPattern(definition, fresh)
-                : buildCopyAlong(definition, fresh);
+                : procedure.kind === 'shell'
+                  ? buildShell(definition, fresh)
+                  : buildCopyAlong(definition, fresh);
   } catch (failure) {
     console.error(failure);
     error = 'procedures.errors.failed';
@@ -442,19 +446,12 @@ export const createSolidProcedure = (
 };
 
 /**
- * Rounded or chamfered edges as a procedure: the group goes inside as its input and the procedure takes its place, name,
- * tag and data. `specs` are in the group's coordinates. Throws the message's key when there is no result.
+ * A procedure around one group: the group goes inside as its input and the procedure takes its place, name, tag and
+ * data. Throws the message's key when there is no result.
  */
-export const createEdgeProcedure = (
-  model: ProcedureModel,
-  ents: Entities,
-  target: Instance,
-  treatment: EdgeTreatment,
-  size: number,
-  specs: EdgeSpec[],
-) => {
+const procedureAround = (model: ProcedureModel, ents: Entities, target: Instance, procedureData: ProcedureData) => {
   const definition = model.newDefinition(target.definition.name, false);
-  definition.procedure = { kind: 'edges', params: { treatment, size, edges: JSON.stringify(specs) } };
+  definition.procedure = procedureData;
   if (target.definition.pluginData) {
     definition.pluginData = JSON.parse(JSON.stringify(target.definition.pluginData));
   }
@@ -467,6 +464,20 @@ export const createEdgeProcedure = (
   }
   return procedure;
 };
+
+/** Rounded or chamfered edges as a procedure (see procedureAround); `specs` are in the group's coordinates. */
+export const createEdgeProcedure = (
+  model: ProcedureModel,
+  ents: Entities,
+  target: Instance,
+  treatment: EdgeTreatment,
+  size: number,
+  specs: EdgeSpec[],
+) => procedureAround(model, ents, target, { kind: 'edges', params: { treatment, size, edges: JSON.stringify(specs) } });
+
+/** A shell as a procedure (see procedureAround): walls `thickness` thick, the faces of `open` (the group's coordinates) open. */
+export const createShellProcedure = (model: ProcedureModel, ents: Entities, target: Instance, thickness: number, open: OpenFaceSpec[]) =>
+  procedureAround(model, ents, target, { kind: 'shell', params: { thickness, open: JSON.stringify(open) } });
 
 /** the loose path and the profile as inputs of a Follow Me procedure, in place */
 export const createFollowMeProcedure = (

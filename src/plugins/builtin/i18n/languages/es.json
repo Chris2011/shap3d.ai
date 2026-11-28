@@ -134,7 +134,8 @@
       "mirrorProcedure": "Simetría (sigue editable)",
       "patternProcedure": "Patrón (sigue editable)",
       "toggleDrawLabels": "Medidas al dibujar",
-      "saveVersion": "Guardar versión…"
+      "saveVersion": "Guardar versión…",
+      "shell": "Vaciar…"
     },
     "names": {
       "model": "Modelo",
@@ -261,7 +262,8 @@
       "unroundNoCorner": "Este arco no está entre dos aristas rectas que se unen en una esquina.",
       "snapPointNeedsGroup": "Los puntos de anclaje pertenecen a un grupo o componente. Haz clic en uno.",
       "invalidLength": "Longitud no válida: {value}",
-      "selectGroups": "Selecciona primero grupos o componentes."
+      "selectGroups": "Selecciona primero grupos o componentes.",
+      "selectShell": "Selecciona un grupo cerrado para vaciar – o ábrelo y selecciona las caras que quedan abiertas."
     },
     "confirm": {
       "discardChanges": "¿Descartar los cambios no guardados?",
@@ -1817,7 +1819,8 @@
         "copyalong": "Procedimiento: Copiar a lo largo",
         "edges": "Sigue editable: aristas redondeadas",
         "mirror": "Sigue editable: simetría",
-        "pattern": "Sigue editable: patrón"
+        "pattern": "Sigue editable: patrón",
+        "shell": "Sigue editable: vaciado"
       },
       "operation": "Operación",
       "distribute": "Repartir",
@@ -1852,7 +1855,8 @@
         "noPath": "El recorrido del procedimiento no es una sola línea de aristas: se mantiene el último resultado.",
         "followMe": "El perfil no pudo seguir este recorrido: se mantiene el último resultado.",
         "tooMany": "Serían más de 2000 copias: se mantiene el último resultado.",
-        "failed": "No se pudo construir el procedimiento: se mantiene el último resultado."
+        "failed": "No se pudo construir el procedimiento: se mantiene el último resultado.",
+        "shellFailed": "No se pudo vaciar – quizá las paredes son demasiado gruesas para el sólido."
       },
       "mirrorAxis": "Simetría según",
       "mirrorPlane": "Plano en",
@@ -1862,7 +1866,10 @@
       "patternAlong": "A lo largo de",
       "patternAbout": "Alrededor de",
       "patternAngle": "Ángulo",
-      "patternCenter": "Centro"
+      "patternCenter": "Centro",
+      "thickness": "Grosor de pared",
+      "openFaces": "Caras abiertas",
+      "thicknessPrompt": "Grosor de pared del vaciado"
     },
     "projects": {
       "title": "Proyectos",
@@ -1933,7 +1940,8 @@
         "copyalong": "Copiar a lo largo",
         "edges": "Aristas redondeadas",
         "mirror": "Simetría",
-        "pattern": "Patrón"
+        "pattern": "Patrón",
+        "shell": "Vaciar"
       }
     }
   }

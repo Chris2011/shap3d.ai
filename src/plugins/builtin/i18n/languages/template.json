@@ -436,7 +436,9 @@
       "toggleDrawLabels": "",
       "toggleDrawLabels#en": "Sizes while drawing",
       "saveVersion": "",
-      "saveVersion#en": "Save version…"
+      "saveVersion#en": "Save version…",
+      "shell": "",
+      "shell#en": "Shell…"
     },
     "names": {
       "model": "",
@@ -678,7 +680,9 @@
       "invalidLength": "",
       "invalidLength#en": "Invalid length: {value}",
       "selectGroups": "",
-      "selectGroups#en": "Select groups or components first."
+      "selectGroups#en": "Select groups or components first.",
+      "selectShell": "",
+      "selectShell#en": "Select a closed group to shell – or open it and select the faces that stay open."
     },
     "confirm": {
       "discardChanges": "",
@@ -3425,7 +3429,9 @@
         "mirror": "",
         "mirror#en": "Stays editable: mirror",
         "pattern": "",
-        "pattern#en": "Stays editable: pattern"
+        "pattern#en": "Stays editable: pattern",
+        "shell": "",
+        "shell#en": "Stays editable: shell"
       },
       "operation": "",
       "operation#en": "Operation",
@@ -3491,7 +3497,9 @@
         "tooMany": "",
         "tooMany#en": "That would be more than 2000 copies – the last result stays.",
         "failed": "",
-        "failed#en": "The result could not be built – the last result stays."
+        "failed#en": "The result could not be built – the last result stays.",
+        "shellFailed": "",
+        "shellFailed#en": "The shell could not be made – the walls may be too thick for the body."
       },
       "mirrorAxis": "",
       "mirrorAxis#en": "Mirror across",
@@ -3510,7 +3518,13 @@
       "patternAngle": "",
       "patternAngle#en": "Angle",
       "patternCenter": "",
-      "patternCenter#en": "Centre"
+      "patternCenter#en": "Centre",
+      "thickness": "",
+      "thickness#en": "Wall thickness",
+      "openFaces": "",
+      "openFaces#en": "Open faces",
+      "thicknessPrompt": "",
+      "thicknessPrompt#en": "Wall thickness of the shell"
     },
     "projects": {
       "title": "",
@@ -3637,7 +3651,9 @@
         "mirror": "",
         "mirror#en": "Mirror",
         "pattern": "",
-        "pattern#en": "Pattern"
+        "pattern#en": "Pattern",
+        "shell": "",
+        "shell#en": "Shell"
       }
     },
     "brand": {

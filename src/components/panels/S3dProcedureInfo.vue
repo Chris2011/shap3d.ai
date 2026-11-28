@@ -50,6 +50,17 @@
       </label>
     </template>
 
+    <template v-if="procedure.kind === 'shell'">
+      <div class="s3d-row">
+        <span class="s3d-label">{{ t('procedures.thickness') }}</span>
+        <input class="s3d-input" :value="lengthText('thickness')" @change="setLength('thickness', $event)" @keydown.stop />
+      </div>
+      <div class="s3d-row">
+        <span class="s3d-label">{{ t('procedures.openFaces') }}</span>
+        <span>{{ JSON.parse(String(procedure.params.open ?? '[]')).length }}</span>
+      </div>
+    </template>
+
     <S3dMirrorParams v-if="procedure.kind === 'mirror'" />
     <S3dPatternParams v-if="procedure.kind === 'pattern'" />
 

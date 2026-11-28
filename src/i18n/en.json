@@ -134,7 +134,8 @@
       "mirrorProcedure": "Mirror (stays editable)",
       "patternProcedure": "Pattern (stays editable)",
       "toggleDrawLabels": "Sizes while drawing",
-      "saveVersion": "Save version…"
+      "saveVersion": "Save version…",
+      "shell": "Shell…"
     },
     "names": {
       "model": "Model",
@@ -261,7 +262,8 @@
       "unroundNoCorner": "This arc does not lie between two straight edges that meet in a corner.",
       "snapPointNeedsGroup": "Snap points belong to a group or component. Click on one.",
       "invalidLength": "Invalid length: {value}",
-      "selectGroups": "Select groups or components first."
+      "selectGroups": "Select groups or components first.",
+      "selectShell": "Select a closed group to shell – or open it and select the faces that stay open."
     },
     "confirm": {
       "discardChanges": "Discard unsaved changes?",
@@ -1799,7 +1801,8 @@
         "copyalong": "Stays editable: Copy Along",
         "edges": "Stays editable: rounded edges",
         "mirror": "Stays editable: mirror",
-        "pattern": "Stays editable: pattern"
+        "pattern": "Stays editable: pattern",
+        "shell": "Stays editable: shell"
       },
       "operation": "Operation",
       "distribute": "Distribute",
@@ -1834,7 +1837,8 @@
         "noPath": "The path is not a single line of edges – the last result stays.",
         "followMe": "The profile could not follow this path – the last result stays.",
         "tooMany": "That would be more than 2000 copies – the last result stays.",
-        "failed": "The result could not be built – the last result stays."
+        "failed": "The result could not be built – the last result stays.",
+        "shellFailed": "The shell could not be made – the walls may be too thick for the body."
       },
       "mirrorAxis": "Mirror across",
       "mirrorPlane": "Plane at",
@@ -1844,7 +1848,10 @@
       "patternAlong": "Along",
       "patternAbout": "About",
       "patternAngle": "Angle",
-      "patternCenter": "Centre"
+      "patternCenter": "Centre",
+      "thickness": "Wall thickness",
+      "openFaces": "Open faces",
+      "thicknessPrompt": "Wall thickness of the shell"
     },
     "projects": {
       "title": "Projects",
@@ -1915,7 +1922,8 @@
         "copyalong": "Copy along",
         "edges": "Rounded edges",
         "mirror": "Mirror",
-        "pattern": "Pattern"
+        "pattern": "Pattern",
+        "shell": "Shell"
       }
     }
   }
