@@ -114,6 +114,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/roomplanner/dist`.
 
 The pieces are ordinary components of the model, built with the script API (`s3d.box`, `s3d.cylinder` …) – the app's own tools work on them too. Details in [its README](../../plugins/roomplanner/README.md).
 
+## The comments plugin
+
+The package in [`plugins/comments/`](../../plugins/comments) puts numbered comment pins into the model, each with a text and the view it was written in – reply, mark as done, fly back to its view. The comments are saved with the model; the list goes out as Markdown. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/comments
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/comments/dist`.
+
+![Comments: a small house with two open comments pinned to the wall and the roof; the panel lists them, one with a reply](../../plugins/comments/docs/comments.png)
+
+`s3d.comment(text, { at, view, resolved, replies })` adds one from a script. Details in [its README](../../plugins/comments/README.md).
+
 ## The windows and doors plugin
 
 The package in [`plugins/openings/`](../../plugins/openings) sets parametric windows (sashes, glazing bars, sills) and doors (frame, leaf, handle) into any wall with a click – the hole is cut through the wall, as with push/pull onto its back. A schedule counts them and goes out as CSV. No dependencies of its own; built like the others:

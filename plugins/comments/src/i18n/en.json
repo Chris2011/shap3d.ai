@@ -1,0 +1,48 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "comments": {
+      "plugin": {
+        "name": "Comments",
+        "description": "Numbered pins in the model with a text and the view they were written in – reply, mark as done, fly to one. Saved with the model; the list goes out as Markdown."
+      },
+      "tool": {
+        "name": "Add comment",
+        "status": "Click on the model to pin a comment there, or on a pin to pick it. Esc stops.",
+        "ask": "Comment"
+      },
+      "panel": {
+        "add": "Add comment",
+        "copy": "Copy as Markdown",
+        "withResolved": "Show done ones ({count})",
+        "none": "No comments yet – add one and click on the model.",
+        "allDone": "All comments are done.",
+        "reply": "Reply… (Enter)",
+        "look": "Look at it",
+        "resolve": "Done",
+        "reopen": "Open again",
+        "edit": "Edit",
+        "remove": "Delete",
+        "confirmRemove": "Delete comment {number} with its replies?",
+        "done": "done",
+        "copied": "Comments copied as Markdown",
+        "copyFailed": "The clipboard is not available here – use File › Export instead.",
+        "open": "Comments…"
+      },
+      "export": "Comments (Markdown)",
+      "script": {
+        "comment": "Pins a comment at the point at with the view as it is now (or view); resolved marks it done, replies adds answers. Returns its number."
+      },
+      "undo": {
+        "add": "Add comment",
+        "reply": "Reply to comment",
+        "resolve": "Mark comment done",
+        "reopen": "Open comment again",
+        "edit": "Edit comment",
+        "remove": "Delete comment"
+      }
+    }
+  }
+}

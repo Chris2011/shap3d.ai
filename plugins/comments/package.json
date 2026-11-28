@@ -1,0 +1,42 @@
+{
+  "name": "s3d-plugin-comments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comments for Shap3D.ai: numbered pins in the model with a text and the view they were written in – reply, mark as done, fly to one; saved with the model, the list goes out as Markdown.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "comments",
+    "name": "Comments",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/comments.png"
+  },
+  "screenshots": [
+    {
+      "name": "comments",
+      "file": "demo.js",
+      "command": "comments.open",
+      "camera": "-5.5,-13,7.5",
+      "target": "4.5,2.5,1.4"
+    }
+  ]
+}

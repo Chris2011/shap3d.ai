@@ -1,0 +1,48 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "comments": {
+      "plugin": {
+        "name": "Commentaires",
+        "description": "Épingles numérotées dans le modèle avec un texte et la vue où elles ont été écrites – répondre, marquer comme fait, y aller. Enregistrées avec le modèle ; la liste sort en Markdown."
+      },
+      "tool": {
+        "name": "Ajouter un commentaire",
+        "status": "Cliquez sur le modèle pour y épingler un commentaire, ou sur une épingle pour la choisir. Échap arrête.",
+        "ask": "Commentaire"
+      },
+      "panel": {
+        "add": "Ajouter un commentaire",
+        "copy": "Copier en Markdown",
+        "withResolved": "Afficher ceux qui sont faits ({count})",
+        "none": "Aucun commentaire – ajoutez-en un et cliquez sur le modèle.",
+        "allDone": "Tous les commentaires sont faits.",
+        "reply": "Répondre… (Entrée)",
+        "look": "Voir",
+        "resolve": "Fait",
+        "reopen": "Rouvrir",
+        "edit": "Modifier",
+        "remove": "Supprimer",
+        "confirmRemove": "Supprimer le commentaire {number} et ses réponses ?",
+        "done": "fait",
+        "copied": "Commentaires copiés en Markdown",
+        "copyFailed": "Le presse-papiers n’est pas disponible ici – utilisez Fichier › Exporter.",
+        "open": "Commentaires…"
+      },
+      "export": "Commentaires (Markdown)",
+      "script": {
+        "comment": "Épingle un commentaire au point at avec la vue actuelle (ou view) ; resolved le marque comme fait, replies ajoute des réponses. Renvoie son numéro."
+      },
+      "undo": {
+        "add": "Ajouter un commentaire",
+        "reply": "Répondre à un commentaire",
+        "resolve": "Marquer le commentaire comme fait",
+        "reopen": "Rouvrir le commentaire",
+        "edit": "Modifier le commentaire",
+        "remove": "Supprimer le commentaire"
+      }
+    }
+  }
+}

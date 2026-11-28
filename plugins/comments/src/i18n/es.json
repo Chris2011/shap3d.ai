@@ -1,0 +1,48 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "comments": {
+      "plugin": {
+        "name": "Comentarios",
+        "description": "Chinchetas numeradas en el modelo con un texto y la vista en que se escribieron – responder, marcar como hecho, ir allí. Se guardan con el modelo; la lista sale en Markdown."
+      },
+      "tool": {
+        "name": "Añadir comentario",
+        "status": "Haz clic en el modelo para fijar un comentario, o en una chincheta para elegirla. Esc termina.",
+        "ask": "Comentario"
+      },
+      "panel": {
+        "add": "Añadir comentario",
+        "copy": "Copiar como Markdown",
+        "withResolved": "Mostrar los hechos ({count})",
+        "none": "Aún no hay comentarios – añade uno y haz clic en el modelo.",
+        "allDone": "Todos los comentarios están hechos.",
+        "reply": "Responder… (Intro)",
+        "look": "Ver",
+        "resolve": "Hecho",
+        "reopen": "Reabrir",
+        "edit": "Editar",
+        "remove": "Borrar",
+        "confirmRemove": "¿Borrar el comentario {number} con sus respuestas?",
+        "done": "hecho",
+        "copied": "Comentarios copiados como Markdown",
+        "copyFailed": "El portapapeles no está disponible aquí – usa Archivo › Exportar.",
+        "open": "Comentarios…"
+      },
+      "export": "Comentarios (Markdown)",
+      "script": {
+        "comment": "Fija un comentario en el punto at con la vista actual (o view); resolved lo marca como hecho, replies añade respuestas. Devuelve su número."
+      },
+      "undo": {
+        "add": "Añadir comentario",
+        "reply": "Responder a un comentario",
+        "resolve": "Marcar comentario como hecho",
+        "reopen": "Reabrir comentario",
+        "edit": "Editar comentario",
+        "remove": "Borrar comentario"
+      }
+    }
+  }
+}

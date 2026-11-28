@@ -1,0 +1,48 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "comments": {
+      "plugin": {
+        "name": "Kommentare",
+        "description": "Nummerierte Pins im Modell mit Text und der Ansicht, in der sie geschrieben wurden – antworten, erledigen, hinfliegen. Mit dem Modell gespeichert; die Liste geht als Markdown hinaus."
+      },
+      "tool": {
+        "name": "Kommentar setzen",
+        "status": "Auf das Modell klicken, um dort einen Kommentar zu pinnen, oder auf einen Pin, um ihn zu wählen. Esc beendet.",
+        "ask": "Kommentar"
+      },
+      "panel": {
+        "add": "Kommentar setzen",
+        "copy": "Als Markdown kopieren",
+        "withResolved": "Erledigte zeigen ({count})",
+        "none": "Noch keine Kommentare – einen setzen und aufs Modell klicken.",
+        "allDone": "Alle Kommentare sind erledigt.",
+        "reply": "Antworten… (Eingabe)",
+        "look": "Ansehen",
+        "resolve": "Erledigt",
+        "reopen": "Wieder öffnen",
+        "edit": "Bearbeiten",
+        "remove": "Löschen",
+        "confirmRemove": "Kommentar {number} mit seinen Antworten löschen?",
+        "done": "erledigt",
+        "copied": "Kommentare als Markdown kopiert",
+        "copyFailed": "Die Zwischenablage ist hier nicht verfügbar – stattdessen Datei › Exportieren nutzen.",
+        "open": "Kommentare…"
+      },
+      "export": "Kommentare (Markdown)",
+      "script": {
+        "comment": "Pinnt einen Kommentar an den Punkt at mit der Ansicht wie jetzt (oder view); resolved markiert ihn als erledigt, replies fügt Antworten an. Gibt seine Nummer zurück."
+      },
+      "undo": {
+        "add": "Kommentar setzen",
+        "reply": "Auf Kommentar antworten",
+        "resolve": "Kommentar erledigen",
+        "reopen": "Kommentar wieder öffnen",
+        "edit": "Kommentar bearbeiten",
+        "remove": "Kommentar löschen"
+      }
+    }
+  }
+}
