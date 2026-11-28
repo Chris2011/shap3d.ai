@@ -50,7 +50,9 @@
         "drill": "Drill holes",
         "tenon": "Cut tenon",
         "mortise": "Cut mortise",
-        "fingers": "Cut finger joint"
+        "fingers": "Cut finger joint",
+        "tails": "Cut dovetail tails",
+        "pins": "Cut dovetail pins"
       },
       "script": {
         "board": "Marks a group or component as a board for the cut list: grain along the longest side (length) or across it (width), edge banding along and across the grain (0–2).",
@@ -102,7 +104,9 @@
         "kinds": {
           "tenon": "Tenon",
           "mortise": "Mortise",
-          "fingers": "Finger joint"
+          "fingers": "Finger joint",
+          "tails": "Dovetail – tails",
+          "pins": "Dovetail – pins"
         },
         "fields": {
           "tenon": {
@@ -119,12 +123,23 @@
             "depth": "Depth – the mating board’s thickness (mm)",
             "count": "Fingers and gaps",
             "startWithFinger": "Starts with a finger (the mating board: with a gap)"
+          },
+          "tails": {
+            "depth": "Depth – the pin board’s thickness (mm)",
+            "count": "Tails",
+            "angle": "Slope (°)"
+          },
+          "pins": {
+            "depth": "Depth – the tail board’s thickness (mm)",
+            "flip": "The tails’ wide end on the other face"
           }
         },
         "hints": {
           "tenon": "Click on the end of a board: the tenon stays in the middle of its thickness, everything around it is pushed back by its length.",
           "mortise": "Click on a face of a board: the mortise lies round the pointer, along the board – as long, wide and deep as set.",
-          "fingers": "Click on the end of a board: every other strip across it is cut away. Cut the mating board with the other start, so the fingers fit into each other."
+          "fingers": "Click on the end of a board: every other strip across it is cut away. Cut the mating board with the other start, so the fingers fit into each other.",
+          "tails": "Click on the wide face of a board near its end: the gaps between the tails are cut right through, so the tails flare towards the end (1:6 ≈ 9.5°, 1:8 ≈ 7°).",
+          "pins": "Click on the end of the mating board: the sockets for the tails are cut as deep as the tail board is thick – same number of tails and slope as there. The sockets are wide on the face where the tails’ ends show."
         },
         "start": "Cut the joint",
         "tool": "Cut joint",

@@ -4,6 +4,17 @@
 
 Nothing yet.
 
+## [1.4.0] – 2026-11-28 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Dovetails** (tab _Joints_): _Dovetail – tails_ cuts the gaps between the tails right through the board, on its wide face at the end nearer the pointer – the tails flare towards the end. _Dovetail – pins_ cuts the matching sockets into the end of the mating board, as deep as the tail board is thick. Number of tails and slope in degrees (1:6 ≈ 9.5°, 1:8 ≈ 7°); _The tails' wide end on the other face_ turns the pins round. The same settings on both boards make them fit: what one loses, the other keeps.
+- `s3d.joint` takes `kind: 'tails' | 'pins'`, `angle` and `flip`; the joints demo has a dovetail corner (picture `docs/woodshop-dovetail.png`).
+
+### Fixed
+
+- A pocket that touches the end of a board (fingers, tails) sometimes pushed the rest of the face instead of the pocket – now the smallest face round the pocket's corners is taken.
+
 ## [1.3.0] – 2026-11-28 · Shap3D.ai 0.13.0
 
 ### Added

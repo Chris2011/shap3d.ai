@@ -50,7 +50,9 @@
         "drill": "Löcher bohren",
         "tenon": "Zapfen schneiden",
         "mortise": "Zapfenloch schneiden",
-        "fingers": "Fingerzinken schneiden"
+        "fingers": "Fingerzinken schneiden",
+        "tails": "Schwalben schneiden",
+        "pins": "Zinken schneiden"
       },
       "script": {
         "board": "Markiert eine Gruppe oder Komponente als Brett für die Zuschnittliste: Faser entlang der längsten Seite (length) oder quer (width), Umleimer längs und quer zur Faser (0–2).",
@@ -102,7 +104,9 @@
         "kinds": {
           "tenon": "Zapfen",
           "mortise": "Zapfenloch",
-          "fingers": "Fingerzinken"
+          "fingers": "Fingerzinken",
+          "tails": "Schwalbenschwanz – Schwalben",
+          "pins": "Schwalbenschwanz – Zinken"
         },
         "fields": {
           "tenon": {
@@ -119,12 +123,23 @@
             "depth": "Tiefe – Stärke des Gegenstücks (mm)",
             "count": "Zinken und Lücken",
             "startWithFinger": "Beginnt mit einer Zinke (das Gegenstück: mit einer Lücke)"
+          },
+          "tails": {
+            "depth": "Tiefe – Stärke des Zinkenbretts (mm)",
+            "count": "Schwalben",
+            "angle": "Schräge (°)"
+          },
+          "pins": {
+            "depth": "Tiefe – Stärke des Schwalbenbretts (mm)",
+            "flip": "Breite Seite der Schwalben auf der anderen Fläche"
           }
         },
         "hints": {
           "tenon": "Auf die Stirnseite eines Bretts klicken: der Zapfen bleibt mittig in der Stärke stehen, alles rundherum wird um die Zapfenlänge zurückgesetzt.",
           "mortise": "Auf eine Fläche eines Bretts klicken: das Zapfenloch liegt um den Mauszeiger, längs zum Brett – so lang, breit und tief wie eingestellt.",
-          "fingers": "Auf die Stirnseite eines Bretts klicken: jeder zweite Streifen quer darüber wird weggenommen. Das Gegenstück mit dem anderen Anfang schneiden, dann greifen die Zinken ineinander."
+          "fingers": "Auf die Stirnseite eines Bretts klicken: jeder zweite Streifen quer darüber wird weggenommen. Das Gegenstück mit dem anderen Anfang schneiden, dann greifen die Zinken ineinander.",
+          "tails": "Auf die Breitseite eines Bretts nahe seinem Ende klicken: die Lücken zwischen den Schwalben werden ganz durchgeschnitten, die Schwalben werden zum Ende hin breiter (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
+          "pins": "Auf die Stirnseite des Gegenstücks klicken: die Aussparungen für die Schwalben werden so tief geschnitten, wie das Schwalbenbrett stark ist – gleiche Zahl und Schräge wie dort. Breit sind sie auf der Fläche, auf der die Enden der Schwalben sichtbar sind."
         },
         "start": "Verbindung schneiden",
         "tool": "Verbindung schneiden",

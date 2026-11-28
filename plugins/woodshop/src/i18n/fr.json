@@ -50,7 +50,9 @@
         "drill": "Percer des trous",
         "tenon": "Couper un tenon",
         "mortise": "Couper une mortaise",
-        "fingers": "Couper des entures"
+        "fingers": "Couper des entures",
+        "tails": "Couper des queues d’aronde",
+        "pins": "Couper des tenons d’aronde"
       },
       "script": {
         "board": "Marque un groupe ou un composant comme planche pour la liste de débit : fil le long du plus grand côté (length) ou en travers (width), chants dans le sens du fil et en travers (0–2).",
@@ -102,7 +104,9 @@
         "kinds": {
           "tenon": "Tenon",
           "mortise": "Mortaise",
-          "fingers": "Entures droites"
+          "fingers": "Entures droites",
+          "tails": "Queue d’aronde – queues",
+          "pins": "Queue d’aronde – tenons"
         },
         "fields": {
           "tenon": {
@@ -119,12 +123,23 @@
             "depth": "Profondeur – épaisseur de la pièce opposée (mm)",
             "count": "Doigts et creux",
             "startWithFinger": "Commence par un doigt (la pièce opposée : par un creux)"
+          },
+          "tails": {
+            "depth": "Profondeur – épaisseur de la pièce à tenons (mm)",
+            "count": "Queues",
+            "angle": "Pente (°)"
+          },
+          "pins": {
+            "depth": "Profondeur – épaisseur de la pièce à queues (mm)",
+            "flip": "Le côté large des queues sur l’autre face"
           }
         },
         "hints": {
           "tenon": "Cliquez sur le bout d’un panneau : le tenon reste au milieu de l’épaisseur, tout autour recule de sa longueur.",
           "mortise": "Cliquez sur une face d’un panneau : la mortaise entoure le pointeur, dans le sens du panneau – aussi longue, large et profonde que réglé.",
-          "fingers": "Cliquez sur le bout d’un panneau : une bande sur deux est enlevée. Coupez la pièce opposée avec l’autre départ pour que les doigts s’emboîtent."
+          "fingers": "Cliquez sur le bout d’un panneau : une bande sur deux est enlevée. Coupez la pièce opposée avec l’autre départ pour que les doigts s’emboîtent.",
+          "tails": "Cliquez sur la face large d’un panneau près de son bout : les creux entre les queues sont coupés de part en part, les queues s’évasent vers le bout (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
+          "pins": "Cliquez sur le bout de la pièce opposée : les logements des queues sont coupés aussi profond que la pièce à queues est épaisse – même nombre et même pente. Ils sont larges sur la face où se voient les bouts des queues."
         },
         "start": "Couper l’assemblage",
         "tool": "Couper l’assemblage",

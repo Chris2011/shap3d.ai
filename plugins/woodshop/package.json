@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-woodshop",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Woodshop for Shap3D.ai: mark groups and components as boards with grain and edge banding; the cut list counts equal boards, adds up the edge banding and goes out as CSV; nesting lays the boards out on sheets.",
   "license": "Apache-2.0",
@@ -66,6 +66,17 @@
       "command": "woodshop.panel.open",
       "camera": "-0.35,-0.75,0.75",
       "target": "0.45,0.15,0.2",
+      "step": [
+        "click:Verbindungen",
+        "wait:400"
+      ]
+    },
+    {
+      "name": "woodshop-dovetail",
+      "file": "demo-joints.js",
+      "command": "woodshop.panel.open",
+      "camera": "-0.12,0.32,0.42",
+      "target": "0.32,0.68,0.06",
       "step": [
         "click:Verbindungen",
         "wait:400"

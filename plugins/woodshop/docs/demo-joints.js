@@ -1,5 +1,5 @@
 // Demo for the joints screenshot (npm run screenshots): a rail with a tenon beside the stile with its mortise, and two
-// boards with finger joints cut the opposite way round, so their fingers fit into each other – all with s3d.joint().
+// boards with finger joints cut the opposite way round, and a dovetail corner – all with s3d.joint().
 s3d.clear();
 s3d.editor.model.name = 'Holzverbindungen';
 const board = (name, at, x, y, z) => {
@@ -20,3 +20,9 @@ const left = board('Zarge links', [0, 0.25, 0], 0.4, 0.019, 0.15);
 s3d.joint(left, { at: [0.4, 0.26, 0.075], kind: 'fingers', count: 5, depth: 0.019, startWithFinger: true });
 const right = board('Zarge rechts', [0.5, 0.25, 0], 0.4, 0.019, 0.15);
 s3d.joint(right, { at: [0.5, 0.26, 0.075], kind: 'fingers', count: 5, depth: 0.019, startWithFinger: false });
+
+// a dovetail corner: three tails at 1:6 in the one board, the matching pins in the other
+const tailBoard = board('Schwalben', [0, 0.6, 0], 0.3, 0.02, 0.14);
+s3d.joint(tailBoard, { at: [0.29, 0.6, 0.07], kind: 'tails', count: 3, depth: 0.02, angle: 9.5 });
+const pinBoard = board('Zinken', [0.38, 0.62, 0], 0.02, 0.3, 0.14);
+s3d.joint(pinBoard, { at: [0.39, 0.62, 0.07], kind: 'pins', count: 3, depth: 0.02, angle: 9.5 });

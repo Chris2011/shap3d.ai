@@ -17,13 +17,13 @@
       @keydown.stop
     />
   </label>
-  <template v-if="joint.kind === 'fingers'">
+  <template v-if="joint.kind !== 'tenon' && joint.kind !== 'mortise'">
     <label class="s3d-ws-field">
-      <span>{{ t('woodshop.joints.fields.fingers.count') }}</span>
+      <span>{{ t(`woodshop.joints.fields.${joint.kind === 'fingers' ? 'fingers' : 'tails'}.count`) }}</span>
       <input
         class="s3d-input"
         type="number"
-        min="2"
+        min="1"
         max="40"
         step="1"
         :value="joint.count"
@@ -31,7 +31,24 @@
         @keydown.stop
       />
     </label>
-    <label class="s3d-check">
+    <label v-if="joint.kind !== 'fingers'" class="s3d-ws-field">
+      <span>{{ t('woodshop.joints.fields.tails.angle') }}</span>
+      <input
+        class="s3d-input"
+        type="number"
+        min="1"
+        max="20"
+        step="0.5"
+        :value="joint.angle"
+        @change="setAngle(($event.target as HTMLInputElement).value)"
+        @keydown.stop
+      />
+    </label>
+    <label v-if="joint.kind === 'pins'" class="s3d-check">
+      <input type="checkbox" :checked="joint.flip" @change="joint.flip = ($event.target as HTMLInputElement).checked" />
+      {{ t('woodshop.joints.fields.pins.flip') }}
+    </label>
+    <label v-if="joint.kind === 'fingers'" class="s3d-check">
       <input
         type="checkbox"
         :checked="joint.startWithFinger"
@@ -53,12 +70,14 @@ import { pluginContext, t } from './runtime';
 /** Joints: the kind and sizes of the next joint, and the tool that cuts it. */
 const editor = pluginContext().editor;
 const joint = useJointSettings();
-const KINDS: JointKind[] = ['tenon', 'mortise', 'fingers'];
+const KINDS: JointKind[] = ['tenon', 'mortise', 'fingers', 'tails', 'pins'];
 type Size = 'length' | 'thickness' | 'shoulder' | 'depth';
 const SIZES: Record<JointKind, Size[]> = {
   tenon: ['length', 'thickness', 'shoulder'],
   mortise: ['length', 'thickness', 'depth'],
   fingers: ['depth'],
+  tails: ['depth'],
+  pins: ['depth'],
 };
 
 /** sizes are typed in mm; a shoulder may be 0 */
@@ -70,8 +89,15 @@ const setSize = (key: Size, text: string) => {
 };
 const setCount = (text: string) => {
   const count = Math.round(Number(text));
-  if (Number.isFinite(count) && count >= 2) {
+  if (Number.isFinite(count) && count >= (joint.kind === 'fingers' ? 2 : 1)) {
     joint.count = Math.min(40, count);
+  }
+};
+/** the slope of the dovetails in degrees */
+const setAngle = (text: string) => {
+  const degrees = Number(text.replace(',', '.'));
+  if (Number.isFinite(degrees) && degrees > 0 && degrees < 30) {
+    joint.angle = degrees;
   }
 };
 </script>

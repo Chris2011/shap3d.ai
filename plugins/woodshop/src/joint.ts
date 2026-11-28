@@ -1,12 +1,12 @@
-// Cutting a joint into a board's face: its rectangles (joinery.ts) drawn on the face, then the rest of the face pushed
-// back around a tenon, or the pockets pushed in – one undo step. The settings for the next joint live here too.
+// Cutting a joint into a board's face: its shapes (joinery.ts) drawn on the face, then the rest of the face pushed
+// back around a tenon, or the pockets pushed in (tails: right through) – one undo step. The settings for the next joint live here too.
 import { reactive } from 'vue';
 import type { Vector3 } from 'three';
 import type { Entities } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import { boardAxes } from './drill';
+import { boardAxes, thicknessAt } from './drill';
 import { rowDirection, type Vec } from './drilling';
-import { DEFAULT_JOINT, jointCut, type Extent, type JointSettings } from './joinery';
+import { DEFAULT_JOINT, jointCut, type Extent, type JointSettings, type Outline } from './joinery';
 import { THREE, t } from './runtime';
 
 let settings: JointSettings | null = null;
@@ -34,13 +34,7 @@ const faceFrame = (entities: Entities, faceId: number) => {
     v0: Math.min(...corners.map(([, r]) => r)),
     v1: Math.max(...corners.map(([, r]) => r)),
   };
-  const toModel = (rect: Extent) =>
-    [
-      [rect.u0, rect.v0],
-      [rect.u1, rect.v0],
-      [rect.u1, rect.v1],
-      [rect.u0, rect.v1],
-    ].map(([s, r]) => origin.clone().addScaledVector(u, s).addScaledVector(v, r));
+  const toModel = (outline: Outline) => outline.map(([s, r]) => origin.clone().addScaledVector(u, s).addScaledVector(v, r));
   return { face, normal, extent, toFrame, toModel };
 };
 
@@ -52,12 +46,19 @@ export const plannedJoint = (entities: Entities, faceId: number, at: Vector3, jo
   }
   const [u, v] = frame.toFrame(at);
   const cut = jointCut(joint, frame.extent, u, v);
-  const keep = cut?.keep ? frame.toModel(cut.keep) : null;
+  const keep = cut?.keep
+    ? frame.toModel([
+        [cut.keep.u0, cut.keep.v0],
+        [cut.keep.u1, cut.keep.v0],
+        [cut.keep.u1, cut.keep.v1],
+        [cut.keep.u0, cut.keep.v1],
+      ])
+    : null;
   const pockets = (cut?.pockets ?? []).map(frame.toModel);
   // corners on the face's rim (fingers run right across it) are tested a hair inside, where the test is sure
-  const inset = (rect: Vector3[]) => {
-    const centre = rect[0].clone().lerp(rect[2], 0.5);
-    return rect.map((corner) => corner.clone().add(centre.clone().sub(corner).setLength(1e-5)));
+  const inset = (shape: Vector3[]) => {
+    const centre = shape.reduce((sum, corner) => sum.add(corner), new THREE.Vector3()).divideScalar(shape.length);
+    return shape.map((corner) => corner.clone().add(centre.clone().sub(corner).setLength(1e-5)));
   };
   const onFace = [...pockets, ...(keep ? [keep] : [])].every((rect) =>
     inset(rect).every((corner) => entities.pointInFace(frame.face, corner, false)),
@@ -65,11 +66,14 @@ export const plannedJoint = (entities: Entities, faceId: number, at: Vector3, jo
   return { frame, cut, keep, pockets, fits: !!cut && onFace };
 };
 
-/** the face drawn inside a rectangle (its four corners, facing out) – and the face around it that now has it as a hole */
+/** the face drawn inside a shape (its corners, facing out) – and the face around it that now has it as a hole */
 const facesOf = (entities: Entities, corners: Vector3[], normal: Vector3) => {
   const ids = corners.map((corner) => entities.findVertex(corner));
   const facing = [...entities.faces.values()].filter((face) => entities.faceNormal(face).dot(normal) > 0.999);
-  const inside = facing.find((face) => !face.holes.length && ids.every((id) => id !== undefined && face.outer.includes(id)));
+  // a shape on the face's rim also lies in the outline of the rest of the face: the smallest face with all its corners is it
+  const inside = facing
+    .filter((face) => !face.holes.length && ids.every((id) => id !== undefined && face.outer.includes(id)))
+    .sort((a, b) => entities.faceArea(a) - entities.faceArea(b))[0];
   const around = facing.find((face) => face.holes.some((hole) => ids.every((id) => id !== undefined && hole.includes(id))));
   return { inside, around };
 };
@@ -81,7 +85,7 @@ export const cutJoint = (context: PluginContext, entities: Entities, faceId: num
     return t('woodshop.joints.noRoom');
   }
   const { normal } = planned.frame;
-  const depth = planned.cut.depth;
+  const { through } = planned.cut;
   try {
     context.editor.commit(`woodshop.undo.${joint.kind}`, () => {
       if (planned.keep) {
@@ -91,12 +95,15 @@ export const cutJoint = (context: PluginContext, entities: Entities, faceId: num
         if (!around) {
           throw new Error(t('woodshop.joints.failed'));
         }
-        entities.pushPull(around.id, -depth);
+        entities.pushPull(around.id, -planned.cut!.depth);
       }
       for (const pocket of planned.pockets) {
+        // right through (tails): as deep as the board is thick there
+        const centre = pocket.reduce((sum, corner) => sum.add(corner), new THREE.Vector3()).divideScalar(pocket.length);
+        const depth = through ? thicknessAt(entities, centre, normal) : planned.cut!.depth;
         entities.addLoop(pocket);
         const { inside } = facesOf(entities, pocket, normal);
-        if (!inside) {
+        if (!inside || !Number.isFinite(depth)) {
           throw new Error(t('woodshop.joints.failed'));
         }
         entities.pushPull(inside.id, -depth);

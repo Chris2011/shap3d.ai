@@ -50,7 +50,9 @@
         "drill": "Taladrar agujeros",
         "tenon": "Cortar espiga",
         "mortise": "Cortar caja",
-        "fingers": "Cortar unión de dedos"
+        "fingers": "Cortar unión de dedos",
+        "tails": "Cortar colas de milano",
+        "pins": "Cortar pines de cola de milano"
       },
       "script": {
         "board": "Marca un grupo o componente como tablero para la lista de corte: veta a lo largo del lado más largo (length) o a lo ancho (width), cantos a lo largo y a lo ancho de la veta (0–2).",
@@ -102,7 +104,9 @@
         "kinds": {
           "tenon": "Espiga",
           "mortise": "Caja",
-          "fingers": "Unión de dedos"
+          "fingers": "Unión de dedos",
+          "tails": "Cola de milano – colas",
+          "pins": "Cola de milano – pines"
         },
         "fields": {
           "tenon": {
@@ -119,12 +123,23 @@
             "depth": "Profundidad – grosor de la pieza opuesta (mm)",
             "count": "Dedos y huecos",
             "startWithFinger": "Empieza con un dedo (la pieza opuesta: con un hueco)"
+          },
+          "tails": {
+            "depth": "Profundidad – grosor del tablero de pines (mm)",
+            "count": "Colas",
+            "angle": "Inclinación (°)"
+          },
+          "pins": {
+            "depth": "Profundidad – grosor del tablero de colas (mm)",
+            "flip": "El lado ancho de las colas en la otra cara"
           }
         },
         "hints": {
           "tenon": "Haz clic en el canto de testa de un tablero: la espiga queda en medio del grosor, todo lo demás retrocede su largo.",
           "mortise": "Haz clic en una cara de un tablero: la caja queda alrededor del puntero, a lo largo del tablero – tan larga, ancha y profunda como se indique.",
-          "fingers": "Haz clic en el canto de testa de un tablero: una de cada dos franjas se quita. Corta la pieza opuesta con el otro inicio para que los dedos encajen."
+          "fingers": "Haz clic en el canto de testa de un tablero: una de cada dos franjas se quita. Corta la pieza opuesta con el otro inicio para que los dedos encajen.",
+          "tails": "Haz clic en la cara ancha de un tablero cerca de su extremo: los huecos entre las colas se cortan de lado a lado, las colas se ensanchan hacia el extremo (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
+          "pins": "Haz clic en el canto de testa de la pieza opuesta: los alojamientos de las colas se cortan tan hondos como gruesa es la pieza de colas – mismo número e inclinación. Son anchos en la cara donde se ven los extremos de las colas."
         },
         "start": "Cortar la unión",
         "tool": "Cortar unión",

@@ -8,6 +8,8 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 
 ![Joints: a rail with a tenon beside the stile with its mortise, and two boards with finger joints cut the opposite way round; the panel’s Joints tab](docs/woodshop-joints.png)
 
+![Dovetails: the tails cut through the one board, the matching pin sockets in the end of the other](docs/woodshop-dovetail.png)
+
 ![Nesting: the same bookcase; the panel lays its oak boards out on one sheet and the white back panel on another](docs/woodshop-nesting.png)
 
 ## Use
@@ -20,7 +22,7 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 
 6. The tab _Drill_: diameter, depth and a row of holes (count, spacing, along or across the board) – or one of the ready-made holes (dowel, shelf pins in the 32 mm system, hinge cup). _Drill into a board_, then click on a board’s face: green circles show where the holes fit. A depth of at least the board’s thickness drills through. Drilling into a component drills all its copies.
 
-7. The tab _Joints_: a tenon (length, thickness, shoulder), a mortise (length, width, depth) or a finger joint (fingers and gaps, depth = the mating board’s thickness, starting with a finger or a gap). _Cut the joint_, then click on a board: on its end for a tenon or fingers, on a face for a mortise. Cut the mating finger board with the other start.
+7. The tab _Joints_: a tenon (length, thickness, shoulder), a mortise (length, width, depth) or a finger joint (fingers and gaps, depth = the mating board’s thickness, starting with a finger or a gap). _Cut the joint_, then click on a board: on its end for a tenon or fingers, on a face for a mortise. Cut the mating finger board with the other start. _Dovetail – tails_ on the wide face near the end, _Dovetail – pins_ on the end of the mating board – same number of tails and slope on both.
 
 The material of a line is the group's material, else the one most of its faces have.
 
@@ -42,4 +44,4 @@ npm test        # the checks of the cut list and the nesting
 
 ## Planned
 
-Dovetails and pocket holes, joints that find their mating board by themselves, nesting as SVG/DXF for CNC, shop drawings through LayOut, SVG and DXF.
+Pocket holes, joints that find their mating board by themselves, nesting as SVG/DXF for CNC, shop drawings through LayOut, SVG and DXF.

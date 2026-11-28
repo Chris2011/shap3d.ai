@@ -19,7 +19,7 @@ import type { ScriptApi } from '../../../src/scripting/api';
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.3.0',
+  version: '1.4.0',
   author: 'Shap3D.ai',
   description: 'woodshop.plugin.description',
   messages: MESSAGES,
@@ -106,7 +106,7 @@ const woodshopPlugin: S3dPlugin = {
     context.script.extend('joint', scriptJoint, {
       category: 'Plugins',
       signature:
-        "s3d.joint(board, { at: [x, y, z], kind: 'tenon' | 'mortise' | 'fingers', length, thickness, shoulder, depth, count, startWithFinger })",
+        "s3d.joint(board, { at: [x, y, z], kind: 'tenon' | 'mortise' | 'fingers' | 'tails' | 'pins', length, thickness, shoulder, depth, count, startWithFinger, angle, flip })",
       description: 'woodshop.script.joint',
       example:
         "const rail = s3d.box([0, 0, 0], 0.6, 0.019, 0.1);\ns3d.board(rail);\ns3d.joint(rail, { at: [0.6, 0.01, 0.05], kind: 'tenon', length: 0.03, thickness: 0.006 });",

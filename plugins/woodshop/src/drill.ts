@@ -30,7 +30,7 @@ export const boardAxes = (entities: Entities): [Vec, Vec] => {
 };
 
 /** how deep the board is behind a point of a face: the nearest face facing the other way behind it */
-const thicknessAt = (entities: Entities, at: Vector3, normal: Vector3) => {
+export const thicknessAt = (entities: Entities, at: Vector3, normal: Vector3) => {
   const inward = normal.clone().negate();
   let nearest = Infinity;
   for (const face of entities.faces.values()) {
