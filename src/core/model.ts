@@ -84,6 +84,8 @@ export interface ProcedureData {
   hash?: number;
   /** the key of the message why the last build failed */
   error?: string;
+  /** rolled back (the History panel): the group shows its inputs instead of its result, as while it is open */
+  suppressed?: boolean;
 }
 
 /** what a copy of an instance takes over from it besides its definition and place */

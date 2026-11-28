@@ -44,6 +44,7 @@ export const PANEL_INFO = shallowReactive<PanelInfo[]>([
   panelInfo('mesh', 'mesh'),
   panelInfo('modelinfo', 'modelinfo'),
   panelInfo('outliner', 'outliner'),
+  panelInfo('history', 'solid'),
   panelInfo('scripts', 'script', 520, true),
   panelInfo('plugins', 'plugin', 340),
 ]);

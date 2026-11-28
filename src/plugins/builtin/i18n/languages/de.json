@@ -475,7 +475,8 @@
       "modelinfo": "Modellinformationen",
       "outliner": "Gliederung",
       "scripts": "Skript-Editor",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "history": "Verlauf"
     },
     "plugins": {
       "errors": {
@@ -1911,6 +1912,28 @@
       },
       "undo": {
         "restore": "Version zurückholen"
+      }
+    },
+    "history": {
+      "hint": "Die bearbeitbaren Schritte dieses Modells – Volumenkörper, Folge mir, abgerundete Kanten, Spiegeln, Muster, Kopieren entlang Pfad – in der Reihenfolge, in der sie entstanden sind. Zurückrollen bis zu einem Schritt: die späteren zeigen ihre Eingaben statt ihres Ergebnisses.",
+      "none": "Noch keine bearbeitbaren Schritte – Volumenkörper-Werkzeuge, abgerundete Kanten, Spiegeln und Muster legen sie an.",
+      "beforeFirst": "Vor den ersten Schritt",
+      "forward": "Wieder vorrollen",
+      "rolledBack": "Zurückgerollt: {count} spätere(r) Schritt(e) zeigen ihre Eingaben.",
+      "select": "Auswählen (öffnet die Gruppen, in denen er liegt)",
+      "rollHere": "Bis hier",
+      "rollHereTitle": "Bis zu diesem Schritt zurückrollen – die späteren zeigen ihre Eingaben",
+      "undo": {
+        "rollBack": "Verlauf zurückrollen",
+        "forward": "Verlauf vorrollen"
+      },
+      "kinds": {
+        "solid": "Volumenkörper",
+        "followme": "Folge mir",
+        "copyalong": "Kopieren entlang Pfad",
+        "edges": "Kanten abrunden",
+        "mirror": "Spiegeln",
+        "pattern": "Muster"
       }
     }
   }

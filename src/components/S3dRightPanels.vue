@@ -52,6 +52,7 @@ import { openPanel, PANEL_INFO, togglePanel as toggle } from './panelState';
 import { activeMode } from '../plugins/uiExtensions';
 import S3dEntityInfo from './panels/S3dEntityInfo.vue';
 import S3dOutliner from './panels/S3dOutliner.vue';
+import S3dProcedureHistory from './panels/S3dProcedureHistory.vue';
 import S3dInstructor from './panels/S3dInstructor.vue';
 import S3dMaterials from './panels/S3dMaterials.vue';
 import S3dStyles from './panels/S3dStyles.vue';
@@ -81,6 +82,7 @@ const COMPS: Record<string, Component> = {
   mesh: S3dMesh,
   modelinfo: S3dModelInfo,
   outliner: S3dOutliner,
+  history: S3dProcedureHistory,
   scripts: S3dScriptEditor,
   plugins: S3dPluginManager,
 };

@@ -475,7 +475,8 @@
       "modelinfo": "Model info",
       "outliner": "Outliner",
       "scripts": "Script editor",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "history": "History"
     },
     "plugins": {
       "errors": {
@@ -1893,6 +1894,28 @@
       },
       "undo": {
         "restore": "Bring back version"
+      }
+    },
+    "history": {
+      "hint": "The editable steps of this model – solid tools, Follow Me, rounded edges, mirror, pattern, Copy Along – in the order they were made. Roll back to a step: the later ones show their inputs instead of their results.",
+      "none": "No editable steps yet – solid tools, rounded edges, mirror and pattern make them.",
+      "beforeFirst": "Before the first step",
+      "forward": "Roll forward",
+      "rolledBack": "Rolled back: {count} later step(s) show their inputs.",
+      "select": "Select it (opens the groups it lies in)",
+      "rollHere": "Up to here",
+      "rollHereTitle": "Roll back to this step – the later ones show their inputs",
+      "undo": {
+        "rollBack": "Roll back history",
+        "forward": "Roll history forward"
+      },
+      "kinds": {
+        "solid": "Solid tool",
+        "followme": "Follow Me",
+        "copyalong": "Copy along",
+        "edges": "Rounded edges",
+        "mirror": "Mirror",
+        "pattern": "Pattern"
       }
     }
   }

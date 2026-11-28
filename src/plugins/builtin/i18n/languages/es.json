@@ -475,7 +475,8 @@
       "modelinfo": "Info. del modelo",
       "outliner": "Esquema",
       "scripts": "Editor de scripts",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "history": "Historial"
     },
     "plugins": {
       "errors": {
@@ -1911,6 +1912,28 @@
       },
       "undo": {
         "restore": "Recuperar versión"
+      }
+    },
+    "history": {
+      "hint": "Los pasos editables de este modelo – sólidos, Sígueme, aristas redondeadas, simetría, patrón, copia a lo largo de un camino – en el orden en que se hicieron. Retroceder hasta un paso: los posteriores muestran sus entradas en lugar de su resultado.",
+      "none": "Aún no hay pasos editables – las herramientas de sólidos, aristas redondeadas, simetría y patrón los crean.",
+      "beforeFirst": "Antes del primer paso",
+      "forward": "Avanzar de nuevo",
+      "rolledBack": "Retrocedido: {count} paso(s) posterior(es) muestran sus entradas.",
+      "select": "Seleccionar (abre los grupos que lo contienen)",
+      "rollHere": "Hasta aquí",
+      "rollHereTitle": "Retroceder hasta este paso – los posteriores muestran sus entradas",
+      "undo": {
+        "rollBack": "Retroceder historial",
+        "forward": "Avanzar historial"
+      },
+      "kinds": {
+        "solid": "Sólido",
+        "followme": "Sígueme",
+        "copyalong": "Copiar a lo largo",
+        "edges": "Aristas redondeadas",
+        "mirror": "Simetría",
+        "pattern": "Patrón"
       }
     }
   }

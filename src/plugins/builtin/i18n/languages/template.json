@@ -1078,7 +1078,9 @@
       "scripts": "",
       "scripts#en": "Script editor",
       "plugins": "",
-      "plugins#en": "Plugins"
+      "plugins#en": "Plugins",
+      "history": "",
+      "history#en": "History"
     },
     "plugins": {
       "errors": {
@@ -3598,6 +3600,44 @@
       "undo": {
         "restore": "",
         "restore#en": "Bring back version"
+      }
+    },
+    "history": {
+      "hint": "",
+      "hint#en": "The editable steps of this model – solid tools, Follow Me, rounded edges, mirror, pattern, Copy Along – in the order they were made. Roll back to a step: the later ones show their inputs instead of their results.",
+      "none": "",
+      "none#en": "No editable steps yet – solid tools, rounded edges, mirror and pattern make them.",
+      "beforeFirst": "",
+      "beforeFirst#en": "Before the first step",
+      "forward": "",
+      "forward#en": "Roll forward",
+      "rolledBack": "",
+      "rolledBack#en": "Rolled back: {count} later step(s) show their inputs.",
+      "select": "",
+      "select#en": "Select it (opens the groups it lies in)",
+      "rollHere": "",
+      "rollHere#en": "Up to here",
+      "rollHereTitle": "",
+      "rollHereTitle#en": "Roll back to this step – the later ones show their inputs",
+      "undo": {
+        "rollBack": "",
+        "rollBack#en": "Roll back history",
+        "forward": "",
+        "forward#en": "Roll history forward"
+      },
+      "kinds": {
+        "solid": "",
+        "solid#en": "Solid tool",
+        "followme": "",
+        "followme#en": "Follow Me",
+        "copyalong": "",
+        "copyalong#en": "Copy along",
+        "edges": "",
+        "edges#en": "Rounded edges",
+        "mirror": "",
+        "mirror#en": "Mirror",
+        "pattern": "",
+        "pattern#en": "Pattern"
       }
     },
     "brand": {

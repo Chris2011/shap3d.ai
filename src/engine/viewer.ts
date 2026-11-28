@@ -521,7 +521,9 @@ export class Viewer {
       const context: PickContext = { path, entities: ents, world };
       const faceMe = path.length ? path[path.length - 1].definition.faceMe : false;
       const firstProfile = this.profiles.length;
-      const openProcedure = openEntities.has(ents) && !!path[path.length - 1]?.definition.procedure;
+      // a procedure that is open – or rolled back in the History panel – shows its inputs instead of its result
+      const procedureHere = path[path.length - 1]?.definition.procedure;
+      const openProcedure = !!procedureHere && (openEntities.has(ents) || !!procedureHere.suppressed);
       const grp = this.buildEntities(openProcedure ? noGeometry : ents, context, inheritMat, faded, hiddenTags, showHidden, faceMe);
       const built = {
         group: grp,

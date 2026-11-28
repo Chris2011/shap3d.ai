@@ -7,19 +7,19 @@ Versions before 0.7.0 were not tagged at the time; they are reconstructed from t
 
 The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC](plugins/ifc), [LayOut](plugins/layout), [Room planner](plugins/roomplanner), [Shader materials](plugins/shaders)) have their own version numbers. A plugin's version only goes up when the plugin itself changes – new features (including whole new languages) raise the minor version, fixes and translations of a few new texts the patch version. The new version is given in brackets at the entry, e.g. _(AI assistant 1.2.0)_; every plugin has its own changelog with the details (linked in the table below).
 
-| Version                     | Date       | In one sentence                                                                          |
-| --------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions of a model, and snapping that holds at the rim for edges, axes and lines too |
-| [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups |
-| [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import |
-| [0.10.0](#0100--2026-11-01) | 2026-11-01 | A bigger plugin API – workspaces, modes, lights, display, data – and scripts in a worker |
-| [0.9.0](#090--2026-10-25)   | 2026-10-25 | Scene tabs, outliner by tags, guide points – and IFC as a plugin package                 |
-| [0.8.0](#080--2026-10-22)   | 2026-10-22 | Native desktop app with Tauri – executable and installers                                |
-| [0.7.0](#070--2026-10-22)   | 2026-10-22 | Remote control: REST API, Swagger UI and MCP server, plus Docker                         |
-| [0.6.0](#060--2026-10-20)   | 2026-10-20 | Code completion and five languages                                                       |
-| [0.5.0](#050--2026-10-19)   | 2026-10-19 | Plugin system – terrain, imports, AI and 3D text become plugins                          |
-| [0.4.0](#040--2026-10-18)   | 2026-10-18 | Welcome tour, command palette, rulers, Tailwind and VueUse                               |
-| [0.3.0](#030--2026-10-16)   | 2026-10-16 | First version in this repository                                                         |
+| Version                     | Date       | In one sentence                                                                                            |
+| --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions and a history of the procedures, and snapping that holds at the rim for edges, axes and lines too |
+| [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups                        |
+| [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import        |
+| [0.10.0](#0100--2026-11-01) | 2026-11-01 | A bigger plugin API – workspaces, modes, lights, display, data – and scripts in a worker                   |
+| [0.9.0](#090--2026-10-25)   | 2026-10-25 | Scene tabs, outliner by tags, guide points – and IFC as a plugin package                                   |
+| [0.8.0](#080--2026-10-22)   | 2026-10-22 | Native desktop app with Tauri – executable and installers                                                  |
+| [0.7.0](#070--2026-10-22)   | 2026-10-22 | Remote control: REST API, Swagger UI and MCP server, plus Docker                                           |
+| [0.6.0](#060--2026-10-20)   | 2026-10-20 | Code completion and five languages                                                                         |
+| [0.5.0](#050--2026-10-19)   | 2026-10-19 | Plugin system – terrain, imports, AI and 3D text become plugins                                            |
+| [0.4.0](#040--2026-10-18)   | 2026-10-18 | Welcome tour, command palette, rulers, Tailwind and VueUse                                                 |
+| [0.3.0](#030--2026-10-16)   | 2026-10-16 | First version in this repository                                                                           |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
@@ -39,6 +39,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **Versions** (_Model info › Versions_, or _File › Save version…_): named states of a model, kept in this browser with a small preview. Each one says how the model differs from it now (e.g. _Faces +12 · Materials −1_). _Bring back_ puts a version into the model as one undo step, _Open as copy_ opens it as a model of its own; deleting asks first. Local only – no branches, no merging.
+- **History of the procedures** (panel _History_): every editable step of the model – solid tools, Follow Me, rounded edges, mirror, pattern, Copy Along – in the order it was made, with its kind and a warning when it could not be built. A click selects it (opening the groups it lies in). _Up to here_ rolls back to a step: the later ones show their inputs instead of their results, as while they are open; _Before the first step_ and _Roll forward_ – each one undo step, saved with the model. Exports still write the results of rolled-back steps.
 
 ### Fixed
 
@@ -89,7 +90,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Guides one by one**: a Tape Measure guide line or guide point can be clicked with the Select tool (it turns blue) and deleted with <kbd>Del</kbd>, or erased with the Eraser – by clicking or dragging over it, together with edges, texts and dimensions in one undo step. _Delete guides_ still removes them all.
 - **The Tape Measure shows its length** at the measuring line while you measure, point to point or away from an edge.
 - **Sizes while drawing and changing**: lines show their length, rectangles their width and depth at the edges, circles radius and diameter, polygons radius and side; Push/Pull and Move show the distance at their line. Every other tool in the middle of something measurable – Rotate, Scale, Offset, arcs, plugin tools – shows its current value beside the cursor, in the model's unit. _View › Sizes while drawing_ (also in the Display panel) switches them off; typing into the measurements box works as before.
-- **Pattern that stays editable**: _Pattern (stays editable)_ in the context menu of groups and components makes a row (count, axis, spacing) or a circle (count, axis, angle, centre) of them as one procedure, like Onshape's patterns. Everything stays editable in Entity Info and the copies follow the originals. Copies with _*5_ after Move or Rotate work as before.
+- **Pattern that stays editable**: _Pattern (stays editable)_ in the context menu of groups and components makes a row (count, axis, spacing) or a circle (count, axis, angle, centre) of them as one procedure, like Onshape's patterns. Everything stays editable in Entity Info and the copies follow the originals. Copies with _\*5_ after Move or Rotate work as before.
 - **Mirror that stays editable**: _Mirror (stays editable)_ in the context menu of groups and components puts them and their mirror image into one procedure, like Onshape's Mirror. The image follows when the originals change (open the group); axis and plane position can be changed in Entity Info, and _Explode to inputs_ gives the originals back. _Flip along_ is unchanged.
 - **Mass and centre of mass**: a material can have a density (kg/m³, Materials panel). Entity Info then shows the mass of a solid group or component, and always its centre of mass, measured with manifold-3d. With several materials the mass is shared out by the parts' volume.
 - **Exact volume and surface**: Entity Info measures a solid group or component with manifold-3d – parts that overlap count once, and its outer surface is shown too. While the library loads, the sum of the faces is shown as before.

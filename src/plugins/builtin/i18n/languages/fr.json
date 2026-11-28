@@ -475,7 +475,8 @@
       "modelinfo": "Infos sur le modèle",
       "outliner": "Structure",
       "scripts": "Éditeur de scripts",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "history": "Historique"
     },
     "plugins": {
       "errors": {
@@ -1911,6 +1912,28 @@
       },
       "undo": {
         "restore": "Rétablir une version"
+      }
+    },
+    "history": {
+      "hint": "Les étapes modifiables de ce modèle – solides, Suivez-moi, arêtes arrondies, symétrie, réseau, copie le long d’un chemin – dans l’ordre de leur création. Revenir à une étape : les suivantes montrent leurs entrées au lieu de leur résultat.",
+      "none": "Aucune étape modifiable – les outils solides, arêtes arrondies, symétrie et réseau en créent.",
+      "beforeFirst": "Avant la première étape",
+      "forward": "Tout réafficher",
+      "rolledBack": "Retour en arrière : {count} étape(s) suivante(s) montrent leurs entrées.",
+      "select": "Sélectionner (ouvre les groupes qui la contiennent)",
+      "rollHere": "Jusqu’ici",
+      "rollHereTitle": "Revenir à cette étape – les suivantes montrent leurs entrées",
+      "undo": {
+        "rollBack": "Revenir dans l’historique",
+        "forward": "Avancer dans l’historique"
+      },
+      "kinds": {
+        "solid": "Solide",
+        "followme": "Suivez-moi",
+        "copyalong": "Copie le long",
+        "edges": "Arêtes arrondies",
+        "mirror": "Symétrie",
+        "pattern": "Réseau"
       }
     }
   }
