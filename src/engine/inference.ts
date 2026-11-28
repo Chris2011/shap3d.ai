@@ -6,6 +6,7 @@ import type { Entities } from '../core/model';
 
 import { type PlaneRef, segmentSegmentClosest, lineLineClosest, closestOnSegment } from '../core/geometry';
 import { t } from '../i18n';
+import { stickyChoice } from './inferenceSticky';
 export type InferKind =
   | 'endpoint'
   | 'snap'
@@ -82,8 +83,9 @@ const POINT_RADIUS = 10,
   ORIGIN_RADIUS = 8;
 /** A point that is already snapped stays snapped until a rival is clearly closer (no flicker between neighbours). */
 const STICKY_PX = 3;
-/** …and it lets go only this much further out than it snapped (pixels) */
-const RELEASE_RADIUS = POINT_RADIUS + 5;
+/** …and it lets go only this much further out than it snapped (pixels) – points, edges, axes and lines alike */
+const RELEASE_EXTRA = 5;
+const RELEASE_RADIUS = POINT_RADIUS + RELEASE_EXTRA;
 /** directions within this angle of a model axis count as that axis (sin of ~0.6°) */
 const AXIS_ALIGNED = 0.01;
 
@@ -453,8 +455,24 @@ export class InferenceEngine {
       }
       return (this.last = this.planeClamp(point, opt));
     }
-    // ---- edge under the cursor (teaches parallel / perpendicular / extension and circle centres)
-    const edgeHit = geometry ? viewer.pickEdge(x, y, EDGE_RADIUS, opt.filterEdge) : null;
+    // ---- edge under the cursor (teaches parallel / perpendicular / extension and circle centres); the edge snapped
+    // before holds out to the release radius (no flicker at the rim)
+    let edgeHit = geometry ? viewer.pickEdge(x, y, EDGE_RADIUS, opt.filterEdge) : null;
+    const lastEdge = this.last?.kind === 'edge' ? this.last.edge : undefined;
+    if (geometry && lastEdge) {
+      const sameEdge = (edgeRec: EdgeRec) =>
+        edgeRec.edgeId === lastEdge.edgeId &&
+        edgeRec.context.entities === lastEdge.context.entities &&
+        (!opt.filterEdge || opt.filterEdge(edgeRec));
+      const held = viewer.pickEdge(x, y, EDGE_RADIUS + RELEASE_EXTRA, sameEdge);
+      edgeHit = stickyChoice(
+        held && { item: held, dist: held.dist },
+        edgeHit && { item: edgeHit, dist: edgeHit.dist },
+        EDGE_RADIUS,
+        EDGE_RADIUS + RELEASE_EXTRA,
+        STICKY_PX,
+      );
+    }
     if (edgeHit) {
       this.trackEdge(edgeHit.rec);
     }
@@ -614,17 +632,36 @@ export class InferenceEngine {
   ): Inference | null {
     const viewer = this.viewer;
     const ray = viewer.ray(x, y);
-    type Line = { direction: THREE.Vector3; dist: number; kind: 'axis' | 'parallel' | 'perpendicular'; axis?: 'x' | 'y' | 'z' };
+    type Line = {
+      direction: THREE.Vector3;
+      /** screen distance, axes nudged so they win ties */
+      dist: number;
+      kind: 'axis' | 'parallel' | 'perpendicular';
+      axis?: 'x' | 'y' | 'z';
+      /** the line snapped before: it holds out to the release radius */
+      held: boolean;
+      fresh: boolean;
+    };
     const lines: Line[] = [];
     const inPlane = (direction: THREE.Vector3) => !opt.plane || Math.abs(direction.dot(opt.plane.normal)) < AXIS_ALIGNED;
+    const before = this.last;
+    const heldDirection =
+      before?.direction &&
+      before.axisFrom?.equals(from) &&
+      ['axis', 'aligned', 'parallel', 'perpendicular', 'intersection'].includes(before.kind)
+        ? before.direction
+        : null;
+    const add = (direction: THREE.Vector3, dist: number, radius: number, line: Omit<Line, 'direction' | 'dist' | 'held' | 'fresh'>) => {
+      const held = !!heldDirection && Math.abs(direction.dot(heldDirection)) > 1 - 1e-9 && dist < radius + RELEASE_EXTRA;
+      if (held || dist < radius) {
+        lines.push({ direction, dist: line.kind === 'axis' ? dist - 1 : dist, held, fresh: dist < radius, ...line });
+      }
+    };
     for (const axis of ['x', 'y', 'z'] as const) {
       if (!inPlane(AXES[axis])) {
         continue;
       }
-      const dist = this.screenDistToLine(x, y, from, AXES[axis]);
-      if (dist < AXIS_RADIUS) {
-        lines.push({ direction: AXES[axis].clone(), dist: dist - 1, kind: 'axis', axis });
-      }
+      add(AXES[axis].clone(), this.screenDistToLine(x, y, from, AXES[axis]), AXIS_RADIUS, { kind: 'axis', axis });
     }
     const reference = this.trackedEdge;
     if (reference) {
@@ -650,17 +687,22 @@ export class InferenceEngine {
         if (isAxisDirection(direction) || !inPlane(direction)) {
           continue;
         }
-        const dist = this.screenDistToLine(x, y, from, direction);
-        if (dist < LINE_RADIUS) {
-          lines.push({ direction, dist, kind });
-        }
+        add(direction, this.screenDistToLine(x, y, from, direction), LINE_RADIUS, { kind });
       }
     }
-    if (!lines.length) {
+    // the closest fresh line, unless the one snapped before still holds (see stickyChoice)
+    const held = lines.find((candidate) => candidate.held);
+    const best = lines.filter((candidate) => candidate.fresh).sort((left, right) => left.dist - right.dist)[0];
+    const line = stickyChoice(
+      held ? { item: held, dist: held.dist } : null,
+      best ? { item: best, dist: best.dist } : null,
+      Infinity,
+      Infinity,
+      STICKY_PX,
+    );
+    if (!line) {
       return null;
     }
-    lines.sort((left, right) => left.dist - right.dist);
-    const line = lines[0];
     // an edge right under the cursor beats the inference line – unless they cross there
     if (edgeHit && edgeHit.dist < 3) {
       const crossing = lineLineClosest(from, line.direction, edgeHit.rec.start, edgeHit.rec.end.clone().sub(edgeHit.rec.start));

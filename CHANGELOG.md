@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                          |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Snapping holds at the rim for edges, axes and lines too                                  |
 | [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups |
 | [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import |
 | [0.10.0](#0100--2026-11-01) | 2026-11-01 | A bigger plugin API – workspaces, modes, lights, display, data – and scripts in a worker |
@@ -32,6 +33,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.13.0] – 2026-11-28
+
+### Fixed
+
+- **Edges, axes and lines no longer flicker at the snap rim** – like points since 0.12.0: an edge snaps within 7 px and lets go only beyond 12 px, the axes from the last point within 9 / beyond 14 px, parallel and perpendicular lines likewise; another one takes over only when it is clearly closer (3 px). Measured with a shaky hand at the rim (200 cursor positions): an axis 97 → 0 changes, an edge 78 → 1.
 
 ## [0.12.0] – 2026-11-27
 
