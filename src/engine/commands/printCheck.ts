@@ -46,3 +46,18 @@ export const showFinding = (editor: Editor, group: Instance, finding: { edges?: 
   editor.enterInstance(group);
   editor.select(refs);
 };
+
+/** turns the faces of the group round, their front and back colours with them – one undo step */
+export const turnFacesRound = (editor: Editor, group: Instance, faceIds: number[]) => {
+  const entities = group.definition.entities;
+  editor.commit('printCheck.undoTurn', () => {
+    for (const id of faceIds) {
+      const face = entities.faces.get(id);
+      if (face) {
+        entities.reverseFace(face);
+        [face.material, face.backMaterial] = [face.backMaterial, face.material];
+      }
+    }
+    entities.invalidateHash();
+  });
+};

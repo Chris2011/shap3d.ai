@@ -1985,7 +1985,9 @@
       "flippedFaces": "Caras invertidas",
       "overhangFaces": "Voladizos",
       "show": "Mostrar",
-      "nested": "Los grupos que contiene no se comprueban."
+      "nested": "Los grupos que contiene no se comprueban.",
+      "turn": "Invertir",
+      "undoTurn": "Invertir caras"
     }
   }
 }

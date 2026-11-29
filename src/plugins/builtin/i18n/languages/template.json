@@ -3732,7 +3732,11 @@
       "show": "",
       "show#en": "Show",
       "nested": "",
-      "nested#en": "Groups inside it are not checked."
+      "nested#en": "Groups inside it are not checked.",
+      "turn": "",
+      "turn#en": "Turn round",
+      "undoTurn": "",
+      "undoTurn#en": "Turn faces round"
     },
     "brand": {
       "tagline": "",

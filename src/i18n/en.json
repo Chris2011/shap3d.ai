@@ -1967,7 +1967,9 @@
       "flippedFaces": "Faces turned round",
       "overhangFaces": "Overhangs",
       "show": "Show",
-      "nested": "Groups inside it are not checked."
+      "nested": "Groups inside it are not checked.",
+      "turn": "Turn round",
+      "undoTurn": "Turn faces round"
     }
   }
 }

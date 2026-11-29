@@ -1985,7 +1985,9 @@
       "flippedFaces": "Umgedrehte Flächen",
       "overhangFaces": "Überhänge",
       "show": "Zeigen",
-      "nested": "Gruppen darin werden nicht geprüft."
+      "nested": "Gruppen darin werden nicht geprüft.",
+      "turn": "Umdrehen",
+      "undoTurn": "Flächen umdrehen"
     }
   }
 }

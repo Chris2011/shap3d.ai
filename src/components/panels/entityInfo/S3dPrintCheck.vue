@@ -17,6 +17,9 @@
           <span class="flex items-center gap-1.5">
             {{ row.text }}
             <button v-if="row.count && !group.definition.procedure" class="s3d-btn" @click="row.show()">{{ t('printCheck.show') }}</button>
+            <button v-if="row.fix && row.count && !group.definition.procedure" class="s3d-btn" @click="row.fix()">
+              {{ t('printCheck.turn') }}
+            </button>
           </span>
         </div>
         <p v-if="result.nested" class="my-1 text-ink-2">{{ t('printCheck.nested') }}</p>
@@ -26,14 +29,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import type { Instance } from '../../../core/model';
 import { printable, type PrintCheck } from '../../../core/printCheck';
-import { checkForPrinting, showFinding } from '../../../engine/commands/printCheck';
+import { checkForPrinting, showFinding, turnFacesRound } from '../../../engine/commands/printCheck';
 import { useEditor } from '../../keys';
 import { t } from '../../../i18n';
 
-/** The selected group checked for 3D printing: open and crowded edges, faces turned round, overhangs – each can be shown. */
+/**
+ * The selected group checked for 3D printing: open and crowded edges, faces turned round, overhangs – each can be shown,
+ * faces turned round can be turned back.
+ */
 const props = defineProps<{ group: Instance }>();
 const editor = useEditor();
 const overhang = ref(45);
@@ -71,6 +77,11 @@ const rows = computed(() => {
       count: check.flippedFaces.length,
       text: String(check.flippedFaces.length),
       show: show({ faces: check.flippedFaces }),
+      // turned the right way – then checked again, once the change has cleared the old findings
+      fix: () => {
+        turnFacesRound(editor, group, check.flippedFaces);
+        void nextTick(run);
+      },
     },
     {
       key: 'overhangFaces',

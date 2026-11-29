@@ -1985,7 +1985,9 @@
       "flippedFaces": "Faces inversées",
       "overhangFaces": "Porte-à-faux",
       "show": "Montrer",
-      "nested": "Les groupes qu’il contient ne sont pas vérifiés."
+      "nested": "Les groupes qu’il contient ne sont pas vérifiés.",
+      "turn": "Retourner",
+      "undoTurn": "Retourner les faces"
     }
   }
 }
