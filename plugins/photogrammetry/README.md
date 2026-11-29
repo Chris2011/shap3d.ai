@@ -1,10 +1,18 @@
 # Photogrammetry for Shap3D.ai
 
-Models from photos and scans. This first part reads in **scans** – from RealityScan, Polycam, Meshroom or COLMAP – and makes them usable to model on: level a scan on its floor and take its floor plan at a height as edges, to trace walls over. Matching a photo (like SketchUp's _Match Photo_) and building a model from photos through a local service are planned.
+Models from photos and scans: **match a photo** to set the camera and trace over it, and read in **scans** – from RealityScan, Polycam, Meshroom or COLMAP – and makes them usable to model on: level a scan on its floor and take its floor plan at a height as edges, to trace walls over. Building a model from photos through a local service is planned.
 
 ![Photogrammetry: a scanned room levelled on its floor, its floor plan at 1 m as edges; the panel with the steps](docs/photogrammetry.png)
 
-## Use
+## Match a photo
+
+1. _Plugins › Photogrammetry…_ › _Choose photo…_. The photo lies over the view with two red and two green dashed lines, an orange and a blue point.
+2. Drag the red lines onto two edges along one direction (say a wall's top and bottom), the green ones onto two along the direction square to it, the orange point onto the corner where they meet and the blue one onto a point along red whose distance from the corner you know. Type that distance in the panel.
+3. The camera follows while you drag: the model's axes now sit on the photo. Draw over it – the photo stays until you orbit, pan or zoom; _Drag the lines_ brings it back.
+
+Shortcut: the photo is not saved with the model, and its centre is taken as where the camera looked (true for photos that are not cropped).
+
+## Read in a scan
 
 1. _File › Import_ the scan: OBJ, PLY or glTF, with its texture. Select it (one group or component).
 2. Its size: open the group, measure a distance you know with the Tape Measure and type its real length – the app scales the group to it.

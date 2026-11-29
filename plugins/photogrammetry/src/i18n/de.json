@@ -35,6 +35,21 @@
       "script": {
         "levelScan": "Dreht den Scan so, dass der Boden durch die drei Punkte (Meter) flach auf dem Boden liegt.",
         "floorPlan": "Schneidet den Scan in einer Höhe (Meter) und legt die Linien in eine neue Gruppe aus Kanten; gibt die Zahl der Linien zurück."
+      },
+      "match": {
+        "title": "Fotoabgleich",
+        "hint": "Ein Foto als Kamera: die roten und grünen Linien auf Kanten ziehen, die in zwei rechtwinklige Richtungen laufen (Wände, eine Kiste), den orangen Punkt auf ihre Ecke und den blauen auf eine bekannte Länge entlang Rot. Danach auf dem Foto nachzeichnen – es bleibt, bis du die Kamera bewegst.",
+        "choose": "Foto wählen…",
+        "other": "Anderes Foto…",
+        "edit": "Linien ziehen",
+        "length": "Blauer Punkt entlang Rot (mm)",
+        "opacity": "Foto",
+        "remove": "Foto entfernen",
+        "unsolved": "Die Linien ergeben noch keine Kamera – Rot und Grün müssen sich je auf einer Seite des Fotos treffen.",
+        "unreadable": "Das Foto {name} ließ sich nicht lesen.",
+        "tool": "Fotoabgleich",
+        "status": "Linien und Punkte auf das Foto ziehen. Die Kamera folgt.",
+        "noPhoto": "Wähle zuerst im Panel Photogrammetrie ein Foto."
       }
     }
   }

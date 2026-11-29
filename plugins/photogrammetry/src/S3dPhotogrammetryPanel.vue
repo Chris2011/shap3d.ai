@@ -1,5 +1,32 @@
 <template>
   <div class="s3d-pg">
+    <div class="s3d-pg-heading">{{ t('photogrammetry.match.title') }}</div>
+    <p class="s3d-pg-hint">{{ t('photogrammetry.match.hint') }}</p>
+    <label class="s3d-btn s3d-pg-file">
+      {{ t(matchState.loaded ? 'photogrammetry.match.other' : 'photogrammetry.match.choose') }}
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden @change="choosePhoto" />
+    </label>
+    <template v-if="matchState.loaded">
+      <p v-if="!matchState.solved" class="s3d-pg-hint s3d-pg-strong">{{ t('photogrammetry.match.unsolved') }}</p>
+      <button class="s3d-btn" @click="editor.setTool(MATCH_TOOL)">{{ t('photogrammetry.match.edit') }}</button>
+      <label class="s3d-pg-field">
+        <span>{{ t('photogrammetry.match.length') }}</span>
+        <input
+          class="s3d-input"
+          type="number"
+          step="100"
+          min="1"
+          :value="Math.round(matchState.length * 1000)"
+          @change="setLength(($event.target as HTMLInputElement).value)"
+          @keydown.stop
+        />
+      </label>
+      <label class="s3d-pg-field">
+        <span>{{ t('photogrammetry.match.opacity') }}</span>
+        <input type="range" min="0.1" max="1" step="0.05" v-model.number="matchState.opacity" @input="editor.redraw()" />
+      </label>
+      <button class="s3d-btn" @click="removePhoto(editor)">{{ t('photogrammetry.match.remove') }}</button>
+    </template>
     <div class="s3d-pg-heading">{{ t('photogrammetry.scan.title') }}</div>
     <p class="s3d-pg-hint">{{ t('photogrammetry.scan.import') }}</p>
     <p v-if="!scan" class="s3d-pg-hint s3d-pg-strong">{{ t('photogrammetry.level.select') }}</p>
@@ -29,12 +56,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { LEVEL_TOOL } from './levelTool';
+import { MATCH_TOOL } from './matchTool';
+import { applyMatch, loadPhoto, removePhoto, useMatchState } from './matchPhoto';
 import { pluginContext, t } from './runtime';
 import { floorPlan, selectedScan } from './scan';
 
 /** Scans: how to bring one in and set its scale, the tool that levels it, and its floor plan at a height. */
 const context = pluginContext();
 const editor = context.editor;
+const matchState = useMatchState();
 // the selection is not reactive – the editor bumps ui.selRev and ui.revision
 const scan = computed(() => {
   void editor.ui.selRev;
@@ -47,6 +77,24 @@ const setHeight = (text: string) => {
   const millimetres = Number(text.replace(',', '.'));
   if (Number.isFinite(millimetres)) {
     height.value = millimetres / 1000;
+  }
+};
+const choosePhoto = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) {
+    return;
+  }
+  await loadPhoto(editor, file).catch(() => context.ui.toast(t('photogrammetry.match.unreadable', { name: file.name })));
+  editor.setTool(MATCH_TOOL);
+};
+/** the known length along red, typed in millimetres */
+const setLength = (text: string) => {
+  const millimetres = Number(text.replace(',', '.'));
+  if (millimetres > 0) {
+    matchState.length = millimetres / 1000;
+    applyMatch(editor);
   }
 };
 const takePlan = () => {

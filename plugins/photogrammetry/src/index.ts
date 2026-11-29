@@ -5,6 +5,8 @@ import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dPhotogrammetryPanel from './S3dPhotogrammetryPanel.vue';
 import { createLevelTool } from './levelTool';
+import { drawPhoto } from './matchPhoto';
+import { createMatchTool } from './matchTool';
 import { MESSAGES, t, useRuntime } from './runtime';
 import { floorPlan, levelScan } from './scan';
 import { injectStyles } from './styles';
@@ -14,7 +16,7 @@ type Point = [number, number, number];
 const photogrammetryPlugin: S3dPlugin = {
   id: 'photogrammetry',
   name: 'photogrammetry.plugin.name',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'Shap3D.ai',
   description: 'photogrammetry.plugin.description',
   messages: MESSAGES,
@@ -23,6 +25,9 @@ const photogrammetryPlugin: S3dPlugin = {
     useRuntime(context);
     context.onDispose(injectStyles());
     context.tools.register({ id: 'level', name: 'photogrammetry.level.tool', icon: 'rotate', create: createLevelTool });
+    context.tools.register({ id: 'match', name: 'photogrammetry.match.tool', icon: 'camera', create: createMatchTool });
+    // the matched photo over the view, to trace over – until the camera moves
+    context.onDispose(context.overlay.draw(drawPhoto));
     // without a tile: the app adds the command "Photogrammetry…" (menu Plugins, command palette)
     context.panels.register({ id: 'panel', label: 'photogrammetry.plugin.name', component: S3dPhotogrammetryPanel, icon: 'camera' });
 

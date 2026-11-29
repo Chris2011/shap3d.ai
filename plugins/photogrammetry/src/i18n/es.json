@@ -35,6 +35,21 @@
       "script": {
         "levelScan": "Gira el escaneo para que el suelo que pasa por los tres puntos (metros) quede plano.",
         "floorPlan": "Corta el escaneo a una altura (metros) y pone las líneas en un nuevo grupo de aristas; devuelve cuántas líneas."
+      },
+      "match": {
+        "title": "Ajustar foto",
+        "hint": "Una foto como cámara: arrastra las líneas rojas y verdes sobre aristas de dos direcciones perpendiculares (paredes, una caja), el punto naranja a su esquina y el azul a una longitud conocida a lo largo del rojo. Luego calca sobre la foto – se queda hasta que muevas la cámara.",
+        "choose": "Elegir foto…",
+        "other": "Otra foto…",
+        "edit": "Arrastrar las líneas",
+        "length": "Punto azul a lo largo del rojo (mm)",
+        "opacity": "Foto",
+        "remove": "Quitar foto",
+        "unsolved": "Las líneas aún no dan una cámara – el rojo y el verde deben juntarse cada uno a un lado de la foto.",
+        "unreadable": "No se pudo leer la foto {name}.",
+        "tool": "Ajustar foto",
+        "status": "Arrastra las líneas y los puntos sobre la foto. La cámara los sigue.",
+        "noPhoto": "Elige primero una foto en el panel Fotogrametría."
       }
     }
   }

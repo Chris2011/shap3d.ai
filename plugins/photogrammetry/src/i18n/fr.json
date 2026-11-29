@@ -35,6 +35,21 @@
       "script": {
         "levelScan": "Tourne le scan pour que le sol passant par les trois points (mètres) soit à plat.",
         "floorPlan": "Coupe le scan à une hauteur (mètres) et met les lignes dans un nouveau groupe d’arêtes ; renvoie le nombre de lignes."
+      },
+      "match": {
+        "title": "Calage photo",
+        "hint": "Une photo comme caméra : faites glisser les lignes rouges et vertes sur des arêtes de deux directions perpendiculaires (murs, une boîte), le point orange sur leur coin et le bleu à une longueur connue le long du rouge. Puis redessinez sur la photo – elle reste jusqu’à ce que vous bougiez la caméra.",
+        "choose": "Choisir une photo…",
+        "other": "Autre photo…",
+        "edit": "Déplacer les lignes",
+        "length": "Point bleu le long du rouge (mm)",
+        "opacity": "Photo",
+        "remove": "Retirer la photo",
+        "unsolved": "Les lignes ne donnent pas encore de caméra – le rouge et le vert doivent se rejoindre chacun d’un côté de la photo.",
+        "unreadable": "La photo {name} n’a pas pu être lue.",
+        "tool": "Calage photo",
+        "status": "Faites glisser les lignes et les points sur la photo. La caméra suit.",
+        "noPhoto": "Choisissez d’abord une photo dans le panneau Photogrammétrie."
       }
     }
   }

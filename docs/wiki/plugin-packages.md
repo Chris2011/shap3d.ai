@@ -146,7 +146,7 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 ## The photogrammetry plugin
 
-The package in [`plugins/photogrammetry/`](../../plugins/photogrammetry) is for models from photos and scans. Its first part reads in scans from RealityScan, Polycam, Meshroom or COLMAP (imported as OBJ, PLY or glTF): level a scan on three points of its floor and take its floor plan at a height as edges to trace over. Matching a photo and building from photos are planned. No dependencies of its own; built like the others:
+The package in [`plugins/photogrammetry/`](../../plugins/photogrammetry) is for models from photos and scans. It matches a photo (like SketchUp's _Match Photo_: two lines per axis, the camera follows, trace over the photo) and reads in scans from RealityScan, Polycam, Meshroom or COLMAP (imported as OBJ, PLY or glTF): level a scan on three points of its floor and take its floor plan at a height as edges to trace over. Building from photos is planned. No dependencies of its own; built like the others:
 
 ```sh
 cd plugins/photogrammetry

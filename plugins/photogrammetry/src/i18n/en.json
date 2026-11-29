@@ -35,6 +35,21 @@
       "script": {
         "levelScan": "Turns the scan so the floor through the three points (metres) lies flat on the ground.",
         "floorPlan": "Cuts the scan at a height (metres) and puts the lines into a new group of edges; returns how many lines."
+      },
+      "match": {
+        "title": "Match photo",
+        "hint": "A photo as the camera: drag the red and green lines onto edges that run along two square directions (walls, a box), the orange point onto their corner and the blue one to a length you know along red. Then trace over the photo – it stays until you move the camera.",
+        "choose": "Choose photo…",
+        "other": "Other photo…",
+        "edit": "Drag the lines",
+        "length": "Blue point along red (mm)",
+        "opacity": "Photo",
+        "remove": "Remove photo",
+        "unsolved": "The lines give no camera yet – red and green must each meet on either side of the photo.",
+        "unreadable": "The photo {name} could not be read.",
+        "tool": "Match photo",
+        "status": "Drag the lines and points onto the photo. The camera follows.",
+        "noPhoto": "Choose a photo in the Photogrammetry panel first."
       }
     }
   }

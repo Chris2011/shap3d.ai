@@ -11,6 +11,7 @@ const CSS = `
 .s3d-pg-field span { color: var(--s3d-text-2); font-size: 0.75rem; }
 .s3d-pg-hint { margin: 0; font-size: 0.75rem; color: var(--s3d-text-2); }
 .s3d-pg-strong { color: var(--s3d-text); }
+.s3d-pg-file { text-align: center; cursor: pointer; }
 `;
 
 /** adds the styles; returns a function that removes them again */

@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.2.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Match photo** (like SketchUp's _Match Photo_): choose a photo, drag two red and two green lines onto edges that run along two square directions, the orange point onto their corner and the blue one to a known length along red – the camera follows: its focal length and turn from the vanishing points, its place and the scale from the origin and the length. The photo lies over the view (opacity in the panel) to trace over until the camera moves; a photo turned about its view is shown turned to fit. The photo is not saved with the model.
+
 ## [1.1.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added
