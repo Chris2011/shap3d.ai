@@ -30,7 +30,9 @@
       },
       "undo": {
         "level": "Level scan",
-        "plan": "Take floor plan"
+        "plan": "Take floor plan",
+        "photoOnFaces": "Photo onto faces",
+        "match": "Match photo"
       },
       "script": {
         "levelScan": "Turns the scan so the floor through the three points (metres) lies flat on the ground.",
@@ -49,7 +51,10 @@
         "unreadable": "The photo {name} could not be read.",
         "tool": "Match photo",
         "status": "Drag the lines and points onto the photo. The camera follows.",
-        "noPhoto": "Choose a photo in the Photogrammetry panel first."
+        "noPhoto": "Choose a photo in the Photogrammetry panel first.",
+        "colours": "Photo onto selected faces",
+        "noFaces": "Select the faces to colour in the open group first.",
+        "material": "Photo"
       }
     }
   }

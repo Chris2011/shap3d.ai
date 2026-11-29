@@ -30,7 +30,9 @@
       },
       "undo": {
         "level": "Scan ausrichten",
-        "plan": "Grundriss abnehmen"
+        "plan": "Grundriss abnehmen",
+        "photoOnFaces": "Foto auf Flächen",
+        "match": "Fotoabgleich"
       },
       "script": {
         "levelScan": "Dreht den Scan so, dass der Boden durch die drei Punkte (Meter) flach auf dem Boden liegt.",
@@ -49,7 +51,10 @@
         "unreadable": "Das Foto {name} ließ sich nicht lesen.",
         "tool": "Fotoabgleich",
         "status": "Linien und Punkte auf das Foto ziehen. Die Kamera folgt.",
-        "noPhoto": "Wähle zuerst im Panel Photogrammetrie ein Foto."
+        "noPhoto": "Wähle zuerst im Panel Photogrammetrie ein Foto.",
+        "colours": "Foto auf ausgewählte Flächen",
+        "noFaces": "Wähle zuerst die Flächen aus, die das Foto bekommen sollen.",
+        "material": "Foto"
       }
     }
   }

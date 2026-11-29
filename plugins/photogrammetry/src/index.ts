@@ -16,7 +16,7 @@ type Point = [number, number, number];
 const photogrammetryPlugin: S3dPlugin = {
   id: 'photogrammetry',
   name: 'photogrammetry.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   description: 'photogrammetry.plugin.description',
   messages: MESSAGES,

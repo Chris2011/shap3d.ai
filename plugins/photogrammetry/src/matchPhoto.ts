@@ -1,10 +1,21 @@
 // Matching a photo: the photo over the 3D view, its lines and points to drag, and the camera that follows them. The
 // photo stays shown – to trace over it – until the camera moves; the lines only while the match tool is on.
-// shortcut: the photo lives for the session only, not saved with the model – save it when photos are worth keeping.
+// Photo and lines are saved with the model (plugin data), so opening it and undo bring them back.
 import { reactive } from 'vue';
 import type { Editor } from '../../../src/engine/editor';
 import type { Overlay } from '../../../src/engine/overlay';
 import { solveMatch, type Line2, type MatchCamera, type MatchInput, type Point2 } from './matchMath';
+import { pluginContext } from './runtime';
+
+/** longest side of the photo kept in the model (px) – larger ones are scaled down, the file stays small */
+const PHOTO_LIMIT = 2048;
+
+/** what the model keeps */
+interface SavedMatch {
+  /** data URL */
+  image: string;
+  input: MatchInput;
+}
 
 export interface PhotoMatch {
   image: HTMLImageElement;
@@ -19,6 +30,8 @@ let shared: { loaded: boolean; length: number; opacity: number; solved: boolean 
 /** made on first use – at import the plugin does not have the app's Vue yet */
 export const useMatchState = () => (shared ??= reactive({ loaded: false, length: 1, opacity: 0.5, solved: false }));
 let photo: PhotoMatch | null = null;
+/** the photo being matched, if any */
+export const currentPhoto = () => photo;
 
 /** lines that make a box corner in the middle of the photo – a start to drag onto the real edges */
 const startingInput = (width: number, height: number): MatchInput => {
@@ -86,29 +99,99 @@ export const applyMatch = (editor: Editor) => {
   return !!photo.camera;
 };
 
-export const loadPhoto = async (editor: Editor, file: Blob) => {
+/** keeps photo and lines in the model – one undo step (after loading, a drag, a new length, removing) */
+export const saveMatch = (editor: Editor) => {
+  const saved: SavedMatch | undefined = photo ? { image: photo.image.src, input: structuredClone(photo.input) } : undefined;
+  editor.commit('photogrammetry.undo.match', () => pluginContext().data.setModel(saved));
+};
+
+const decoded = async (url: string) => {
   const image = new Image();
-  image.src = URL.createObjectURL(file);
+  image.src = url;
   await image.decode();
-  if (photo) {
-    URL.revokeObjectURL(photo.image.src);
+  return image;
+};
+
+export const loadPhoto = async (editor: Editor, file: Blob) => {
+  const original = URL.createObjectURL(file);
+  let image: HTMLImageElement;
+  try {
+    const picture = await decoded(original);
+    // drawn again – at most PHOTO_LIMIT – as the data URL the model keeps
+    const scale = Math.min(1, PHOTO_LIMIT / Math.max(picture.naturalWidth, picture.naturalHeight));
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [Math.round(picture.naturalWidth * scale), Math.round(picture.naturalHeight * scale)];
+    canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    image = await decoded(canvas.toDataURL('image/jpeg', 0.9));
+  } finally {
+    URL.revokeObjectURL(original);
   }
   photo = { image, input: startingInput(image.naturalWidth, image.naturalHeight), camera: null, applied: null };
   useMatchState().loaded = true;
   applyMatch(editor);
+  saveMatch(editor);
 };
 
-export const removePhoto = (editor: Editor) => {
-  if (photo) {
-    URL.revokeObjectURL(photo.image.src);
-  }
+const forgetPhoto = (editor: Editor) => {
   photo = null;
   Object.assign(useMatchState(), { loaded: false, solved: false });
   editor.redraw();
 };
 
+export const removePhoto = (editor: Editor) => {
+  forgetPhoto(editor);
+  saveMatch(editor);
+};
+
+/** the photo the model is decoding now – so it is decoded once */
+let decoding = '';
+
+/**
+ * Follows what the model keeps: another model opened, an undo or redo. Changed lines hide the photo until the match
+ * tool sets the camera again.
+ */
+export const syncWithModel = (editor: Editor) => {
+  const saved = pluginContext().data.getModel<SavedMatch>();
+  const state = useMatchState();
+  if (!saved) {
+    if (photo) {
+      forgetPhoto(editor);
+    }
+    return;
+  }
+  if (photo?.image.src === saved.image) {
+    if (JSON.stringify(saved.input) !== JSON.stringify(photo.input)) {
+      photo.input = structuredClone(saved.input);
+      photo.camera = solveMatch(photo.input);
+      photo.applied = null;
+      Object.assign(state, { length: saved.input.length, solved: !!photo.camera });
+    }
+    return;
+  }
+  if (decoding === saved.image) {
+    return;
+  }
+  decoding = saved.image;
+  decoded(saved.image)
+    .then((image) => {
+      if (decoding !== saved.image) {
+        return;
+      }
+      photo = { image, input: structuredClone(saved.input), camera: solveMatch(saved.input), applied: null };
+      Object.assign(state, { loaded: true, length: saved.input.length, solved: !!photo.camera });
+      editor.redraw();
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      if (decoding === saved.image) {
+        decoding = '';
+      }
+    });
+};
+
 /** draws the photo while the camera is where the match set it */
 export const drawPhoto = (overlay: Overlay, editor: Editor) => {
+  syncWithModel(editor);
   if (!photo?.applied || cameraKey(editor).some((value, index) => Math.abs(value - photo!.applied![index]) > 1e-6)) {
     return;
   }

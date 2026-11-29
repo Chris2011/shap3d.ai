@@ -4,6 +4,13 @@
 
 Nothing yet.
 
+## [1.3.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Photo onto selected faces**: with a photo matched, the selected faces of the open group take its colours – each face its own picture (up to 1024 px), cut from the photo where the camera sees it and laid flat on the face as the app lays pictures. One undo step. A face hidden behind another takes the front one's colours.
+- **The matched photo is saved with the model**: photo (scaled to at most 2048 px) and lines come back when the model is opened again, and undo and redo take back a drag or a new length.
+
 ## [1.2.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

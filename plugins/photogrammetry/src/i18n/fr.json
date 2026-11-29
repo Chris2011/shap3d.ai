@@ -30,7 +30,9 @@
       },
       "undo": {
         "level": "Mettre le scan à plat",
-        "plan": "Prendre le plan"
+        "plan": "Prendre le plan",
+        "photoOnFaces": "Photo sur les faces",
+        "match": "Calage photo"
       },
       "script": {
         "levelScan": "Tourne le scan pour que le sol passant par les trois points (mètres) soit à plat.",
@@ -49,7 +51,10 @@
         "unreadable": "La photo {name} n’a pas pu être lue.",
         "tool": "Calage photo",
         "status": "Faites glisser les lignes et les points sur la photo. La caméra suit.",
-        "noPhoto": "Choisissez d’abord une photo dans le panneau Photogrammétrie."
+        "noPhoto": "Choisissez d’abord une photo dans le panneau Photogrammétrie.",
+        "colours": "Photo sur les faces sélectionnées",
+        "noFaces": "Sélectionnez d’abord les faces qui reçoivent la photo.",
+        "material": "Photo"
       }
     }
   }

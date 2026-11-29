@@ -30,7 +30,9 @@
       },
       "undo": {
         "level": "Nivelar escaneo",
-        "plan": "Tomar planta"
+        "plan": "Tomar planta",
+        "photoOnFaces": "Foto en caras",
+        "match": "Ajustar foto"
       },
       "script": {
         "levelScan": "Gira el escaneo para que el suelo que pasa por los tres puntos (metros) quede plano.",
@@ -49,7 +51,10 @@
         "unreadable": "No se pudo leer la foto {name}.",
         "tool": "Ajustar foto",
         "status": "Arrastra las líneas y los puntos sobre la foto. La cámara los sigue.",
-        "noPhoto": "Elige primero una foto en el panel Fotogrametría."
+        "noPhoto": "Elige primero una foto en el panel Fotogrametría.",
+        "colours": "Foto en las caras seleccionadas",
+        "noFaces": "Selecciona primero las caras que recibirán la foto.",
+        "material": "Foto"
       }
     }
   }

@@ -25,6 +25,7 @@
         <span>{{ t('photogrammetry.match.opacity') }}</span>
         <input type="range" min="0.1" max="1" step="0.05" v-model.number="matchState.opacity" @input="editor.redraw()" />
       </label>
+      <button class="s3d-btn" :disabled="!matchState.solved" @click="takeColours">{{ t('photogrammetry.match.colours') }}</button>
       <button class="s3d-btn" @click="removePhoto(editor)">{{ t('photogrammetry.match.remove') }}</button>
     </template>
     <div class="s3d-pg-heading">{{ t('photogrammetry.scan.title') }}</div>
@@ -57,7 +58,8 @@
 import { computed, ref } from 'vue';
 import { LEVEL_TOOL } from './levelTool';
 import { MATCH_TOOL } from './matchTool';
-import { applyMatch, loadPhoto, removePhoto, useMatchState } from './matchPhoto';
+import { applyMatch, loadPhoto, removePhoto, saveMatch, useMatchState } from './matchPhoto';
+import { photoOnFaces } from './photoTexture';
 import { pluginContext, t } from './runtime';
 import { floorPlan, selectedScan } from './scan';
 
@@ -95,6 +97,13 @@ const setLength = (text: string) => {
   if (millimetres > 0) {
     matchState.length = millimetres / 1000;
     applyMatch(editor);
+    saveMatch(editor);
+  }
+};
+/** the photo's colours onto the selected faces */
+const takeColours = () => {
+  if (!photoOnFaces(editor, t('photogrammetry.match.material'))) {
+    context.ui.toast(t('photogrammetry.match.noFaces'));
   }
 };
 const takePlan = () => {
