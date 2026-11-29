@@ -164,7 +164,10 @@
       "part": "جزء",
       "morePlugin": "تضيف إضافة صيغ الاستيراد (الإضافات) FBX وCollada و3DS والمزيد.",
       "unreadable": "تعذرت قراءة «{name}» – ربما هو تالف أو ليس كما يدل امتداده.",
-      "skpNeedsSdk": "لا يمكن فتح ملفات SketchUp هنا مباشرة. صدّر النموذج في SketchUp بصيغة DAE أو glTF وافتح ذلك الملف. (للمطورين: يتطلب ذلك SketchUp SDK في tools/sketchup-sdk.)"
+      "skpNeedsSdk": "لا يمكن فتح ملفات SketchUp هنا مباشرة. صدّر النموذج في SketchUp بصيغة DAE أو glTF وافتح ذلك الملف. (للمطورين: يتطلب ذلك SketchUp SDK في tools/sketchup-sdk.)",
+      "imageUnreadable": "تعذرت قراءة الصورة {name}.",
+      "imageName": "صورة",
+      "imageDone": "{name}: صورة {width} × {height} – اضبطها على حجمها الحقيقي بأداة التحجيم."
     },
     "units": {
       "centimetres": "سنتيمترات",
@@ -229,7 +232,8 @@
       "attribute": "تغيير السمة",
       "environment": "تغيير البيئة",
       "sectionDepth": "عمق المقطع",
-      "sectionTags": "وسوم المقطع"
+      "sectionTags": "وسوم المقطع",
+      "importImage": "استيراد صورة"
     },
     "toast": {
       "nothingSelected": "لم يُحدَّد شيء",

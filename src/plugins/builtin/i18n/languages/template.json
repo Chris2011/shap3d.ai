@@ -492,7 +492,13 @@
       "unreadable": "",
       "unreadable#en": "“{name}” could not be read – it may be damaged or not what its ending says.",
       "skpNeedsSdk": "",
-      "skpNeedsSdk#en": "SketchUp files cannot be opened directly here. In SketchUp, export the model as DAE or glTF and open that file. (Developers: this needs the SketchUp SDK in tools/sketchup-sdk.)"
+      "skpNeedsSdk#en": "SketchUp files cannot be opened directly here. In SketchUp, export the model as DAE or glTF and open that file. (Developers: this needs the SketchUp SDK in tools/sketchup-sdk.)",
+      "imageUnreadable": "",
+      "imageUnreadable#en": "The picture {name} could not be read.",
+      "imageName": "",
+      "imageName#en": "Picture",
+      "imageDone": "",
+      "imageDone#en": "{name}: a picture {width} × {height} – scale it to its real size with the Scale tool."
     },
     "units": {
       "centimetres": "",
@@ -616,7 +622,9 @@
       "sectionDepth": "",
       "sectionDepth#en": "Section view depth",
       "sectionTags": "",
-      "sectionTags#en": "Section tags"
+      "sectionTags#en": "Section tags",
+      "importImage": "",
+      "importImage#en": "Import picture"
     },
     "toast": {
       "nothingSelected": "",

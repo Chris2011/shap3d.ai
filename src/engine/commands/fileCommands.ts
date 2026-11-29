@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import type { CommandDefinition } from './types';
 import { pickFile, purgeReminder, saveModel, exportAs } from './files';
 import { importFile, IMPORT_EXTS } from './importFile';
+import { IMAGE_EXTS } from './importImage';
 import { pluginImporters } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
 import { listVersions, saveVersion } from '../versions';
@@ -101,7 +102,7 @@ export const FILE_COMMANDS: CommandDefinition[] = [
     id: 'import',
     group: 'file',
     run: async (editor) => {
-      const file = await pickFile([...IMPORT_EXTS, ...pluginImporters.keys()].map((ext) => '.' + ext).join(','));
+      const file = await pickFile([...IMPORT_EXTS, ...IMAGE_EXTS, ...pluginImporters.keys()].map((ext) => '.' + ext).join(','));
       if (file) {
         await importFile(editor, file).catch((error) => editor.toast(String(error.message ?? error)));
       }

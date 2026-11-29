@@ -9,6 +9,7 @@ import type { Definition } from '../../core/model';
 import type { PlaceTool } from '../../tools/place';
 import { pluginImporters, type LoadedScene } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
+import { IMAGE_EXTS, importImage } from './importImage';
 import { t } from '../../i18n';
 
 /** Import mesh files as a component made of faces (coplanar triangles merged). */
@@ -94,6 +95,11 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (pluginImporter?.import) {
     await pluginImporter.import(file, editor);
     editor.invalidate();
+    return;
+  }
+  // a picture: a component with the picture on one face, to trace over
+  if (IMAGE_EXTS.includes(ext)) {
+    await importImage(editor, file, { onCreated, place });
     return;
   }
   if (ext === 'json') {

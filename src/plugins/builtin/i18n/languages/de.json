@@ -164,7 +164,10 @@
       "part": "Teil",
       "morePlugin": "Das Plugin „Importformate“ (Plugins) ergänzt FBX, Collada, 3DS und mehr.",
       "unreadable": "„{name}“ ließ sich nicht lesen – sie ist vielleicht beschädigt oder nicht das, was ihre Endung sagt.",
-      "skpNeedsSdk": "SketchUp-Dateien lassen sich hier nicht direkt öffnen. Exportiere das Modell in SketchUp als DAE oder glTF und öffne diese Datei. (Für Entwickler: Das braucht das SketchUp SDK in tools/sketchup-sdk.)"
+      "skpNeedsSdk": "SketchUp-Dateien lassen sich hier nicht direkt öffnen. Exportiere das Modell in SketchUp als DAE oder glTF und öffne diese Datei. (Für Entwickler: Das braucht das SketchUp SDK in tools/sketchup-sdk.)",
+      "imageUnreadable": "Das Bild {name} ließ sich nicht lesen.",
+      "imageName": "Bild",
+      "imageDone": "{name}: ein Bild {width} × {height} – mit dem Skalieren-Werkzeug auf seine echte Größe bringen."
     },
     "units": {
       "centimetres": "Zentimeter",
@@ -229,7 +232,8 @@
       "attribute": "Attribut ändern",
       "environment": "Umgebung ändern",
       "sectionDepth": "Schnitttiefe",
-      "sectionTags": "Schnitt-Tags"
+      "sectionTags": "Schnitt-Tags",
+      "importImage": "Bild importieren"
     },
     "toast": {
       "nothingSelected": "Nichts ausgewählt",

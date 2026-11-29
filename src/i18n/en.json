@@ -164,7 +164,10 @@
       "part": "part",
       "morePlugin": "The Import formats plugin (Plugins) adds FBX, Collada, 3DS and more.",
       "unreadable": "“{name}” could not be read – it may be damaged or not what its ending says.",
-      "skpNeedsSdk": "SketchUp files cannot be opened directly here. In SketchUp, export the model as DAE or glTF and open that file. (Developers: this needs the SketchUp SDK in tools/sketchup-sdk.)"
+      "skpNeedsSdk": "SketchUp files cannot be opened directly here. In SketchUp, export the model as DAE or glTF and open that file. (Developers: this needs the SketchUp SDK in tools/sketchup-sdk.)",
+      "imageUnreadable": "The picture {name} could not be read.",
+      "imageName": "Picture",
+      "imageDone": "{name}: a picture {width} × {height} – scale it to its real size with the Scale tool."
     },
     "units": {
       "centimetres": "Centimetres",
@@ -229,7 +232,8 @@
       "attribute": "Change attribute",
       "environment": "Change environment",
       "sectionDepth": "Section view depth",
-      "sectionTags": "Section tags"
+      "sectionTags": "Section tags",
+      "importImage": "Import picture"
     },
     "toast": {
       "nothingSelected": "Nothing selected",
