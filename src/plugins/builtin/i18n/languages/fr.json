@@ -388,7 +388,8 @@
         "poscam": "Cliquez pour placer la caméra à hauteur des yeux.",
         "copyAlongSource": "Sélectionnez les groupes ou composants à copier, puis cliquez sur un chemin.",
         "copyAlongPath": "Cliquez sur le chemin : une ligne d’arêtes ou un groupe d’arêtes. Saisissez ensuite un nombre de copies (7x) ou un espacement.",
-        "snappoint": "Cliquez sur un point d’un groupe ou d’un composant : les autres s’y ancrent lors du déplacement. Un clic sur un point d’ancrage le supprime."
+        "snappoint": "Cliquez sur un point d’un groupe ou d’un composant : les autres s’y ancrent lors du déplacement. Un clic sur un point d’ancrage le supprime.",
+        "hole": "Cliquez sur une face d’un groupe fermé pour y percer {hole}. Tapez un diamètre ou un filetage, une profondeur ou « through », une fraisure s12 ou un lamage b11x6 – p. ex. 8;20, M6;15, 5;through;s10."
       },
       "hints": {
         "square": "Carré",
@@ -403,7 +404,8 @@
         "copyAlongPath": "Copier le long de ce chemin"
       },
       "copyalong": "Copier le long",
-      "snappoint": "Point d’ancrage"
+      "snappoint": "Point d’ancrage",
+      "hole": "Perçage"
     },
     "editor": {
       "undone": "Annulé : {action}",
@@ -530,7 +532,8 @@
       "fov": "Champ de vision",
       "eyeHeight": "Hauteur des yeux",
       "copyAlong": "Copies ou espacement",
-      "sideLength": "Côté"
+      "sideLength": "Côté",
+      "hole": "Diamètre ; profondeur"
     },
     "app": {
       "dropToImport": "Déposez le fichier pour l’importer",
@@ -1942,6 +1945,18 @@
         "mirror": "Symétrie",
         "pattern": "Réseau",
         "shell": "Coque"
+      }
+    },
+    "holes": {
+      "through": "débouchant",
+      "name": "Perçage Ø {diameter} {depth}",
+      "threadName": "Taraudage {thread} {depth}",
+      "undo": "Percer",
+      "errors": {
+        "noBody": "Les perçages se font dans une face d’un groupe fermé (ou d’un groupe avec trous) du contexte ouvert.",
+        "notSolid": "Ce groupe n’est pas fermé de tous côtés – un perçage a besoin d’un solide.",
+        "noBack": "Il n’y a pas de face arrière derrière ce point – un perçage débouchant en a besoin.",
+        "typed": "Non compris – tapez p. ex. 8;20, M6;15, 5;through;s10 ou 6,6;b11x6."
       }
     }
   }

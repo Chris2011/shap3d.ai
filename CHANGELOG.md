@@ -9,7 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                            |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions, a history of the procedures and shells, and snapping that holds at the rim for edges, axes and lines too |
+| [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions, a history of the procedures, shells and holes, and snapping that holds at the rim for edges, axes and lines too |
 | [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups                        |
 | [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import        |
 | [0.10.0](#0100--2026-11-01) | 2026-11-01 | A bigger plugin API – workspaces, modes, lights, display, data – and scripts in a worker                   |
@@ -41,6 +41,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Versions** (_Model info › Versions_, or _File › Save version…_): named states of a model, kept in this browser with a small preview. Each one says how the model differs from it now (e.g. _Faces +12 · Materials −1_). _Bring back_ puts a version into the model as one undo step, _Open as copy_ opens it as a model of its own; deleting asks first. Local only – no branches, no merging.
 - **History of the procedures** (panel _History_): every editable step of the model – solid tools, Follow Me, rounded edges, mirror, pattern, Copy Along – in the order it was made, with its kind and a warning when it could not be built. A click selects it (opening the groups it lies in). _Up to here_ rolls back to a step: the later ones show their inputs instead of their results, as while they are open; _Before the first step_ and _Roll forward_ – each one undo step, saved with the model. Exports still write the results of rolled-back steps.
 - **Shell** (_Edit › Shell…_, like Onshape's): a closed group made hollow with walls of the thickness typed – select the group for a body closed all round, or open it and select the faces that stay open (the walls keep their full height there). It stays editable as a procedure: the wall thickness in Entity Info, the step in the History panel. Every face is moved in by the thickness and the corners go where the moved planes meet, so concave corners work too; manifold-3d takes the inside away. Walls too thick for the body say so.
+- **Hole tool** (expanded toolset, like Onshape's Hole): a click on a face of a closed group drills a hole straight into it – the group becomes a subtract procedure (a group with holes already is one and takes the next hole), so each hole can still be moved by opening it. Typed in the measurements box: a diameter or a metric thread (M3 … M20 drills its tap drill), a depth or _through_, a 90° countersink `s12` or a counterbore `b11x6` – e.g. `8;20`, `M6;15`, `5;through;s10`. A new diameter or thread starts without a head. Each hole is one undo step and named after its size ("Thread M6 × 15 mm").
 
 ### Fixed
 

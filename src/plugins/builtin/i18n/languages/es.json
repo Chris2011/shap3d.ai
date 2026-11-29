@@ -388,7 +388,8 @@
         "poscam": "Haz clic para situar allí la cámara a la altura de los ojos.",
         "copyAlongSource": "Selecciona los grupos o componentes que quieres copiar y haz clic en un recorrido.",
         "copyAlongPath": "Haz clic en el recorrido: una línea de aristas o un grupo de aristas. Luego escribe un número de copias (7x) o una separación.",
-        "snappoint": "Haz clic en un punto de un grupo o componente: los demás se anclan a él al moverlos. Un clic en un punto de anclaje lo elimina."
+        "snappoint": "Haz clic en un punto de un grupo o componente: los demás se anclan a él al moverlos. Un clic en un punto de anclaje lo elimina.",
+        "hole": "Haz clic en una cara de un grupo cerrado para taladrar {hole}. Escribe un diámetro o rosca, una profundidad o «through», un avellanado s12 o un rebaje b11x6 – p. ej. 8;20, M6;15, 5;through;s10."
       },
       "hints": {
         "square": "Cuadrado",
@@ -403,7 +404,8 @@
         "copyAlongPath": "Copiar a lo largo de este recorrido"
       },
       "copyalong": "Copiar a lo largo",
-      "snappoint": "Punto de anclaje"
+      "snappoint": "Punto de anclaje",
+      "hole": "Taladro"
     },
     "editor": {
       "undone": "Deshecho: {action}",
@@ -530,7 +532,8 @@
       "fov": "Campo de visión",
       "eyeHeight": "Altura de los ojos",
       "copyAlong": "Copias o separación",
-      "sideLength": "Lado"
+      "sideLength": "Lado",
+      "hole": "Diámetro; profundidad"
     },
     "app": {
       "dropToImport": "Suelta el archivo para importarlo",
@@ -1942,6 +1945,18 @@
         "mirror": "Simetría",
         "pattern": "Patrón",
         "shell": "Vaciar"
+      }
+    },
+    "holes": {
+      "through": "pasante",
+      "name": "Taladro Ø {diameter} {depth}",
+      "threadName": "Rosca {thread} {depth}",
+      "undo": "Taladrar",
+      "errors": {
+        "noBody": "Los taladros van en una cara de un grupo cerrado (o de un grupo con agujeros) del contexto abierto.",
+        "notSolid": "Este grupo no está cerrado por todos lados – un taladro necesita un sólido.",
+        "noBack": "No hay cara trasera detrás de este punto – un taladro pasante la necesita.",
+        "typed": "No se entiende – escribe p. ej. 8;20, M6;15, 5;through;s10 o 6,6;b11x6."
       }
     }
   }

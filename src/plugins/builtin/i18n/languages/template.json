@@ -923,7 +923,9 @@
         "copyAlongPath": "",
         "copyAlongPath#en": "Click the path: a line of edges or a group of edges. Then type a number of copies (7x) or a spacing.",
         "snappoint": "",
-        "snappoint#en": "Click a point on a group or component: others dock to it when moved. Click a snap point to remove it."
+        "snappoint#en": "Click a point on a group or component: others dock to it when moved. Click a snap point to remove it.",
+        "hole": "",
+        "hole#en": "Click on a face of a closed group to drill {hole} into it. Type a diameter or thread, depth or \"through\", a countersink s12 or a counterbore b11x6 – e.g. 8;20, M6;15, 5;through;s10."
       },
       "hints": {
         "square": "",
@@ -950,7 +952,9 @@
       "copyalong": "",
       "copyalong#en": "Copy along",
       "snappoint": "",
-      "snappoint#en": "Snap point"
+      "snappoint#en": "Snap point",
+      "hole": "",
+      "hole#en": "Hole"
     },
     "editor": {
       "undone": "",
@@ -1180,7 +1184,9 @@
       "copyAlong": "",
       "copyAlong#en": "Copies or spacing",
       "sideLength": "",
-      "sideLength#en": "Side"
+      "sideLength#en": "Side",
+      "hole": "",
+      "hole#en": "Diameter; depth"
     },
     "app": {
       "dropToImport": "",
@@ -3654,6 +3660,26 @@
         "pattern#en": "Pattern",
         "shell": "",
         "shell#en": "Shell"
+      }
+    },
+    "holes": {
+      "through": "",
+      "through#en": "through",
+      "name": "",
+      "name#en": "Hole Ø {diameter} {depth}",
+      "threadName": "",
+      "threadName#en": "Thread {thread} {depth}",
+      "undo": "",
+      "undo#en": "Drill hole",
+      "errors": {
+        "noBody": "",
+        "noBody#en": "Holes go into a face of a closed group (or of a group with holes) in the open context.",
+        "notSolid": "",
+        "notSolid#en": "This group is not closed all round – a hole needs a solid.",
+        "noBack": "",
+        "noBack#en": "There is no back face behind this point – a through hole needs one.",
+        "typed": "",
+        "typed#en": "Not understood – type e.g. 8;20, M6;15, 5;through;s10 or 6.6;b11x6."
       }
     },
     "brand": {

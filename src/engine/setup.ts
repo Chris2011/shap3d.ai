@@ -22,6 +22,7 @@ import {
 } from '../tools/construct';
 import { PlaceTool } from '../tools/place';
 import { CopyAlongTool } from '../tools/procedural';
+import { HoleTool } from '../tools/hole';
 import { rebuildChangedProcedures } from '../core/procedures';
 import { runCommand } from './commands';
 import { installDefaults } from './defaults';
@@ -70,6 +71,7 @@ export const TOOL_INFO: Record<string, ToolInfo> = {
   scale: toolInfo('scale', 'scale', 'S'),
   followme: toolInfo('followme', 'followme'),
   copyalong: toolInfo('copyalong', 'copyalong'),
+  hole: toolInfo('hole', 'hole'),
   tape: toolInfo('tape', 'tape', 'T'),
   protractor: toolInfo('protractor', 'protractor'),
   dimension: toolInfo('dimension', 'dimension'),
@@ -111,6 +113,7 @@ export const createEditor = (): Editor => {
     new ScaleTool(editor),
     new FollowMeTool(editor),
     new CopyAlongTool(editor),
+    new HoleTool(editor),
     new TapeTool(editor),
     new ProtractorTool(editor),
     new DimensionTool(editor),

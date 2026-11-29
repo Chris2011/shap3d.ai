@@ -388,7 +388,8 @@
         "poscam": "Click to place the camera there at eye height.",
         "copyAlongSource": "Select the groups or components to copy, then click a path.",
         "copyAlongPath": "Click the path: a line of edges or a group of edges. Then type a number of copies (7x) or a spacing.",
-        "snappoint": "Click a point on a group or component: others dock to it when moved. Click a snap point to remove it."
+        "snappoint": "Click a point on a group or component: others dock to it when moved. Click a snap point to remove it.",
+        "hole": "Click on a face of a closed group to drill {hole} into it. Type a diameter or thread, depth or \"through\", a countersink s12 or a counterbore b11x6 – e.g. 8;20, M6;15, 5;through;s10."
       },
       "hints": {
         "square": "Square",
@@ -403,7 +404,8 @@
         "copyAlongPath": "Copy along this path"
       },
       "copyalong": "Copy along",
-      "snappoint": "Snap point"
+      "snappoint": "Snap point",
+      "hole": "Hole"
     },
     "editor": {
       "undone": "Undone: {action}",
@@ -530,7 +532,8 @@
       "fov": "Field of view",
       "eyeHeight": "Eye height",
       "copyAlong": "Copies or spacing",
-      "sideLength": "Side"
+      "sideLength": "Side",
+      "hole": "Diameter; depth"
     },
     "app": {
       "dropToImport": "Drop the file to import it",
@@ -1924,6 +1927,18 @@
         "mirror": "Mirror",
         "pattern": "Pattern",
         "shell": "Shell"
+      }
+    },
+    "holes": {
+      "through": "through",
+      "name": "Hole Ø {diameter} {depth}",
+      "threadName": "Thread {thread} {depth}",
+      "undo": "Drill hole",
+      "errors": {
+        "noBody": "Holes go into a face of a closed group (or of a group with holes) in the open context.",
+        "notSolid": "This group is not closed all round – a hole needs a solid.",
+        "noBack": "There is no back face behind this point – a through hole needs one.",
+        "typed": "Not understood – type e.g. 8;20, M6;15, 5;through;s10 or 6.6;b11x6."
       }
     }
   }

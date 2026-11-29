@@ -388,7 +388,8 @@
         "poscam": "Klicke, um die Kamera dort in Augenhöhe zu positionieren.",
         "copyAlongSource": "Wähle die zu kopierenden Gruppen oder Komponenten aus und klicke dann auf einen Pfad.",
         "copyAlongPath": "Klicke auf den Pfad: eine Linie aus Kanten oder eine Gruppe aus Kanten. Danach Anzahl (7x) oder Abstand eingeben.",
-        "snappoint": "Klicke einen Punkt auf einer Gruppe oder Komponente an: Andere docken beim Verschieben dort an. Ein Klick auf einen Andockpunkt entfernt ihn."
+        "snappoint": "Klicke einen Punkt auf einer Gruppe oder Komponente an: Andere docken beim Verschieben dort an. Ein Klick auf einen Andockpunkt entfernt ihn.",
+        "hole": "Auf eine Fläche einer geschlossenen Gruppe klicken, um {hole} hineinzubohren. Durchmesser oder Gewinde, Tiefe oder „durch“, Senkung s12 oder Flachsenkung b11x6 eingeben – z. B. 8;20, M6;15, 5;durch;s10."
       },
       "hints": {
         "square": "Quadrat",
@@ -403,7 +404,8 @@
         "copyAlongPath": "Entlang dieses Pfads kopieren"
       },
       "copyalong": "Entlang kopieren",
-      "snappoint": "Andockpunkt"
+      "snappoint": "Andockpunkt",
+      "hole": "Bohrung"
     },
     "editor": {
       "undone": "Rückgängig: {action}",
@@ -530,7 +532,8 @@
       "fov": "Sichtfeld",
       "eyeHeight": "Augenhöhe",
       "copyAlong": "Kopien oder Abstand",
-      "sideLength": "Seite"
+      "sideLength": "Seite",
+      "hole": "Durchmesser; Tiefe"
     },
     "app": {
       "dropToImport": "Datei loslassen zum Importieren",
@@ -1942,6 +1945,18 @@
         "mirror": "Spiegeln",
         "pattern": "Muster",
         "shell": "Aushöhlen"
+      }
+    },
+    "holes": {
+      "through": "durch",
+      "name": "Bohrung Ø {diameter} {depth}",
+      "threadName": "Gewinde {thread} {depth}",
+      "undo": "Bohrung",
+      "errors": {
+        "noBody": "Bohrungen gehen in eine Fläche einer geschlossenen Gruppe (oder einer Gruppe mit Löchern) im offenen Kontext.",
+        "notSolid": "Diese Gruppe ist nicht rundum geschlossen – eine Bohrung braucht einen Körper.",
+        "noBack": "Hinter dieser Stelle liegt keine Rückseite – eine Durchgangsbohrung braucht eine.",
+        "typed": "Nicht verstanden – z. B. 8;20, M6;15, 5;durch;s10 oder 6,6;b11x6 eingeben."
       }
     }
   }
