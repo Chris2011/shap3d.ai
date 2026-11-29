@@ -1,7 +1,8 @@
 // The matched photo's colours on faces: each selected face gets its own picture, taken from the photo where the
-// camera sees that face, laid out the way the app maps pictures flat onto faces – one undo step.
-// shortcut: nothing hides one face from another – a face behind another gets the front one's colours; check what the
-// camera can see (a depth pass) when photos of busy scenes need it.
+// camera sees that face, laid out the way the app maps pictures flat onto faces – one undo step. Parts of a face that
+// other faces hide from the camera stay white instead of taking the front face's colours.
+// shortcut: what is hidden is tested on a grid of CELL px, so the edge of a hidden part is blocky – test each pixel
+// near such an edge when photos of busy scenes need sharper ones.
 import type { Editor } from '../../../src/engine/editor';
 import type { MatchCamera } from './matchMath';
 import type { Vec } from './scanMath';
@@ -10,6 +11,8 @@ import { THREE } from './runtime';
 
 /** longest side of a face's picture (px) */
 const PICTURE_LIMIT = 1024;
+/** size of the grid cells whose centre is tested for being hidden (px of the face's picture) */
+const CELL = 16;
 
 /** the axes a face's picture runs along – as the app's planeBasis (src/core/geometry.ts), which places pictures on faces */
 const faceAxes = (normal: Vec) => {
@@ -58,6 +61,20 @@ export const photoOnFaces = (editor: Editor, materialName: string) => {
   if (!faces.length) {
     return 0;
   }
+  // hidden from the camera: a ray from the camera hits another face before the point
+  const meshes = editor.viewer.pickMeshes.filter((mesh) => mesh.visible && mesh.parent?.visible !== false);
+  const raycaster = new THREE.Raycaster();
+  (raycaster as { firstHitOnly?: boolean }).firstHitOnly = true;
+  const eye = new THREE.Vector3(...camera.position);
+  const hidden = (world: InstanceType<typeof THREE.Vector3>) => {
+    const towards = world.clone().sub(eye);
+    const distance = towards.length();
+    raycaster.set(eye, towards.divideScalar(distance));
+    // short of the point itself, so its own face does not count
+    raycaster.far = distance * (1 - 1e-3) - 1e-3;
+    return raycaster.intersectObjects(meshes, false).length > 0;
+  };
+
   editor.commit('photogrammetry.undo.photoOnFaces', () => {
     faces.forEach((face, number) => {
       const normal = entities.faceNormal(face);
@@ -78,6 +95,23 @@ export const photoOnFaces = (editor: Editor, materialName: string) => {
       const context = canvas.getContext('2d')!;
       const picture = context.createImageData(columns, rows);
       const point = new THREE.Vector3();
+      /** the model point at a place in the face's picture (px, rows from the top) */
+      const worldAt = (column: number, row: number) =>
+        editor.toWorld(
+          point
+            .copy(u)
+            .multiplyScalar(uMin + (column / columns) * across)
+            .addScaledVector(v, vMin + (1 - row / rows) * up)
+            .addScaledVector(normal, offset)
+            .clone(),
+        );
+      const [cellColumns, cellRows] = [Math.ceil(columns / CELL), Math.ceil(rows / CELL)];
+      const hiddenCells: boolean[] = [];
+      for (let cellRow = 0; cellRow < cellRows; cellRow++) {
+        for (let cellColumn = 0; cellColumn < cellColumns; cellColumn++) {
+          hiddenCells.push(hidden(worldAt(Math.min(columns, (cellColumn + 0.5) * CELL), Math.min(rows, (cellRow + 0.5) * CELL))));
+        }
+      }
       for (let row = 0; row < rows; row++) {
         // pictures lie on faces upside down to their pixel rows (three.js flips them): the top row is the far v
         const along = vMin + (1 - (row + 0.5) / rows) * up;
@@ -89,7 +123,14 @@ export const photoOnFaces = (editor: Editor, materialName: string) => {
             .addScaledVector(normal, offset);
           const seen = photoPixel(camera, size, editor.toWorld(point.clone()).toArray() as Vec);
           const at = (row * columns + column) * 4;
-          if (!seen || seen[0] < 0 || seen[1] < 0 || seen[0] >= size[0] || seen[1] >= size[1]) {
+          if (
+            hiddenCells[Math.floor(row / CELL) * cellColumns + Math.floor(column / CELL)] ||
+            !seen ||
+            seen[0] < 0 ||
+            seen[1] < 0 ||
+            seen[0] >= size[0] ||
+            seen[1] >= size[1]
+          ) {
             picture.data.set([255, 255, 255, 255], at);
             continue;
           }

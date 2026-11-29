@@ -9,7 +9,7 @@ Models from photos and scans: **match a photo** to set the camera and trace over
 1. _Plugins › Photogrammetry…_ › _Choose photo…_. The photo lies over the view with two red and two green dashed lines, an orange and a blue point.
 2. Drag the red lines onto two edges along one direction (say a wall's top and bottom), the green ones onto two along the direction square to it, the orange point onto the corner where they meet and the blue one onto a point along red whose distance from the corner you know. Type that distance in the panel.
 3. The camera follows while you drag: the model's axes now sit on the photo. Draw over it – the photo stays until you orbit, pan or zoom; _Drag the lines_ brings it back.
-4. _Photo onto selected faces_: the faces you drew take the photo's colours, each its own picture. Faces hidden behind others in the photo take the front ones' colours – colour only what the camera sees.
+4. _Photo onto selected faces_: the faces you drew take the photo's colours, each its own picture. What other faces hide from the camera stays white.
 
 The photo (at most 2048 px) and the lines are saved with the model. Shortcut: the photo's centre is taken as where the camera looked (true for photos that are not cropped).
 

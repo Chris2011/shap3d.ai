@@ -1,7 +1,7 @@
 import type { Editor, PEvt } from '../../../src/engine/editor';
 import type { Overlay } from '../../../src/engine/overlay';
 import type { Point2 } from './matchMath';
-import { applyMatch, dragHandle, drawHandles, handleAt, useMatchState } from './matchPhoto';
+import { applyMatch, dragHandle, drawHandles, handleAt, saveMatch, syncWithModel, useMatchState } from './matchPhoto';
 import { pluginContext, t } from './runtime';
 
 /**
@@ -24,6 +24,7 @@ export const createMatchTool = (editor: Editor) => {
       return t(useMatchState().loaded ? 'photogrammetry.match.status' : 'photogrammetry.match.noPhoto');
     }
     activate() {
+      syncWithModel(editor);
       applyMatch(editor);
     }
     onDown(event: PEvt) {
@@ -43,6 +44,9 @@ export const createMatchTool = (editor: Editor) => {
       }
     }
     onUp() {
+      if (this.dragging) {
+        saveMatch(editor);
+      }
       this.dragging = null;
     }
     cancel() {
