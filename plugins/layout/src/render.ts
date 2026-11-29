@@ -25,6 +25,8 @@ import { pluginContext, t, formatNumber, locale } from './runtime';
 import { angleTo, arcPath } from './geometry';
 import { symbolById, symbolMarkup } from './symbols';
 import { sectionCutPath, withSection } from './section';
+import { partsSvg } from './partsList';
+import { currentParts } from './partsModel';
 
 /**
  * Pages as SVG (millimetres): the editor shows this markup, the SVG export saves it and printing puts one per
@@ -456,6 +458,14 @@ const elementMarkup = (
       return symbolSvg(element, interactive);
     case 'group':
       return element.elements.map((child) => elementMarkup(document, page, child, signature, interactive)).join('');
+    case 'parts':
+      return partsSvg(
+        element,
+        currentParts(),
+        ['number', 'count', 'name', 'material', 'size'].map((column) => t(`layout.parts.columns.${column}`)),
+        (size) => size.map((side) => pluginContext().editor.fmt(side)).join(' × '),
+        t('layout.parts.empty'),
+      );
   }
 };
 

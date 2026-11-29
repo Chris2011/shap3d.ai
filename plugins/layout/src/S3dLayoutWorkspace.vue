@@ -295,6 +295,7 @@ type ToolId =
   | 'style'
   | 'viewport'
   | 'image'
+  | 'parts'
   | 'text'
   | 'label'
   | 'dimension'
@@ -324,7 +325,7 @@ const TOOL_GROUPS: ToolId[][] = [
   ['select'],
   ['erase'],
   ['style'],
-  ['viewport', 'image'],
+  ['viewport', 'image', 'parts'],
   ['text', 'label'],
   ['dimension', 'angle'],
   ['line', 'freehand'],
@@ -743,6 +744,12 @@ const onDown = async (event: PointerEvent) => {
   }
   if (tool.value === 'image') {
     placeImage(point);
+    return;
+  }
+  // the parts list: its top left corner at the click, 180 mm wide (or what is left of the sheet)
+  if (tool.value === 'parts') {
+    const w = Math.max(60, Math.min(180, size.value[0] - point.x - 10));
+    created([{ id: newId(), type: 'parts', x: point.x, y: point.y, w, size: 3 }]);
     return;
   }
   if (tool.value === 'symbol' && pendingSymbol.value) {

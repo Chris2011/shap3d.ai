@@ -86,7 +86,9 @@
         "chamferTitle": "Cliquer deux lignes – elles se rejoignent par un coin coupé",
         "trimTitle": "Cliquer la partie d’une ligne à couper jusqu’aux lignes voisines",
         "extendTitle": "Cliquer près de l’extrémité d’une ligne pour la prolonger jusqu’à la ligne suivante",
-        "splitTitle": "Cliquer une ligne, un chemin ou un rectangle à l’endroit de la coupure"
+        "splitTitle": "Cliquer une ligne, un chemin ou un rectangle à l’endroit de la coupure",
+        "parts": "Nomenclature",
+        "partsTitle": "Nomenclature : cliquez là où va son coin supérieur gauche – un tableau des groupes et composants du modèle (quantité, nom, matériau, dimensions), en direct avec le modèle"
       },
       "status": {
         "select": "Cliquez pour sélectionner (Maj ajoute), tracez un cadre autour de plusieurs, faites glisser pour déplacer, tirez une poignée pour redimensionner. R tourne, M met en miroir, les flèches décalent.",
@@ -362,7 +364,18 @@
         "viewport": "Prenez « Fenêtre » et tracez un rectangle : votre modèle apparaît sur le papier.",
         "finish": "Ajoutez du texte et des cotes, puis imprimez ou créez un PDF."
       },
-      "noScenes": "Le modèle n’a pas encore de scènes. Enregistrez une vue dans le panneau Scènes – ou ajoutez simplement une feuille et tracez une fenêtre."
+      "noScenes": "Le modèle n’a pas encore de scènes. Enregistrez une vue dans le panneau Scènes – ou ajoutez simplement une feuille et tracez une fenêtre.",
+      "parts": {
+        "columns": {
+          "number": "Rep.",
+          "count": "Qté",
+          "name": "Désignation",
+          "material": "Matériau",
+          "size": "Dimensions"
+        },
+        "empty": "Aucun groupe ni composant dans le modèle",
+        "hint": "Les lignes viennent du modèle à chaque dessin de la feuille : les pièces égales (nom, matériau, dimensions) sont comptées sur une ligne. Tirez son côté gauche ou droit pour changer la largeur."
+      }
     }
   }
 }

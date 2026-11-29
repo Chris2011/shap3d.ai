@@ -86,7 +86,9 @@
         "chamferTitle": "Click two lines – they meet with a cut corner",
         "trimTitle": "Click the part of a line to cut away up to the next crossing lines",
         "extendTitle": "Click near the end of a line to extend it to the next line",
-        "splitTitle": "Click a line, path or rectangle where it should be split"
+        "splitTitle": "Click a line, path or rectangle where it should be split",
+        "parts": "Parts list",
+        "partsTitle": "Parts list: click where its top left corner goes – a table of the model’s groups and components (count, name, material, size), live with the model"
       },
       "status": {
         "select": "Click to select (Shift adds), drag a frame around several, drag to move, pull a handle to resize. R rotates, M mirrors, arrows nudge.",
@@ -362,7 +364,18 @@
         "viewport": "Take “Viewport” and drag a rectangle: your model appears on the paper.",
         "finish": "Add text and dimensions, then “Print / PDF”."
       },
-      "noScenes": "The model has no scenes yet. Save a view in the Scenes panel – or just add a sheet and drag a viewport."
+      "noScenes": "The model has no scenes yet. Save a view in the Scenes panel – or just add a sheet and drag a viewport.",
+      "parts": {
+        "columns": {
+          "number": "No.",
+          "count": "Qty",
+          "name": "Name",
+          "material": "Material",
+          "size": "Size"
+        },
+        "empty": "No groups or components in the model",
+        "hint": "The rows come from the model whenever the sheet is drawn: equal parts (name, material, size) are counted in one row. Pull its left or right side to change the width."
+      }
     }
   }
 }

@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Parts list** (tool _Parts list_, in the menu of _Viewport_): a table of the model's groups and components – position, quantity, name, material and size – counting equal parts in one row. It is live: the rows come from the model whenever the sheet is drawn, also in the SVG export and the print. The width can be pulled, the letter height set in the properties. Demo `docs/demo-parts.js` with the picture `docs/layout-parts.png`.
 - First steps on the empty workspace (a sheet, a viewport, text and printing) and a hint on an empty sheet.
 - _From scenes_ says why it is greyed out while the model has no scenes.
 

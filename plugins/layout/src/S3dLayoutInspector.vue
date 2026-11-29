@@ -210,7 +210,21 @@
       </label>
 
       <!-- position and size of boxes, rotation where it makes sense -->
-      <div v-if="'w' in element" class="s3d-lo-grid">
+      <!-- a parts list: where it sits, how wide, its letter height – the rows set its height -->
+      <template v-if="element.type === 'parts'">
+        <p class="s3d-lo-hint">{{ t('layout.parts.hint') }}</p>
+        <div class="s3d-lo-grid">
+          <label v-for="key in ['x', 'y', 'w'] as const" :key="key" class="s3d-lo-field">
+            <span>{{ key.toUpperCase() }}</span>
+            <input class="s3d-input" type="number" step="1" :value="round(element[key])" @change="update({ [key]: number($event) })" />
+          </label>
+        </div>
+        <label class="s3d-lo-field">
+          <span>{{ t('layout.text.size') }}</span>
+          <input class="s3d-input" type="number" min="1.5" step="0.5" :value="element.size" @change="update({ size: number($event) })" />
+        </label>
+      </template>
+      <div v-else-if="'w' in element" class="s3d-lo-grid">
         <label v-for="key in ['x', 'y', 'w', 'h'] as const" :key="key" class="s3d-lo-field">
           <span>{{ key.toUpperCase() }}</span>
           <input class="s3d-input" type="number" step="1" :value="round(element[key])" @change="update({ [key]: number($event) })" />

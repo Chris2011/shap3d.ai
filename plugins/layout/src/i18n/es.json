@@ -86,7 +86,9 @@
         "chamferTitle": "Haz clic en dos líneas – se unen con una esquina cortada",
         "trimTitle": "Haz clic en la parte de una línea que se corta hasta las líneas que la cruzan",
         "extendTitle": "Haz clic cerca del extremo de una línea para alargarla hasta la siguiente",
-        "splitTitle": "Haz clic en una línea, trayecto o rectángulo donde se divide"
+        "splitTitle": "Haz clic en una línea, trayecto o rectángulo donde se divide",
+        "parts": "Lista de piezas",
+        "partsTitle": "Lista de piezas: haz clic donde va su esquina superior izquierda – una tabla de los grupos y componentes del modelo (cantidad, nombre, material, medidas), en vivo con el modelo"
       },
       "status": {
         "select": "Clic para seleccionar (Mayús añade), arrastra un marco alrededor de varios, arrastra para mover, tira de un tirador para cambiar el tamaño. R gira, M refleja, las flechas desplazan.",
@@ -362,7 +364,18 @@
         "viewport": "Toma «Ventana» y arrastra un rectángulo: tu modelo aparece en el papel.",
         "finish": "Añade texto y cotas, y luego imprime o crea un PDF."
       },
-      "noScenes": "El modelo aún no tiene escenas. Guarda una vista en el panel Escenas, o simplemente añade una hoja y arrastra una ventana."
+      "noScenes": "El modelo aún no tiene escenas. Guarda una vista en el panel Escenas, o simplemente añade una hoja y arrastra una ventana.",
+      "parts": {
+        "columns": {
+          "number": "Pos.",
+          "count": "Cant.",
+          "name": "Nombre",
+          "material": "Material",
+          "size": "Medidas"
+        },
+        "empty": "No hay grupos ni componentes en el modelo",
+        "hint": "Las filas salen del modelo cada vez que se dibuja la hoja: las piezas iguales (nombre, material, medidas) se cuentan en una fila. Tira de su lado izquierdo o derecho para cambiar el ancho."
+      }
     }
   }
 }

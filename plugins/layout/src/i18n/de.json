@@ -86,7 +86,9 @@
         "chamferTitle": "Zwei Linien anklicken – sie treffen sich in einer abgeschrägten Ecke",
         "trimTitle": "Den Teil einer Linie anklicken, der bis zu den nächsten Schnittlinien weg soll",
         "extendTitle": "Nahe dem Ende einer Linie klicken, um sie bis zur nächsten Linie zu verlängern",
-        "splitTitle": "Linie, Pfad oder Rechteck dort anklicken, wo geteilt werden soll"
+        "splitTitle": "Linie, Pfad oder Rechteck dort anklicken, wo geteilt werden soll",
+        "parts": "Stückliste",
+        "partsTitle": "Stückliste: klicken, wo ihre linke obere Ecke hin soll – eine Tabelle der Gruppen und Komponenten des Modells (Anzahl, Name, Material, Maße), live mit dem Modell"
       },
       "status": {
         "select": "Klicken wählt aus (Umschalt ergänzt), Rahmen um mehrere ziehen, ziehen verschiebt, am Griff ziehen ändert die Größe. R dreht, M spiegelt, Pfeiltasten schieben.",
@@ -362,7 +364,18 @@
         "viewport": "Nimm „Ansichtsfenster“ und zieh ein Rechteck auf: Dein Modell erscheint auf dem Papier.",
         "finish": "Ergänze Text und Maße, dann „Drucken / PDF“."
       },
-      "noScenes": "Das Modell hat noch keine Szenen. Speichere eine Ansicht im Panel Szenen – oder leg einfach ein Blatt an und zieh ein Ansichtsfenster auf."
+      "noScenes": "Das Modell hat noch keine Szenen. Speichere eine Ansicht im Panel Szenen – oder leg einfach ein Blatt an und zieh ein Ansichtsfenster auf.",
+      "parts": {
+        "columns": {
+          "number": "Pos.",
+          "count": "Anz.",
+          "name": "Bezeichnung",
+          "material": "Material",
+          "size": "Maße"
+        },
+        "empty": "Keine Gruppen oder Komponenten im Modell",
+        "hint": "Die Zeilen kommen bei jedem Zeichnen des Blatts aus dem Modell: gleiche Teile (Name, Material, Maße) stehen gezählt in einer Zeile. Die linke oder rechte Seite ziehen ändert die Breite."
+      }
     }
   }
 }

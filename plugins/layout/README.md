@@ -6,6 +6,8 @@ Sheets for plans **next to the 3D model**: a workspace _Sheets_ (switch _Model |
 
 ![LayOut: a floor plan at 1:50 with door, window and furniture symbols, dimensions, room names and labels, a perspective next to it](docs/layout-plan.png)
 
+![LayOut: a sheet with the parts list of a bookcase – position, quantity, name, material and size, equal boards counted in one row](docs/layout-parts.png)
+
 The plugin is a package of its own with its own `package.json` and is **not** part of the app. It only uses the plugin API – including the parts the app offers for it: workspaces (`context.workspaces`), views rendered on demand as images and as vector lines (`context.render`) and data on the model (`context.data.getModel/setModel`).
 
 ## Features
@@ -30,6 +32,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - _Rectangle_, _Rounded_, _Lozenge_, _Bulged_; _Circle_, _Ellipse_, _Polygon_ (number of sides in the toolbar)
   - _Offset_ (a copy at a distance on the side of the click), _Fillet_ and _Chamfer_ (two lines meet in a round or cut corner), _Trim_ (up to the next crossing lines), _Extend_ (to the next line), _Split_ (lines, paths, rectangles)
   - Shift keeps lines and dimensions horizontal or vertical; positions snap to 0.5 mm.
+- **Parts list** (tool _Parts list_, next to _Viewport_ and _Image_): a table of the model's groups and components with faces of their own – position, quantity, name, material and size (longest side first, in the model's units). Equal parts (name, material, size) are counted in one row; the rows come from the model whenever the sheet is drawn, so it is always up to date. Its left or right side changes the width, the letter height is in the properties.
 - **Floor plan symbols**: a library on the left with doors (80, 90, 100, double, sliding), windows, stairs, sofa, armchair, tables, desk, beds, wardrobe, kitchen unit, fridge, toilet, washbasin, shower, bathtub, person, tree and car – drawn in real size. Dropped on a viewport they take its scale (otherwise 1:50); R rotates by 90°, M mirrors.
 - **Style**: line colour, width and style (solid, dashed, dotted, dash-dot), fill colour and patterns (hatch, cross hatch, dots, brick, concrete, insulation).
 - **Editing**: Shift-click and a frame select several; move, resize at the handles, arrows nudge (Shift: 10 mm). _Group_ / _Ungroup_ (Ctrl+G / Ctrl+Shift+G), _Join_ lines into one path, _Explode_ shapes into lines, _To front_ / _To back_, _Locked_, copy, cut, paste, duplicate (Ctrl+C / X / V / D), Ctrl+A. Delete removes, Esc back to _Select_. Every change is one undo step of the app (Ctrl+Z / Ctrl+Y).
@@ -66,7 +69,7 @@ Then in Shap3D.ai: _Plugins › Load plugin folder…_ and pick the folder `plug
 
 **Vue in a plugin package**: the components are normal `.vue` files. The build routes every `import … from 'vue'` to the app's Vue (`context.vue`) – a plugin must not bring its own Vue, because the app's reactive state only tracks with the app's Vue. CSS comes as a `<style>` element while the plugin is on (`src/styles.ts`), using the app's colour tokens, so dark mode follows by itself.
 
-**Screenshots**: `npm run screenshots -- layout` in the repository root renders `docs/layout.png` from the demo model `docs/demo.js` and `docs/layout-plan.png` from the floor plan `docs/demo-plan.js` with the dev server running.
+**Screenshots**: `npm run screenshots -- layout` in the repository root renders `docs/layout.png` from the demo model `docs/demo.js` and `docs/layout-plan.png` from the floor plan `docs/demo-plan.js` and `docs/layout-parts.png` from the bookcase with its parts list `docs/demo-parts.js` with the dev server running.
 
 ## Structure
 
@@ -85,6 +88,8 @@ plugins/layout/
     elements.ts           moving, bounds, handles and copies of each kind of element
     geometry.ts           offset, fillet, chamfer, trim, extend, split, join, arcs
     symbols.ts            the symbol library in real size
+    partsList.ts          the parts list: equal parts counted, the table as SVG
+    partsModel.ts         the parts of the model for the parts list (once per change)
     section.ts            section plane per viewport, the fill of the cut surfaces
     templates.ts          sheet templates (kept in the browser)
     render.ts             a sheet as SVG (editor, SVG export and printing share it), styles and patterns, viewport cache

@@ -1,6 +1,8 @@
 import { newId, type LayoutElement } from './document';
 import type { Point } from './geometry';
 import { polygonPoints, symbolSize } from './render';
+import { partsHeight } from './partsList';
+import { currentParts } from './partsModel';
 
 /** What the editor needs to know about each kind of element: moving, bounds, handles and copies. */
 
@@ -132,6 +134,8 @@ export const elementBounds = (element: LayoutElement): Box => {
     }
     case 'group':
       return unionBox(element.elements.map(elementBounds));
+    case 'parts':
+      return { x: element.x, y: element.y, w: element.w, h: partsHeight(element, currentParts().length) };
   }
 };
 
@@ -179,6 +183,9 @@ export const handlesOf = (element: LayoutElement): Handle[] => {
     case 'rect':
     case 'image':
       return FRAME_HANDLES.map((id) => frameHandle(element, id));
+    // a parts list: only its width – the rows set its height
+    case 'parts':
+      return (['w', 'e'] as const).map((id) => frameHandle(elementBounds(element), id));
     case 'ellipse':
       return [{ id: 'corner', x: element.cx + element.rx, y: element.cy + element.ry }];
     case 'circle':
@@ -217,6 +224,10 @@ export const withHandle = (element: LayoutElement, handle: Handle['id'], point: 
     case 'rect':
     case 'image':
       return { ...element, ...pulledBox(element, handle as FrameHandle, point) };
+    case 'parts': {
+      const box = pulledBox(elementBounds(element), handle as FrameHandle, point, 40);
+      return { ...element, x: box.x, w: box.w };
+    }
     default:
       return element;
   }

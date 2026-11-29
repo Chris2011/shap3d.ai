@@ -190,12 +190,23 @@ export interface SymbolElement extends Base {
   rotation: number;
   mirror: boolean;
 }
+/** the parts list of the model as a table – its rows come from the model whenever the sheet is drawn */
+export interface PartsListElement extends Base {
+  type: 'parts';
+  x: number;
+  y: number;
+  /** its width in mm – the height follows from the rows */
+  w: number;
+  /** letter height in mm */
+  size: number;
+}
 /** elements kept together – they move, copy and delete as one */
 export interface GroupElement extends Base {
   type: 'group';
   elements: LayoutElement[];
 }
 export type LayoutElement =
+  | PartsListElement
   | ViewportElement
   | TextElement
   | LabelElement
