@@ -75,6 +75,12 @@ const importsPlugin: S3dPlugin = {
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path stroke-width="1" d="${path(lines.edges)}"/><path stroke-width="${options.thick ? 2.5 : 1}" d="${path(lines.profiles)}"/></g></svg>`;
       },
     });
+    // DXF: lines become edges, not faces of a mesh – imported by the plugin itself
+    context.files.registerImporter({
+      extensions: ['dxf'],
+      label: 'imports.formats.dxf',
+      import: async (file, editor) => (await import('./dxfImport')).importDxf(file, editor),
+    });
     for (const format of FORMATS) {
       context.files.registerImporter({
         extensions: format.extensions,

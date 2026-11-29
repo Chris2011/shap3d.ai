@@ -8,7 +8,8 @@
         "ply": "PLY (3D scan)",
         "3mf": "3MF (3D printing)",
         "amf": "AMF (3D printing)",
-        "svg": "SVG (logos, lettering, laser templates)"
+        "svg": "SVG (logos, lettering, laser templates)",
+        "dxf": "DXF (CAD drawings: lines, polylines, circles, arcs)"
       },
       "errors": {
         "collada": "The Collada file could not be read.",
@@ -23,7 +24,9 @@
         "noCorners": "no face corners",
         "noFaceList": "no face list",
         "noFaces": "no faces",
-        "svgEmpty": "The SVG file has no closed shapes."
+        "svgEmpty": "The SVG file has no closed shapes.",
+        "dxfUnreadable": "The DXF file {name} could not be read (only ASCII DXF is supported).",
+        "dxfEmpty": "The DXF file has no lines, polylines, circles or arcs."
       },
       "plugin": {
         "name": "Import formats",
@@ -35,6 +38,11 @@
         "size": "Width",
         "current": "Like the 3D view",
         "thick": "Outlines thicker"
+      },
+      "dxfDone": "{name}: {count} edges, {layers} layers as tags.",
+      "dxfNoUnit": "The drawing names no unit – read as millimetres.",
+      "undo": {
+        "dxf": "Import DXF"
       }
     }
   }

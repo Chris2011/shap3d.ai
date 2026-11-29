@@ -8,7 +8,8 @@
         "ply": "PLY (3D-Scan)",
         "3mf": "3MF (3D-Druck)",
         "amf": "AMF (3D-Druck)",
-        "svg": "SVG (Logos, Schriftzüge, Laser-Vorlagen)"
+        "svg": "SVG (Logos, Schriftzüge, Laser-Vorlagen)",
+        "dxf": "DXF (CAD-Zeichnungen: Linien, Polylinien, Kreise, Bögen)"
       },
       "errors": {
         "collada": "Die Collada-Datei konnte nicht gelesen werden.",
@@ -23,7 +24,9 @@
         "noCorners": "keine Flächenecken",
         "noFaceList": "keine Flächenliste",
         "noFaces": "keine Flächen",
-        "svgEmpty": "Die SVG-Datei enthält keine geschlossenen Formen."
+        "svgEmpty": "Die SVG-Datei enthält keine geschlossenen Formen.",
+        "dxfUnreadable": "Die DXF-Datei {name} ließ sich nicht lesen (nur ASCII-DXF wird unterstützt).",
+        "dxfEmpty": "Die DXF-Datei enthält keine Linien, Polylinien, Kreise oder Bögen."
       },
       "plugin": {
         "name": "Importformate",
@@ -35,6 +38,11 @@
         "size": "Breite",
         "current": "Wie die 3D-Ansicht",
         "thick": "Umrisse dicker"
+      },
+      "dxfDone": "{name}: {count} Kanten, {layers} Layer als Tags.",
+      "dxfNoUnit": "Die Zeichnung nennt keine Einheit – als Millimeter gelesen.",
+      "undo": {
+        "dxf": "DXF importieren"
       }
     }
   }
