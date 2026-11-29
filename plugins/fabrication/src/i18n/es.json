@@ -1,0 +1,39 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "fabrication": {
+      "plugin": {
+        "name": "Cortes para fabricación",
+        "description": "Corta el cuerpo seleccionado en placas numeradas a una distancia fija – una pila para cortar con láser –, las coloca en la mesa y las guarda como SVG (rojo: cortar, azul: grabar)."
+      },
+      "fields": {
+        "axis": "Cortes perpendiculares al",
+        "spacing": "Distancia = grosor de placa (mm)",
+        "width": "Ancho de la mesa (mm)",
+        "height": "Alto de la mesa (mm)",
+        "gap": "Separación entre placas (mm)"
+      },
+      "axes": {
+        "x": "Eje rojo (x)",
+        "y": "Eje verde (y)",
+        "z": "Eje azul (z)"
+      },
+      "panel": {
+        "select": "Selecciona los grupos que cortar – un cuerpo cerrado da placas cerradas.",
+        "summary": "{plates} placas en {sheets} hojas",
+        "save": "Guardar SVG",
+        "hint": "Los cortes se ven en el modelo mientras este panel está abierto. Cada placa lleva su número en el centro; apílalas en ese orden."
+      },
+      "export": "Cortes para fabricación (SVG)",
+      "file": "Cortes",
+      "undo": {
+        "settings": "Ajustes de los cortes"
+      },
+      "script": {
+        "slices": "Ajusta los cortes (eje, distancia, mesa y separación en metros) y devuelve cuántas placas da la selección."
+      }
+    }
+  }
+}

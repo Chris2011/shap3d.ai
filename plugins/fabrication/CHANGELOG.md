@@ -1,0 +1,14 @@
+# Changelog – Sections for fabrication
+
+## [Unreleased]
+
+Nothing yet.
+
+## [1.0.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Sections for fabrication** (_Plugins › Sections for fabrication…_): the selected body cut into plates across the red, green or blue axis at a fixed spacing (the plate thickness), half a spacing in from each end. Each cut becomes closed outlines, holes included; open bits are left out.
+- The cuts drawn red over the model while the panel is open; how many plates and sheets they make.
+- Plates laid out in rows on the laser's bed (width, height, gap) – as many sheets as needed – and saved as SVG in mm: red hairlines to cut, blue numbers to engrave (_Save SVG_, _File › Export_). The settings are saved with the model.
+- `s3d.slices({ axis, spacing, width, height, gap })` for scripts.

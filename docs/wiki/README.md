@@ -30,6 +30,7 @@ Everything about Shap3D.ai in detail – the [README](../../README.md) only has 
   - Physics – [overview](plugin-packages.md#the-physics-plugin) · [README](../../plugins/physics/README.md)
   - Animation – [overview](plugin-packages.md#the-animation-plugin) · [README](../../plugins/animation/README.md)
   - Basic shapes – [overview](plugin-packages.md#the-basic-shapes-plugin) · [README](../../plugins/primitives/README.md)
+  - Sections for fabrication – [overview](plugin-packages.md#the-sections-for-fabrication-plugin) · [README](../../plugins/fabrication/README.md)
   - Comments – [overview](plugin-packages.md#the-comments-plugin) · [README](../../plugins/comments/README.md)
   - Windows and doors – [overview](plugin-packages.md#the-windows-and-doors-plugin) · [README](../../plugins/openings/README.md)
   - Woodshop – [overview](plugin-packages.md#the-woodshop-plugin) · [README](../../plugins/woodshop/README.md)

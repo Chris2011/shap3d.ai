@@ -1,0 +1,39 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "fabrication": {
+      "plugin": {
+        "name": "Fertigungs-Schnitte",
+        "description": "Schneidet den gewählten Körper in festem Abstand in nummerierte Platten – einen Stapel zum Laserschneiden –, legt sie auf die Arbeitsfläche und speichert sie als SVG (rot: schneiden, blau: gravieren)."
+      },
+      "fields": {
+        "axis": "Schnitte quer zur",
+        "spacing": "Abstand = Plattenstärke (mm)",
+        "width": "Arbeitsfläche Breite (mm)",
+        "height": "Arbeitsfläche Höhe (mm)",
+        "gap": "Abstand zwischen Platten (mm)"
+      },
+      "axes": {
+        "x": "Roten Achse (x)",
+        "y": "Grünen Achse (y)",
+        "z": "Blauen Achse (z)"
+      },
+      "panel": {
+        "select": "Wähle die Gruppen aus, die geschnitten werden sollen – ein geschlossener Körper gibt geschlossene Platten.",
+        "summary": "{plates} Platten auf {sheets} Bögen",
+        "save": "SVG speichern",
+        "hint": "Die Schnitte erscheinen im Modell, solange dieses Panel offen ist. Jede Platte trägt ihre Nummer in der Mitte; staple sie in dieser Reihenfolge."
+      },
+      "export": "Fertigungs-Schnitte (SVG)",
+      "file": "Schnitte",
+      "undo": {
+        "settings": "Einstellungen der Schnitte"
+      },
+      "script": {
+        "slices": "Setzt die Schnitte (Achse, Abstand, Arbeitsfläche und Abstand in Metern) und gibt zurück, wie viele Platten die Auswahl ergibt."
+      }
+    }
+  }
+}

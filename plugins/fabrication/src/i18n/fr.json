@@ -1,0 +1,39 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "fabrication": {
+      "plugin": {
+        "name": "Découpes pour la fabrication",
+        "description": "Découpe le corps sélectionné en plaques numérotées à pas fixe – une pile à découper au laser –, les dispose sur le plateau et les enregistre en SVG (rouge : découpe, bleu : gravure)."
+      },
+      "fields": {
+        "axis": "Coupes perpendiculaires à",
+        "spacing": "Pas = épaisseur de plaque (mm)",
+        "width": "Largeur du plateau (mm)",
+        "height": "Hauteur du plateau (mm)",
+        "gap": "Écart entre plaques (mm)"
+      },
+      "axes": {
+        "x": "L’axe rouge (x)",
+        "y": "L’axe vert (y)",
+        "z": "L’axe bleu (z)"
+      },
+      "panel": {
+        "select": "Sélectionnez les groupes à découper – un corps fermé donne des plaques fermées.",
+        "summary": "{plates} plaques sur {sheets} feuilles",
+        "save": "Enregistrer en SVG",
+        "hint": "Les coupes s’affichent dans le modèle tant que ce panneau est ouvert. Chaque plaque porte son numéro au milieu ; empilez-les dans cet ordre."
+      },
+      "export": "Découpes pour la fabrication (SVG)",
+      "file": "Découpes",
+      "undo": {
+        "settings": "Réglages des découpes"
+      },
+      "script": {
+        "slices": "Règle les découpes (axe, pas, plateau et écart en mètres) et renvoie le nombre de plaques de la sélection."
+      }
+    }
+  }
+}

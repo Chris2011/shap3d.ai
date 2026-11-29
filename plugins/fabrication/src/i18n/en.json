@@ -1,0 +1,39 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "fabrication": {
+      "plugin": {
+        "name": "Sections for fabrication",
+        "description": "Cuts the selected body into numbered plates at a fixed spacing – a stack to cut with a laser – lays them out on the bed and saves them as SVG (red: cut, blue: engrave)."
+      },
+      "fields": {
+        "axis": "Cut across",
+        "spacing": "Spacing = plate thickness (mm)",
+        "width": "Bed width (mm)",
+        "height": "Bed height (mm)",
+        "gap": "Gap between plates (mm)"
+      },
+      "axes": {
+        "x": "Red axis (x)",
+        "y": "Green axis (y)",
+        "z": "Blue axis (z)"
+      },
+      "panel": {
+        "select": "Select the groups to cut – a closed body gives closed plates.",
+        "summary": "{plates} plates on {sheets} sheets",
+        "save": "Save SVG",
+        "hint": "The cuts show in the model while this panel is open. Each plate is numbered in the middle of its box; stack them in that order."
+      },
+      "export": "Sections for fabrication (SVG)",
+      "file": "Sections",
+      "undo": {
+        "settings": "Settings for sections"
+      },
+      "script": {
+        "slices": "Sets the sections (axis, spacing, bed and gap in metres) and returns how many plates the selection gives."
+      }
+    }
+  }
+}
