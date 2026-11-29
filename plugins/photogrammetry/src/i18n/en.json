@@ -1,0 +1,39 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "photogrammetry": {
+      "plugin": {
+        "name": "Photogrammetry",
+        "description": "Models from photos and scans. Read in a scan (RealityScan, Polycam, Meshroom, COLMAP), turn it so its floor lies flat and take its floor plan at a height as edges."
+      },
+      "scan": {
+        "title": "Scans",
+        "import": "Import a scan with File › Import (OBJ, PLY or glTF with its texture), then select it.",
+        "scale": "Its size: measure a known distance with the Tape Measure inside the group, then type its real length – the group is scaled to it."
+      },
+      "level": {
+        "tool": "Level scan",
+        "start": "Level on its floor",
+        "select": "Select the scan (one group or component).",
+        "status": "Click point {count} of 3 on the scan’s floor. Esc starts again.",
+        "inLine": "The three points lie on one line – pick three spread out over the floor."
+      },
+      "plan": {
+        "height": "Floor plan at (mm)",
+        "take": "Take floor plan",
+        "name": "Floor plan at {height}",
+        "missed": "The scan does not reach this height."
+      },
+      "undo": {
+        "level": "Level scan",
+        "plan": "Take floor plan"
+      },
+      "script": {
+        "levelScan": "Turns the scan so the floor through the three points (metres) lies flat on the ground.",
+        "floorPlan": "Cuts the scan at a height (metres) and puts the lines into a new group of edges; returns how many lines."
+      }
+    }
+  }
+}

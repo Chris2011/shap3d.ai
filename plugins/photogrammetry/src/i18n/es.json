@@ -1,0 +1,39 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "photogrammetry": {
+      "plugin": {
+        "name": "Fotogrametría",
+        "description": "Modelos a partir de fotos y escaneos. Lee un escaneo (RealityScan, Polycam, Meshroom, COLMAP), nivélalo sobre su suelo y toma su planta a una altura como aristas."
+      },
+      "scan": {
+        "title": "Escaneos",
+        "import": "Importa un escaneo con Archivo › Importar (OBJ, PLY o glTF con su textura) y selecciónalo.",
+        "scale": "Su tamaño: mide una distancia conocida con la cinta métrica dentro del grupo y escribe su longitud real – el grupo se escala."
+      },
+      "level": {
+        "tool": "Nivelar escaneo",
+        "start": "Nivelar sobre su suelo",
+        "select": "Selecciona el escaneo (un grupo o componente).",
+        "status": "Haz clic en el punto {count} de 3 sobre el suelo del escaneo. Esc empieza de nuevo.",
+        "inLine": "Los tres puntos están en una línea – elige tres repartidos por el suelo."
+      },
+      "plan": {
+        "height": "Planta a (mm)",
+        "take": "Tomar planta",
+        "name": "Planta a {height}",
+        "missed": "El escaneo no llega a esta altura."
+      },
+      "undo": {
+        "level": "Nivelar escaneo",
+        "plan": "Tomar planta"
+      },
+      "script": {
+        "levelScan": "Gira el escaneo para que el suelo que pasa por los tres puntos (metros) quede plano.",
+        "floorPlan": "Corta el escaneo a una altura (metros) y pone las líneas en un nuevo grupo de aristas; devuelve cuántas líneas."
+      }
+    }
+  }
+}

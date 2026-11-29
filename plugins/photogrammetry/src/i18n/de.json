@@ -1,0 +1,39 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "photogrammetry": {
+      "plugin": {
+        "name": "Photogrammetrie",
+        "description": "Modelle aus Fotos und Scans. Einen Scan einlesen (RealityScan, Polycam, Meshroom, COLMAP), auf seinen Boden ausrichten und seinen Grundriss in einer Höhe als Kanten abnehmen."
+      },
+      "scan": {
+        "title": "Scans",
+        "import": "Scan über Datei › Importieren laden (OBJ, PLY oder glTF mit Textur), dann auswählen.",
+        "scale": "Seine Größe: in der Gruppe mit dem Maßband eine bekannte Strecke messen und ihre echte Länge eintippen – die Gruppe wird passend skaliert."
+      },
+      "level": {
+        "tool": "Scan ausrichten",
+        "start": "Auf seinen Boden ausrichten",
+        "select": "Wähle den Scan aus (eine Gruppe oder Komponente).",
+        "status": "Punkt {count} von 3 auf den Boden des Scans klicken. Esc fängt neu an.",
+        "inLine": "Die drei Punkte liegen auf einer Linie – wähle drei, die über den Boden verteilt sind."
+      },
+      "plan": {
+        "height": "Grundriss in (mm)",
+        "take": "Grundriss abnehmen",
+        "name": "Grundriss in {height}",
+        "missed": "Der Scan reicht nicht bis in diese Höhe."
+      },
+      "undo": {
+        "level": "Scan ausrichten",
+        "plan": "Grundriss abnehmen"
+      },
+      "script": {
+        "levelScan": "Dreht den Scan so, dass der Boden durch die drei Punkte (Meter) flach auf dem Boden liegt.",
+        "floorPlan": "Schneidet den Scan in einer Höhe (Meter) und legt die Linien in eine neue Gruppe aus Kanten; gibt die Zahl der Linien zurück."
+      }
+    }
+  }
+}

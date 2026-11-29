@@ -1,0 +1,39 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "photogrammetry": {
+      "plugin": {
+        "name": "Photogrammétrie",
+        "description": "Des modèles à partir de photos et de scans. Lire un scan (RealityScan, Polycam, Meshroom, COLMAP), le poser à plat sur son sol et prendre son plan à une hauteur en arêtes."
+      },
+      "scan": {
+        "title": "Scans",
+        "import": "Importez un scan avec Fichier › Importer (OBJ, PLY ou glTF avec sa texture), puis sélectionnez-le.",
+        "scale": "Sa taille : mesurez une distance connue avec le mètre dans le groupe, puis tapez sa longueur réelle – le groupe est mis à l’échelle."
+      },
+      "level": {
+        "tool": "Mettre le scan à plat",
+        "start": "Mettre à plat sur son sol",
+        "select": "Sélectionnez le scan (un groupe ou composant).",
+        "status": "Cliquez le point {count} sur 3 sur le sol du scan. Échap recommence.",
+        "inLine": "Les trois points sont alignés – choisissez-en trois répartis sur le sol."
+      },
+      "plan": {
+        "height": "Plan à (mm)",
+        "take": "Prendre le plan",
+        "name": "Plan à {height}",
+        "missed": "Le scan n’atteint pas cette hauteur."
+      },
+      "undo": {
+        "level": "Mettre le scan à plat",
+        "plan": "Prendre le plan"
+      },
+      "script": {
+        "levelScan": "Tourne le scan pour que le sol passant par les trois points (mètres) soit à plat.",
+        "floorPlan": "Coupe le scan à une hauteur (mètres) et met les lignes dans un nouveau groupe d’arêtes ; renvoie le nombre de lignes."
+      }
+    }
+  }
+}

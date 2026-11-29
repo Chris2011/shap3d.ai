@@ -1,0 +1,28 @@
+# Photogrammetry for Shap3D.ai
+
+Models from photos and scans. This first part reads in **scans** – from RealityScan, Polycam, Meshroom or COLMAP – and makes them usable to model on: level a scan on its floor and take its floor plan at a height as edges, to trace walls over. Matching a photo (like SketchUp's _Match Photo_) and building a model from photos through a local service are planned.
+
+![Photogrammetry: a scanned room levelled on its floor, its floor plan at 1 m as edges; the panel with the steps](docs/photogrammetry.png)
+
+## Use
+
+1. _File › Import_ the scan: OBJ, PLY or glTF, with its texture. Select it (one group or component).
+2. Its size: open the group, measure a distance you know with the Tape Measure and type its real length – the app scales the group to it.
+3. _Plugins › Photogrammetry…_ › _Level on its floor_, then click three points spread over the scan's floor: the scan turns so that floor lies flat on the ground. It keeps its heading (the shortest turn), and the first point stays where it is across the ground.
+4. _Take floor plan_ at a height (1 m by default, like a floor plan's cut): the lines where that height cuts the scan – open where it has gaps – come as edges in a new group at that height.
+
+## Scripts
+
+```js
+s3d.levelScan(scan, [0.2, 0.1, 0.03], [3.1, 0.2, 0.15], [0.4, 2.8, 0.09]);
+const lines = s3d.floorPlan(scan, 1.0);
+```
+
+Points and heights in metres. See `docs/demo.js`.
+
+## Build
+
+```sh
+npm run build   # dist/: plugin.js, README and package.json – install via Plugins › Load plugin folder… › dist
+npm test        # levelling and the cut lines
+```

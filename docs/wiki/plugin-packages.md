@@ -144,6 +144,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 `s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
+## The photogrammetry plugin
+
+The package in [`plugins/photogrammetry/`](../../plugins/photogrammetry) is for models from photos and scans. Its first part reads in scans from RealityScan, Polycam, Meshroom or COLMAP (imported as OBJ, PLY or glTF): level a scan on three points of its floor and take its floor plan at a height as edges to trace over. Matching a photo and building from photos are planned. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/photogrammetry
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/photogrammetry/dist`.
+
+![Photogrammetry: a scanned room levelled on its floor, its floor plan at 1 m as edges; the panel with the steps](../../plugins/photogrammetry/docs/photogrammetry.png)
+
+`s3d.levelScan(group, a, b, c)` and `s3d.floorPlan(group, height)` for scripts. Details in [its README](../../plugins/photogrammetry/README.md).
+
 ## The comments plugin
 
 The package in [`plugins/comments/`](../../plugins/comments) puts numbered comment pins into the model, each with a text and the view it was written in – reply, mark as done, fly back to its view. The comments are saved with the model; the list goes out as Markdown. No dependencies of its own; built like the others:

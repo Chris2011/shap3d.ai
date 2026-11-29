@@ -1,0 +1,14 @@
+# Changelog – Photogrammetry
+
+## [Unreleased]
+
+Nothing yet.
+
+## [1.0.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Scans** (_Plugins › Photogrammetry…_), the first part of models from photos and scans: a scan from RealityScan, Polycam, Meshroom or COLMAP comes in with _File › Import_ (OBJ, PLY, glTF with its texture); the panel says how to give it its real size with the Tape Measure.
+- **Level on its floor**: three clicks on the scan's floor turn it so that floor lies flat on the ground – the shortest turn, so it keeps its heading; the first point stays where it is across the ground. One undo step.
+- **Take floor plan**: the scan cut at a height (1 m by default) – the lines, open where the scan has gaps, as edges in a new group at that height, to trace walls over. One undo step.
+- `s3d.levelScan(group, a, b, c)` and `s3d.floorPlan(group, height)` for scripts.
