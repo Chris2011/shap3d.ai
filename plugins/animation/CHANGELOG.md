@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Exploded view** (_Plugins › Exploded view…_, also outside the animation mode): the parts of the selected group – or the selected groups – pulled apart from their middle, by a slider (0–100 %) or as an eased move (_Pull apart_, _Put together_). Only in the view (`display.place`), the model stays as it is; after a change the parts are shown apart from where they are now, an undo puts them back. `s3d.explode(group, amount)` for scripts; demo `docs/demo-explode.js` with the picture `docs/animation-explode.png`.
 - The Animation and guide tiles only show in the animation mode, so they stay out of the way while modelling. The commands that open them switch to the mode.
 - Plainer words in the timeline and the panel: keyframe, curves, _Show all_ instead of key, dope sheet, graph and fit. The guide's last step points to figures with joints.
 - The practice scene asks before it replaces a model with something in it.

@@ -200,16 +200,48 @@
         "row": "Matériau {name}"
       },
       "recipes": {
-        "spin": { "name": "Tourner", "hint": "un tour, du début à la fin" },
-        "bounce": { "name": "Rebondir", "hint": "monte et descend chaque seconde" },
-        "swing": { "name": "Balancer", "hint": "comme un pendule" },
-        "pulse": { "name": "Pulser", "hint": "grandit et rétrécit" },
-        "fadeIn": { "name": "Apparition en fondu", "hint": "en une seconde" },
-        "fadeOut": { "name": "Disparition en fondu", "hint": "en une seconde" },
-        "appear": { "name": "Apparaître", "hint": "à partir de cette image" },
-        "hide": { "name": "Disparaître", "hint": "à partir de cette image" },
-        "orbit": { "name": "Tourner autour", "hint": "un tour du modèle", "camera": "Autour {number}" },
-        "dolly": { "name": "S’approcher", "hint": "de la vue vers le modèle", "camera": "Plus près {number}" }
+        "spin": {
+          "name": "Tourner",
+          "hint": "un tour, du début à la fin"
+        },
+        "bounce": {
+          "name": "Rebondir",
+          "hint": "monte et descend chaque seconde"
+        },
+        "swing": {
+          "name": "Balancer",
+          "hint": "comme un pendule"
+        },
+        "pulse": {
+          "name": "Pulser",
+          "hint": "grandit et rétrécit"
+        },
+        "fadeIn": {
+          "name": "Apparition en fondu",
+          "hint": "en une seconde"
+        },
+        "fadeOut": {
+          "name": "Disparition en fondu",
+          "hint": "en une seconde"
+        },
+        "appear": {
+          "name": "Apparaître",
+          "hint": "à partir de cette image"
+        },
+        "hide": {
+          "name": "Disparaître",
+          "hint": "à partir de cette image"
+        },
+        "orbit": {
+          "name": "Tourner autour",
+          "hint": "un tour du modèle",
+          "camera": "Autour {number}"
+        },
+        "dolly": {
+          "name": "S’approcher",
+          "hint": "de la vue vers le modèle",
+          "camera": "Plus près {number}"
+        }
       },
       "render": {
         "title": "Film",
@@ -300,7 +332,8 @@
         "animateRender": "Une fois le script fini : rend le film en vidéo ou en images PNG.",
         "animateClear": "Supprime l’animation d’un groupe – ou, sans argument, toute l’animation.",
         "animateBone": "Fait d’un groupe un os d’un rig : son articulation (head) et sa pointe (tail) dans le modèle, sa rotation permise depuis le repos (limits, degrés), son côté et son partenaire. Le groupe le plus extérieur devient le rig. Renvoie son id.",
-        "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image."
+        "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image.",
+        "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel."
       },
       "demos": {
         "showcase": {
@@ -433,6 +466,16 @@
         "mirrorHint": "Échange gauche et droite à cette image. La gauche et la droite de la figure doivent se trouver le long de son axe X.",
         "rest": "Pose de repos",
         "restHint": "Crée les clés qui ramènent tous les os à leur place dans le modèle"
+      },
+      "explode": {
+        "title": "Vue éclatée",
+        "empty": "Sélectionnez un groupe qui contient des pièces – ou plusieurs groupes – pour les écarter.",
+        "parts": "{count} pièces",
+        "amount": "Écart",
+        "apart": "Éclater",
+        "together": "Rassembler",
+        "hint": "Seulement dans la vue – le modèle reste tel quel. Après une modification, les pièces sont écartées depuis leur nouvelle place ; une annulation les remet.",
+        "noGroup": "Indiquez un groupe : s3d.explode(groupe, part)."
       }
     }
   }

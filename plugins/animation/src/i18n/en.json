@@ -200,16 +200,48 @@
         "row": "Material {name}"
       },
       "recipes": {
-        "spin": { "name": "Spin", "hint": "once round, start to end" },
-        "bounce": { "name": "Bounce", "hint": "up and down each second" },
-        "swing": { "name": "Swing", "hint": "like a pendulum" },
-        "pulse": { "name": "Pulse", "hint": "grows and shrinks" },
-        "fadeIn": { "name": "Fade in", "hint": "within a second" },
-        "fadeOut": { "name": "Fade out", "hint": "within a second" },
-        "appear": { "name": "Appear", "hint": "from this frame on" },
-        "hide": { "name": "Disappear", "hint": "from this frame on" },
-        "orbit": { "name": "Fly around", "hint": "once round the model", "camera": "Around {number}" },
-        "dolly": { "name": "Fly closer", "hint": "from the view towards the model", "camera": "Closer {number}" }
+        "spin": {
+          "name": "Spin",
+          "hint": "once round, start to end"
+        },
+        "bounce": {
+          "name": "Bounce",
+          "hint": "up and down each second"
+        },
+        "swing": {
+          "name": "Swing",
+          "hint": "like a pendulum"
+        },
+        "pulse": {
+          "name": "Pulse",
+          "hint": "grows and shrinks"
+        },
+        "fadeIn": {
+          "name": "Fade in",
+          "hint": "within a second"
+        },
+        "fadeOut": {
+          "name": "Fade out",
+          "hint": "within a second"
+        },
+        "appear": {
+          "name": "Appear",
+          "hint": "from this frame on"
+        },
+        "hide": {
+          "name": "Disappear",
+          "hint": "from this frame on"
+        },
+        "orbit": {
+          "name": "Fly around",
+          "hint": "once round the model",
+          "camera": "Around {number}"
+        },
+        "dolly": {
+          "name": "Fly closer",
+          "hint": "from the view towards the model",
+          "camera": "Closer {number}"
+        }
       },
       "render": {
         "title": "Film",
@@ -300,7 +332,8 @@
         "animateRender": "Once the script is done: renders the film as a video or PNG images.",
         "animateClear": "Removes a group's animation – or, without one, the whole animation.",
         "animateBone": "Makes a group a bone of a rig: its joint (head) and tip (tail) in the model, how far it may turn from rest (limits, degrees), its side and partner. The outermost group becomes the rig. Returns its id.",
-        "animatePose": "Stores a pose of a rig (bones: each one’s turn from rest in degrees) and/or keys a stored pose at a frame."
+        "animatePose": "Stores a pose of a rig (bones: each one’s turn from rest in degrees) and/or keys a stored pose at a frame.",
+        "explode": "Shows the parts of a group pulled apart in the view (0–1) – only in the view, the model stays as it is."
       },
       "demos": {
         "showcase": {
@@ -433,6 +466,16 @@
         "mirrorHint": "Swaps left and right at this frame. Left and right of the figure must lie along its X axis.",
         "rest": "Rest pose",
         "restHint": "Keys all bones back to how they are in the model"
+      },
+      "explode": {
+        "title": "Exploded view",
+        "empty": "Select a group with parts in it – or several groups – to pull them apart.",
+        "parts": "{count} parts",
+        "amount": "Apart",
+        "apart": "Pull apart",
+        "together": "Put together",
+        "hint": "Only in the view – the model stays as it is. After a change the parts are shown apart from where they are; an undo puts them back.",
+        "noGroup": "Name a group: s3d.explode(group, amount)."
       }
     }
   }

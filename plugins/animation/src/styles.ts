@@ -20,6 +20,8 @@ const CSS = `
 .s3d-an-check { display: inline-flex; align-items: center; gap: 0.25rem; }
 .s3d-an-limit { width: 2.5rem; }
 .s3d-an-hint { margin: 0; font-size: 0.75rem; color: var(--s3d-text-2); }
+.s3d-an-explode input { flex: 1 1 auto; min-width: 0; }
+.s3d-an-explode-value { min-width: 2.75rem; text-align: right; font-variant-numeric: tabular-nums; }
 .s3d-an-warning { margin: 0; font-size: 0.75rem; color: #c92a2a; }
 .s3d-an-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s3d-an-diamond { display: inline-block; width: 0.5rem; height: 0.5rem; flex: none; transform: rotate(45deg); border: 1px solid var(--s3d-text-2); background: transparent; padding: 0; cursor: pointer; }

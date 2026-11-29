@@ -12,6 +12,8 @@ Films of the model, made the way Blender makes them: **keyframes** on groups and
 
 ![Colours and fades: blocks popping up one after another, changing colour in a wave, a glass pane frosting over](docs/animation-colors.png)
 
+![Exploded view: a gearbox pulled apart – housing, lid, shaft, wheels and screws away from their middle; the panel with the slider at 100 %](docs/animation-explode.png)
+
 The plugin is a package of its own with its own `package.json` and is **not** part of the app. It only uses the plugin API – a mode, two panels, two windows (the timeline and the render progress), the viewport overlay, `display.place`, `display.look` and `display.material` for what the view shows, `lighting.set` and `lighting.sun` for lights and the sun, `events.onUndoStep` for keys from the app's tools, plugin data on instances and on the model, two data formats, the script API and its examples – and needs no other plugin and no library.
 
 ## Features
@@ -28,6 +30,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 - **Rigs**: figures whose bones are groups inside each other, so a forearm hangs on its upper arm. The **Joint** tool makes a group a bone (a click for the joint, one for the tip; up and down arrows choose the inner or outer group under the cursor). The **Pose** tool turns bones without opening their groups: drag a bone about its joint, in the plane of the screen or about an axis locked with the arrow keys – I keys it, with auto-keying it is keyed at once. _Advanced › Rig_ sets a bone's name, side, partner on the other side and limits per axis (a knee bends one way), stores poses, keys them, mirrors the pose and goes back to rest. The skeleton is drawn over the model while animating.
 - **Cameras and shots**: cameras made from the view, keyed by position, target and lens (35 mm film); shots switch between them at frames – a film with cuts. _Through camera_ shows the 3D view through the shot's camera.
 - **The sun and lights**: the sun's hour moves its light (and its shadows when shadows are on), the daylight dims it; lamps and spots with keyed position, target, brightness and colour, optionally casting shadows.
+- **Exploded view** (_Plugins › Exploded view…_, outside the animation mode too): the parts of the selected group (or the selected groups) pulled apart from their middle – a slider from 0 to 100 %, _Pull apart_ and _Put together_ as an eased move. Only in the view: the model stays as it is; after a change the parts are shown apart from where they are now, an undo puts them back. `s3d.explode(group, amount)` for scripts.
 - **Colour and visibility**: a group's own colour, opacity and visibility over time; a material's colour (and opacity) over time.
 - **Rendering**: _Film_ in the panel – HD, Full HD, square, upright or the size of the view, as a video (MP4 where the browser can, else WebM) or as PNG images in a ZIP. Every frame is set and drawn one after another, through the shot's camera, without the axes and the selection, optionally with what is drawn over the view (labels, other plugins); the video is then recorded from those images at exactly the frame rate.
 - **Getting started**: the **animation mode** (_Model | Animation_ in the top bar) shows the timeline, the tools that move things and only the panels it needs; the first time it opens the **animation guide** – eight steps from a practice scene to the first film, each with buttons that do it.
@@ -52,6 +55,7 @@ The demos in [`docs/`](docs) are the scripts the screenshots are made with – a
 | [`demo-robot.js`](docs/demo-robot.js)     | A robot arm: groups inside groups, each joint turning about its own pivot                          |
 | [`demo-puppet.js`](docs/demo-puppet.js)   | A jointed puppet: a rig with limits, two stored poses keyed in turn make it walk                   |
 | [`demo-camera.js`](docs/demo-camera.js)   | A camera flying along a curve, looking at a house, zooming in; sunset, a lamp, glowing windows     |
+| [`demo-explode.js`](docs/demo-explode.js) | A gearbox as one group of parts – housing, lid, shaft, wheels, screws – pulled apart (exploded view) |
 | [`demo-colors.js`](docs/demo-colors.js)   | Blocks appearing with an overshoot, a colour wave, fading out; a material's opacity                 |
 
 ## Build and install

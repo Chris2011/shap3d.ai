@@ -200,16 +200,48 @@
         "row": "Material {name}"
       },
       "recipes": {
-        "spin": { "name": "Drehen", "hint": "einmal herum, Anfang bis Ende" },
-        "bounce": { "name": "Hüpfen", "hint": "jede Sekunde auf und ab" },
-        "swing": { "name": "Schwingen", "hint": "wie ein Pendel" },
-        "pulse": { "name": "Pulsieren", "hint": "wächst und schrumpft" },
-        "fadeIn": { "name": "Einblenden", "hint": "in einer Sekunde" },
-        "fadeOut": { "name": "Ausblenden", "hint": "in einer Sekunde" },
-        "appear": { "name": "Erscheinen", "hint": "ab diesem Bild" },
-        "hide": { "name": "Verschwinden", "hint": "ab diesem Bild" },
-        "orbit": { "name": "Umkreisen", "hint": "einmal ums Modell", "camera": "Rundflug {number}" },
-        "dolly": { "name": "Heranfliegen", "hint": "von der Ansicht zum Modell", "camera": "Näher {number}" }
+        "spin": {
+          "name": "Drehen",
+          "hint": "einmal herum, Anfang bis Ende"
+        },
+        "bounce": {
+          "name": "Hüpfen",
+          "hint": "jede Sekunde auf und ab"
+        },
+        "swing": {
+          "name": "Schwingen",
+          "hint": "wie ein Pendel"
+        },
+        "pulse": {
+          "name": "Pulsieren",
+          "hint": "wächst und schrumpft"
+        },
+        "fadeIn": {
+          "name": "Einblenden",
+          "hint": "in einer Sekunde"
+        },
+        "fadeOut": {
+          "name": "Ausblenden",
+          "hint": "in einer Sekunde"
+        },
+        "appear": {
+          "name": "Erscheinen",
+          "hint": "ab diesem Bild"
+        },
+        "hide": {
+          "name": "Verschwinden",
+          "hint": "ab diesem Bild"
+        },
+        "orbit": {
+          "name": "Umkreisen",
+          "hint": "einmal ums Modell",
+          "camera": "Rundflug {number}"
+        },
+        "dolly": {
+          "name": "Heranfliegen",
+          "hint": "von der Ansicht zum Modell",
+          "camera": "Näher {number}"
+        }
       },
       "render": {
         "title": "Film",
@@ -300,7 +332,8 @@
         "animateRender": "Wenn das Skript fertig ist: rendert den Film als Video oder PNG-Bilder.",
         "animateClear": "Entfernt die Animation einer Gruppe – oder ohne Angabe die ganze Animation.",
         "animateBone": "Macht eine Gruppe zum Knochen eines Rigs: Gelenk (head) und Spitze (tail) im Modell, wie weit sie sich aus der Ruhelage drehen darf (limits, Grad), Seite und Partner. Die äußerste Gruppe wird zum Rig. Gibt ihre ID zurück.",
-        "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame."
+        "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame.",
+        "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist."
       },
       "demos": {
         "showcase": {
@@ -433,6 +466,16 @@
         "mirrorHint": "Tauscht links und rechts in diesem Frame. Links und rechts der Figur müssen entlang ihrer X-Achse liegen.",
         "rest": "Ruhelage",
         "restHint": "Setzt Keys, die alle Knochen zurück in ihre Lage im Modell bringen"
+      },
+      "explode": {
+        "title": "Explosionsansicht",
+        "empty": "Eine Gruppe mit Teilen darin wählen – oder mehrere Gruppen –, um sie auseinanderzuziehen.",
+        "parts": "{count} Teile",
+        "amount": "Auseinander",
+        "apart": "Auseinanderziehen",
+        "together": "Zusammensetzen",
+        "hint": "Nur in der Ansicht – das Modell bleibt, wie es ist. Nach einer Änderung werden die Teile von ihrer neuen Lage aus auseinandergezogen; Rückgängig setzt sie zurück.",
+        "noGroup": "Eine Gruppe angeben: s3d.explode(gruppe, anteil)."
       }
     }
   }

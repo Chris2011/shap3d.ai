@@ -7,7 +7,10 @@
 // - rendering at a fixed frame rate as a video (MediaRecorder) or a PNG sequence – the model is not changed
 // - rigs: bones are groups inside each other, joints with limits, a Pose tool, stored and mirrored poses
 // Scripts: s3d.animate(), s3d.animateKeys(), s3d.animatePath(), s3d.animateLookAt(), s3d.animateCamera(), …
+import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
+import { watch } from 'vue';
+import S3dAnimExplode from './S3dAnimExplode.vue';
 import S3dAnimGuide from './S3dAnimGuide.vue';
 import S3dAnimPanel from './S3dAnimPanel.vue';
 import S3dAnimRendering from './S3dAnimRendering.vue';
@@ -15,6 +18,7 @@ import S3dAnimTimeline from './S3dAnimTimeline.vue';
 import { OBJECT_FORMAT, SCENE_FORMAT, validObjectAnimation, validSceneAnimation } from './data';
 import { DEMOS } from './demos';
 import { drawAnimation } from './drawing';
+import { refreshExplode, resetExplode, showExplode } from './exploding';
 import { addCamera, keySelected, selectedInstances } from './keying';
 import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, POSE_TOOL_ID } from './names';
 import { connect, jumpTo, setFrame, setLookThrough, togglePlay } from './player';
@@ -102,6 +106,16 @@ const plugin: S3dPlugin = {
       tile: 'last',
       inMode: true,
     });
+    // the exploded view works outside the animation mode too: no tile, the app adds its command (menu Plugins, palette)
+    context.panels.register({ id: 'explode', label: 'animation.explode.title', icon: 'animation', width: 300, component: S3dAnimExplode });
+    // after an edit the parts are shown apart from where they are now; when an undo brought back copies, they go back
+    context.onDispose(
+      watch(
+        () => context.editor.ui.revision,
+        () => refreshExplode(context),
+      ),
+    );
+    context.onDispose(() => resetExplode(context));
     context.tools.register({
       id: 'joint',
       name: 'animation.tools.joint',
@@ -223,6 +237,20 @@ const plugin: S3dPlugin = {
       scriptCamera,
       's3d.animateCamera({ name, frame, position, target, lens, lookAt, path, follow, interp })',
       "s3d.animateCamera({ name: 'Wide', frame: 1, position: [-8, -8, 5], target: [0, 0, 1], lens: 35 });",
+    );
+    extend(
+      'explode',
+      (_api: unknown, group: { inst?: Instance } | undefined, amount = 1) => {
+        if (!group?.inst) {
+          throw new Error(context.i18n.t('animation.explode.noGroup'));
+        }
+        context.editor.select([{ kind: 'instance', id: group.inst.id }]);
+        // after the script's step – its end puts shown parts back
+        requestAnimationFrame(() => showExplode(context, Number(amount)));
+        return group;
+      },
+      's3d.explode(group, amount)',
+      "const box = s3d.group('Box', () => { s3d.box([0, 0, 0], 1, 1, 0.5); s3d.box([0, 0, 0.5], 1, 1, 0.1); });\ns3d.explode(box, 0.6);",
     );
     extend('animateShot', scriptShot, 's3d.animateShot({ frame, camera, name })', "s3d.animateShot({ frame: 49, camera: 'Close-up' });");
     extend(
