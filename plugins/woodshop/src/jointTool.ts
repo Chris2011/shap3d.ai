@@ -52,7 +52,14 @@ export const createJointTool = (editor: Editor) => {
         context.ui.toast(t('woodshop.drill.noBoard'));
         return;
       }
-      const problem = cutJoint(context, hit.context.entities, hit.faceId, this.localPoint(hit), { ...useJointSettings() });
+      const problem = cutJoint(
+        context,
+        hit.context.entities,
+        hit.faceId,
+        this.localPoint(hit),
+        { ...useJointSettings() },
+        hit.context.world,
+      );
       if (problem) {
         context.ui.toast(problem);
       }

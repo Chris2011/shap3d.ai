@@ -117,7 +117,8 @@
           "tenon": {
             "length": "Zapfenlänge (mm)",
             "thickness": "Zapfenstärke (mm)",
-            "shoulder": "Absatz (mm)"
+            "shoulder": "Absatz (mm)",
+            "mate": "Zapfenloch im anliegenden Brett mitschneiden"
           },
           "mortise": {
             "length": "Länge (mm)",
@@ -140,7 +141,7 @@
           }
         },
         "hints": {
-          "tenon": "Auf die Stirnseite eines Bretts klicken: der Zapfen bleibt mittig in der Stärke stehen, alles rundherum wird um die Zapfenlänge zurückgesetzt.",
+          "tenon": "Auf die Stirnseite eines Bretts klicken: der Zapfen bleibt mittig in der Stärke stehen, alles rundherum wird um die Zapfenlänge zurückgesetzt. Mit Haken geht das Zapfenloch gleich in das Brett, an dem das Ende anliegt – das Brett vorher ausblenden, damit die Stirnseite anklickbar ist.",
           "mortise": "Auf eine Fläche eines Bretts klicken: das Zapfenloch liegt um den Mauszeiger, längs zum Brett – so lang, breit und tief wie eingestellt.",
           "fingers": "Auf die Stirnseite eines Bretts klicken: jeder zweite Streifen quer darüber wird weggenommen. Das Gegenstück mit dem anderen Anfang schneiden, dann greifen die Zinken ineinander.",
           "tails": "Auf die Breitseite eines Bretts nahe seinem Ende klicken: die Lücken zwischen den Schwalben werden ganz durchgeschnitten, die Schwalben werden zum Ende hin breiter (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
@@ -150,7 +151,8 @@
         "tool": "Verbindung schneiden",
         "status": "Auf die Fläche eines Bretts klicken, um die Verbindung zu schneiden. Esc beendet.",
         "noRoom": "Die Verbindung passt nicht auf diese Fläche.",
-        "failed": "Die Verbindung ließ sich hier nicht schneiden."
+        "failed": "Die Verbindung ließ sich hier nicht schneiden.",
+        "noMate": "Am Ende des Zapfens liegt kein Brett an – nur der Zapfen wurde geschnitten."
       }
     }
   }

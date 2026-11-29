@@ -4,7 +4,7 @@ import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dWoodshopPanel from './S3dWoodshopPanel.vue';
 import { DEFAULT_BOARD, type BoardData } from './boards';
-import { setBoards } from './collect';
+import { placedBoards, setBoards } from './collect';
 import { cutListFile, cutListFileName } from './cutListFile';
 import { nestingFile, nestingFileName } from './nestingFile';
 import { MESSAGES, useRuntime } from './runtime';
@@ -20,7 +20,7 @@ import type { ScriptApi } from '../../../src/scripting/api';
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.5.0',
+  version: '1.6.0',
   author: 'Shap3D.ai',
   description: 'woodshop.plugin.description',
   messages: MESSAGES,
@@ -92,6 +92,9 @@ const woodshopPlugin: S3dPlugin = {
       example:
         "const side = s3d.box([0, 0, 0], 0.4, 0.019, 1.8);\ns3d.board(side);\ns3d.drill(side, { at: [0.037, 0, 0.1], diameter: 0.005, count: 10, along: 'length' });",
     });
+    /** where a board's coordinates lie in the model: the groups around it (its parents) count too */
+    const boardWorld = (instance: Instance) =>
+      placedBoards(context).find((placed) => placed.instance === instance)?.world ?? instance.matrix;
     /** a joint from a script: into the face of the board `board` that the point `at` (model coordinates) lies on */
     const scriptJoint = (
       _api: ScriptApi,
@@ -107,7 +110,8 @@ const woodshopPlugin: S3dPlugin = {
       if (!face) {
         throw new Error(context.i18n.t('woodshop.drill.noFace'));
       }
-      const problem = cutJoint(context, entities, face.id, at, { ...useJointSettings(), ...call });
+      const world = boardWorld(board.inst);
+      const problem = cutJoint(context, entities, face.id, at, { ...useJointSettings(), mate: false, ...call }, world);
       if (problem) {
         throw new Error(problem);
       }
@@ -116,7 +120,7 @@ const woodshopPlugin: S3dPlugin = {
     context.script.extend('joint', scriptJoint, {
       category: 'Plugins',
       signature:
-        "s3d.joint(board, { at: [x, y, z], kind: 'tenon' | 'mortise' | 'fingers' | 'tails' | 'pins', length, thickness, shoulder, depth, count, startWithFinger, angle, flip })",
+        "s3d.joint(board, { at: [x, y, z], kind: 'tenon' | 'mortise' | 'fingers' | 'tails' | 'pins', length, thickness, shoulder, depth, count, startWithFinger, angle, flip, mate })",
       description: 'woodshop.script.joint',
       example:
         "const rail = s3d.box([0, 0, 0], 0.6, 0.019, 0.1);\ns3d.board(rail);\ns3d.joint(rail, { at: [0.6, 0.01, 0.05], kind: 'tenon', length: 0.03, thickness: 0.006 });",

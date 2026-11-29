@@ -57,6 +57,10 @@
       {{ t('woodshop.joints.fields.fingers.startWithFinger') }}
     </label>
   </template>
+  <label v-if="joint.kind === 'tenon'" class="s3d-check">
+    <input type="checkbox" :checked="joint.mate" @change="joint.mate = ($event.target as HTMLInputElement).checked" />
+    {{ t('woodshop.joints.fields.tenon.mate') }}
+  </label>
   <button class="s3d-btn" @click="editor.setTool(JOINT_TOOL)">{{ t('woodshop.joints.start') }}</button>
   <p class="s3d-ws-hint">{{ t(`woodshop.joints.hints.${joint.kind}`) }}</p>
 </template>

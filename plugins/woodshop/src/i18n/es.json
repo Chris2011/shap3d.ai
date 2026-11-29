@@ -117,7 +117,8 @@
           "tenon": {
             "length": "Largo de la espiga (mm)",
             "thickness": "Grosor de la espiga (mm)",
-            "shoulder": "Hombro (mm)"
+            "shoulder": "Hombro (mm)",
+            "mate": "Cortar también la mortaja en el tablero que toca"
           },
           "mortise": {
             "length": "Largo (mm)",
@@ -140,7 +141,7 @@
           }
         },
         "hints": {
-          "tenon": "Haz clic en el canto de testa de un tablero: la espiga queda en medio del grosor, todo lo demás retrocede su largo.",
+          "tenon": "Haz clic en el canto de testa de un tablero: la espiga queda en medio del grosor, todo lo demás retrocede su largo. Con la casilla marcada, la mortaja se corta en el tablero que toca el extremo – oculta antes ese tablero para poder hacer clic en el extremo.",
           "mortise": "Haz clic en una cara de un tablero: la caja queda alrededor del puntero, a lo largo del tablero – tan larga, ancha y profunda como se indique.",
           "fingers": "Haz clic en el canto de testa de un tablero: una de cada dos franjas se quita. Corta la pieza opuesta con el otro inicio para que los dedos encajen.",
           "tails": "Haz clic en la cara ancha de un tablero cerca de su extremo: los huecos entre las colas se cortan de lado a lado, las colas se ensanchan hacia el extremo (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
@@ -150,7 +151,8 @@
         "tool": "Cortar unión",
         "status": "Haz clic en la cara de un tablero para cortar la unión. Esc termina.",
         "noRoom": "La unión no cabe en esta cara.",
-        "failed": "No se pudo cortar la unión aquí."
+        "failed": "No se pudo cortar la unión aquí.",
+        "noMate": "Ningún tablero toca el extremo de la espiga – solo se cortó la espiga."
       }
     }
   }

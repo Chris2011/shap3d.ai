@@ -117,7 +117,8 @@
           "tenon": {
             "length": "Tenon length (mm)",
             "thickness": "Tenon thickness (mm)",
-            "shoulder": "Shoulder (mm)"
+            "shoulder": "Shoulder (mm)",
+            "mate": "Cut the mortise into the touching board too"
           },
           "mortise": {
             "length": "Mortise length (mm)",
@@ -140,7 +141,7 @@
           }
         },
         "hints": {
-          "tenon": "Click on the end of a board: the tenon stays in the middle of its thickness, everything around it is pushed back by its length.",
+          "tenon": "Click on the end of a board: the tenon stays in the middle of its thickness, everything around it is pushed back by its length. With the box ticked, the mortise goes into the board the end touches – hide that board first, so the end can be clicked.",
           "mortise": "Click on a face of a board: the mortise lies round the pointer, along the board – as long, wide and deep as set.",
           "fingers": "Click on the end of a board: every other strip across it is cut away. Cut the mating board with the other start, so the fingers fit into each other.",
           "tails": "Click on the wide face of a board near its end: the gaps between the tails are cut right through, so the tails flare towards the end (1:6 ≈ 9.5°, 1:8 ≈ 7°).",
@@ -150,7 +151,8 @@
         "tool": "Cut joint",
         "status": "Click on a board’s face to cut the joint. Esc stops.",
         "noRoom": "The joint does not fit on this face.",
-        "failed": "The joint could not be cut here."
+        "failed": "The joint could not be cut here.",
+        "noMate": "No board touches the tenon’s end – only the tenon was cut."
       }
     }
   }

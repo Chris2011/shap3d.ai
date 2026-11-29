@@ -37,6 +37,23 @@ export const boardSize = (instance: Instance, world: Matrix4): [number, number, 
   return [Math.abs(size.x * scale.x), Math.abs(size.y * scale.y), Math.abs(size.z * scale.z)];
 };
 
+/** every board in the model with its place in it (hidden ones too – they still touch their neighbours) */
+export const placedBoards = (context: PluginContext) => {
+  const found: { instance: Instance; world: Matrix4 }[] = [];
+  const walk = (entities: Entities, matrix: Matrix4) => {
+    for (const instance of entities.instances.values()) {
+      const world = matrix.clone().multiply(instance.matrix);
+      if (boardOf(context, instance)) {
+        found.push({ instance, world });
+      } else {
+        walk(instance.definition.entities, world);
+      }
+    }
+  };
+  walk(context.editor.model.root, new THREE.Matrix4());
+  return found;
+};
+
 export const collectBoards = (context: PluginContext): BoardItem[] => {
   const items: BoardItem[] = [];
   const walk = (entities: Entities, matrix: Matrix4, inherited: string | undefined) => {

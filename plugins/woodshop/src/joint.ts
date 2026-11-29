@@ -1,12 +1,14 @@
 // Cutting a joint into a board's face: its shapes (joinery.ts) drawn on the face, then the rest of the face pushed
-// back around a tenon, or the pockets pushed in (tails: right through) – one undo step. The settings for the next joint live here too.
+// back around a tenon, or the pockets pushed in (tails: right through) – one undo step; a tenon's mortise goes into the
+// board its end touches in the same step. The settings for the next joint live here too.
 import { reactive } from 'vue';
-import type { Vector3 } from 'three';
+import type { Matrix4, Vector3 } from 'three';
 import type { Entities } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
 import { boardAxes, thicknessAt } from './drill';
 import { rowDirection, type Vec } from './drilling';
 import { DEFAULT_JOINT, jointCut, type Extent, type JointSettings, type Outline } from './joinery';
+import { inModel, mateAt } from './mate';
 import { THREE, t } from './runtime';
 
 let settings: JointSettings | null = null;
@@ -78,8 +80,30 @@ const facesOf = (entities: Entities, corners: Vector3[], normal: Vector3) => {
   return { inside, around };
 };
 
-/** cuts the joint – one undo step; returns why not when it does not fit */
-export const cutJoint = (context: PluginContext, entities: Entities, faceId: number, at: Vector3, joint: JointSettings) => {
+/** the mortise for a tenon: its rectangle in the mating board, as deep as the tenon is long (through when that is more) */
+const cutMortise = (mate: NonNullable<ReturnType<typeof mateAt>>, depth: number) => {
+  const centre = mate.corners.reduce((sum, corner) => sum.add(corner), new THREE.Vector3()).divideScalar(mate.corners.length);
+  const reach = Math.min(depth, thicknessAt(mate.entities, centre, mate.normal));
+  mate.entities.addLoop(mate.corners);
+  const { inside } = facesOf(mate.entities, mate.corners, mate.normal);
+  if (!inside || !Number.isFinite(reach)) {
+    throw new Error(t('woodshop.joints.failed'));
+  }
+  mate.entities.pushPull(inside.id, -reach);
+};
+
+/**
+ * Cuts the joint – one undo step; returns why not when it does not fit. With `world` (where the board's coordinates lie
+ * in the model) a tenon also cuts its mortise into the board its end touches.
+ */
+export const cutJoint = (
+  context: PluginContext,
+  entities: Entities,
+  faceId: number,
+  at: Vector3,
+  joint: JointSettings,
+  world?: Matrix4,
+) => {
   const planned = plannedJoint(entities, faceId, at, joint);
   if (!planned || !planned.fits || !planned.cut) {
     return t('woodshop.joints.noRoom');
@@ -96,6 +120,15 @@ export const cutJoint = (context: PluginContext, entities: Entities, faceId: num
           throw new Error(t('woodshop.joints.failed'));
         }
         entities.pushPull(around.id, -planned.cut!.depth);
+        if (joint.mate && world) {
+          const end = inModel(planned.keep, normal, world);
+          const mate = mateAt(context, entities, end.corners, end.normal);
+          if (mate) {
+            cutMortise(mate, planned.cut!.depth);
+          } else {
+            context.ui.toast(t('woodshop.joints.noMate'));
+          }
+        }
       }
       for (const pocket of planned.pockets) {
         // right through (tails): as deep as the board is thick there

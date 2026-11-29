@@ -22,7 +22,7 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 
 6. The tab _Drill_: diameter, depth and a row of holes (count, spacing, along or across the board) – or one of the ready-made holes (dowel, shelf pins in the 32 mm system, hinge cup). _Drill into a board_, then click on a board’s face: green circles show where the holes fit. A depth of at least the board’s thickness drills through. Drilling into a component drills all its copies.
 
-7. The tab _Joints_: a tenon (length, thickness, shoulder), a mortise (length, width, depth) or a finger joint (fingers and gaps, depth = the mating board’s thickness, starting with a finger or a gap). _Cut the joint_, then click on a board: on its end for a tenon or fingers, on a face for a mortise. Cut the mating finger board with the other start. _Dovetail – tails_ on the wide face near the end, _Dovetail – pins_ on the end of the mating board – same number of tails and slope on both.
+7. The tab _Joints_: a tenon (length, thickness, shoulder), a mortise (length, width, depth) or a finger joint (fingers and gaps, depth = the mating board’s thickness, starting with a finger or a gap). _Cut the joint_, then click on a board: on its end for a tenon or fingers, on a face for a mortise. A tenon cuts its mortise into the board its end touches as well (_Cut the mortise into the touching board too_) – hide that board first, so the end can be clicked. Cut the mating finger board with the other start. _Dovetail – tails_ on the wide face near the end, _Dovetail – pins_ on the end of the mating board – same number of tails and slope on both.
 
 The material of a line is the group's material, else the one most of its faces have.
 
@@ -44,4 +44,4 @@ npm test        # the checks of the cut list and the nesting
 
 ## Planned
 
-Pocket holes, joints that find their mating board by themselves, shop drawings through LayOut, SVG and DXF.
+Pocket holes, finger joints and dovetails that find their mating board by themselves, shop drawings through LayOut, SVG and DXF.

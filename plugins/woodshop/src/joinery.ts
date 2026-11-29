@@ -22,6 +22,8 @@ export interface JointSettings {
   angle: number;
   /** pins: the tails' wide end lies on the other face of the board */
   flip: boolean;
+  /** tenon: cut the matching mortise into the board its end touches, in the same step */
+  mate: boolean;
 }
 
 export const DEFAULT_JOINT: JointSettings = {
@@ -34,6 +36,7 @@ export const DEFAULT_JOINT: JointSettings = {
   startWithFinger: true,
   angle: 9.5,
   flip: false,
+  mate: true,
 };
 
 export interface Extent {

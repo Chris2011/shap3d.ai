@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.6.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **The mortise cut along with the tenon** (_Cut the mortise into the touching board too_, on by default): a tenon also cuts its mortise into the board its end lies against – the same size as the tenon, as deep as it is long (right through when the board is thinner), in the same undo step. The board may sit in other groups and may be hidden – hide it to click the end it covers. Without a board there only the tenon is cut, and the app says so. `s3d.joint` takes `mate: true` (scripts keep it off unless asked).
+
 ## [1.5.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

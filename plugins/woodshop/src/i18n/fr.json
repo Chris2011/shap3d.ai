@@ -117,7 +117,8 @@
           "tenon": {
             "length": "Longueur du tenon (mm)",
             "thickness": "Épaisseur du tenon (mm)",
-            "shoulder": "Épaulement (mm)"
+            "shoulder": "Épaulement (mm)",
+            "mate": "Couper aussi la mortaise dans la pièce en contact"
           },
           "mortise": {
             "length": "Longueur (mm)",
@@ -140,7 +141,7 @@
           }
         },
         "hints": {
-          "tenon": "Cliquez sur le bout d’un panneau : le tenon reste au milieu de l’épaisseur, tout autour recule de sa longueur.",
+          "tenon": "Cliquez sur le bout d’un panneau : le tenon reste au milieu de l’épaisseur, tout autour recule de sa longueur. Case cochée, la mortaise est coupée dans la pièce que touche le bout – masquez d’abord cette pièce pour pouvoir cliquer sur le bout.",
           "mortise": "Cliquez sur une face d’un panneau : la mortaise entoure le pointeur, dans le sens du panneau – aussi longue, large et profonde que réglé.",
           "fingers": "Cliquez sur le bout d’un panneau : une bande sur deux est enlevée. Coupez la pièce opposée avec l’autre départ pour que les doigts s’emboîtent.",
           "tails": "Cliquez sur la face large d’un panneau près de son bout : les creux entre les queues sont coupés de part en part, les queues s’évasent vers le bout (1:6 ≈ 9,5°, 1:8 ≈ 7°).",
@@ -150,7 +151,8 @@
         "tool": "Couper l’assemblage",
         "status": "Cliquez sur la face d’un panneau pour couper l’assemblage. Échap arrête.",
         "noRoom": "L’assemblage ne tient pas sur cette face.",
-        "failed": "L’assemblage n’a pas pu être coupé ici."
+        "failed": "L’assemblage n’a pas pu être coupé ici.",
+        "noMate": "Aucune pièce ne touche le bout du tenon – seul le tenon a été coupé."
       }
     }
   }
