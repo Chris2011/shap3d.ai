@@ -1,0 +1,33 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "decals": {
+      "plugin": {
+        "name": "Decals",
+        "description": "A picture – a label, a logo, a sign – put onto a surface, also a curved one, projected along the surface and saved with the model."
+      },
+      "hint": "Choose a picture, set its width, then click where it goes: it is projected straight onto the surface there – round a bottle too – and over what the faces show.",
+      "choose": "Choose picture…",
+      "other": "Other picture…",
+      "width": "Width (mm)",
+      "height": "Height {height} mm (from the picture)",
+      "turn": "Turn (°)",
+      "place": "Put on",
+      "name": "Decal",
+      "tool": "Decal",
+      "status": "Click a surface to put the decal on. The outline shows where it goes.",
+      "noPicture": "Choose a picture in the Decals panel first.",
+      "missed": "The decal reaches no face there.",
+      "unreadable": "The picture {name} could not be read.",
+      "undo": {
+        "place": "Put on decal"
+      },
+      "script": {
+        "decal": "Puts a canvas or loaded picture onto the surface at a point, projected along a direction (metres); returns how many faces got it.",
+        "decalCanvas": "A blank canvas (px, at most 2048) to draw a decal on with its 2D context – scripts have no document of their own."
+      }
+    }
+  }
+}

@@ -144,6 +144,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 `s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
+## The decals plugin
+
+The package in [`plugins/decals/`](../../plugins/decals) puts a picture – a label, a logo, a sign – onto a surface, also a curved one: projected straight along the surface's facing at the point clicked, laid over the faces' colours or pictures, saved with the model. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/decals
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/decals/dist`.
+
+![Decals: a bottle with a red label round its curve and a box with a blue print on its front](../../plugins/decals/docs/decals.png)
+
+`s3d.decal(image, at, towards, options)` and `s3d.decalCanvas(width, height)` for scripts. Details in [its README](../../plugins/decals/README.md).
+
 ## The sun study plugin
 
 The package in [`plugins/sunstudy/`](../../plugins/sunstudy) shows the shadows on the key days of the year (equinox, midsummer, midwinter) and the hours of sun every face gets on a day as colours from blue to red – for gardens, terraces, solar panels and the neighbours. It takes the latitude and north from _Model Info › Location_. No dependencies of its own; built like the others:

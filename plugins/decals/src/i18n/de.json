@@ -1,0 +1,33 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "decals": {
+      "plugin": {
+        "name": "Decals",
+        "description": "Ein Bild – Etikett, Logo, Schild – auf eine Fläche bringen, auch auf eine gekrümmte, entlang der Fläche projiziert und mit dem Modell gespeichert."
+      },
+      "hint": "Bild wählen, Breite einstellen, dann auf die Stelle klicken: Es wird dort gerade auf die Fläche projiziert – auch rund um eine Flasche – und über das gelegt, was die Flächen zeigen.",
+      "choose": "Bild wählen…",
+      "other": "Anderes Bild…",
+      "width": "Breite (mm)",
+      "height": "Höhe {height} mm (aus dem Bild)",
+      "turn": "Drehung (°)",
+      "place": "Aufbringen",
+      "name": "Decal",
+      "tool": "Decal",
+      "status": "Auf eine Fläche klicken, um das Decal aufzubringen. Der Umriss zeigt, wohin es kommt.",
+      "noPicture": "Wähle zuerst im Panel Decals ein Bild.",
+      "missed": "Das Decal erreicht dort keine Fläche.",
+      "unreadable": "Das Bild {name} ließ sich nicht lesen.",
+      "undo": {
+        "place": "Decal aufbringen"
+      },
+      "script": {
+        "decal": "Bringt eine Canvas oder ein geladenes Bild an einem Punkt auf die Fläche, entlang einer Richtung projiziert (Meter); gibt die Zahl der Flächen zurück.",
+        "decalCanvas": "Eine leere Canvas (px, höchstens 2048), um mit ihrem 2D-Kontext ein Decal zu zeichnen – Skripte haben kein eigenes document."
+      }
+    }
+  }
+}

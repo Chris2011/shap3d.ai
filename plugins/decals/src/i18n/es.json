@@ -1,0 +1,33 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "decals": {
+      "plugin": {
+        "name": "Calcomanías",
+        "description": "Una imagen – etiqueta, logotipo, cartel – puesta sobre una superficie, también curva, proyectada a lo largo de la superficie y guardada con el modelo."
+      },
+      "hint": "Elige una imagen, ajusta su ancho y haz clic donde va: se proyecta recta sobre la superficie – también alrededor de una botella – encima de lo que muestran las caras.",
+      "choose": "Elegir imagen…",
+      "other": "Otra imagen…",
+      "width": "Ancho (mm)",
+      "height": "Alto {height} mm (según la imagen)",
+      "turn": "Giro (°)",
+      "place": "Aplicar",
+      "name": "Calcomanía",
+      "tool": "Calcomanía",
+      "status": "Haz clic en una superficie para aplicar la calcomanía. El contorno muestra dónde va.",
+      "noPicture": "Elige primero una imagen en el panel Calcomanías.",
+      "missed": "La calcomanía no alcanza ninguna cara ahí.",
+      "unreadable": "No se pudo leer la imagen {name}.",
+      "undo": {
+        "place": "Aplicar calcomanía"
+      },
+      "script": {
+        "decal": "Aplica un canvas o una imagen cargada en la superficie en un punto, proyectada según una dirección (metros); devuelve cuántas caras.",
+        "decalCanvas": "Un canvas vacío (px, como máximo 2048) para dibujar una calcomanía con su contexto 2D – los scripts no tienen document propio."
+      }
+    }
+  }
+}

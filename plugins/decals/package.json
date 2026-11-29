@@ -1,0 +1,42 @@
+{
+  "name": "s3d-plugin-decals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Decals for Shap3D.ai: a picture – a label, a logo, a sign – put onto a surface, also a curved one, saved with the model.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "decals",
+    "name": "Decals",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/decals.png"
+  },
+  "screenshots": [
+    {
+      "name": "decals",
+      "file": "demo.js",
+      "command": "decals.panel.open",
+      "camera": "0.12,-0.55,0.3",
+      "target": "0.1,0,0.11"
+    }
+  ]
+}

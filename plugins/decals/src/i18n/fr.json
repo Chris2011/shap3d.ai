@@ -1,0 +1,33 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "decals": {
+      "plugin": {
+        "name": "Décalcomanies",
+        "description": "Une image – étiquette, logo, panneau – posée sur une surface, même courbe, projetée le long de la surface et enregistrée avec le modèle."
+      },
+      "hint": "Choisissez une image, réglez sa largeur, puis cliquez à l’endroit voulu : elle est projetée droit sur la surface – autour d’une bouteille aussi – par-dessus ce que montrent les faces.",
+      "choose": "Choisir une image…",
+      "other": "Autre image…",
+      "width": "Largeur (mm)",
+      "height": "Hauteur {height} mm (d’après l’image)",
+      "turn": "Rotation (°)",
+      "place": "Poser",
+      "name": "Décalcomanie",
+      "tool": "Décalcomanie",
+      "status": "Cliquez sur une surface pour poser la décalcomanie. Le contour montre où elle va.",
+      "noPicture": "Choisissez d’abord une image dans le panneau Décalcomanies.",
+      "missed": "La décalcomanie n’atteint aucune face ici.",
+      "unreadable": "L’image {name} n’a pas pu être lue.",
+      "undo": {
+        "place": "Poser une décalcomanie"
+      },
+      "script": {
+        "decal": "Pose un canvas ou une image chargée sur la surface en un point, projeté selon une direction (mètres) ; renvoie le nombre de faces.",
+        "decalCanvas": "Un canvas vide (px, 2048 au plus) pour dessiner une décalcomanie avec son contexte 2D – les scripts n’ont pas de document à eux."
+      }
+    }
+  }
+}
