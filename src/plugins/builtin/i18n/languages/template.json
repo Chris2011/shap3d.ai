@@ -3708,6 +3708,32 @@
         "headDepth#en": "Head depth"
       }
     },
+    "printCheck": {
+      "title": "",
+      "title#en": "3D printing",
+      "overhang": "",
+      "overhang#en": "Overhang from (° from vertical)",
+      "run": "",
+      "run#en": "Check for 3D printing",
+      "noFaces": "",
+      "noFaces#en": "This group has no faces of its own – check the groups inside it.",
+      "ok": "",
+      "ok#en": "Ready to print: closed, every edge between two faces, all faces facing out.",
+      "notOk": "",
+      "notOk#en": "Not ready to print yet.",
+      "openEdges": "",
+      "openEdges#en": "Open edges",
+      "crowdedEdges": "",
+      "crowdedEdges#en": "Edges with 3+ faces",
+      "flippedFaces": "",
+      "flippedFaces#en": "Faces turned round",
+      "overhangFaces": "",
+      "overhangFaces#en": "Overhangs",
+      "show": "",
+      "show#en": "Show",
+      "nested": "",
+      "nested#en": "Groups inside it are not checked."
+    },
     "brand": {
       "tagline": "",
       "tagline#en": "Easy 3D modelling with AI",

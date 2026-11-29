@@ -1972,6 +1972,20 @@
         "headDiameter": "Ø de cabeza",
         "headDepth": "Profundidad de cabeza"
       }
+    },
+    "printCheck": {
+      "title": "Impresión 3D",
+      "overhang": "Voladizo desde (° respecto a la vertical)",
+      "run": "Comprobar para impresión 3D",
+      "noFaces": "Este grupo no tiene caras propias – comprueba los grupos que contiene.",
+      "ok": "Listo para imprimir: cerrado, cada arista entre dos caras, todas las caras hacia fuera.",
+      "notOk": "Aún no está listo para imprimir.",
+      "openEdges": "Aristas abiertas",
+      "crowdedEdges": "Aristas con 3+ caras",
+      "flippedFaces": "Caras invertidas",
+      "overhangFaces": "Voladizos",
+      "show": "Mostrar",
+      "nested": "Los grupos que contiene no se comprueban."
     }
   }
 }

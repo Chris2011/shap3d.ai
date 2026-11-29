@@ -1954,6 +1954,20 @@
         "headDiameter": "Head diameter",
         "headDepth": "Head depth"
       }
+    },
+    "printCheck": {
+      "title": "3D printing",
+      "overhang": "Overhang from (° from vertical)",
+      "run": "Check for 3D printing",
+      "noFaces": "This group has no faces of its own – check the groups inside it.",
+      "ok": "Ready to print: closed, every edge between two faces, all faces facing out.",
+      "notOk": "Not ready to print yet.",
+      "openEdges": "Open edges",
+      "crowdedEdges": "Edges with 3+ faces",
+      "flippedFaces": "Faces turned round",
+      "overhangFaces": "Overhangs",
+      "show": "Show",
+      "nested": "Groups inside it are not checked."
     }
   }
 }

@@ -31,6 +31,7 @@
   }}</S3dCheckbox>
   <S3dAttributeList :attributes="info.attributes" />
   <S3dProcedureInfo />
+  <S3dPrintCheck v-if="group" :group="group" />
 </template>
 
 <script setup lang="ts">
@@ -39,13 +40,20 @@ import S3dFieldRow from '../../ui/S3dFieldRow.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import S3dProcedureInfo from '../S3dProcedureInfo.vue';
 import S3dAttributeList from './S3dAttributeList.vue';
+import S3dPrintCheck from './S3dPrintCheck.vue';
+import { useSelection } from '../../../composables/useModel';
 import { useEditor } from '../../keys';
 import type { InstanceInfo } from '../../../engine/selectionInfo';
 import { nameSelection, nameSelectedDefinitions, placeSelection, setSelectionFlag } from '../../../engine/selectionEdits';
 import { t } from '../../../i18n';
 
-/** A selected group or component: names, type, position, size, volume, lock, attributes, procedure. */
+/** A selected group or component: names, type, position, size, volume, lock, attributes, procedure, 3D printing check. */
 defineProps<{ info: InstanceInfo }>();
 const editor = useEditor();
 const AXES = ['X', 'Y', 'Z'];
+/** the one selected group or component – checked for 3D printing */
+const group = useSelection(() => {
+  const selection = editor.selected();
+  return selection.length === 1 && selection[0].kind === 'instance' ? editor.entities.instances.get(selection[0].id) : undefined;
+});
 </script>

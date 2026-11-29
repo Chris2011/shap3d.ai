@@ -1972,6 +1972,20 @@
         "headDiameter": "Ø de tête",
         "headDepth": "Profondeur de tête"
       }
+    },
+    "printCheck": {
+      "title": "Impression 3D",
+      "overhang": "Porte-à-faux dès (° de la verticale)",
+      "run": "Vérifier pour l’impression 3D",
+      "noFaces": "Ce groupe n’a pas de faces propres – vérifiez les groupes qu’il contient.",
+      "ok": "Prêt à imprimer : fermé, chaque arête entre deux faces, toutes les faces vers l’extérieur.",
+      "notOk": "Pas encore prêt à imprimer.",
+      "openEdges": "Arêtes ouvertes",
+      "crowdedEdges": "Arêtes à 3+ faces",
+      "flippedFaces": "Faces inversées",
+      "overhangFaces": "Porte-à-faux",
+      "show": "Montrer",
+      "nested": "Les groupes qu’il contient ne sont pas vérifiés."
     }
   }
 }

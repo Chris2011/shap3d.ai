@@ -1972,6 +1972,20 @@
         "headDiameter": "Senkungs-Ø",
         "headDepth": "Senkungstiefe"
       }
+    },
+    "printCheck": {
+      "title": "3D-Druck",
+      "overhang": "Überhang ab (° zur Senkrechten)",
+      "run": "Für 3D-Druck prüfen",
+      "noFaces": "Diese Gruppe hat keine eigenen Flächen – prüfe die Gruppen darin.",
+      "ok": "Druckfertig: geschlossen, jede Kante zwischen zwei Flächen, alle Flächen außen.",
+      "notOk": "Noch nicht druckfertig.",
+      "openEdges": "Offene Kanten",
+      "crowdedEdges": "Kanten mit 3+ Flächen",
+      "flippedFaces": "Umgedrehte Flächen",
+      "overhangFaces": "Überhänge",
+      "show": "Zeigen",
+      "nested": "Gruppen darin werden nicht geprüft."
     }
   }
 }
