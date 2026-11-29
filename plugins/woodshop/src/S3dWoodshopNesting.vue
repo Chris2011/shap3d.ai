@@ -48,12 +48,17 @@
       </g>
     </svg>
   </section>
+  <div v-if="groups.length" class="s3d-ws-buttons">
+    <button class="s3d-btn" @click="context.commands.run('export-woodshop.nesting-svg')">{{ t('woodshop.nesting.saveSvg') }}</button>
+    <button class="s3d-btn" @click="context.commands.run('export-woodshop.nesting-dxf')">{{ t('woodshop.nesting.saveDxf') }}</button>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { CutRow } from './boards';
-import { DEFAULT_SHEET, nest, type Piece, type SheetSettings } from './nesting';
+import { nestStock, type SheetSettings } from './nesting';
+import { sheetSettings } from './nestingFile';
 import { pluginContext, t } from './runtime';
 
 /** Nesting: the sheet's size and saw cut, and the boards of each material and thickness laid out on sheets. */
@@ -64,7 +69,7 @@ const SIZES = ['length', 'width', 'kerf', 'trim'] as const;
 
 const settings = computed((): SheetSettings => {
   void editor.ui.revision;
-  return { ...DEFAULT_SHEET, ...context.data.getModel<{ sheet?: Partial<SheetSettings> }>()?.sheet };
+  return sheetSettings(context);
 });
 
 /** sheet settings belong to the model (saved with it) – one undo step */
@@ -82,22 +87,7 @@ const setSize = (key: (typeof SIZES)[number], text: string) => {
   }
 };
 
-const groups = computed(() => {
-  const byStock = new Map<string, { material: string; thickness: number; pieces: Piece[] }>();
-  for (const row of props.rows) {
-    const key = `${row.material}|${row.thickness.toFixed(4)}`;
-    const group = byStock.get(key) ?? { material: row.material, thickness: row.thickness, pieces: [] };
-    for (let index = 0; index < row.count; index++) {
-      group.pieces.push({ name: row.name, length: row.length, width: row.width });
-    }
-    byStock.set(key, group);
-  }
-  return [...byStock].map(([key, group]) => {
-    const { sheets, tooBig } = nest(group.pieces, settings.value);
-    const usage = sheets.length ? sheets.reduce((sum, sheet) => sum + sheet.usage, 0) / sheets.length : 0;
-    return { key, ...group, sheets, tooBig, usage };
-  });
-});
+const groups = computed(() => nestStock(props.rows, settings.value));
 
 const percent = (share: number) => `${Math.round(share * 100)} %`;
 </script>

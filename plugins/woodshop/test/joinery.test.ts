@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_JOINT, jointCut, type Outline } from '../src/joinery.ts';
 
-const span = (outline: Outline, axis: 0 | 1) => [Math.min(...outline.map((corner) => corner[axis])), Math.max(...outline.map((corner) => corner[axis]))];
+const span = (outline: Outline, axis: 0 | 1) => [
+  Math.min(...outline.map((corner) => corner[axis])),
+  Math.max(...outline.map((corner) => corner[axis])),
+];
 
 // the end face of a board 100 mm wide and 19 mm thick
 const end = { u0: 0, u1: 0.1, v0: 0, v1: 0.019 };

@@ -1,6 +1,6 @@
 # Woodshop for Shap3D.ai
 
-Woodworking: mark groups and components as boards – which way the grain runs and which edges get edge banding – and get the cut list of the whole model. Equal boards are counted in one line, sizes are taken in each board's own axes (a turned board keeps its sizes), length is the side along the grain, and the edge banding is added up. The cut list goes out as CSV for spreadsheets and cutting services, and nesting lays the boards of each material and thickness out on sheets.
+Woodworking: mark groups and components as boards – which way the grain runs and which edges get edge banding – and get the cut list of the whole model. Equal boards are counted in one line, sizes are taken in each board's own axes (a turned board keeps its sizes), length is the side along the grain, and the edge banding is added up. The cut list goes out as CSV for spreadsheets and cutting services, and nesting lays the boards of each material and thickness out on sheets – to save as SVG or DXF.
 
 ![Woodshop: a bookcase from oak boards, the left side selected; the panel with its board settings and the cut list](docs/woodshop.png)
 
@@ -18,7 +18,7 @@ Woodworking: mark groups and components as boards – which way the grain runs a
 2. _Plugins › Woodshop…_: select one or more of them and click _Mark as board_. All copies of a component are boards then.
 3. Set the grain (along the longest side or across it) and the banded edges along and across the grain (0–2 each).
 4. The tab _Cut list_ lists every board in the model, also inside groups; hidden groups are left out. _Save CSV_ or _File › Export as cut list (CSV)_ writes it with sizes in mm.
-5. The tab _Nesting_: sheet size, saw cut and edge trim in mm, and whether the grain stays along the sheet. The boards are laid out in strips across the sheet, so every cut goes straight through (as on a panel saw); each sheet is drawn with its pieces, and the panel says how many sheets each material needs and how much of them becomes boards. The settings are saved with the model.
+5. The tab _Nesting_: sheet size, saw cut and edge trim in mm, and whether the grain stays along the sheet. The boards are laid out in strips across the sheet, so every cut goes straight through (as on a panel saw); each sheet is drawn with its pieces, and the panel says how many sheets each material needs and how much of them becomes boards. The settings are saved with the model. _Save SVG_ and _Save DXF_ (also under _File › Export_) put all sheets into one file in mm – DXF R12 with the layers `SHEET`, `PARTS` and `LABELS` for CAD and CNC.
 
 6. The tab _Drill_: diameter, depth and a row of holes (count, spacing, along or across the board) – or one of the ready-made holes (dowel, shelf pins in the 32 mm system, hinge cup). _Drill into a board_, then click on a board’s face: green circles show where the holes fit. A depth of at least the board’s thickness drills through. Drilling into a component drills all its copies.
 
@@ -44,4 +44,4 @@ npm test        # the checks of the cut list and the nesting
 
 ## Planned
 
-Pocket holes, joints that find their mating board by themselves, nesting as SVG/DXF for CNC, shop drawings through LayOut, SVG and DXF.
+Pocket holes, joints that find their mating board by themselves, shop drawings through LayOut, SVG and DXF.

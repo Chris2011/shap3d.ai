@@ -148,7 +148,7 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/openings/dist`.
 
 ## The woodshop plugin
 
-The package in [`plugins/woodshop/`](../../plugins/woodshop) is for woodworking: groups and components become boards with grain and edge banding, and the cut list of the whole model counts equal boards, adds up the edge banding and goes out as CSV; nesting lays the boards out on sheets. No dependencies of its own; built like the others:
+The package in [`plugins/woodshop/`](../../plugins/woodshop) is for woodworking: groups and components become boards with grain and edge banding, and the cut list of the whole model counts equal boards, adds up the edge banding and goes out as CSV; nesting lays the boards out on sheets and saves them as SVG or DXF. No dependencies of its own; built like the others:
 
 ```sh
 cd plugins/woodshop

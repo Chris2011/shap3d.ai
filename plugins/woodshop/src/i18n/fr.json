@@ -69,7 +69,12 @@
         "group": "{material} · {thickness}",
         "sheets": "{count} panneau(x), {usage}",
         "sheet": "Panneau {number}, {usage} utilisé",
-        "tooBig": "Trop grand pour le panneau : {names}"
+        "tooBig": "Trop grand pour le panneau : {names}",
+        "saveSvg": "Enregistrer en SVG",
+        "saveDxf": "Enregistrer en DXF",
+        "exportSvg": "Plan de débit (SVG)",
+        "exportDxf": "Plan de débit (DXF)",
+        "file": "Plan de débit"
       },
       "tabs": {
         "cutList": "Débit",

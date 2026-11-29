@@ -109,3 +109,24 @@ export const nest = (pieces: Piece[], settings: SheetSettings) => {
     tooBig,
   };
 };
+
+/** the boards of a cut list (only material, thickness, count and sizes count) grouped by material and thickness, each group nested */
+export const nestStock = (
+  rows: { name: string; material: string; thickness: number; count: number; length: number; width: number }[],
+  settings: SheetSettings,
+) => {
+  const byStock = new Map<string, { material: string; thickness: number; pieces: Piece[] }>();
+  for (const row of rows) {
+    const key = `${row.material}|${row.thickness.toFixed(4)}`;
+    const group = byStock.get(key) ?? { material: row.material, thickness: row.thickness, pieces: [] };
+    for (let index = 0; index < row.count; index++) {
+      group.pieces.push({ name: row.name, length: row.length, width: row.width });
+    }
+    byStock.set(key, group);
+  }
+  return [...byStock].map(([key, group]) => {
+    const { sheets, tooBig } = nest(group.pieces, settings);
+    const usage = sheets.length ? sheets.reduce((sum, sheet) => sum + sheet.usage, 0) / sheets.length : 0;
+    return { key, ...group, sheets, tooBig, usage };
+  });
+};

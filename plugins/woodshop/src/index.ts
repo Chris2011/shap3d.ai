@@ -1,11 +1,12 @@
 // Woodshop for Shap3D.ai – woodworking: groups and components become boards (grain, edge banding); the cut list counts
-// equal boards and goes out as CSV, nesting lays them out on sheets, the drill makes holes and rows of holes, joints are cut into the boards. s3d.board(), s3d.drill() and s3d.joint() for scripts.
+// equal boards and goes out as CSV, nesting lays them out on sheets (and goes out as SVG or DXF), the drill makes holes and rows of holes, joints are cut into the boards. s3d.board(), s3d.drill() and s3d.joint() for scripts.
 import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dWoodshopPanel from './S3dWoodshopPanel.vue';
 import { DEFAULT_BOARD, type BoardData } from './boards';
 import { setBoards } from './collect';
 import { cutListFile, cutListFileName } from './cutListFile';
+import { nestingFile, nestingFileName } from './nestingFile';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 import { boardAt, drillHoles, useDrillSettings } from './drill';
@@ -19,7 +20,7 @@ import type { ScriptApi } from '../../../src/scripting/api';
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.4.0',
+  version: '1.5.0',
   author: 'Shap3D.ai',
   description: 'woodshop.plugin.description',
   messages: MESSAGES,
@@ -38,6 +39,15 @@ const woodshopPlugin: S3dPlugin = {
       fileName: () => cutListFileName(context),
       export: () => cutListFile(context),
     });
+    for (const format of ['svg', 'dxf'] as const) {
+      context.files.registerExporter({
+        id: `nesting-${format}`,
+        label: `woodshop.nesting.export${format === 'svg' ? 'Svg' : 'Dxf'}`,
+        mimeType: format === 'svg' ? 'image/svg+xml' : 'application/dxf',
+        fileName: () => nestingFileName(context, format),
+        export: () => nestingFile(context, format),
+      });
+    }
     context.script.extend(
       'board',
       (_api, group: { inst?: Instance }, options: Partial<BoardData> = {}) => {

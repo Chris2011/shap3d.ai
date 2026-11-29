@@ -69,7 +69,12 @@
         "group": "{material} · {thickness}",
         "sheets": "{count} Platte(n), {usage}",
         "sheet": "Platte {number}, {usage} genutzt",
-        "tooBig": "Zu groß für die Platte: {names}"
+        "tooBig": "Zu groß für die Platte: {names}",
+        "saveSvg": "SVG speichern",
+        "saveDxf": "DXF speichern",
+        "exportSvg": "Plattenaufteilung (SVG)",
+        "exportDxf": "Plattenaufteilung (DXF)",
+        "file": "Plattenaufteilung"
       },
       "tabs": {
         "cutList": "Zuschnitt",

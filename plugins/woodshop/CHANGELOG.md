@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.5.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Nesting as SVG and DXF** (tab _Nesting_, _Save SVG_ / _Save DXF_, and _File › Export_): all sheets of all materials one below the other in millimetres, each with its heading (material, thickness, sheet, usage) and every piece with its name and size. SVG to print or look at; DXF R12 for CAD and CNC – sheets on layer `SHEET`, pieces on `PARTS`, texts on `LABELS`.
+
 ## [1.4.0] – 2026-11-28 · Shap3D.ai 0.13.0
 
 ### Added

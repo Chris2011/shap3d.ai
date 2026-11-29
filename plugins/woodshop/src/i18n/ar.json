@@ -69,7 +69,12 @@
         "group": "{material} · {thickness}",
         "sheets": "{count} لوح، {usage}",
         "sheet": "اللوح {number}، مستخدم {usage}",
-        "tooBig": "أكبر من اللوح: {names}"
+        "tooBig": "أكبر من اللوح: {names}",
+        "saveSvg": "حفظ SVG",
+        "saveDxf": "حفظ DXF",
+        "exportSvg": "توزيع الألواح (SVG)",
+        "exportDxf": "توزيع الألواح (DXF)",
+        "file": "توزيع الألواح"
       },
       "tabs": {
         "cutList": "القص",

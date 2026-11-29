@@ -69,7 +69,12 @@
         "group": "{material} · {thickness}",
         "sheets": "{count} sheet(s), {usage}",
         "sheet": "Sheet {number}, {usage} used",
-        "tooBig": "Too big for the sheet: {names}"
+        "tooBig": "Too big for the sheet: {names}",
+        "saveSvg": "Save SVG",
+        "saveDxf": "Save DXF",
+        "exportSvg": "Sheet layout (SVG)",
+        "exportDxf": "Sheet layout (DXF)",
+        "file": "Sheet layout"
       },
       "tabs": {
         "cutList": "Cut list",

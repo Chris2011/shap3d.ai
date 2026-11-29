@@ -69,7 +69,12 @@
         "group": "{material} · {thickness}",
         "sheets": "{count} tablero(s), {usage}",
         "sheet": "Tablero {number}, {usage} usado",
-        "tooBig": "Demasiado grande para el tablero: {names}"
+        "tooBig": "Demasiado grande para el tablero: {names}",
+        "saveSvg": "Guardar SVG",
+        "saveDxf": "Guardar DXF",
+        "exportSvg": "Despiece en tableros (SVG)",
+        "exportDxf": "Despiece en tableros (DXF)",
+        "file": "Despiece en tableros"
       },
       "tabs": {
         "cutList": "Corte",
