@@ -1,0 +1,42 @@
+{
+  "name": "s3d-plugin-primitives",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Basic shapes for Shap3D.ai: a catalog of cylinder, sphere, half sphere, cone, pyramid, wedge, torus, tube, barrel roof and gear with their sizes – placed with a click, each built by an s3d script you can open.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "primitives",
+    "name": "Basic shapes",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/primitives.png"
+  },
+  "screenshots": [
+    {
+      "name": "primitives",
+      "file": "demo.js",
+      "command": "primitives.open",
+      "camera": "0.9,-3.9,3.1",
+      "target": "1.75,0.5,0.15"
+    }
+  ]
+}

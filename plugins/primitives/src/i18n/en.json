@@ -1,0 +1,57 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "primitives": {
+      "plugin": {
+        "name": "Basic shapes",
+        "description": "A catalog of basic shapes – cylinder, sphere, half sphere, cone, pyramid, wedge, torus, tube, barrel roof and gear – with their sizes, placed with a click. Each one is built by an s3d script you can open in the script editor."
+      },
+      "kinds": {
+        "cylinder": "Cylinder",
+        "sphere": "Sphere",
+        "dome": "Half sphere",
+        "cone": "Cone",
+        "pyramid": "Pyramid",
+        "wedge": "Wedge",
+        "torus": "Torus",
+        "tube": "Tube",
+        "barrel": "Barrel roof",
+        "gear": "Gear"
+      },
+      "fields": {
+        "radius": "Radius (mm)",
+        "height": "Height (mm)",
+        "segments": "Segments",
+        "edge": "Base edge (mm)",
+        "sides": "Sides",
+        "width": "Width (mm)",
+        "depth": "Depth (mm)",
+        "ring": "Ring radius (mm)",
+        "pipe": "Pipe radius (mm)",
+        "outer": "Outer radius (mm)",
+        "inner": "Inner radius (mm)",
+        "length": "Length (mm)",
+        "teeth": "Teeth",
+        "module": "Module (mm)",
+        "thickness": "Thickness (mm)",
+        "bore": "Bore (mm, 0: none)"
+      },
+      "tool": {
+        "name": "Place basic shape",
+        "status": "Click where the {shape} should stand – on a face, an edge, a point or the ground. Esc stops."
+      },
+      "panel": {
+        "open": "Basic shapes…",
+        "place": "Place",
+        "script": "Open as script",
+        "hint": "Choose a shape and its sizes, then Place and click in the model. Every shape is one undo step; Open as script shows the s3d code that builds it."
+      },
+      "script": {
+        "shape": "Builds a basic shape of the catalog standing on at – sizes in metres, all others as in the catalog.",
+        "unknown": "There is no basic shape “{kind}” – there are: {kinds}."
+      }
+    }
+  }
+}

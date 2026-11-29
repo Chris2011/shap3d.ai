@@ -1,0 +1,57 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "primitives": {
+      "plugin": {
+        "name": "Formes de base",
+        "description": "Un catalogue de formes de base – cylindre, sphère, demi-sphère, cône, pyramide, coin, tore, tube, toit cintré et engrenage – avec leurs dimensions, posées d’un clic. Chacune est construite par un script s3d que l’éditeur de scripts peut ouvrir."
+      },
+      "kinds": {
+        "cylinder": "Cylindre",
+        "sphere": "Sphère",
+        "dome": "Demi-sphère",
+        "cone": "Cône",
+        "pyramid": "Pyramide",
+        "wedge": "Coin",
+        "torus": "Tore",
+        "tube": "Tube",
+        "barrel": "Toit cintré",
+        "gear": "Engrenage"
+      },
+      "fields": {
+        "radius": "Rayon (mm)",
+        "height": "Hauteur (mm)",
+        "segments": "Segments",
+        "edge": "Arête de base (mm)",
+        "sides": "Côtés",
+        "width": "Largeur (mm)",
+        "depth": "Profondeur (mm)",
+        "ring": "Rayon de l’anneau (mm)",
+        "pipe": "Rayon du tube (mm)",
+        "outer": "Rayon extérieur (mm)",
+        "inner": "Rayon intérieur (mm)",
+        "length": "Longueur (mm)",
+        "teeth": "Dents",
+        "module": "Module (mm)",
+        "thickness": "Épaisseur (mm)",
+        "bore": "Alésage (mm, 0 : aucun)"
+      },
+      "tool": {
+        "name": "Poser une forme de base",
+        "status": "Cliquez là où « {shape} » doit se trouver – sur une face, une arête, un point ou le sol. Échap pour arrêter."
+      },
+      "panel": {
+        "open": "Formes de base…",
+        "place": "Poser",
+        "script": "Ouvrir en script",
+        "hint": "Choisissez une forme et ses dimensions, puis Poser et cliquez dans le modèle. Chaque forme est une étape d’annulation ; Ouvrir en script montre le code s3d qui la construit."
+      },
+      "script": {
+        "shape": "Construit une forme de base du catalogue posée sur at – dimensions en mètres, les autres comme dans le catalogue.",
+        "unknown": "Il n’existe pas de forme de base « {kind} » – il y a : {kinds}."
+      }
+    }
+  }
+}

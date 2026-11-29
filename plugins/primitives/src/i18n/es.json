@@ -1,0 +1,57 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "primitives": {
+      "plugin": {
+        "name": "Formas básicas",
+        "description": "Un catálogo de formas básicas – cilindro, esfera, semiesfera, cono, pirámide, cuña, toro, tubo, cubierta de cañón y engranaje – con sus medidas, colocadas con un clic. Cada una la construye un script s3d que se puede abrir en el editor de scripts."
+      },
+      "kinds": {
+        "cylinder": "Cilindro",
+        "sphere": "Esfera",
+        "dome": "Semiesfera",
+        "cone": "Cono",
+        "pyramid": "Pirámide",
+        "wedge": "Cuña",
+        "torus": "Toro",
+        "tube": "Tubo",
+        "barrel": "Cubierta de cañón",
+        "gear": "Engranaje"
+      },
+      "fields": {
+        "radius": "Radio (mm)",
+        "height": "Altura (mm)",
+        "segments": "Segmentos",
+        "edge": "Arista de la base (mm)",
+        "sides": "Lados",
+        "width": "Anchura (mm)",
+        "depth": "Profundidad (mm)",
+        "ring": "Radio del anillo (mm)",
+        "pipe": "Radio del tubo (mm)",
+        "outer": "Radio exterior (mm)",
+        "inner": "Radio interior (mm)",
+        "length": "Longitud (mm)",
+        "teeth": "Dientes",
+        "module": "Módulo (mm)",
+        "thickness": "Grosor (mm)",
+        "bore": "Taladro (mm, 0: ninguno)"
+      },
+      "tool": {
+        "name": "Colocar forma básica",
+        "status": "Haz clic donde deba estar «{shape}»: en una cara, una arista, un punto o el suelo. Esc termina."
+      },
+      "panel": {
+        "open": "Formas básicas…",
+        "place": "Colocar",
+        "script": "Abrir como script",
+        "hint": "Elige una forma y sus medidas, luego Colocar y haz clic en el modelo. Cada forma es un paso de deshacer; Abrir como script muestra el código s3d que la construye."
+      },
+      "script": {
+        "shape": "Construye una forma básica del catálogo apoyada en at – medidas en metros, las demás como en el catálogo.",
+        "unknown": "No existe la forma básica «{kind}» – hay: {kinds}."
+      }
+    }
+  }
+}

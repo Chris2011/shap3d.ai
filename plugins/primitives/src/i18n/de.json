@@ -1,0 +1,57 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "primitives": {
+      "plugin": {
+        "name": "Grundkörper",
+        "description": "Ein Katalog von Grundkörpern – Zylinder, Kugel, Halbkugel, Kegel, Pyramide, Keil, Torus, Rohr, Runddach und Zahnrad – mit ihren Maßen, per Klick abgelegt. Jeder wird von einem s3d-Skript gebaut, das sich im Skript-Editor öffnen lässt."
+      },
+      "kinds": {
+        "cylinder": "Zylinder",
+        "sphere": "Kugel",
+        "dome": "Halbkugel",
+        "cone": "Kegel",
+        "pyramid": "Pyramide",
+        "wedge": "Keil",
+        "torus": "Torus",
+        "tube": "Rohr",
+        "barrel": "Runddach",
+        "gear": "Zahnrad"
+      },
+      "fields": {
+        "radius": "Radius (mm)",
+        "height": "Höhe (mm)",
+        "segments": "Segmente",
+        "edge": "Grundkante (mm)",
+        "sides": "Seiten",
+        "width": "Breite (mm)",
+        "depth": "Tiefe (mm)",
+        "ring": "Ringradius (mm)",
+        "pipe": "Rohrradius (mm)",
+        "outer": "Außenradius (mm)",
+        "inner": "Innenradius (mm)",
+        "length": "Länge (mm)",
+        "teeth": "Zähne",
+        "module": "Modul (mm)",
+        "thickness": "Dicke (mm)",
+        "bore": "Bohrung (mm, 0: keine)"
+      },
+      "tool": {
+        "name": "Grundkörper ablegen",
+        "status": "Klicken, wo der Körper „{shape}“ stehen soll – auf einer Fläche, Kante, einem Punkt oder dem Boden. Esc beendet."
+      },
+      "panel": {
+        "open": "Grundkörper…",
+        "place": "Ablegen",
+        "script": "Als Skript öffnen",
+        "hint": "Körper und Maße wählen, dann „Ablegen“ und ins Modell klicken. Jeder Körper ist ein Rückgängig-Schritt; „Als Skript öffnen“ zeigt den s3d-Code, der ihn baut."
+      },
+      "script": {
+        "shape": "Baut einen Grundkörper aus dem Katalog, der auf at steht – Maße in Metern, alle anderen wie im Katalog.",
+        "unknown": "Einen Grundkörper „{kind}“ gibt es nicht – es gibt: {kinds}."
+      }
+    }
+  }
+}

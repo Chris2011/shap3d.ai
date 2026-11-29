@@ -114,6 +114,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/roomplanner/dist`.
 
 The pieces are ordinary components of the model, built with the script API (`s3d.box`, `s3d.cylinder` …) – the app's own tools work on them too. Details in [its README](../../plugins/roomplanner/README.md).
 
+## The basic shapes plugin
+
+The package in [`plugins/primitives/`](../../plugins/primitives) is a catalog of basic shapes – cylinder, sphere, half sphere, cone, pyramid, wedge, torus, tube, barrel roof and gear – with their sizes in mm, placed with a click where the inference points. Each shape is built by an s3d script that the script editor can open. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/primitives
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/primitives/dist`.
+
+![Basic shapes: all ten shapes of the catalog in two rows; the panel with the tiles and the sizes of the chosen shape](../../plugins/primitives/docs/primitives.png)
+
+`s3d.shape(kind, { at, …sizes })` builds one from a script. Details in [its README](../../plugins/primitives/README.md).
+
 ## The comments plugin
 
 The package in [`plugins/comments/`](../../plugins/comments) puts numbered comment pins into the model, each with a text and the view it was written in – reply, mark as done, fly back to its view. The comments are saved with the model; the list goes out as Markdown. No dependencies of its own; built like the others:
