@@ -4,6 +4,17 @@
 
 Nothing yet.
 
+## [1.8.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Arched windows** (_Arch rise_): the window's top is an arc through its top corners, rising by the given height to the crown (half the width: a round arch, less: a segmental arch; 0: straight). The hole is cut through the wall along the arch, the frame follows it, a transom sits at the springing line and one fixed pane fills the arch; the sashes stay in the rectangle below. Changing the rise closes the old hole and cuts the new one; deleting closes it. The schedule and the CSV name the rise; `s3d.opening` takes `arch` (metres). Arched windows have no roller shutter. New picture `docs/openings-arch.png`.
+
+### Fixed
+
+- The panel showed the settings a selected opening had before a change (until it was selected again) – a change typed in a field went back to the old value.
+- The mullions of fixed windows had no translated name.
+
 ## [1.7.0] – 2026-11-28 · Shap3D.ai 0.12.0
 
 ### Added

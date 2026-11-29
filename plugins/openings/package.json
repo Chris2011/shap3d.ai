@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-openings",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Windows and doors for Shap3D.ai: parametric windows (sashes, glazing bars, sills) and doors (frame, leaf, handle) set into any wall with a click – the opening is cut through the wall; a schedule counts them and goes out as CSV.",
   "license": "Apache-2.0",
@@ -37,6 +37,13 @@
       "command": "openings.panel.open",
       "camera": "-3.5,-7.5,4.2",
       "target": "3,2,1.3"
+    },
+    {
+      "name": "openings-arch",
+      "file": "demo-arch.js",
+      "command": "openings.panel.open",
+      "camera": "-1.2,-5.5,2.6",
+      "target": "3.4,0,1.6"
     }
   ]
 }

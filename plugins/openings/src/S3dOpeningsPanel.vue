@@ -18,9 +18,9 @@
       <input
         class="s3d-input"
         type="number"
-        min="1"
+        :min="key === 'width' || key === 'height' ? 1 : 0"
         step="10"
-        :value="Math.round(shown[key] * 1000)"
+        :value="Math.round((shown[key] ?? 0) * 1000)"
         @change="setSize(key, ($event.target as HTMLInputElement).value)"
         @keydown.stop
       />
@@ -52,11 +52,11 @@
       </select>
     </label>
     <template v-if="shown.kind === 'window'">
-      <label class="s3d-check">
+      <label v-if="!shown.arch" class="s3d-check">
         <input type="checkbox" :checked="!!shown.shutter" @change="set({ shutter: ($event.target as HTMLInputElement).checked })" />
         {{ t('openings.fields.shutter') }}
       </label>
-      <label v-if="shown.shutter" class="s3d-op-field">
+      <label v-if="shown.shutter && !shown.arch" class="s3d-op-field">
         <span>{{ t('openings.fields.shutterDown') }}</span>
         <select class="s3d-input" :value="String(shown.shutterDown ?? 0)" @change="set({ shutterDown: Number(valueOf($event)) })">
           <option v-for="share in [0, 0.25, 0.5, 0.75, 1]" :key="share" :value="String(share)">{{ Math.round(share * 100) }} %</option>
@@ -91,7 +91,8 @@
             <td class="count">{{ row.count }}×</td>
             <td>
               {{ t(`openings.kinds.${row.kind}`) }} · {{ t(`openings.types.${row.type}`)
-              }}{{ row.shutter ? ` · ${t('openings.fields.shutter')}` : '' }}
+              }}{{ row.shutter ? ` · ${t('openings.fields.shutter')}` : ''
+              }}{{ row.arch ? ` · ${t('openings.list.arch')} ${editor.fmt(row.arch)}` : '' }}
               <div class="sizes">{{ sizes(row) }}</div>
             </td>
           </tr>
@@ -128,11 +129,14 @@ const instance = computed(() => {
   return selection.length === 1 && selection[0].kind === 'instance' ? editor.entities.instances.get(selection[0].id) : undefined;
 });
 const selected = computed(() => {
+  void editor.ui.revision; // a change keeps the same group but new settings
   const data = openingOf(context, instance.value);
   return data && { ...data };
 });
 const shown = computed((): OpeningParams => selected.value ?? drafts[chosen.kind]);
-const SIZE_KEYS = computed(() => (shown.value.kind === 'door' ? (['width', 'height'] as const) : (['width', 'height', 'sill'] as const)));
+const SIZE_KEYS = computed(() =>
+  shown.value.kind === 'door' ? (['width', 'height'] as const) : (['width', 'height', 'sill', 'arch'] as const),
+);
 const COUNT_KEYS = computed(() =>
   shown.value.kind === 'door' ? (['sashes'] as const) : (['sashes', 'barsAcross', 'barsUpright'] as const),
 );
@@ -159,10 +163,10 @@ const set = (patch: Partial<OpeningParams>) => {
   }
 };
 
-/** sizes are typed in mm; the sill may be 0 */
-const setSize = (key: 'width' | 'height' | 'sill', text: string) => {
+/** sizes are typed in mm; the sill and the arch may be 0 */
+const setSize = (key: 'width' | 'height' | 'sill' | 'arch', text: string) => {
   const millimetres = Number(text.replace(',', '.'));
-  if (Number.isFinite(millimetres) && (millimetres > 0 || (key === 'sill' && millimetres === 0))) {
+  if (Number.isFinite(millimetres) && (millimetres > 0 || (key !== 'width' && key !== 'height' && millimetres === 0))) {
     set({ [key]: millimetres / 1000 });
   }
 };

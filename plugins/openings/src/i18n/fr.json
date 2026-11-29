@@ -23,7 +23,8 @@
         "operation": "Ouverture",
         "glazed": "Vitrage dans le vantail",
         "shutter": "Volet roulant",
-        "shutterDown": "Volet baissé"
+        "shutterDown": "Volet baissé",
+        "arch": "Flèche de l’arc (mm, 0 : droit, demi-largeur : plein cintre)"
       },
       "hinge": {
         "left": "À gauche (vu de l’extérieur)",
@@ -44,7 +45,8 @@
         "file": "menuiseries",
         "sill": "allège",
         "yes": "oui",
-        "no": "non"
+        "no": "non",
+        "arch": "Arc"
       },
       "columns": {
         "kind": "Type",
@@ -54,7 +56,8 @@
         "sill": "Allège (mm)",
         "sashes": "Vantaux",
         "type": "Type d’ouverture",
-        "shutter": "Volet roulant"
+        "shutter": "Volet roulant",
+        "arch": "Flèche de l’arc (mm)"
       },
       "tool": {
         "name": "Poser fenêtre ou porte",
@@ -85,7 +88,9 @@
         "handle": "Poignée",
         "shutterBox": "Coffre de volet",
         "rail": "Coulisse",
-        "curtain": "Tablier"
+        "curtain": "Tablier",
+        "transom": "Imposte",
+        "mullion": "Meneau"
       },
       "undo": {
         "place": "Poser fenêtre ou porte",

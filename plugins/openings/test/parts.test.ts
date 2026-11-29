@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_DOOR, DEFAULT_WINDOW, boxMesh, frameMesh, type Mesh } from '../src/parts.ts';
+import { DEFAULT_DOOR, DEFAULT_WINDOW, archRise, boxMesh, frameMesh, insetOutline, outlineOf, ringMesh, type Mesh } from '../src/parts.ts';
 import { openingPieces } from '../src/pieces.ts';
 
 const key = (point: number[]) => point.map((value) => value.toFixed(6)).join(',');
@@ -59,10 +59,7 @@ test('a door: three-sided frame, leaf and handles; a thin wall gets no inner sil
   pieces.forEach((piece) => volumeOf(piece.mesh));
   // hinges on the right: the handle is near the left jamb
   assert.ok(pieces[4].mesh.vertices.every((point) => point[0] < 0.2));
-  assert.equal(
-    openingPieces(DEFAULT_WINDOW, 0.08).filter((piece) => piece.name === 'sill').length,
-    1,
-  );
+  assert.equal(openingPieces(DEFAULT_WINDOW, 0.08).filter((piece) => piece.name === 'sill').length, 1);
 });
 
 test('a fixed window: panes in the frame with mullions, no sashes and no handles', () => {
@@ -105,7 +102,10 @@ test('a double door: two leaves meeting in the middle, a handle by the middle on
   };
   const [[, firstRight], [secondLeft]] = of('leaf').map(span);
   assert.ok(firstRight < 0.8 && secondLeft > 0.8 && secondLeft - firstRight < 0.01, 'they meet in the middle');
-  assert.ok(of('handle').every((handle) => Math.abs((span(handle)[0] + span(handle)[1]) / 2 - 0.8) < 0.15), 'handles by the middle');
+  assert.ok(
+    of('handle').every((handle) => Math.abs((span(handle)[0] + span(handle)[1]) / 2 - 0.8) < 0.15),
+    'handles by the middle',
+  );
   pieces.forEach((piece) => volumeOf(piece.mesh));
 });
 
@@ -116,7 +116,52 @@ test('a roller shutter: box above the window, rails beside it, the curtain let d
   const zs = of('curtain')[0].mesh.vertices.map((point) => point[2]);
   assert.ok(Math.abs(Math.max(...zs) - Math.min(...zs) - DEFAULT_WINDOW.height / 2) < 1e-9, 'half down');
   // all of it in front of the wall
-  assert.ok([...of('shutterBox'), ...of('rail'), ...of('curtain')].every((piece) => piece.mesh.vertices.every((point) => point[1] <= 1e-9)));
+  assert.ok(
+    [...of('shutterBox'), ...of('rail'), ...of('curtain')].every((piece) => piece.mesh.vertices.every((point) => point[1] <= 1e-9)),
+  );
   pieces.forEach((piece) => volumeOf(piece.mesh));
-  assert.equal(openingPieces({ ...DEFAULT_WINDOW, shutter: true, shutterDown: 0 }, 0.3).filter((piece) => piece.name === 'curtain').length, 0);
+  assert.equal(
+    openingPieces({ ...DEFAULT_WINDOW, shutter: true, shutterDown: 0 }, 0.3).filter((piece) => piece.name === 'curtain').length,
+    0,
+  );
+});
+
+test('an arched window: the outline is a rectangle under an arc, the frame follows it, a fixed pane above the transom', () => {
+  const [width, height] = [1, 1.6];
+  // a round arch: its corners on a circle round the springing line's middle, radius half the width
+  const outline = outlineOf(width, height, 0.5);
+  assert.equal(outline.length, 2 + 13);
+  assert.ok(outline.slice(2).every(([x, z]) => Math.abs(Math.hypot(x - 0.5, z - 1.1) - 0.5) < 1e-9));
+  assert.ok(Math.abs(Math.max(...outline.map(([, z]) => z)) - height) < 1e-9, 'the crown is at the height');
+  // a flatter arch: its crown at the height, both ends on the springing line
+  const flat = outlineOf(width, height, 0.2);
+  assert.deepEqual(flat[2], [1, height - 0.2]);
+  assert.deepEqual(flat[flat.length - 1], [0, height - 0.2]);
+  assert.ok(Math.abs(Math.max(...flat.map(([, z]) => z)) - height) < 1e-9);
+  // the inset keeps every side the bar's width away
+  const inner = insetOutline(outline, 0.06);
+  assert.ok(Math.abs(inner[0][0] - 0.06) < 1e-9 && Math.abs(inner[0][1] - 0.06) < 1e-9);
+  assert.ok(inner.slice(3, -1).every(([x, z]) => Math.abs(Math.hypot(x - 0.5, z - 1.1) - 0.44) < 0.003));
+  const shoelace = (points: [number, number][]) =>
+    Math.abs(
+      points.reduce(
+        (sum, [x, z], index) => sum + x * points[(index + 1) % points.length][1] - points[(index + 1) % points.length][0] * z,
+        0,
+      ),
+    ) / 2;
+  assert.ok(Math.abs(volumeOf(ringMesh(outline, 0.06, 0, 0.07)) - (shoelace(outline) - shoelace(inner)) * 0.07) < 1e-9);
+
+  const pieces = openingPieces({ ...DEFAULT_WINDOW, width, height, arch: 0.5, shutter: true, sashes: 2 }, 0.3);
+  const of = (name: string) => pieces.filter((piece) => piece.name === name);
+  assert.deepEqual(
+    [of('frame').length, of('transom').length, of('glass').length, of('sash').length, of('shutterBox').length],
+    [1, 1, 3, 2, 0],
+  );
+  pieces.forEach((piece) => volumeOf(piece.mesh));
+  // the sashes stay below the transom, the fanlight above it
+  assert.ok(of('sash').every((piece) => piece.mesh.vertices.every((point) => point[2] <= 1.1 - 0.06 + 1e-9)));
+  assert.ok(of('glass')[0].mesh.vertices.every((point) => point[2] >= 1.1 - 1e-9));
+  // the rise is kept to a half circle and to doors not at all
+  assert.equal(archRise({ ...DEFAULT_WINDOW, width: 1, arch: 2 }), 0.5);
+  assert.equal(archRise({ ...DEFAULT_DOOR, arch: 0.3 }), 0);
 });

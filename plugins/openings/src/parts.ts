@@ -33,6 +33,8 @@ export interface OpeningParams {
   shutter?: boolean;
   /** how far the shutter is let down, 0 (open) to 1 (closed) */
   shutterDown?: number;
+  /** window: how far an arch rises over its top corners (0: straight; width / 2: a round arch) – height is to its crown */
+  arch?: number;
 }
 
 export type WindowOperation = 'fixed' | 'casement' | 'tiltTurn' | 'sliding';
@@ -51,6 +53,7 @@ export const DEFAULT_WINDOW: OpeningParams = {
   glazed: false,
   shutter: false,
   shutterDown: 0,
+  arch: 0,
 };
 export const DEFAULT_DOOR: OpeningParams = { ...DEFAULT_WINDOW, kind: 'door', width: 0.885, height: 2.01, sill: 0, sashes: 1 };
 
@@ -109,6 +112,87 @@ export const frameMesh = (x0: number, z0: number, x1: number, z1: number, bar: n
     faces.push([8 + side, 12 + side, 12 + next, 8 + next]); // back
     faces.push([side, 8 + side, 8 + next, next]); // outside
     faces.push([4 + side, 4 + next, 12 + next, 12 + side]); // inside of the ring
+  }
+  return { vertices, faces };
+};
+
+/** how many straight pieces an arch is made of */
+export const ARCH_SEGMENTS = 12;
+
+/** the arch's rise that is built: windows only, at most a half circle, leaving room for the sashes below it */
+export const archRise = (params: OpeningParams) =>
+  params.kind === 'window' ? Math.max(0, Math.min(params.arch ?? 0, params.width / 2, params.height - 0.4)) : 0;
+
+/**
+ * The opening's outline in x–z, counter-clockwise from the bottom left: a rectangle, its top an arc through both top
+ * corners rising `arch` in the middle (width / 2: a round arch).
+ */
+export const outlineOf = (width: number, height: number, arch: number): [number, number][] => {
+  if (arch < 1e-6) {
+    return [
+      [0, 0],
+      [width, 0],
+      [width, height],
+      [0, height],
+    ];
+  }
+  const springing = height - arch;
+  const radius = (width * width) / 4 / (2 * arch) + arch / 2;
+  const [centreX, centreZ] = [width / 2, height - radius];
+  const half = Math.asin(Math.min(1, width / 2 / radius));
+  const arc: [number, number][] = [];
+  for (let index = 0; index <= ARCH_SEGMENTS; index++) {
+    const angle = Math.PI / 2 - half + (2 * half * index) / ARCH_SEGMENTS;
+    arc.push([centreX + radius * Math.cos(angle), centreZ + radius * Math.sin(angle)]);
+  }
+  // the arc's ends land on the springing line exactly
+  arc[0] = [width, springing];
+  arc[ARCH_SEGMENTS] = [0, springing];
+  return [[0, 0], [width, 0], ...arc];
+};
+
+/** a convex outline (counter-clockwise in x–z) moved inwards by `distance` on every side */
+export const insetOutline = (outline: [number, number][], distance: number): [number, number][] =>
+  outline.map((point, index) => {
+    const previous = outline[(index + outline.length - 1) % outline.length];
+    const next = outline[(index + 1) % outline.length];
+    // each side's inward normal (left of its direction), the corner moved along both
+    const normal = ([x0, z0]: [number, number], [x1, z1]: [number, number]) => {
+      const length = Math.hypot(x1 - x0, z1 - z0);
+      return [-(z1 - z0) / length, (x1 - x0) / length];
+    };
+    const [a, b] = [normal(previous, point), normal(point, next)];
+    const sum = [a[0] + b[0], a[1] + b[1]];
+    const scale = distance / (1 + a[0] * b[0] + a[1] * b[1]);
+    return [point[0] + sum[0] * scale, point[1] + sum[1] * scale];
+  });
+
+/** an upright prism: a convex outline in x–z (counter-clockwise) from y0 to y1, facing out */
+export const prismMesh = (outline: [number, number][], y0: number, y1: number): Mesh => {
+  const count = outline.length;
+  const vertices: Point[] = [...outline.map(([x, z]): Point => [x, y0, z]), ...outline.map(([x, z]): Point => [x, y1, z])];
+  const faces: number[][] = [outline.map((_, index) => index), outline.map((_, index) => count + index).reverse()];
+  for (let index = 0; index < count; index++) {
+    const next = (index + 1) % count;
+    faces.push([index, count + index, count + next, next]);
+  }
+  return { vertices, faces };
+};
+
+/** a frame round a convex outline (counter-clockwise in x–z), its bars `bar` wide, from y0 to y1 – one closed ring */
+export const ringMesh = (outline: [number, number][], bar: number, y0: number, y1: number): Mesh => {
+  const inner = insetOutline(outline, bar);
+  const count = outline.length;
+  // corners: outer front, inner front, outer back, inner back – `count` each
+  const vertices: Point[] = [...outline, ...inner].map(([x, z]): Point => [x, y0, z]);
+  vertices.push(...[...outline, ...inner].map(([x, z]): Point => [x, y1, z]));
+  const faces: number[][] = [];
+  for (let side = 0; side < count; side++) {
+    const next = (side + 1) % count;
+    faces.push([side, next, count + next, count + side]);
+    faces.push([2 * count + side, 3 * count + side, 3 * count + next, 2 * count + next]);
+    faces.push([side, 2 * count + side, 2 * count + next, next]);
+    faces.push([count + side, count + next, 3 * count + next, 3 * count + side]);
   }
   return { vertices, faces };
 };

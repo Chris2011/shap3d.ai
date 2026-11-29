@@ -2,31 +2,36 @@
 import type { Matrix4, Vector3 } from 'three';
 import type { Entities } from '../../../src/core/model';
 import type { OpeningData } from './place';
+import { archRise, outlineOf } from './parts';
 import { THREE } from './runtime';
 
-/** the eight corners of an opening's hole in its wall's coordinates: outer face first (bottom left, counter-clockwise), then inner */
+/** the area of a flat outline (any number of corners) */
+export const areaOf = (points: Vector3[]) =>
+  points.reduce((sum, point, index) => sum.add(point.clone().cross(points[(index + 1) % points.length])), new THREE.Vector3()).length() / 2;
+
+/**
+ * The corners of an opening's hole in its wall's coordinates: outer face first (bottom left, counter-clockwise; an arch
+ * adds its corners), then inner – and the middle of its outer face.
+ */
 export const holeCorners = (matrix: Matrix4, data: OpeningData) => {
   const origin = new THREE.Vector3().setFromMatrixPosition(matrix);
   const [along, inward, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   matrix.extractBasis(along, inward, up);
-  const outer = [
-    [0, 0],
-    [data.width, 0],
-    [data.width, data.height],
-    [0, data.height],
-  ].map(([x, z]) => origin.clone().addScaledVector(along, x).addScaledVector(up, z));
-  return { outer, inner: outer.map((corner) => corner.clone().addScaledVector(inward, data.thickness)), along, inward };
+  const toWall = ([x, z]: [number, number]) => origin.clone().addScaledVector(along, x).addScaledVector(up, z);
+  const outer = outlineOf(data.width, data.height, archRise(data)).map(toWall);
+  const middle = toWall([data.width / 2, data.height / 2]);
+  return { outer, inner: outer.map((corner) => corner.clone().addScaledVector(inward, data.thickness)), along, inward, middle };
 };
 
 /**
- * Closes the hole: each side of its box that is a face of its own goes (the reveals); each side that has a coplanar
+ * Closes the hole: each side of its prism that is a face of its own goes (the reveals); each side that has a coplanar
  * neighbour in the wall is filled with that neighbour's material and healed into it (front, back, a door's floor).
  */
 export const fillHole = (entities: Entities, outer: Vector3[], inner: Vector3[]) => {
   const sides = [
     outer,
     [...inner].reverse(),
-    ...outer.map((corner, index) => [corner, outer[(index + 1) % 4], inner[(index + 1) % 4], inner[index]]),
+    ...outer.map((corner, index) => [corner, outer[(index + 1) % outer.length], inner[(index + 1) % outer.length], inner[index]]),
   ];
   const healEdges = new Set<number>();
   for (const side of sides) {
@@ -34,8 +39,8 @@ export const fillHole = (entities: Entities, outer: Vector3[], inner: Vector3[])
     if (ids.some((id) => id === undefined) || new Set(ids).size < 3) {
       continue; // a single sheet: the hole has no sides
     }
-    const area = side[1].distanceTo(side[0]) * side[3].distanceTo(side[0]);
-    const middle = side[0].clone().lerp(side[2], 0.5);
+    const area = areaOf(side);
+    const middle = side.reduce((sum, corner) => sum.add(corner), new THREE.Vector3()).divideScalar(side.length);
     const own = [...entities.faces.values()].find(
       (face) => !face.holes.length && ids.every((id) => face.outer.includes(id!)) && Math.abs(entities.faceArea(face) - area) < 1e-6,
     );

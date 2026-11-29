@@ -23,7 +23,8 @@
         "operation": "Opening",
         "glazed": "Glass in the leaf",
         "shutter": "Roller shutter",
-        "shutterDown": "Shutter let down"
+        "shutterDown": "Shutter let down",
+        "arch": "Arch rise (mm, 0: straight, half the width: round arch)"
       },
       "hinge": {
         "left": "Left (seen from outside)",
@@ -44,7 +45,8 @@
         "file": "schedule",
         "sill": "sill",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "arch": "Arch"
       },
       "columns": {
         "kind": "Type",
@@ -54,7 +56,8 @@
         "sill": "Sill height (mm)",
         "sashes": "Sashes",
         "type": "Type of opening",
-        "shutter": "Roller shutter"
+        "shutter": "Roller shutter",
+        "arch": "Arch rise (mm)"
       },
       "tool": {
         "name": "Set window or door",
@@ -85,7 +88,9 @@
         "handle": "Handle",
         "shutterBox": "Shutter box",
         "rail": "Shutter rail",
-        "curtain": "Shutter curtain"
+        "curtain": "Shutter curtain",
+        "transom": "Transom",
+        "mullion": "Mullion"
       },
       "undo": {
         "place": "Set window or door",

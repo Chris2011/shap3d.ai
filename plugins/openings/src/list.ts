@@ -1,6 +1,7 @@
 // The window and door schedule: all openings in the model, equal ones counted together, and the same as CSV.
 import type { Entities } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
+import { archRise } from './parts';
 import { openingOf, type OpeningData } from './place';
 import { t } from './runtime';
 
@@ -13,6 +14,8 @@ export interface ScheduleRow {
   sill: number;
   sashes: number;
   shutter: boolean;
+  /** the arch's rise (0: straight) */
+  arch: number;
   count: number;
 }
 
@@ -27,8 +30,18 @@ export const schedule = (context: PluginContext): ScheduleRow[] => {
       }
       const sashes = data.kind === 'door' ? (data.sashes === 2 ? 2 : 1) : data.sashes;
       const type = data.kind === 'door' ? (data.glazed ? 'glazed' : 'solid') : (data.operation ?? 'casement');
-      const shutter = data.kind === 'window' && !!data.shutter;
-      const key = [data.kind, type, shutter, data.width.toFixed(3), data.height.toFixed(3), data.sill.toFixed(3), sashes].join('|');
+      const arch = archRise(data);
+      const shutter = data.kind === 'window' && !!data.shutter && !arch;
+      const key = [
+        data.kind,
+        type,
+        shutter,
+        data.width.toFixed(3),
+        data.height.toFixed(3),
+        data.sill.toFixed(3),
+        sashes,
+        arch.toFixed(3),
+      ].join('|');
       const row = rows.get(key) ?? {
         kind: data.kind,
         type,
@@ -37,6 +50,7 @@ export const schedule = (context: PluginContext): ScheduleRow[] => {
         sill: data.sill,
         sashes,
         shutter,
+        arch,
         count: 0,
       };
       row.count++;
@@ -56,7 +70,9 @@ export const scheduleCsv = (context: PluginContext) => {
   if (!rows.length) {
     throw new Error(t('openings.list.empty'));
   }
-  const header = ['kind', 'type', 'count', 'width', 'height', 'sill', 'sashes', 'shutter'].map((column) => t(`openings.columns.${column}`));
+  const header = ['kind', 'type', 'count', 'width', 'height', 'sill', 'sashes', 'shutter', 'arch'].map((column) =>
+    t(`openings.columns.${column}`),
+  );
   const lines = rows.map((row) => [
     t(`openings.kinds.${row.kind}`),
     t(`openings.types.${row.type}`),
@@ -66,6 +82,7 @@ export const scheduleCsv = (context: PluginContext) => {
     millimetres(row.sill),
     row.sashes,
     t(row.shutter ? 'openings.list.yes' : 'openings.list.no'),
+    millimetres(row.arch),
   ]);
   return '﻿' + [header, ...lines].map((line) => line.map(cell).join(';')).join('\r\n');
 };

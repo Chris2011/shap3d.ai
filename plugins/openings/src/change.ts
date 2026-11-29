@@ -4,7 +4,7 @@
 import type { Vector3 } from 'three';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import type { OpeningParams } from './parts';
+import { archRise, type OpeningParams } from './parts';
 import { buildPieces, cutHole, openingOf, openingPlace, type OpeningData } from './place';
 import { fillHole, holeCorners } from './hole';
 import { noteOpening } from './known';
@@ -27,14 +27,14 @@ export const changeOpening = (context: PluginContext, instance: Instance, patch:
   if (changed.kind === 'door') {
     changed.sill = 0;
   }
-  const resized = changed.width !== data.width || changed.height !== data.height || changed.sill !== data.sill;
+  const resized =
+    changed.width !== data.width || changed.height !== data.height || changed.sill !== data.sill || archRise(changed) !== archRise(data);
   const entities = context.editor.entities;
   try {
     context.editor.commit('openings.undo.change', () => {
       if (resized && entities.instances.has(instance.id)) {
-        const { outer, inner, inward } = holeCorners(instance.matrix, data);
+        const { outer, inner, inward, middle } = holeCorners(instance.matrix, data);
         fillHole(entities, outer, inner);
-        const middle = outer[0].clone().lerp(outer[2], 0.5);
         const face = wallFaceAt(entities, middle, inward.clone().negate());
         const place = face && openingPlace(entities, face.id, middle, changed);
         // throwing undoes everything done in this step

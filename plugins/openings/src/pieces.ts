@@ -1,12 +1,25 @@
 // The pieces of a window or a door in the wall – plain numbers only, tested in test/parts.test.ts.
-import { boxMesh, frameMesh, type Mesh, type OpeningParams, type Piece, type PieceMaterial } from './parts.ts';
+import {
+  archRise,
+  boxMesh,
+  frameMesh,
+  insetOutline,
+  outlineOf,
+  prismMesh,
+  ringMesh,
+  type Mesh,
+  type OpeningParams,
+  type Piece,
+  type PieceMaterial,
+} from './parts.ts';
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, Math.round(value)));
 
 /**
  * The pieces of an opening `thickness` deep (the wall). Windows: frame, sashes with glass and glazing bars (fixed:
  * panes in the frame with mullions between; sliding: sashes overlapping, one behind the other), handles inside, sills
- * inside and out. Doors: frame on three sides, a leaf (glazed: a frame round a glass pane), handles on both faces.
+ * inside and out; an arched window: its frame follows the arch, a transom at the springing line, a fixed pane above it.
+ * Doors: frame on three sides, a leaf (glazed: a frame round a glass pane), handles on both faces.
  */
 export const openingPieces = (params: OpeningParams, thickness: number): Piece[] => {
   const { width, height } = params;
@@ -76,9 +89,20 @@ export const openingPieces = (params: OpeningParams, thickness: number): Piece[]
   }
 
   const bar = 0.06;
-  add('frame', 'frame', frameMesh(0, 0, width, height, bar, front, back));
+  const arch = archRise(params);
+  if (arch) {
+    // the sashes keep to the rectangle below the arch; above the transom one fixed pane fills the arch
+    const outline = outlineOf(width, height, arch);
+    const springing = height - arch;
+    add('frame', 'frame', ringMesh(outline, bar, front, back));
+    add('transom', 'frame', boxMesh([bar, front, springing - bar], [width - bar, back, springing]));
+    const fanlight = insetOutline(outline, bar).filter(([, z]) => z > springing + 1e-9);
+    add('glass', 'glass', prismMesh([[bar, springing], [width - bar, springing], ...fanlight], middle - 0.006, middle + 0.006));
+  } else {
+    add('frame', 'frame', frameMesh(0, 0, width, height, bar, front, back));
+  }
   const count = clamp(params.sashes, 1, 3);
-  const [z0, z1] = [bar, height - bar];
+  const [z0, z1] = [bar, height - arch - bar];
   const operation = params.operation ?? 'casement';
   if (operation === 'fixed') {
     // panes straight in the frame, mullions between them
@@ -109,7 +133,7 @@ export const openingPieces = (params: OpeningParams, thickness: number): Piece[]
     }
   }
   // a roller shutter in front of the wall: its box above the opening, rails beside it, the curtain let down between them
-  if (params.shutter) {
+  if (params.shutter && !arch) {
     add('shutterBox', 'shutter', boxMesh([-0.04, -0.2, height], [width + 0.04, 0, height + 0.22]));
     add('rail', 'shutter', boxMesh([-0.04, -0.06, 0], [0, 0, height]));
     add('rail', 'shutter', boxMesh([width, -0.06, 0], [width + 0.04, 0, height]));

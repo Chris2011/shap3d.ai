@@ -23,7 +23,8 @@
         "operation": "Apertura",
         "glazed": "Con vidrio en la hoja",
         "shutter": "Persiana enrollable",
-        "shutterDown": "Persiana bajada"
+        "shutterDown": "Persiana bajada",
+        "arch": "Flecha del arco (mm, 0: recto, media anchura: medio punto)"
       },
       "hinge": {
         "left": "Izquierda (desde fuera)",
@@ -44,7 +45,8 @@
         "file": "carpinterias",
         "sill": "antepecho",
         "yes": "sí",
-        "no": "no"
+        "no": "no",
+        "arch": "Arco"
       },
       "columns": {
         "kind": "Tipo",
@@ -54,7 +56,8 @@
         "sill": "Antepecho (mm)",
         "sashes": "Hojas",
         "type": "Tipo de apertura",
-        "shutter": "Persiana enrollable"
+        "shutter": "Persiana enrollable",
+        "arch": "Flecha del arco (mm)"
       },
       "tool": {
         "name": "Colocar ventana o puerta",
@@ -85,7 +88,9 @@
         "handle": "Manilla",
         "shutterBox": "Cajón de persiana",
         "rail": "Guía",
-        "curtain": "Lamas"
+        "curtain": "Lamas",
+        "transom": "Travesaño",
+        "mullion": "Parteluz"
       },
       "undo": {
         "place": "Colocar ventana o puerta",

@@ -54,7 +54,10 @@ const openWhereItIs = (context: PluginContext, { instance, entities, data }: Kno
     return false;
   }
   const normal = inward.clone().negate();
-  const checks = corners.outer.flatMap((corner, index) => [corner, corner.clone().lerp(corners.outer[(index + 1) % 4], 0.5)]);
+  const checks = corners.outer.flatMap((corner, index) => [
+    corner,
+    corner.clone().lerp(corners.outer[(index + 1) % corners.outer.length], 0.5),
+  ]);
   // the nearest face facing the same way that the opening lies on once moved straight onto its plane
   let face: Face | undefined;
   let shift = Infinity;

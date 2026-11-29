@@ -3,7 +3,8 @@
 import type { Vector3 } from 'three';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import type { OpeningParams, PieceMaterial } from './parts';
+import { archRise, outlineOf, type OpeningParams, type PieceMaterial } from './parts';
+import { areaOf } from './hole';
 import { openingPieces } from './pieces';
 import { noteOpening } from './known';
 import { THREE, t } from './runtime';
@@ -27,7 +28,7 @@ export const openingOf = (context: PluginContext, instance: Instance | undefined
 
 /**
  * The opening's place on a wall face, around `point` (in the face's own coordinates): its corners (bottom left first,
- * seen from the face's front), the direction along the wall, and whether it fits on the face.
+ * counter-clockwise seen from the face's front; an arch adds its corners), the direction along the wall, and whether it fits on the face.
  */
 export const openingPlace = (entities: Entities, faceId: number, point: Vector3, params: OpeningParams) => {
   const face = entities.faces.get(faceId);
@@ -44,21 +45,17 @@ export const openingPlace = (entities: Entities, faceId: number, point: Vector3,
   const bottom = Math.min(...entities.facePoints(face).map((corner) => corner.z));
   const origin = point.clone().addScaledVector(along, -params.width / 2);
   origin.z = bottom + (params.kind === 'door' ? 0 : params.sill);
-  const corners = [
-    origin,
-    origin.clone().addScaledVector(along, params.width),
-    origin.clone().addScaledVector(along, params.width).addScaledVector(up, params.height),
-    origin.clone().addScaledVector(up, params.height),
-  ];
+  const outline = outlineOf(params.width, params.height, archRise(params));
+  const corners = outline.map(([x, z]) => origin.clone().addScaledVector(along, x).addScaledVector(up, z));
   // corners and the middles of the sides on the face (its edge counts): the opening lies on the wall
-  const checks = corners.flatMap((corner, index) => [corner, corner.clone().lerp(corners[(index + 1) % 4], 0.5)]);
+  const checks = corners.flatMap((corner, index) => [corner, corner.clone().lerp(corners[(index + 1) % corners.length], 0.5)]);
   const fits = checks.every((check) => entities.pointInFace(face, check, false));
   return { face, normal, along, corners, fits };
 };
 
-/** the wall's thickness behind the rectangle: the nearest face facing the other way that lies behind its middle (null: a single sheet) */
+/** the wall's thickness behind the outline: the nearest face facing the other way that lies behind its middle (null: a single sheet) */
 const thicknessBehind = (entities: Entities, corners: Vector3[], normal: Vector3) => {
-  const middle = corners[0].clone().lerp(corners[2], 0.5);
+  const middle = corners.reduce((sum, corner) => sum.add(corner), new THREE.Vector3()).divideScalar(corners.length);
   const inward = normal.clone().negate();
   let nearest = Infinity;
   for (const face of entities.faces.values()) {
@@ -73,13 +70,13 @@ const thicknessBehind = (entities: Entities, corners: Vector3[], normal: Vector3
   return Number.isFinite(nearest) ? nearest : null;
 };
 
-/** cuts the rectangle through the wall; returns the wall's thickness (0: it was a single face, now with a hole) */
+/** cuts the outline through the wall; returns the wall's thickness (0: it was a single face, now with a hole) */
 export const cutHole = (entities: Entities, corners: Vector3[], normal: Vector3) => {
   const thickness = thicknessBehind(entities, corners, normal);
   entities.addLoop(corners);
   const ids = corners.map((corner) => entities.findVertex(corner));
-  const area = corners[1].distanceTo(corners[0]) * corners[3].distanceTo(corners[0]);
-  // the face inside the rectangle: all four corners (points left on its sides may add more), its size, facing the same way
+  const area = areaOf(corners);
+  // the face inside the outline: all its corners (points left on its sides may add more), its size, facing the same way
   const inside = [...entities.faces.values()].find(
     (face) =>
       !face.holes.length &&
