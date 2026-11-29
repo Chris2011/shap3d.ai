@@ -224,7 +224,11 @@ export const createPluginContext = (
         COMMANDS.push(command);
         return track(() => removeFrom(COMMANDS, command));
       },
-      open: (id) => showPanel(id.includes('.') ? id : qualified(id)),
+      open: (id) => {
+        const own = id.includes('.') ? id : qualified(id);
+        // a short id the plugin has no panel for may name one of the app's ("mesh", "materials")
+        showPanel(own !== id && !PANEL_INFO.some((panel) => panel.id === own) && PANEL_INFO.some((panel) => panel.id === id) ? id : own);
+      },
       close: (id) => {
         if (!id || openPanel.value === (id.includes('.') ? id : qualified(id))) {
           openPanel.value = null;

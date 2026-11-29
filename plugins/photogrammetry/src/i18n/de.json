@@ -11,7 +11,9 @@
       "scan": {
         "title": "Scans",
         "import": "Scan über Datei › Importieren laden (OBJ, PLY oder glTF mit Textur), dann auswählen.",
-        "scale": "Seine Größe: in der Gruppe mit dem Maßband eine bekannte Strecke messen und ihre echte Länge eintippen – die Gruppe wird passend skaliert."
+        "scale": "Seine Größe: in der Gruppe mit dem Maßband eine bekannte Strecke messen und ihre echte Länge eintippen – die Gruppe wird passend skaliert.",
+        "fewer": "Ein Scan hat weit mehr Dreiecke als nötig – mit weniger arbeitet es sich schneller.",
+        "fewerOpen": "Weniger Dreiecke…"
       },
       "level": {
         "tool": "Scan ausrichten",

@@ -9,7 +9,8 @@ Models from photos and scans. This first part reads in **scans** – from Realit
 1. _File › Import_ the scan: OBJ, PLY or glTF, with its texture. Select it (one group or component).
 2. Its size: open the group, measure a distance you know with the Tape Measure and type its real length – the app scales the group to it.
 3. _Plugins › Photogrammetry…_ › _Level on its floor_, then click three points spread over the scan's floor: the scan turns so that floor lies flat on the ground. It keeps its heading (the shortest turn), and the first point stays where it is across the ground.
-4. _Take floor plan_ at a height (1 m by default, like a floor plan's cut): the lines where that height cuts the scan – open where it has gaps – come as edges in a new group at that height.
+4. Too many triangles? _Fewer triangles…_ opens the app's _Polygons & Points_ panel, which simplifies the selected scan.
+5. _Take floor plan_ at a height (1 m by default, like a floor plan's cut): the lines where that height cuts the scan – open where it has gaps – come as edges in a new group at that height.
 
 ## Scripts
 

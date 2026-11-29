@@ -7,6 +7,9 @@
       <div class="s3d-pg-row">{{ scan.name || scan.definition.name }}</div>
       <p class="s3d-pg-hint">{{ t('photogrammetry.scan.scale') }}</p>
       <button class="s3d-btn" @click="editor.setTool(LEVEL_TOOL)">{{ t('photogrammetry.level.start') }}</button>
+      <p class="s3d-pg-hint">{{ t('photogrammetry.scan.fewer') }}</p>
+      <!-- the app's panel "Polygons & Points" simplifies a group already -->
+      <button class="s3d-btn" @click="context.panels.open('mesh')">{{ t('photogrammetry.scan.fewerOpen') }}</button>
       <label class="s3d-pg-field">
         <span>{{ t('photogrammetry.plan.height') }}</span>
         <input

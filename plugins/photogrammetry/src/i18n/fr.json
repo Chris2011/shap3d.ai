@@ -11,7 +11,9 @@
       "scan": {
         "title": "Scans",
         "import": "Importez un scan avec Fichier › Importer (OBJ, PLY ou glTF avec sa texture), puis sélectionnez-le.",
-        "scale": "Sa taille : mesurez une distance connue avec le mètre dans le groupe, puis tapez sa longueur réelle – le groupe est mis à l’échelle."
+        "scale": "Sa taille : mesurez une distance connue avec le mètre dans le groupe, puis tapez sa longueur réelle – le groupe est mis à l’échelle.",
+        "fewer": "Un scan a bien plus de triangles que nécessaire : avec moins, on travaille plus vite.",
+        "fewerOpen": "Moins de triangles…"
       },
       "level": {
         "tool": "Mettre le scan à plat",

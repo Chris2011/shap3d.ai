@@ -45,6 +45,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **3D printing check** (_Entity Info_ of a selected group or component, _Check for 3D printing_): open edges (holes in the skin), edges with three or more faces, faces turned round (against their neighbours, or a whole body inside out) and overhangs – faces facing down steeper than the angle set (45° from the vertical by default) that do not lie on the build plate, with their area. _Show_ opens the group with those edges or faces selected; _Turn round_ turns the faces that face inwards back out (front and back colours with them, one undo step) and checks again. It checks the group's own faces where they lie in the model; groups inside it are left out.
 - **Pictures as references** (_File › Import_ or drag and drop: PNG, JPEG, WebP, GIF, BMP): a picture comes in as a component – one flat face on the ground, 1 m wide in the picture's proportions, the picture its material on both sides – to trace a floor plan or a photo. Scale it to its real size with the Scale tool; the picture grows with it.
 
+- **Plugins open the app's panels**: `panels.open(id)` takes an app panel's id too (`"mesh"`, `"materials"`) when the plugin has no panel of that id.
+
 ### Fixed
 
 - **Edges, axes and lines no longer flicker at the snap rim** – like points since 0.12.0: an edge snaps within 7 px and lets go only beyond 12 px, the axes from the last point within 9 / beyond 14 px, parallel and perpendicular lines likewise; another one takes over only when it is clearly closer (3 px). Measured with a shaky hand at the rim (200 cursor positions): an axis 97 → 0 changes, an edge 78 → 1.

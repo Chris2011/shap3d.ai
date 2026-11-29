@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.1.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Fewer triangles…** in the panel: opens _Polygons & Points_, which simplifies the selected scan to a share of its points – a scan has far more triangles than needed. Needs Shap3D.ai 0.13.0 (plugins may open the app's panels).
+
 ## [1.0.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

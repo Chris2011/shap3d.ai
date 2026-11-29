@@ -11,7 +11,9 @@
       "scan": {
         "title": "Escaneos",
         "import": "Importa un escaneo con Archivo › Importar (OBJ, PLY o glTF con su textura) y selecciónalo.",
-        "scale": "Su tamaño: mide una distancia conocida con la cinta métrica dentro del grupo y escribe su longitud real – el grupo se escala."
+        "scale": "Su tamaño: mide una distancia conocida con la cinta métrica dentro del grupo y escribe su longitud real – el grupo se escala.",
+        "fewer": "Un escaneo tiene muchos más triángulos de los necesarios: con menos se trabaja más rápido.",
+        "fewerOpen": "Menos triángulos…"
       },
       "level": {
         "tool": "Nivelar escaneo",

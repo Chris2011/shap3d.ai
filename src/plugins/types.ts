@@ -240,6 +240,7 @@ export interface PluginContext {
   tools: { register: (tool: PluginTool) => Disposer };
   panels: {
     register: (panel: PluginPanel) => Disposer;
+    /** opens a panel: the plugin's own by its short id, another plugin's by its full id, the app's by its id ("mesh") */
     open: (id: string) => void;
     /** closes the open panel – with an id only when that one is open (the plugin's own by its short id) */
     close: (id?: string) => void;

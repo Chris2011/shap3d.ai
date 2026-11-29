@@ -11,7 +11,9 @@
       "scan": {
         "title": "Scans",
         "import": "Import a scan with File › Import (OBJ, PLY or glTF with its texture), then select it.",
-        "scale": "Its size: measure a known distance with the Tape Measure inside the group, then type its real length – the group is scaled to it."
+        "scale": "Its size: measure a known distance with the Tape Measure inside the group, then type its real length – the group is scaled to it.",
+        "fewer": "A scan has far more triangles than needed: fewer make it quicker to work with.",
+        "fewerOpen": "Fewer triangles…"
       },
       "level": {
         "tool": "Level scan",
