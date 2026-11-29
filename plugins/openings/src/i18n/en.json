@@ -24,7 +24,9 @@
         "glazed": "Glass in the leaf",
         "shutter": "Roller shutter",
         "shutterDown": "Shutter let down",
-        "arch": "Arch rise (mm, 0: straight, half the width: round arch)"
+        "arch": "Arch rise (mm, 0: straight, half the width: round arch)",
+        "round": "Round window",
+        "diameter": "Diameter (mm)"
       },
       "hinge": {
         "left": "Left (seen from outside)",
@@ -107,7 +109,8 @@
         "sliding": "Sliding",
         "fixed": "Fixed",
         "solid": "Solid leaf",
-        "glazed": "Glazed leaf"
+        "glazed": "Glazed leaf",
+        "round": "Round (fixed)"
       }
     }
   }

@@ -8,6 +8,8 @@ import {
   clipOutline,
   frameMesh,
   insetOutline,
+  normalized,
+  openingOutline,
   outlineOf,
   ringMesh,
   type Mesh,
@@ -216,4 +218,26 @@ test('an arched door: one frame round the arch open at the floor, arched leaves 
       [0.5, 1],
     ],
   );
+});
+
+test('a round window: a circle as wide as high, a ring round one pane, bars as chords – no sills, sashes or shutter', () => {
+  const params = normalized({ ...DEFAULT_WINDOW, width: 0.8, height: 1.5, round: true, shutter: true, barsAcross: 1, barsUpright: 1 });
+  assert.equal(params.height, 0.8);
+  const outline = openingOutline(params);
+  assert.equal(outline.length, 24);
+  assert.ok(outline.every(([x, z]) => Math.abs(Math.hypot(x - 0.4, z - 0.4) - 0.4) < 1e-9));
+  assert.deepEqual(
+    outline[0].map((value) => Math.round(value * 1e9) / 1e9),
+    [0.4, 0],
+  );
+  const pieces = openingPieces(params, 0.3);
+  assert.deepEqual(
+    pieces.map((piece) => piece.name),
+    ['frame', 'glass', 'bar', 'bar', 'bar', 'bar'],
+  );
+  pieces.forEach((piece) => volumeOf(piece.mesh));
+  // the bars stay inside the circle
+  assert.ok(pieces.slice(2).every((piece) => piece.mesh.vertices.every(([x, , z]) => Math.hypot(x - 0.4, z - 0.4) < 0.4)));
+  // a door is never round
+  assert.equal(openingOutline({ ...DEFAULT_DOOR, round: true }).length, 4);
 });

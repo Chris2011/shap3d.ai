@@ -1,7 +1,7 @@
 // The window and door schedule: all openings in the model, equal ones counted together, and the same as CSV.
 import type { Entities } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import { archRise } from './parts';
+import { archRise, isRound } from './parts';
 import { openingOf, type OpeningData } from './place';
 import { t } from './runtime';
 
@@ -29,9 +29,9 @@ export const schedule = (context: PluginContext): ScheduleRow[] => {
         continue;
       }
       const sashes = data.kind === 'door' ? (data.sashes === 2 ? 2 : 1) : data.sashes;
-      const type = data.kind === 'door' ? (data.glazed ? 'glazed' : 'solid') : (data.operation ?? 'casement');
+      const type = data.kind === 'door' ? (data.glazed ? 'glazed' : 'solid') : isRound(data) ? 'round' : (data.operation ?? 'casement');
       const arch = archRise(data);
-      const shutter = data.kind === 'window' && !!data.shutter && !arch;
+      const shutter = data.kind === 'window' && !!data.shutter && !arch && !isRound(data);
       const key = [
         data.kind,
         type,

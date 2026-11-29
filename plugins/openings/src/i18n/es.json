@@ -24,7 +24,9 @@
         "glazed": "Con vidrio en la hoja",
         "shutter": "Persiana enrollable",
         "shutterDown": "Persiana bajada",
-        "arch": "Flecha del arco (mm, 0: recto, media anchura: medio punto)"
+        "arch": "Flecha del arco (mm, 0: recto, media anchura: medio punto)",
+        "round": "Ventana redonda (óculo)",
+        "diameter": "Diámetro (mm)"
       },
       "hinge": {
         "left": "Izquierda (desde fuera)",
@@ -107,7 +109,8 @@
         "sliding": "Corredera",
         "fixed": "Fija",
         "solid": "Hoja ciega",
-        "glazed": "Hoja acristalada"
+        "glazed": "Hoja acristalada",
+        "round": "Redonda (fija)"
       }
     }
   }

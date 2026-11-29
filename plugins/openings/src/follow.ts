@@ -79,13 +79,14 @@ const openWhereItIs = (context: PluginContext, { instance, entities, data }: Kno
     return false;
   }
   const outer = corners.outer.map((corner) => corner.clone().addScaledVector(normal, shift));
-  instance.matrix.setPosition(outer[0]);
+  const origin = corners.origin.clone().addScaledVector(normal, shift);
+  instance.matrix.setPosition(origin);
   const bottom = Math.min(...entities.facePoints(face).map((corner) => corner.z));
   const thickness = cutHole(entities, outer, normal);
   if (thickness === null) {
     return false;
   }
-  const changed = { ...data, thickness, sill: data.kind === 'door' ? 0 : Math.max(0, outer[0].z - bottom) };
+  const changed = { ...data, thickness, sill: data.kind === 'door' ? 0 : Math.max(0, origin.z - bottom) };
   context.data.set(instance.definition, { opening: changed });
   if (thickness !== data.thickness) {
     buildPieces(context, instance.definition.entities, changed);

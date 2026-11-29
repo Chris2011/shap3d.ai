@@ -24,7 +24,9 @@
         "glazed": "Mit Glasausschnitt",
         "shutter": "Rollladen",
         "shutterDown": "Rollladen geschlossen",
-        "arch": "Bogenhöhe (mm, 0: gerade, halbe Breite: Rundbogen)"
+        "arch": "Bogenhöhe (mm, 0: gerade, halbe Breite: Rundbogen)",
+        "round": "Rundfenster",
+        "diameter": "Durchmesser (mm)"
       },
       "hinge": {
         "left": "Links (von außen)",
@@ -107,7 +109,8 @@
         "sliding": "Schiebe",
         "fixed": "Festverglasung",
         "solid": "Vollblatt",
-        "glazed": "Glasausschnitt"
+        "glazed": "Glasausschnitt",
+        "round": "Rund (fest)"
       }
     }
   }

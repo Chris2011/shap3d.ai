@@ -3,7 +3,7 @@
 import type { Vector3 } from 'three';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import { archRise, outlineOf, type OpeningParams, type PieceMaterial } from './parts';
+import { normalized, openingOutline, type OpeningParams, type PieceMaterial } from './parts';
 import { areaOf } from './hole';
 import { openingPieces } from './pieces';
 import { noteOpening } from './known';
@@ -30,7 +30,8 @@ export const openingOf = (context: PluginContext, instance: Instance | undefined
  * The opening's place on a wall face, around `point` (in the face's own coordinates): its corners (bottom left first,
  * counter-clockwise seen from the face's front; an arch adds its corners), the direction along the wall, and whether it fits on the face.
  */
-export const openingPlace = (entities: Entities, faceId: number, point: Vector3, params: OpeningParams) => {
+export const openingPlace = (entities: Entities, faceId: number, point: Vector3, wanted: OpeningParams) => {
+  const params = normalized(wanted);
   const face = entities.faces.get(faceId);
   if (!face) {
     return null;
@@ -45,12 +46,12 @@ export const openingPlace = (entities: Entities, faceId: number, point: Vector3,
   const bottom = Math.min(...entities.facePoints(face).map((corner) => corner.z));
   const origin = point.clone().addScaledVector(along, -params.width / 2);
   origin.z = bottom + (params.kind === 'door' ? 0 : params.sill);
-  const outline = outlineOf(params.width, params.height, archRise(params));
+  const outline = openingOutline(params);
   const corners = outline.map(([x, z]) => origin.clone().addScaledVector(along, x).addScaledVector(up, z));
   // corners and the middles of the sides on the face (its edge counts): the opening lies on the wall
   const checks = corners.flatMap((corner, index) => [corner, corner.clone().lerp(corners[(index + 1) % corners.length], 0.5)]);
   const fits = checks.every((check) => entities.pointInFace(face, check, false));
-  return { face, normal, along, corners, fits };
+  return { face, normal, along, corners, fits, origin };
 };
 
 /** the wall's thickness behind the outline: the nearest face facing the other way that lies behind its middle (null: a single sheet) */
@@ -130,11 +131,11 @@ export const placeOpening = (context: PluginContext, entities: Entities, faceId:
     }
     const name = t(`openings.kinds.${params.kind}`);
     const definition = editor.model.newDefinition(editor.model.uniqueDefName(name), false);
-    const data: OpeningData = { ...params, sill: params.kind === 'door' ? 0 : params.sill, thickness };
+    const data: OpeningData = { ...normalized(params), sill: params.kind === 'door' ? 0 : params.sill, thickness };
     context.data.set(definition, { opening: data });
     buildPieces(context, definition.entities, data);
     const inward = place.normal.clone().negate();
-    const matrix = new THREE.Matrix4().makeBasis(place.along, inward, new THREE.Vector3(0, 0, 1)).setPosition(place.corners[0]);
+    const matrix = new THREE.Matrix4().makeBasis(place.along, inward, new THREE.Vector3(0, 0, 1)).setPosition(place.origin);
     made = entities.addInstance(definition, matrix);
     noteOpening(entities, made, data);
   });

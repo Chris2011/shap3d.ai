@@ -14,7 +14,7 @@
       </button>
     </div>
     <label v-for="key in SIZE_KEYS" :key="key" class="s3d-op-field">
-      <span>{{ t(`openings.fields.${key}`) }}</span>
+      <span>{{ t(`openings.fields.${key === 'width' && round ? 'diameter' : key}`) }}</span>
       <input
         class="s3d-input"
         type="number"
@@ -26,7 +26,11 @@
       />
     </label>
 
-    <label v-if="shown.kind === 'window'" class="s3d-op-field">
+    <label v-if="shown.kind === 'window'" class="s3d-check">
+      <input type="checkbox" :checked="round" @change="set({ round: ($event.target as HTMLInputElement).checked })" />
+      {{ t('openings.fields.round') }}
+    </label>
+    <label v-if="shown.kind === 'window' && !round" class="s3d-op-field">
       <span>{{ t('openings.fields.operation') }}</span>
       <select class="s3d-input" :value="shown.operation ?? 'casement'" @change="set({ operation: valueOf($event) as WindowOperation })">
         <option v-for="operation in WINDOW_OPERATIONS" :key="operation" :value="operation">{{ t(`openings.types.${operation}`) }}</option>
@@ -52,11 +56,11 @@
       </select>
     </label>
     <template v-if="shown.kind === 'window'">
-      <label v-if="!shown.arch" class="s3d-check">
+      <label v-if="!shown.arch && !round" class="s3d-check">
         <input type="checkbox" :checked="!!shown.shutter" @change="set({ shutter: ($event.target as HTMLInputElement).checked })" />
         {{ t('openings.fields.shutter') }}
       </label>
-      <label v-if="shown.shutter && !shown.arch" class="s3d-op-field">
+      <label v-if="shown.shutter && !shown.arch && !round" class="s3d-op-field">
         <span>{{ t('openings.fields.shutterDown') }}</span>
         <select class="s3d-input" :value="String(shown.shutterDown ?? 0)" @change="set({ shutterDown: Number(valueOf($event)) })">
           <option v-for="share in [0, 0.25, 0.5, 0.75, 1]" :key="share" :value="String(share)">{{ Math.round(share * 100) }} %</option>
@@ -106,7 +110,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { schedule } from './list';
-import { WINDOW_OPERATIONS, type OpeningParams, type WindowOperation } from './parts';
+import { WINDOW_OPERATIONS, isRound, type OpeningParams, type WindowOperation } from './parts';
 import { changeOpening } from './change';
 import { closesHoles, removeOpening, setClosesHoles } from './follow';
 import { openingOf } from './place';
@@ -134,12 +138,20 @@ const selected = computed(() => {
   return data && { ...data };
 });
 const shown = computed((): OpeningParams => selected.value ?? drafts[chosen.kind]);
-const SIZE_KEYS = computed(() =>
-  shown.value.kind === 'door' ? (['width', 'height', 'arch'] as const) : (['width', 'height', 'sill', 'arch'] as const),
-);
-const COUNT_KEYS = computed(() =>
-  shown.value.kind === 'door' ? (['sashes'] as const) : (['sashes', 'barsAcross', 'barsUpright'] as const),
-);
+const round = computed(() => isRound(shown.value));
+// a round window: its width is the diameter; it has no height, arch, sashes or way of opening of its own
+const SIZE_KEYS = computed(() => {
+  if (shown.value.kind === 'door') {
+    return ['width', 'height', 'arch'] as const;
+  }
+  return round.value ? (['width', 'sill'] as const) : (['width', 'height', 'sill', 'arch'] as const);
+});
+const COUNT_KEYS = computed(() => {
+  if (shown.value.kind === 'door') {
+    return ['sashes'] as const;
+  }
+  return round.value ? (['barsAcross', 'barsUpright'] as const) : (['sashes', 'barsAcross', 'barsUpright'] as const);
+});
 const closing = computed(() => {
   void editor.ui.revision;
   return closesHoles(context);

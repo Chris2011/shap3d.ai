@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.10.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Round windows** (_Round window_): an oculus as wide as it is high – the width is its diameter (_Diameter_). A round hole through the wall (24 straight pieces), a ring frame round one fixed pane, glazing bars across and upright as chords of the circle; no sills, sashes or roller shutter. Size and sill height change like any other window, deleting closes the hole. The schedule names the type _Round (fixed)_; `s3d.opening` takes `round: true`. The arched demo has one above the door.
+
 ## [1.9.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

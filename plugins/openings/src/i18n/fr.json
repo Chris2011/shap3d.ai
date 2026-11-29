@@ -24,7 +24,9 @@
         "glazed": "Vitrage dans le vantail",
         "shutter": "Volet roulant",
         "shutterDown": "Volet baissé",
-        "arch": "Flèche de l’arc (mm, 0 : droit, demi-largeur : plein cintre)"
+        "arch": "Flèche de l’arc (mm, 0 : droit, demi-largeur : plein cintre)",
+        "round": "Fenêtre ronde (oculus)",
+        "diameter": "Diamètre (mm)"
       },
       "hinge": {
         "left": "À gauche (vu de l’extérieur)",
@@ -107,7 +109,8 @@
         "sliding": "Coulissant",
         "fixed": "Fixe",
         "solid": "Vantail plein",
-        "glazed": "Vantail vitré"
+        "glazed": "Vantail vitré",
+        "round": "Ronde (fixe)"
       }
     }
   }

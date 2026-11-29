@@ -6,6 +6,8 @@ import {
   clipOutline,
   frameMesh,
   insetOutline,
+  isRound,
+  openingOutline,
   outlineOf,
   prismMesh,
   ringMesh,
@@ -22,7 +24,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
  * panes in the frame with mullions between; sliding: sashes overlapping, one behind the other), handles inside, sills
  * inside and out; an arched window: its frame follows the arch, a transom at the springing line, a fixed pane above it.
  * Doors: frame on three sides, a leaf (glazed: a frame round a glass pane), handles on both faces; an arched door: frame
- * and leaves follow the arch.
+ * and leaves follow the arch. A round window: a ring frame round one fixed pane.
  */
 export const openingPieces = (params: OpeningParams, thickness: number): Piece[] => {
   const { width, height } = params;
@@ -108,6 +110,40 @@ export const openingPieces = (params: OpeningParams, thickness: number): Piece[]
   }
 
   const bar = 0.06;
+  if (isRound(params)) {
+    // a round window: a ring round one fixed pane, its glazing bars chords of the circle on both faces – no sills
+    const outline = openingOutline(params);
+    add('frame', 'frame', ringMesh(outline, bar, front, back));
+    add('glass', 'glass', prismMesh(insetOutline(outline, bar), middle - 0.006, middle + 0.006));
+    const radius = (width / 2) * Math.cos(Math.PI / outline.length) - bar;
+    const centre = width / 2;
+    const barWidth = 0.025;
+    const chords = (count: number) =>
+      Array.from({ length: count }, (_, index) => -radius + (2 * radius * (index + 1)) / (count + 1)).map((offset) => ({
+        offset,
+        half: Math.sqrt(Math.max(0, radius * radius - offset * offset)),
+      }));
+    for (const [y0, y1] of [
+      [middle - 0.018, middle - 0.006],
+      [middle + 0.006, middle + 0.018],
+    ]) {
+      for (const { offset, half } of chords(clamp(params.barsAcross, 0, 4))) {
+        add(
+          'bar',
+          'frame',
+          boxMesh([centre - half, y0, centre + offset - barWidth / 2], [centre + half, y1, centre + offset + barWidth / 2]),
+        );
+      }
+      for (const { offset, half } of chords(clamp(params.barsUpright, 0, 4))) {
+        add(
+          'bar',
+          'frame',
+          boxMesh([centre + offset - barWidth / 2, y0, centre - half], [centre + offset + barWidth / 2, y1, centre + half]),
+        );
+      }
+    }
+    return pieces;
+  }
   const arch = archRise(params);
   if (arch) {
     // the sashes keep to the rectangle below the arch; above the transom one fixed pane fills the arch

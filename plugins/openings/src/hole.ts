@@ -2,7 +2,7 @@
 import type { Matrix4, Vector3 } from 'three';
 import type { Entities } from '../../../src/core/model';
 import type { OpeningData } from './place';
-import { archRise, outlineOf } from './parts';
+import { openingOutline } from './parts';
 import { THREE } from './runtime';
 
 /** the area of a flat outline (any number of corners) */
@@ -11,16 +11,18 @@ export const areaOf = (points: Vector3[]) =>
 
 /**
  * The corners of an opening's hole in its wall's coordinates: outer face first (bottom left, counter-clockwise; an arch
- * adds its corners), then inner – and the middle of its outer face.
+ * adds its corners; a round window: its circle), then inner – and the middle of its outer face and its bottom left corner (the
+ * group's origin).
  */
 export const holeCorners = (matrix: Matrix4, data: OpeningData) => {
   const origin = new THREE.Vector3().setFromMatrixPosition(matrix);
   const [along, inward, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   matrix.extractBasis(along, inward, up);
   const toWall = ([x, z]: [number, number]) => origin.clone().addScaledVector(along, x).addScaledVector(up, z);
-  const outer = outlineOf(data.width, data.height, archRise(data)).map(toWall);
+  const outer = openingOutline(data).map(toWall);
   const middle = toWall([data.width / 2, data.height / 2]);
-  return { outer, inner: outer.map((corner) => corner.clone().addScaledVector(inward, data.thickness)), along, inward, middle };
+  const inner = outer.map((corner) => corner.clone().addScaledVector(inward, data.thickness));
+  return { outer, inner, along, inward, middle, origin };
 };
 
 /**

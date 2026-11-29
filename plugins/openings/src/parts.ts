@@ -35,6 +35,8 @@ export interface OpeningParams {
   shutterDown?: number;
   /** how far an arch rises over the top corners (0: straight; width / 2: a round arch) – height is to its crown */
   arch?: number;
+  /** window: a round window (an oculus), as wide as it is high – the width is its diameter */
+  round?: boolean;
 }
 
 export type WindowOperation = 'fixed' | 'casement' | 'tiltTurn' | 'sliding';
@@ -120,7 +122,31 @@ export const frameMesh = (x0: number, z0: number, x1: number, z1: number, bar: n
 export const ARCH_SEGMENTS = 12;
 
 /** the arch's rise that is built: at most a half circle, leaving room for the sashes or the leaf below it */
-export const archRise = (params: OpeningParams) => Math.max(0, Math.min(params.arch ?? 0, params.width / 2, params.height - 0.4));
+export const archRise = (params: OpeningParams) =>
+  isRound(params) ? 0 : Math.max(0, Math.min(params.arch ?? 0, params.width / 2, params.height - 0.4));
+
+/** how many straight pieces a round window is made of */
+export const ROUND_SEGMENTS = 24;
+
+export const isRound = (params: OpeningParams) => params.kind === 'window' && !!params.round;
+
+/** the settings as they are built: a round window is as high as it is wide */
+export const normalized = <T extends OpeningParams>(params: T): T => (isRound(params) ? { ...params, height: params.width } : params);
+
+/**
+ * The opening's outline in x–z, counter-clockwise: a rectangle, one under an arch (from its bottom left corner), or a
+ * circle inside the square of the width (from its bottom).
+ */
+export const openingOutline = (params: OpeningParams): [number, number][] => {
+  if (!isRound(params)) {
+    return outlineOf(params.width, params.height, archRise(params));
+  }
+  const radius = params.width / 2;
+  return Array.from({ length: ROUND_SEGMENTS }, (_, index): [number, number] => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / ROUND_SEGMENTS;
+    return [radius + radius * Math.cos(angle), radius + radius * Math.sin(angle)];
+  });
+};
 
 /**
  * The opening's outline in x–z, counter-clockwise from the bottom left: a rectangle, its top an arc through both top

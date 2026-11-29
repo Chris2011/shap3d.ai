@@ -4,7 +4,7 @@
 import type { Vector3 } from 'three';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import { archRise, type OpeningParams } from './parts';
+import { archRise, isRound, normalized, type OpeningParams } from './parts';
 import { buildPieces, cutHole, openingOf, openingPlace, type OpeningData } from './place';
 import { fillHole, holeCorners } from './hole';
 import { noteOpening } from './known';
@@ -23,12 +23,16 @@ export const changeOpening = (context: PluginContext, instance: Instance, patch:
   if (!data) {
     return true;
   }
-  const changed: OpeningData = { ...data, ...patch, kind: data.kind };
+  const changed: OpeningData = normalized({ ...data, ...patch, kind: data.kind });
   if (changed.kind === 'door') {
     changed.sill = 0;
   }
   const resized =
-    changed.width !== data.width || changed.height !== data.height || changed.sill !== data.sill || archRise(changed) !== archRise(data);
+    changed.width !== data.width ||
+    changed.height !== data.height ||
+    changed.sill !== data.sill ||
+    archRise(changed) !== archRise(data) ||
+    isRound(changed) !== isRound(data);
   const entities = context.editor.entities;
   try {
     context.editor.commit('openings.undo.change', () => {
@@ -44,7 +48,7 @@ export const changeOpening = (context: PluginContext, instance: Instance, patch:
         if (cutHole(entities, place.corners, place.normal) === null) {
           throw new Error(t('openings.errors.cutFailed'));
         }
-        instance.matrix.setPosition(place.corners[0]);
+        instance.matrix.setPosition(place.origin);
       }
       context.data.set(instance.definition, { opening: changed });
       buildPieces(context, instance.definition.entities, changed);

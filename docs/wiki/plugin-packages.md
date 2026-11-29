@@ -142,9 +142,9 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/openings/dist`.
 
 ![Windows and doors: the walls of a small house with a front door and windows with one, two and three sashes and glazing bars; the panel with the settings and the schedule](../../plugins/openings/docs/openings.png)
 
-![Arched windows and an arched glazed double door](../../plugins/openings/docs/openings-arch.png)
+![Arched windows, an arched glazed double door and a round window](../../plugins/openings/docs/openings-arch.png)
 
-`s3d.opening(wall, { at, kind, width, height, sill, sashes, barsAcross, barsUpright, hinge, arch })` sets one from a script. Details in [its README](../../plugins/openings/README.md).
+`s3d.opening(wall, { at, kind, width, height, sill, sashes, barsAcross, barsUpright, hinge, arch, round })` sets one from a script. Details in [its README](../../plugins/openings/README.md).
 
 ## The woodshop plugin
 
