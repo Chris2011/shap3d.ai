@@ -1939,6 +1939,20 @@
         "notSolid": "This group is not closed all round – a hole needs a solid.",
         "noBack": "There is no back face behind this point – a through hole needs one.",
         "typed": "Not understood – type e.g. 8;20, M6;15, 5;through;s10 or 6.6;b11x6."
+      },
+      "undoChange": "Change hole",
+      "panel": {
+        "hole": "Hole",
+        "thread": "Thread",
+        "diameter": "Diameter",
+        "through": "Through",
+        "depth": "Depth",
+        "head": "Head",
+        "none": "None",
+        "countersink": "Countersink 90°",
+        "counterbore": "Counterbore",
+        "headDiameter": "Head diameter",
+        "headDepth": "Head depth"
       }
     }
   }

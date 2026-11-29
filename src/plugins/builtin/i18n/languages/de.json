@@ -1957,6 +1957,20 @@
         "notSolid": "Diese Gruppe ist nicht rundum geschlossen – eine Bohrung braucht einen Körper.",
         "noBack": "Hinter dieser Stelle liegt keine Rückseite – eine Durchgangsbohrung braucht eine.",
         "typed": "Nicht verstanden – z. B. 8;20, M6;15, 5;durch;s10 oder 6,6;b11x6 eingeben."
+      },
+      "undoChange": "Bohrung ändern",
+      "panel": {
+        "hole": "Bohrung",
+        "thread": "Gewinde",
+        "diameter": "Durchmesser",
+        "through": "Durchgehend",
+        "depth": "Tiefe",
+        "head": "Senkung",
+        "none": "Keine",
+        "countersink": "Kegelsenkung 90°",
+        "counterbore": "Flachsenkung",
+        "headDiameter": "Senkungs-Ø",
+        "headDepth": "Senkungstiefe"
       }
     }
   }

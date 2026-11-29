@@ -5,7 +5,7 @@ import type { Editor } from '../editor';
 import type { FaceHit } from '../viewer';
 import { type Entities, type Instance } from '../../core/model';
 import { createSolidProcedure, rebuildProcedure } from '../../core/procedures';
-import { holeProfile, OVERSHOOT, type HoleSpec } from '../../core/holes';
+import { DEFAULT_HOLE, holeProfile, OVERSHOOT, type HoleSpec } from '../../core/holes';
 import { holeBody } from '../../core/holeBody';
 import { isSolid } from '../../core/solids';
 import { t } from '../../i18n';
@@ -92,6 +92,8 @@ export const drillHole = (editor: Editor, hit: FaceHit, spec: HoleSpec): string 
     editor.commit('holes.undo', () => {
       const name = editor.model.uniqueDefName(holeName(editor, spec));
       const definition = editor.model.newDefinition(name, false, holeBody(holeProfile(spec, reach)));
+      // what it was drilled with – so its sizes can be changed later
+      definition.shape = { kind: HOLE_KIND, args: [], opts: { ...spec } };
       if (procedure) {
         // one more tool inside the procedure – its coordinates are the result's
         const tool = target.definition.entities.addInstance(definition, local, '');
@@ -114,4 +116,53 @@ export const drillHole = (editor: Editor, hit: FaceHit, spec: HoleSpec): string 
     // commit has put everything back and said so
   }
   return null;
+};
+
+/** the kind a drilled hole's definition keeps in `shape` */
+export const HOLE_KIND = 'hole';
+
+/** the sizes a hole was drilled with – null for a hole made otherwise (a group marked as hole by hand) */
+export const holeSpecOf = (hole: Instance): HoleSpec | null => {
+  const shape = hole.definition.shape;
+  return shape?.kind === HOLE_KIND ? ({ ...DEFAULT_HOLE, ...shape.opts } as HoleSpec) : null;
+};
+
+/** the drilled holes of a subtract procedure, in the order they were made */
+export const drilledHoles = (procedure: Instance) =>
+  [...procedure.definition.entities.instances.values()].filter((input) => input.procedureRole === 'tool' && holeSpecOf(input));
+
+/**
+ * New sizes for a drilled hole of the procedure – one undo step: its body is made again (a through hole as deep as the
+ * body is thick where it sits) and the procedure built again; when that fails nothing changes and the app says why.
+ */
+export const changeHole = (editor: Editor, procedure: Instance, hole: Instance, spec: HoleSpec) => {
+  const target = [...procedure.definition.entities.instances.values()].find((input) => input.procedureRole === 'target');
+  try {
+    editor.commit('holes.undoChange', () => {
+      let reach = spec.depth ?? 0;
+      if (spec.depth == null) {
+        // the hole's mouth and axis (out of the body) in the target's coordinates
+        const toTarget = target ? target.matrix.clone().invert() : new THREE.Matrix4();
+        const mouth = new THREE.Vector3().setFromMatrixPosition(hole.matrix).applyMatrix4(toTarget);
+        const axis = new THREE.Vector3().setFromMatrixColumn(hole.matrix, 2).transformDirection(toTarget);
+        const thickness = target ? thicknessAt(target.definition.entities, mouth, axis) : Infinity;
+        if (!Number.isFinite(thickness)) {
+          throw new Error(t('holes.errors.noBack'));
+        }
+        reach = thickness + OVERSHOOT;
+      }
+      hole.definition.entities = holeBody(holeProfile(spec, reach));
+      hole.definition.shape = { kind: HOLE_KIND, args: [], opts: { ...spec } };
+      const name = holeName(editor, spec);
+      if (hole.definition.name.replace(/#\d+$/, '') !== name) {
+        hole.definition.name = editor.model.uniqueDefName(name);
+      }
+      const error = rebuildProcedure(procedure.definition, editor.model);
+      if (error) {
+        throw new Error(t(error));
+      }
+    });
+  } catch {
+    // commit has put everything back and said so
+  }
 };

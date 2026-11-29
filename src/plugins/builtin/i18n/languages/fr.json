@@ -1957,6 +1957,20 @@
         "notSolid": "Ce groupe n’est pas fermé de tous côtés – un perçage a besoin d’un solide.",
         "noBack": "Il n’y a pas de face arrière derrière ce point – un perçage débouchant en a besoin.",
         "typed": "Non compris – tapez p. ex. 8;20, M6;15, 5;through;s10 ou 6,6;b11x6."
+      },
+      "undoChange": "Modifier le perçage",
+      "panel": {
+        "hole": "Perçage",
+        "thread": "Taraudage",
+        "diameter": "Diamètre",
+        "through": "Débouchant",
+        "depth": "Profondeur",
+        "head": "Tête",
+        "none": "Aucune",
+        "countersink": "Fraisure 90°",
+        "counterbore": "Lamage",
+        "headDiameter": "Ø de tête",
+        "headDepth": "Profondeur de tête"
       }
     }
   }

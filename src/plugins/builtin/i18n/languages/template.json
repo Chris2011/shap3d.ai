@@ -3680,6 +3680,32 @@
         "noBack#en": "There is no back face behind this point – a through hole needs one.",
         "typed": "",
         "typed#en": "Not understood – type e.g. 8;20, M6;15, 5;through;s10 or 6.6;b11x6."
+      },
+      "undoChange": "",
+      "undoChange#en": "Change hole",
+      "panel": {
+        "hole": "",
+        "hole#en": "Hole",
+        "thread": "",
+        "thread#en": "Thread",
+        "diameter": "",
+        "diameter#en": "Diameter",
+        "through": "",
+        "through#en": "Through",
+        "depth": "",
+        "depth#en": "Depth",
+        "head": "",
+        "head#en": "Head",
+        "none": "",
+        "none#en": "None",
+        "countersink": "",
+        "countersink#en": "Countersink 90°",
+        "counterbore": "",
+        "counterbore#en": "Counterbore",
+        "headDiameter": "",
+        "headDiameter#en": "Head diameter",
+        "headDepth": "",
+        "headDepth#en": "Head depth"
       }
     },
     "brand": {

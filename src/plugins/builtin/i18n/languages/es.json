@@ -1957,6 +1957,20 @@
         "notSolid": "Este grupo no está cerrado por todos lados – un taladro necesita un sólido.",
         "noBack": "No hay cara trasera detrás de este punto – un taladro pasante la necesita.",
         "typed": "No se entiende – escribe p. ej. 8;20, M6;15, 5;through;s10 o 6,6;b11x6."
+      },
+      "undoChange": "Cambiar taladro",
+      "panel": {
+        "hole": "Taladro",
+        "thread": "Rosca",
+        "diameter": "Diámetro",
+        "through": "Pasante",
+        "depth": "Profundidad",
+        "head": "Cabeza",
+        "none": "Ninguna",
+        "countersink": "Avellanado 90°",
+        "counterbore": "Rebaje",
+        "headDiameter": "Ø de cabeza",
+        "headDepth": "Profundidad de cabeza"
       }
     }
   }

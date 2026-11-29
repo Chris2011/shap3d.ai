@@ -61,6 +61,7 @@
       </div>
     </template>
 
+    <S3dHoleParams v-if="procedure.kind === 'solid' && procedure.params.operation === 'subtract'" />
     <S3dMirrorParams v-if="procedure.kind === 'mirror'" />
     <S3dPatternParams v-if="procedure.kind === 'pattern'" />
 
@@ -79,6 +80,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import S3dHoleParams from './procedures/S3dHoleParams.vue';
 import S3dMirrorParams from './procedures/S3dMirrorParams.vue';
 import S3dPatternParams from './procedures/S3dPatternParams.vue';
 import { isProcedureInput } from '../../core/model';
