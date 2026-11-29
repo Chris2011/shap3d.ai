@@ -1,0 +1,39 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "sunstudy": {
+      "plugin": {
+        "name": "Sonnenstudie",
+        "description": "Die Schatten an den Stichtagen des Jahres und die Sonnenstunden jeder Fläche an einem Tag als Farben – für Gärten, Terrassen, Solarmodule und die Nachbarn."
+      },
+      "panel": {
+        "where": "Für {latitude}° Breite (Modellinfo › Standort). Sonnenzeit.",
+        "month": "Tag im"
+      },
+      "days": {
+        "title": "Schatten am",
+        "equinox": "Tagundnachtgleiche",
+        "summer": "Sommeranfang",
+        "winter": "Winteranfang"
+      },
+      "hours": {
+        "title": "Sonnenstunden",
+        "hint": "Jede Fläche, fein unterteilt: wie lange die Sonne an diesem Tag auf sie scheint – zur Sonne gewandt und nicht im Schatten von etwas anderem.",
+        "run": "Sonnenstunden zeigen",
+        "busy": "Rechne … {percent} %",
+        "possible": "{hours} h (ganzer Tag)",
+        "most": "Höchstens: {hours} h · {points} Punkte",
+        "hide": "Farben ausblenden",
+        "stale": "Modell oder Tag geändert – Sonnenstunden neu zeigen."
+      },
+      "undo": {
+        "day": "Schattentag"
+      },
+      "script": {
+        "sunHours": "Färbt jede Fläche nach ihren Sonnenstunden an einem Tag des Monats (1–12, sonst der Schattenmonat); gibt { possible, most, points } zurück."
+      }
+    }
+  }
+}

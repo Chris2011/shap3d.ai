@@ -1,0 +1,39 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "sunstudy": {
+      "plugin": {
+        "name": "Étude d’ensoleillement",
+        "description": "Les ombres aux jours clés de l’année et les heures de soleil de chaque face sur une journée en couleurs – pour jardins, terrasses, panneaux solaires et voisins."
+      },
+      "panel": {
+        "where": "Pour la latitude {latitude}° (Infos modèle › Lieu). Heure solaire.",
+        "month": "Jour en"
+      },
+      "days": {
+        "title": "Ombres à",
+        "equinox": "Équinoxe",
+        "summer": "Solstice d’été",
+        "winter": "Solstice d’hiver"
+      },
+      "hours": {
+        "title": "Heures de soleil",
+        "hint": "Chaque face, finement découpée : combien de temps le soleil y brille ce jour-là – tournée vers le soleil et hors de l’ombre d’autre chose.",
+        "run": "Afficher les heures de soleil",
+        "busy": "Calcul … {percent} %",
+        "possible": "{hours} h (toute la journée)",
+        "most": "Maximum : {hours} h · {points} points",
+        "hide": "Masquer les couleurs",
+        "stale": "Le modèle ou le jour a changé – affichez à nouveau les heures."
+      },
+      "undo": {
+        "day": "Jour d’ombre"
+      },
+      "script": {
+        "sunHours": "Colore chaque face selon ses heures de soleil un jour du mois (1–12, sinon le mois des ombres) ; renvoie { possible, most, points }."
+      }
+    }
+  }
+}

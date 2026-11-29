@@ -144,6 +144,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 `s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
+## The sun study plugin
+
+The package in [`plugins/sunstudy/`](../../plugins/sunstudy) shows the shadows on the key days of the year (equinox, midsummer, midwinter) and the hours of sun every face gets on a day as colours from blue to red – for gardens, terraces, solar panels and the neighbours. It takes the latitude and north from _Model Info › Location_. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/sunstudy
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/sunstudy/dist`.
+
+![Sun study: a garden with a house, a shed and a tree-like block at the equinox – hours of sun as colours, blue on the north walls and in the house's shadow](../../plugins/sunstudy/docs/sunstudy.png)
+
+`s3d.sunHours(month)` for scripts. Details in [its README](../../plugins/sunstudy/README.md).
+
 ## The photogrammetry plugin
 
 The package in [`plugins/photogrammetry/`](../../plugins/photogrammetry) is for models from photos and scans. It matches a photo (like SketchUp's _Match Photo_: two lines per axis, the camera follows, trace over the photo, its colours onto faces) and reads in scans from RealityScan, Polycam, Meshroom or COLMAP (imported as OBJ, PLY or glTF): level a scan on three points of its floor and take its floor plan at a height as edges to trace over. Building from photos is planned. No dependencies of its own; built like the others:

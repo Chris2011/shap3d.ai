@@ -31,6 +31,7 @@ Everything about Shap3D.ai in detail – the [README](../../README.md) only has 
   - Animation – [overview](plugin-packages.md#the-animation-plugin) · [README](../../plugins/animation/README.md)
   - Basic shapes – [overview](plugin-packages.md#the-basic-shapes-plugin) · [README](../../plugins/primitives/README.md)
   - Sections for fabrication – [overview](plugin-packages.md#the-sections-for-fabrication-plugin) · [README](../../plugins/fabrication/README.md)
+  - Sun study – [overview](plugin-packages.md#the-sun-study-plugin) · [README](../../plugins/sunstudy/README.md)
   - Photogrammetry – [overview](plugin-packages.md#the-photogrammetry-plugin) · [README](../../plugins/photogrammetry/README.md)
   - Comments – [overview](plugin-packages.md#the-comments-plugin) · [README](../../plugins/comments/README.md)
   - Windows and doors – [overview](plugin-packages.md#the-windows-and-doors-plugin) · [README](../../plugins/openings/README.md)

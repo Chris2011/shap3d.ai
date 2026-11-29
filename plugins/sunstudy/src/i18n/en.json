@@ -1,0 +1,39 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "sunstudy": {
+      "plugin": {
+        "name": "Sun study",
+        "description": "The shadows on the key days of the year, and the hours of sun every face gets on a day as colours – for gardens, terraces, solar panels and the neighbours."
+      },
+      "panel": {
+        "where": "For latitude {latitude}° (Model Info › Location). Solar time.",
+        "month": "Day in"
+      },
+      "days": {
+        "title": "Shadows on",
+        "equinox": "Equinox",
+        "summer": "Midsummer",
+        "winter": "Midwinter"
+      },
+      "hours": {
+        "title": "Hours of sun",
+        "hint": "Every face, split finely: how long the sun shines on it that day – facing the sun and not in the shade of anything else.",
+        "run": "Show hours of sun",
+        "busy": "Working out … {percent} %",
+        "possible": "{hours} h (all day)",
+        "most": "Most: {hours} h · {points} points",
+        "hide": "Hide colours",
+        "stale": "The model or the day changed – show the hours again."
+      },
+      "undo": {
+        "day": "Shadow day"
+      },
+      "script": {
+        "sunHours": "Colours every face by its hours of sun on a day of the month (1–12, else the shadow month); returns { possible, most, points }."
+      }
+    }
+  }
+}

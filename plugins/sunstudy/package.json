@@ -1,0 +1,42 @@
+{
+  "name": "s3d-plugin-sunstudy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sun study for Shap3D.ai: the shadows on the key days of the year, and the hours of sun every face gets on a day as colours.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "sunstudy",
+    "name": "Sun study",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/sunstudy.png"
+  },
+  "screenshots": [
+    {
+      "name": "sunstudy",
+      "file": "demo.js",
+      "command": "sunstudy.panel.open",
+      "camera": "15,23,14",
+      "target": "4,5,0"
+    }
+  ]
+}

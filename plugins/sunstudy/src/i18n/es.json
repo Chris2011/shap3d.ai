@@ -1,0 +1,39 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "sunstudy": {
+      "plugin": {
+        "name": "Estudio solar",
+        "description": "Las sombras en los días clave del año y las horas de sol de cada cara en un día como colores – para jardines, terrazas, paneles solares y vecinos."
+      },
+      "panel": {
+        "where": "Para la latitud {latitude}° (Información del modelo › Ubicación). Hora solar.",
+        "month": "Día en"
+      },
+      "days": {
+        "title": "Sombras en",
+        "equinox": "Equinoccio",
+        "summer": "Solsticio de verano",
+        "winter": "Solsticio de invierno"
+      },
+      "hours": {
+        "title": "Horas de sol",
+        "hint": "Cada cara, dividida finamente: cuánto tiempo le da el sol ese día – orientada al sol y sin la sombra de otra cosa.",
+        "run": "Mostrar horas de sol",
+        "busy": "Calculando … {percent} %",
+        "possible": "{hours} h (todo el día)",
+        "most": "Máximo: {hours} h · {points} puntos",
+        "hide": "Ocultar colores",
+        "stale": "El modelo o el día cambió – muestra las horas otra vez."
+      },
+      "undo": {
+        "day": "Día de sombras"
+      },
+      "script": {
+        "sunHours": "Colorea cada cara según sus horas de sol en un día del mes (1–12, si no el mes de sombras); devuelve { possible, most, points }."
+      }
+    }
+  }
+}
