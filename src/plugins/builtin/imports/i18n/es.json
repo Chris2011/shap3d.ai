@@ -7,7 +7,8 @@
       "formats": {
         "ply": "PLY (escaneo 3D)",
         "3mf": "3MF (impresión 3D)",
-        "amf": "AMF (impresión 3D)"
+        "amf": "AMF (impresión 3D)",
+        "svg": "SVG (logotipos, rótulos, plantillas láser)"
       },
       "errors": {
         "collada": "No se pudo leer el archivo Collada.",
@@ -21,7 +22,8 @@
         "noVertices": "sin vértices",
         "noCorners": "sin esquinas de cara",
         "noFaceList": "sin lista de caras",
-        "noFaces": "sin caras"
+        "noFaces": "sin caras",
+        "svgEmpty": "El archivo SVG no contiene formas cerradas."
       },
       "plugin": {
         "name": "Formatos de importación",

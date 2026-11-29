@@ -12,6 +12,8 @@ import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { AMFLoader } from 'three/examples/jsm/loaders/AMFLoader.js';
 import { VRMLLoader } from 'three/examples/jsm/loaders/VRMLLoader.js';
 import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js';
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import { svgUnitMetres } from './svgUnits';
 import { readBlend } from './blend/blendScene';
 import type { LoadedScene } from '../../fileFormats';
 import { t } from '../../../i18n';
@@ -55,6 +57,36 @@ const fbxUnitScale = (data: ArrayBuffer): number | null => {
     return value > 0 ? value / 100 : null;
   }
   return null;
+};
+
+/**
+ * SVG (logos, lettering, laser templates): every closed shape of a path becomes a flat face on the ground – holes
+ * (the inside of an O) stay open – in the path's fill colour. Its size comes from the drawing (mm stay mm).
+ */
+const readSvg = (text: string): LoadedScene => {
+  const group = new THREE.Group();
+  for (const path of new SVGLoader().parse(text).paths) {
+    const fill = (path.userData?.style as { fill?: string } | undefined)?.fill;
+    const colour = fill && fill !== 'none' && fill !== 'transparent' ? fill : '#ffffff';
+    for (const shape of SVGLoader.createShapes(path)) {
+      // SVG's y runs down: mirror it, and turn the triangles round so they face up again
+      const geometry = new THREE.ShapeGeometry(shape).scale(1, -1, 1);
+      const index = geometry.getIndex();
+      if (index) {
+        for (let i = 0; i < index.count; i += 3) {
+          const second = index.getX(i + 1);
+          index.setX(i + 1, index.getX(i + 2));
+          index.setX(i + 2, second);
+        }
+      }
+      geometry.computeVertexNormals();
+      group.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: new THREE.Color().setStyle(colour) })));
+    }
+  }
+  if (!group.children.length) {
+    throw new Error(t('imports.errors.svgEmpty'));
+  }
+  return { object: group, upY: false, scale: svgUnitMetres(text) };
 };
 
 /** Reads one file into a three.js scene (with its up axis and unit). */
@@ -105,6 +137,8 @@ export const loadScene = async (ext: string, file: File): Promise<LoadedScene> =
       const object = await new Promise<THREE.Object3D>((resolve, reject) => new USDLoader().parse(data, '', resolve as any, reject as any));
       return { object, upY: true, scale: 1 };
     }
+    case 'svg':
+      return readSvg(await text());
     // Blender files are read right here in the browser (Z-up, metres) – no Blender needed
     case 'blend': {
       const result = readBlend(await buffer());

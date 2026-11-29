@@ -7,7 +7,8 @@
       "formats": {
         "ply": "PLY (3D-Scan)",
         "3mf": "3MF (3D-Druck)",
-        "amf": "AMF (3D-Druck)"
+        "amf": "AMF (3D-Druck)",
+        "svg": "SVG (Logos, Schriftzüge, Laser-Vorlagen)"
       },
       "errors": {
         "collada": "Die Collada-Datei konnte nicht gelesen werden.",
@@ -21,7 +22,8 @@
         "noVertices": "keine Eckpunkte",
         "noCorners": "keine Flächenecken",
         "noFaceList": "keine Flächenliste",
-        "noFaces": "keine Flächen"
+        "noFaces": "keine Flächen",
+        "svgEmpty": "Die SVG-Datei enthält keine geschlossenen Formen."
       },
       "plugin": {
         "name": "Importformate",

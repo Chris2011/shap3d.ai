@@ -18,6 +18,7 @@ const FORMATS: { extensions: string[]; label: string }[] = [
   { extensions: ['wrl', 'vrml'], label: 'VRML' },
   { extensions: ['usdz', 'usda', 'usdc', 'usd'], label: 'USD / USDZ' },
   { extensions: ['blend'], label: 'Blender' },
+  { extensions: ['svg'], label: 'imports.formats.svg' },
 ];
 // i18n-ignore-end
 
