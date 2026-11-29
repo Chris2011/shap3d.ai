@@ -135,7 +135,7 @@ const selected = computed(() => {
 });
 const shown = computed((): OpeningParams => selected.value ?? drafts[chosen.kind]);
 const SIZE_KEYS = computed(() =>
-  shown.value.kind === 'door' ? (['width', 'height'] as const) : (['width', 'height', 'sill', 'arch'] as const),
+  shown.value.kind === 'door' ? (['width', 'height', 'arch'] as const) : (['width', 'height', 'sill', 'arch'] as const),
 );
 const COUNT_KEYS = computed(() =>
   shown.value.kind === 'door' ? (['sashes'] as const) : (['sashes', 'barsAcross', 'barsUpright'] as const),

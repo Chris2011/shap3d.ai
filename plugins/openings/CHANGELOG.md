@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.9.0] – 2026-11-29 · Shap3D.ai 0.13.0
+
+### Added
+
+- **Arched doors**: doors take _Arch rise_ too. The hole follows the arch, the frame runs up the jambs and round the arch in one piece, open at the floor; the leaf follows the arch – a double door's two leaves each take their half, a glazed leaf is a frame round an arched pane. Changing the rise closes the old hole and cuts the new one; deleting closes it. The arched demo has an arched glazed double door (picture `docs/openings-arch.png`).
+
 ## [1.8.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

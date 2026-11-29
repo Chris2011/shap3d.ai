@@ -33,7 +33,7 @@ export interface OpeningParams {
   shutter?: boolean;
   /** how far the shutter is let down, 0 (open) to 1 (closed) */
   shutterDown?: number;
-  /** window: how far an arch rises over its top corners (0: straight; width / 2: a round arch) – height is to its crown */
+  /** how far an arch rises over the top corners (0: straight; width / 2: a round arch) – height is to its crown */
   arch?: number;
 }
 
@@ -119,9 +119,8 @@ export const frameMesh = (x0: number, z0: number, x1: number, z1: number, bar: n
 /** how many straight pieces an arch is made of */
 export const ARCH_SEGMENTS = 12;
 
-/** the arch's rise that is built: windows only, at most a half circle, leaving room for the sashes below it */
-export const archRise = (params: OpeningParams) =>
-  params.kind === 'window' ? Math.max(0, Math.min(params.arch ?? 0, params.width / 2, params.height - 0.4)) : 0;
+/** the arch's rise that is built: at most a half circle, leaving room for the sashes or the leaf below it */
+export const archRise = (params: OpeningParams) => Math.max(0, Math.min(params.arch ?? 0, params.width / 2, params.height - 0.4));
 
 /**
  * The opening's outline in x–z, counter-clockwise from the bottom left: a rectangle, its top an arc through both top
@@ -193,6 +192,55 @@ export const ringMesh = (outline: [number, number][], bar: number, y0: number, y
     faces.push([2 * count + side, 3 * count + side, 3 * count + next, 2 * count + next]);
     faces.push([side, 2 * count + side, 2 * count + next, next]);
     faces.push([count + side, count + next, 3 * count + next, 3 * count + side]);
+  }
+  return { vertices, faces };
+};
+
+/** the part of a convex outline (counter-clockwise in x–z) between x0 and x1 */
+export const clipOutline = (outline: [number, number][], x0: number, x1: number) => {
+  const clip = (points: [number, number][], inside: (x: number) => boolean, edge: number) =>
+    points.flatMap((point, index): [number, number][] => {
+      const next = points[(index + 1) % points.length];
+      const [here, there] = [inside(point[0]), inside(next[0])];
+      const crossing = (): [number, number] => [edge, point[1] + ((next[1] - point[1]) * (edge - point[0])) / (next[0] - point[0])];
+      if (here) {
+        return there ? [point] : [point, crossing()];
+      }
+      return there ? [crossing()] : [];
+    });
+  const left = clip(outline, (x) => x >= x0 - 1e-12, x0);
+  return clip(left, (x) => x <= x1 + 1e-12, x1).filter(
+    (point, index, all) => Math.hypot(point[0] - all[(index + 1) % all.length][0], point[1] - all[(index + 1) % all.length][1]) > 1e-9,
+  );
+};
+
+/**
+ * A door frame round an arched outline (counter-clockwise from the bottom left, as outlineOf makes it): jambs and the
+ * arched head in one piece, `bar` wide, open at the floor, from y0 to y1.
+ */
+export const archFrameMesh = (outline: [number, number][], bar: number, y0: number, y1: number): Mesh => {
+  // from the bottom right up over the arch down to the bottom left; the inner line ends on the floor too
+  const outer = [...outline.slice(1), outline[0]];
+  const inner = insetOutline(outline, bar);
+  const innerLine = [...inner.slice(1), inner[0]].map(([x, z], index, all): [number, number] =>
+    index === 0 || index === all.length - 1 ? [x, 0] : [x, z],
+  );
+  const count = outer.length;
+  // corners: outer front, inner front, outer back, inner back – `count` each
+  const vertices: Point[] = [...outer, ...innerLine].map(([x, z]): Point => [x, y0, z]);
+  vertices.push(...[...outer, ...innerLine].map(([x, z]): Point => [x, y1, z]));
+  const faces: number[][] = [];
+  for (let side = 0; side + 1 < count; side++) {
+    const next = side + 1;
+    faces.push([side, next, count + next, count + side]);
+    faces.push([2 * count + side, 3 * count + side, 3 * count + next, 2 * count + next]);
+    faces.push([side, 2 * count + side, 2 * count + next, next]);
+    faces.push([count + side, count + next, 3 * count + next, 3 * count + side]);
+  }
+  // the two ends standing on the floor
+  for (const end of [0, count - 1]) {
+    const face = [end, count + end, 3 * count + end, 2 * count + end];
+    faces.push(end === 0 ? face : face.reverse());
   }
   return { vertices, faces };
 };

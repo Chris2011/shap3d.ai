@@ -142,7 +142,7 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/openings/dist`.
 
 ![Windows and doors: the walls of a small house with a front door and windows with one, two and three sashes and glazing bars; the panel with the settings and the schedule](../../plugins/openings/docs/openings.png)
 
-![Arched windows: a round arch, a segmental arch and a tall round arch with fixed glazing](../../plugins/openings/docs/openings-arch.png)
+![Arched windows and an arched glazed double door](../../plugins/openings/docs/openings-arch.png)
 
 `s3d.opening(wall, { at, kind, width, height, sill, sashes, barsAcross, barsUpright, hinge, arch })` sets one from a script. Details in [its README](../../plugins/openings/README.md).
 

@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_DOOR, DEFAULT_WINDOW, archRise, boxMesh, frameMesh, insetOutline, outlineOf, ringMesh, type Mesh } from '../src/parts.ts';
+import {
+  DEFAULT_DOOR,
+  DEFAULT_WINDOW,
+  archRise,
+  boxMesh,
+  clipOutline,
+  frameMesh,
+  insetOutline,
+  outlineOf,
+  ringMesh,
+  type Mesh,
+} from '../src/parts.ts';
 import { openingPieces } from '../src/pieces.ts';
 
 const key = (point: number[]) => point.map((value) => value.toFixed(6)).join(',');
@@ -161,7 +172,48 @@ test('an arched window: the outline is a rectangle under an arc, the frame follo
   // the sashes stay below the transom, the fanlight above it
   assert.ok(of('sash').every((piece) => piece.mesh.vertices.every((point) => point[2] <= 1.1 - 0.06 + 1e-9)));
   assert.ok(of('glass')[0].mesh.vertices.every((point) => point[2] >= 1.1 - 1e-9));
-  // the rise is kept to a half circle and to doors not at all
+  // the rise is kept to a half circle
   assert.equal(archRise({ ...DEFAULT_WINDOW, width: 1, arch: 2 }), 0.5);
-  assert.equal(archRise({ ...DEFAULT_DOOR, arch: 0.3 }), 0);
+});
+
+test('an arched door: one frame round the arch open at the floor, arched leaves – single, double and glazed', () => {
+  const single = openingPieces({ ...DEFAULT_DOOR, width: 1, height: 2.3, arch: 0.5 }, 0.3);
+  assert.deepEqual(
+    single.map((piece) => piece.name),
+    ['frame', 'leaf', 'handle', 'handle'],
+  );
+  single.forEach((piece) => volumeOf(piece.mesh));
+  // the frame stands on the floor, its crown at the height; the leaf stays inside it
+  const zs = (piece: (typeof single)[number]) => piece.mesh.vertices.map((point) => point[2]);
+  assert.ok(Math.min(...zs(single[0])) === 0 && Math.abs(Math.max(...zs(single[0])) - 2.3) < 1e-9);
+  assert.ok(Math.abs(Math.min(...zs(single[1])) - 0.01) < 1e-9 && Math.max(...zs(single[1])) < 2.3 - 0.045);
+
+  const double = openingPieces({ ...DEFAULT_DOOR, width: 1.6, height: 2.5, arch: 0.8, sashes: 2, glazed: true }, 0.3);
+  const of = (name: string) => double.filter((piece) => piece.name === name);
+  assert.deepEqual([of('frame').length, of('leaf').length, of('glass').length, of('handle').length], [1, 2, 2, 4]);
+  double.forEach((piece) => volumeOf(piece.mesh));
+  // the two leaves meet in the middle, mirror images of each other
+  const xs = of('leaf').map((piece) => piece.mesh.vertices.map((point) => point[0]));
+  assert.ok(Math.max(...xs[0]) < 0.8 && Math.min(...xs[1]) > 0.8);
+  assert.ok(Math.abs(Math.min(...xs[0]) + Math.max(...xs[1]) - 1.6) < 1e-9);
+
+  // clipping keeps the part between the lines, with corners where they cross
+  assert.deepEqual(
+    clipOutline(
+      [
+        [0, 0],
+        [2, 0],
+        [2, 1],
+        [0, 1],
+      ],
+      0.5,
+      1,
+    ),
+    [
+      [0.5, 0],
+      [1, 0],
+      [1, 1],
+      [0.5, 1],
+    ],
+  );
 });
