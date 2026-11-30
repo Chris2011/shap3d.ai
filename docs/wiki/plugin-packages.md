@@ -144,6 +144,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 `s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
+## The analysis plugin
+
+The package in [`plugins/analysis/`](../../plugins/analysis) lays three views over every visible face and follows the model as you work: **draft** against a pull direction (for moulds and 3D printing), **zebra** stripes (how smoothly faces join) and **curvature**. The views never change the model. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/analysis
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/analysis/dist`.
+
+![Draft analysis: a cup with sloped sides green, a block with straight walls red, a dome green above and blue below](../../plugins/analysis/docs/analysis.png)
+
+`s3d.analysis(mode, options)` for scripts. Details in [its README](../../plugins/analysis/README.md).
+
 ## The decals plugin
 
 The package in [`plugins/decals/`](../../plugins/decals) puts a picture – a label, a logo, a sign – onto a surface, also a curved one: projected straight along the surface's facing at the point clicked, laid over the faces' colours or pictures, saved with the model. No dependencies of its own; built like the others:

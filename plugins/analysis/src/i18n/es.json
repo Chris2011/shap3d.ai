@@ -1,0 +1,43 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "analysis": {
+      "plugin": {
+        "name": "Análisis",
+        "description": "Ángulo de desmoldeo según una dirección, franjas de cebra y el pliegue en cada esquina, sobre las caras – para revisar piezas para moldeo e impresión 3D y la continuidad de las superficies."
+      },
+      "modes": {
+        "off": "Apagado",
+        "draft": "Desmoldeo",
+        "zebra": "Cebra",
+        "bend": "Curvatura"
+      },
+      "hints": {
+        "off": "Elige una vista: se coloca sobre cada cara visible y sigue al modelo mientras trabajas.",
+        "draft": "¿Sale la pieza de un molde en la dirección de desmoldeo? Las caras con poca inclinación se quedarían pegadas.",
+        "zebra": "Franjas como las reflejan las caras: donde las caras se unen suavemente siguen, en un pliegue saltan.",
+        "bend": "Cuánto giran las superficies curvas: el ángulo con las vecinas unidas suavemente (menos de 30°), azul plano, rojo 15° o más. Las aristas vivas son intencionadas y no cuentan."
+      },
+      "axes": {
+        "x": "Eje rojo (x)",
+        "y": "Eje verde (y)",
+        "z": "Eje azul (z, arriba)"
+      },
+      "draft": {
+        "pull": "Dirección de desmoldeo",
+        "least": "Desmoldeo mínimo (°)",
+        "along": "Al menos {degrees}° hacia el desmoldeo",
+        "against": "Al menos {degrees}° en contra (otra mitad)",
+        "short": "Menos de {degrees}° – se pega"
+      },
+      "zebra": {
+        "stripes": "Franjas"
+      },
+      "script": {
+        "analysis": "Muestra una vista de análisis sobre las caras – 'draft', 'zebra', 'bend' – u 'off'."
+      }
+    }
+  }
+}

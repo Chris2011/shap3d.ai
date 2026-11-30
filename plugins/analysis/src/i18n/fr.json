@@ -1,0 +1,43 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "analysis": {
+      "plugin": {
+        "name": "Analyse",
+        "description": "Dépouille selon une direction de démoulage, bandes zébrées et pli à chaque coin, posés sur les faces – pour vérifier des pièces pour le moulage et l’impression 3D et la continuité des surfaces."
+      },
+      "modes": {
+        "off": "Désactivé",
+        "draft": "Dépouille",
+        "zebra": "Zébrures",
+        "bend": "Courbure"
+      },
+      "hints": {
+        "off": "Choisissez une vue : elle se pose sur chaque face visible et suit le modèle pendant le travail.",
+        "draft": "La pièce sort-elle d’un moule selon la direction de démoulage ? Les faces trop peu inclinées accrocheraient.",
+        "zebra": "Des bandes comme les faces les reflètent : là où les faces se raccordent en douceur elles continuent, à un pli elles sautent.",
+        "bend": "À quel point les surfaces courbes tournent : l’angle vers les voisines raccordées en douceur (sous 30°), bleu plat, rouge 15° ou plus. Les arêtes vives sont voulues et ne comptent pas."
+      },
+      "axes": {
+        "x": "Axe rouge (x)",
+        "y": "Axe vert (y)",
+        "z": "Axe bleu (z, haut)"
+      },
+      "draft": {
+        "pull": "Direction de démoulage",
+        "least": "Dépouille minimale (°)",
+        "along": "Au moins {degrees}° vers le démoulage",
+        "against": "Au moins {degrees}° à l’opposé (autre moitié)",
+        "short": "Moins de {degrees}° – accroche"
+      },
+      "zebra": {
+        "stripes": "Bandes"
+      },
+      "script": {
+        "analysis": "Affiche une vue d’analyse sur les faces – 'draft', 'zebra', 'bend' – ou 'off'."
+      }
+    }
+  }
+}

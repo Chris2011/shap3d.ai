@@ -1,0 +1,49 @@
+{
+  "name": "s3d-plugin-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Analysis views for Shap3D.ai: draft against a pull direction, zebra stripes and the bend at each corner, laid over the faces.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "analysis",
+    "name": "Analysis",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/analysis.png"
+  },
+  "screenshots": [
+    {
+      "name": "analysis",
+      "file": "demo.js",
+      "command": "analysis.panel.open",
+      "camera": "0.35,-0.5,0.35",
+      "target": "0.12,0.02,0.04"
+    },
+    {
+      "name": "analysis-zebra",
+      "file": "demo-zebra.js",
+      "command": "analysis.panel.open",
+      "camera": "0.35,-0.5,0.35",
+      "target": "0.12,0.02,0.04"
+    }
+  ]
+}

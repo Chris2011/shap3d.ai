@@ -1,0 +1,43 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "analysis": {
+      "plugin": {
+        "name": "Analyse",
+        "description": "Entformungsschräge zu einer Zugrichtung, Zebra-Streifen und der Knick an jeder Ecke, über die Flächen gelegt – um Teile für Guss und 3D-Druck zu prüfen und wie glatt Flächen ineinander übergehen."
+      },
+      "modes": {
+        "off": "Aus",
+        "draft": "Schräge",
+        "zebra": "Zebra",
+        "bend": "Krümmung"
+      },
+      "hints": {
+        "off": "Wähle eine Ansicht: Sie liegt über jeder sichtbaren Fläche und folgt dem Modell beim Arbeiten.",
+        "draft": "Lässt sich das Teil entlang der Zugrichtung aus einer Form ziehen? Flächen mit zu wenig Schräge würden hängen bleiben.",
+        "zebra": "Streifen, wie die Flächen sie spiegeln: Wo Flächen glatt ineinander übergehen, laufen sie weiter, an einem Knick springen sie.",
+        "bend": "Wie stark gekrümmte Flächen drehen: der Winkel zu glatt anschließenden Nachbarn (unter 30°), Blau eben, Rot 15° oder mehr. Scharfe Kanten sind gewollt und zählen nicht."
+      },
+      "axes": {
+        "x": "Rote Achse (x)",
+        "y": "Grüne Achse (y)",
+        "z": "Blaue Achse (z, oben)"
+      },
+      "draft": {
+        "pull": "Zugrichtung",
+        "least": "Mindestschräge (°)",
+        "along": "Mindestens {degrees}° zur Zugrichtung",
+        "against": "Mindestens {degrees}° dagegen (andere Formhälfte)",
+        "short": "Weniger als {degrees}° – bleibt hängen"
+      },
+      "zebra": {
+        "stripes": "Streifen"
+      },
+      "script": {
+        "analysis": "Zeigt eine Analyse-Ansicht über den Flächen – 'draft', 'zebra', 'bend' – oder 'off'."
+      }
+    }
+  }
+}

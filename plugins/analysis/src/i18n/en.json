@@ -1,0 +1,43 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "analysis": {
+      "plugin": {
+        "name": "Analysis",
+        "description": "Draft against a pull direction, zebra stripes and the bend at each corner, laid over the faces – to check parts for moulding and 3D printing and how smoothly surfaces join."
+      },
+      "modes": {
+        "off": "Off",
+        "draft": "Draft",
+        "zebra": "Zebra",
+        "bend": "Curvature"
+      },
+      "hints": {
+        "off": "Choose a view: it lies over every visible face and follows the model as you work.",
+        "draft": "Can the part come out of a mould along the pull direction? Faces with too little slope would stick.",
+        "zebra": "Stripes as the faces reflect them: where faces join smoothly the stripes flow on, at a kink they jump.",
+        "bend": "How strongly curved surfaces turn: the angle to the smoothly joining neighbours (under 30°), blue flat, red 15° or more. Sharp edges are meant and do not count."
+      },
+      "axes": {
+        "x": "Red axis (x)",
+        "y": "Green axis (y)",
+        "z": "Blue axis (z, up)"
+      },
+      "draft": {
+        "pull": "Pull direction",
+        "least": "Least draft (°)",
+        "along": "At least {degrees}° towards the pull",
+        "against": "At least {degrees}° against it (other half)",
+        "short": "Less than {degrees}° – sticks"
+      },
+      "zebra": {
+        "stripes": "Stripes"
+      },
+      "script": {
+        "analysis": "Shows an analysis view over the faces – 'draft', 'zebra', 'bend' – or 'off'."
+      }
+    }
+  }
+}
