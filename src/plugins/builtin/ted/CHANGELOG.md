@@ -1,0 +1,13 @@
+# Changelog – Ted M.
+
+## [Unreleased]
+
+Nothing yet.
+
+## [1.0.0] – 2026-11-30 · Shap3D.ai 0.14.0
+
+### Added
+
+- **Ted M.**, a companion in the bottom left corner of the 3D view. Clicked, his bubble explains the tool in hand – what it does, its key and steps (the Instructor's texts) – and answers questions about using the app: the tools and twelve common questions (moving exactly, push/pull, groups and components, real size, missing faces, import, 3D printing, undo, saving, scripts, plugins, shadows), found by the words of the question. A tool found can be taken at once; what he does not know goes to the AI assistant.
+- Never in the way: a small dot when a tool is new to him, no pop-ups. _Take a break_ – away until tomorrow; _View › Ask Ted_ brings him back. His figure bobs gently (not with reduced motion) and turns while he looks something up.
+- All texts in English, German, French, Spanish and Arabic.

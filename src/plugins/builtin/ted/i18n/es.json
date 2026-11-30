@@ -1,0 +1,77 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "ted": {
+      "name": "Ted M.",
+      "plugin": {
+        "name": "Ted M.",
+        "description": "Un acompañante en la esquina de la vista 3D: explica la herramienta en uso, responde preguntas sobre el manejo y pasa al asistente de IA. Solo habla si se hace clic en él."
+      },
+      "hello": "Hola, soy Ted. Pregúntame cómo se hace algo – o elige una herramienta y te la explico.",
+      "ask": "Pregunta a Ted …",
+      "unknown": "No lo sé. Quizá el asistente de IA.",
+      "askAi": "Preguntar al asistente de IA",
+      "useTool": "Usar esta herramienta",
+      "pause": "Pausa",
+      "pauseHint": "Ted se ausenta hasta mañana – Vista › Preguntar a Ted lo trae de vuelta.",
+      "close": "Cerrar",
+      "figureHint": "Ted M. – haz clic para ayuda",
+      "newTool": "Algo nuevo que explicar",
+      "command": {
+        "ask": "Preguntar a Ted"
+      },
+      "faq": {
+        "move": {
+          "q": "¿Cómo muevo algo con precisión?",
+          "a": "Toma Mover (M), haz clic en el objeto y en un punto de agarre, muévelo a lo largo de un eje y escribe la distancia, luego Enter – p. ej. 1200 para 1,2 m."
+        },
+        "pushpull": {
+          "q": "¿Cómo hago un cuerpo de una cara?",
+          "a": "Empujar/Tirar (P): haz clic en una cara y tira de ella – o escribe la altura y pulsa Enter."
+        },
+        "groups": {
+          "q": "¿Grupo o componente?",
+          "a": "Ambos mantienen juntas sus partes. Las copias de un componente son lo mismo: si cambias una, cambian todas. Las copias de un grupo son independientes."
+        },
+        "realSize": {
+          "q": "¿Cómo llevo un modelo o una imagen a su tamaño real?",
+          "a": "Abre el grupo, mide una distancia conocida con la cinta métrica y escribe su longitud real – la aplicación pregunta y escala."
+        },
+        "noFace": {
+          "q": "¿Por qué no aparece una cara?",
+          "a": "Una cara solo aparece donde las aristas cierran un contorno en un plano. Busca una arista que falte o esté torcida y vuelve a dibujarla."
+        },
+        "import": {
+          "q": "¿Qué archivos puedo abrir?",
+          "a": "Archivo › Importar o arrastrarlos: SKP, OBJ, STL, glTF, FBX, DAE, 3DS, PLY, 3MF, USD, Blender, SVG, DXF e imágenes."
+        },
+        "print": {
+          "q": "¿Cómo preparo un modelo para la impresión 3D?",
+          "a": "Selecciona el grupo: Información de entidad › Comprobar para impresión 3D encuentra aristas abiertas y caras invertidas. Luego exporta como STL o 3MF."
+        },
+        "undo": {
+          "q": "¿Cómo deshago algo?",
+          "a": "Ctrl+Z deshace, Ctrl+Y rehace. El historial del menú principal va más atrás."
+        },
+        "save": {
+          "q": "¿Cómo guardo?",
+          "a": "Ctrl+S guarda el modelo; Archivo › Exportar escribe otros formatos. Las versiones guardan estados anteriores."
+        },
+        "scripts": {
+          "q": "¿Puedo construir con código?",
+          "a": "Sí: el editor de scripts ejecuta JavaScript con los comandos s3d – una caja, una pared, una casa entera. El asistente de IA también escribe esos scripts."
+        },
+        "plugins": {
+          "q": "¿Dónde consigo más funciones?",
+          "a": "Plugins › Gestor de plugins: activa o desactiva los integrados, o carga una carpeta de plugin."
+        },
+        "sun": {
+          "q": "¿Cómo veo las sombras de un día?",
+          "a": "El panel Sombras ajusta mes y hora; el plugin Estudio solar muestra las horas de sol de cada cara."
+        }
+      }
+    }
+  }
+}

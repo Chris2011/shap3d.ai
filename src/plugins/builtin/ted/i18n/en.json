@@ -1,0 +1,77 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "ted": {
+      "name": "Ted M.",
+      "plugin": {
+        "name": "Ted M.",
+        "description": "A companion in the corner of the 3D view: explains the tool in hand, answers questions about using the app and hands over to the AI assistant. Speaks only when clicked."
+      },
+      "hello": "Hi, I am Ted. Ask me how something works – or pick a tool and I explain it.",
+      "ask": "Ask Ted …",
+      "unknown": "I don’t know that one. The AI assistant might.",
+      "askAi": "Ask the AI assistant",
+      "useTool": "Take this tool",
+      "pause": "Take a break",
+      "pauseHint": "Ted stays away until tomorrow – View › Ask Ted brings him back.",
+      "close": "Close",
+      "figureHint": "Ted M. – click for help",
+      "newTool": "Something new to explain",
+      "command": {
+        "ask": "Ask Ted"
+      },
+      "faq": {
+        "move": {
+          "q": "How do I move something exactly?",
+          "a": "Take Move (M), click the object and a point to grab it, move along an axis and type the distance, then Enter – e.g. 1200 for 1.2 m."
+        },
+        "pushpull": {
+          "q": "How do I make a body from a face?",
+          "a": "Push/Pull (P): click a face and pull it up – or type the height and press Enter."
+        },
+        "groups": {
+          "q": "Group or component?",
+          "a": "Both keep their parts together. Copies of a component are the same thing: change one and all change. Copies of a group are independent."
+        },
+        "realSize": {
+          "q": "How do I bring a model or picture to its real size?",
+          "a": "Open the group, measure a known distance with the Tape Measure and type its real length – the app asks and scales it."
+        },
+        "noFace": {
+          "q": "Why is there no face?",
+          "a": "A face appears only where edges close a loop in one plane. Check for a missing or crooked edge, and draw over it again."
+        },
+        "import": {
+          "q": "Which files can I open?",
+          "a": "File › Import or drag them in: SKP, OBJ, STL, glTF, FBX, DAE, 3DS, PLY, 3MF, USD, Blender, SVG, DXF and pictures."
+        },
+        "print": {
+          "q": "How do I get a model ready for 3D printing?",
+          "a": "Select the group: Entity Info › Check for 3D printing finds open edges and faces turned round. Then export as STL or 3MF."
+        },
+        "undo": {
+          "q": "How do I undo?",
+          "a": "Ctrl+Z undoes, Ctrl+Y redoes. The history in the main menu goes back further."
+        },
+        "save": {
+          "q": "How do I save?",
+          "a": "Ctrl+S saves the model; File › Export writes other formats. Versions keep earlier states."
+        },
+        "scripts": {
+          "q": "Can I build with code?",
+          "a": "Yes: the script editor runs JavaScript with the s3d commands – a box, a wall, a whole house. The AI assistant writes such scripts too."
+        },
+        "plugins": {
+          "q": "Where do I get more functions?",
+          "a": "Plugins › Plugin manager: switch built-in ones on and off, or load a plugin folder."
+        },
+        "sun": {
+          "q": "How do I see the shadows of a day?",
+          "a": "The Shadows panel sets month and hour; the Sun study plugin shows the hours of sun on every face."
+        }
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ const BUILTIN_PLUGINS: { id: string; load: () => Promise<{ default: S3dPlugin }>
   { id: 'linework', load: () => import('./builtin/linework') },
   { id: 'imports', load: () => import('./builtin/imports') },
   { id: 'i18n', load: () => import('./builtin/i18n') },
+  { id: 'ted', load: () => import('./builtin/ted') },
   // REST, Swagger UI and MCP need the dev server (builtin/remote/server) – not part of a production build
   ...(import.meta.env.DEV ? [{ id: 'remote', load: () => import('./builtin/remote') }] : []),
 ];

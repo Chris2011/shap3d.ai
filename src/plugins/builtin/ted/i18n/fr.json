@@ -1,0 +1,77 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "ted": {
+      "name": "Ted M.",
+      "plugin": {
+        "name": "Ted M.",
+        "description": "Un compagnon dans le coin de la vue 3D : explique l’outil en main, répond aux questions sur l’utilisation et passe la main à l’assistant IA. Ne parle que si on clique dessus."
+      },
+      "hello": "Salut, je suis Ted. Demande-moi comment faire quelque chose – ou prends un outil et je l’explique.",
+      "ask": "Demander à Ted …",
+      "unknown": "Je ne sais pas. L’assistant IA peut-être.",
+      "askAi": "Demander à l’assistant IA",
+      "useTool": "Prendre cet outil",
+      "pause": "Pause",
+      "pauseHint": "Ted reste absent jusqu’à demain – Affichage › Demander à Ted le fait revenir.",
+      "close": "Fermer",
+      "figureHint": "Ted M. – cliquer pour de l’aide",
+      "newTool": "Quelque chose de nouveau à expliquer",
+      "command": {
+        "ask": "Demander à Ted"
+      },
+      "faq": {
+        "move": {
+          "q": "Comment déplacer quelque chose avec précision ?",
+          "a": "Prenez Déplacer (M), cliquez l’objet et un point d’accroche, déplacez le long d’un axe et tapez la distance, puis Entrée – p. ex. 1200 pour 1,2 m."
+        },
+        "pushpull": {
+          "q": "Comment faire un volume d’une face ?",
+          "a": "Pousser/Tirer (P) : cliquez une face et tirez-la – ou tapez la hauteur et appuyez sur Entrée."
+        },
+        "groups": {
+          "q": "Groupe ou composant ?",
+          "a": "Les deux gardent leurs parties ensemble. Les copies d’un composant sont la même chose : en changer une les change toutes. Les copies d’un groupe sont indépendantes."
+        },
+        "realSize": {
+          "q": "Comment mettre un modèle ou une image à sa vraie taille ?",
+          "a": "Ouvrez le groupe, mesurez une distance connue avec le mètre et tapez sa vraie longueur – l’application demande et met à l’échelle."
+        },
+        "noFace": {
+          "q": "Pourquoi aucune face n’apparaît ?",
+          "a": "Une face n’apparaît que là où des arêtes ferment un contour dans un plan. Cherchez une arête manquante ou de travers et redessinez-la."
+        },
+        "import": {
+          "q": "Quels fichiers puis-je ouvrir ?",
+          "a": "Fichier › Importer ou glisser-déposer : SKP, OBJ, STL, glTF, FBX, DAE, 3DS, PLY, 3MF, USD, Blender, SVG, DXF et images."
+        },
+        "print": {
+          "q": "Comment préparer un modèle pour l’impression 3D ?",
+          "a": "Sélectionnez le groupe : Infos sur l’entité › Vérifier pour l’impression 3D trouve les arêtes ouvertes et les faces retournées. Puis exportez en STL ou 3MF."
+        },
+        "undo": {
+          "q": "Comment annuler ?",
+          "a": "Ctrl+Z annule, Ctrl+Y rétablit. L’historique du menu principal remonte plus loin."
+        },
+        "save": {
+          "q": "Comment enregistrer ?",
+          "a": "Ctrl+S enregistre le modèle ; Fichier › Exporter écrit d’autres formats. Les versions gardent les états précédents."
+        },
+        "scripts": {
+          "q": "Puis-je construire avec du code ?",
+          "a": "Oui : l’éditeur de scripts exécute du JavaScript avec les commandes s3d – une boîte, un mur, toute une maison. L’assistant IA écrit aussi de tels scripts."
+        },
+        "plugins": {
+          "q": "Où trouver plus de fonctions ?",
+          "a": "Plugins › Gestionnaire de plugins : activer ou désactiver les plugins intégrés, ou charger un dossier de plugin."
+        },
+        "sun": {
+          "q": "Comment voir les ombres d’une journée ?",
+          "a": "Le panneau Ombres règle le mois et l’heure ; le plugin Étude d’ensoleillement montre les heures de soleil de chaque face."
+        }
+      }
+    }
+  }
+}

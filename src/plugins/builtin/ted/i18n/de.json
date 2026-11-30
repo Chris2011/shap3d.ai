@@ -1,0 +1,77 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "ted": {
+      "name": "Ted M.",
+      "plugin": {
+        "name": "Ted M.",
+        "description": "Ein Begleiter in der Ecke der 3D-Ansicht: erklärt das Werkzeug in der Hand, beantwortet Fragen zur Bedienung und übergibt an den KI-Assistenten. Spricht nur, wenn man ihn anklickt."
+      },
+      "hello": "Hi, ich bin Ted. Frag mich, wie etwas geht – oder nimm ein Werkzeug, dann erkläre ich es.",
+      "ask": "Frag Ted …",
+      "unknown": "Das weiß ich nicht. Der KI-Assistent vielleicht.",
+      "askAi": "KI-Assistent fragen",
+      "useTool": "Dieses Werkzeug nehmen",
+      "pause": "Pause",
+      "pauseHint": "Ted bleibt bis morgen weg – Ansicht › Ted fragen holt ihn zurück.",
+      "close": "Schließen",
+      "figureHint": "Ted M. – klicken für Hilfe",
+      "newTool": "Etwas Neues zu erklären",
+      "command": {
+        "ask": "Ted fragen"
+      },
+      "faq": {
+        "move": {
+          "q": "Wie verschiebe ich etwas genau?",
+          "a": "Verschieben (M) nehmen, Objekt und einen Greifpunkt anklicken, entlang einer Achse ziehen und den Abstand tippen, dann Enter – z. B. 1200 für 1,2 m."
+        },
+        "pushpull": {
+          "q": "Wie mache ich aus einer Fläche einen Körper?",
+          "a": "Drücken/Ziehen (P): Fläche anklicken und hochziehen – oder die Höhe tippen und Enter drücken."
+        },
+        "groups": {
+          "q": "Gruppe oder Komponente?",
+          "a": "Beide halten ihre Teile zusammen. Kopien einer Komponente sind dasselbe Ding: ändert man eine, ändern sich alle. Kopien einer Gruppe sind unabhängig."
+        },
+        "realSize": {
+          "q": "Wie bringe ich ein Modell oder Bild auf echte Größe?",
+          "a": "Gruppe öffnen, mit dem Maßband eine bekannte Strecke messen und ihre echte Länge tippen – die App fragt nach und skaliert."
+        },
+        "noFace": {
+          "q": "Warum entsteht keine Fläche?",
+          "a": "Eine Fläche entsteht nur, wo Kanten in einer Ebene einen geschlossenen Umriss bilden. Auf fehlende oder schiefe Kanten achten und nachzeichnen."
+        },
+        "import": {
+          "q": "Welche Dateien kann ich öffnen?",
+          "a": "Datei › Importieren oder hineinziehen: SKP, OBJ, STL, glTF, FBX, DAE, 3DS, PLY, 3MF, USD, Blender, SVG, DXF und Bilder."
+        },
+        "print": {
+          "q": "Wie mache ich ein Modell fertig für den 3D-Druck?",
+          "a": "Gruppe wählen: Elementinformationen › Für 3D-Druck prüfen findet offene Kanten und umgedrehte Flächen. Dann als STL oder 3MF exportieren."
+        },
+        "undo": {
+          "q": "Wie mache ich etwas rückgängig?",
+          "a": "Strg+Z macht rückgängig, Strg+Y wiederholt. Der Verlauf im Hauptmenü geht weiter zurück."
+        },
+        "save": {
+          "q": "Wie speichere ich?",
+          "a": "Strg+S speichert das Modell; Datei › Exportieren schreibt andere Formate. Versionen halten frühere Stände fest."
+        },
+        "scripts": {
+          "q": "Kann ich mit Code bauen?",
+          "a": "Ja: Der Skript-Editor führt JavaScript mit den s3d-Befehlen aus – eine Kiste, eine Wand, ein ganzes Haus. Der KI-Assistent schreibt solche Skripte auch."
+        },
+        "plugins": {
+          "q": "Wo bekomme ich mehr Funktionen?",
+          "a": "Plugins › Plugin-Manager: eingebaute an- und ausschalten oder einen Plugin-Ordner laden."
+        },
+        "sun": {
+          "q": "Wie sehe ich die Schatten eines Tages?",
+          "a": "Das Panel Schatten stellt Monat und Uhrzeit ein; das Plugin Sonnenstudie zeigt die Sonnenstunden jeder Fläche."
+        }
+      }
+    }
+  }
+}
