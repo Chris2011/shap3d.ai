@@ -144,6 +144,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 `s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
+## The parametric components plugin
+
+The package in [`plugins/parametric/`](../../plugins/parametric) makes components that keep how they are built and their values – width, height, count, material – and build themselves again when one changes, every copy with them (like SketchUp's dynamic components; the build is an `s3d` script). A shelf, a table, a fence and stairs come ready to place; own ones are made with `s3d.parametric()`. The code runs only when a value changes, never on opening a model. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/parametric
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/parametric/dist`.
+
+![Parametric components: two copies of a shelf with six boards and a plinth; the panel with the shelf's values](../../plugins/parametric/docs/parametric.png)
+
+Details in [its README](../../plugins/parametric/README.md).
+
 ## The analysis plugin
 
 The package in [`plugins/analysis/`](../../plugins/analysis) lays three views over every visible face and follows the model as you work: **draft** against a pull direction (for moulds and 3D printing), **zebra** stripes (how smoothly faces join) and **curvature**. The views never change the model. No dependencies of its own; built like the others:

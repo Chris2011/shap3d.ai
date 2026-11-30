@@ -1,0 +1,42 @@
+{
+  "name": "s3d-plugin-parametric",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parametric components for Shap3D.ai: components that keep how they are built and their values, and build themselves again when one changes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "parametric",
+    "name": "Parametric components",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/parametric.png"
+  },
+  "screenshots": [
+    {
+      "name": "parametric",
+      "file": "demo.js",
+      "command": "parametric.panel.open",
+      "camera": "-2.6,-5.2,3.2",
+      "target": "2.2,0.6,0.8"
+    }
+  ]
+}

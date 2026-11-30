@@ -1,0 +1,51 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "parametric": {
+      "plugin": {
+        "name": "Parametric components",
+        "description": "Components that keep how they are built and their values – width, count, material … – and build themselves again when one changes, every copy with them. Shelf, table, fence and stairs ready to place; own ones from a script."
+      },
+      "panel": {
+        "select": "Select a parametric component to change its values – or place a ready one:",
+        "copies": "{count} copies in the model – all change.",
+        "noMaterial": "(none)",
+        "code": "This component carries the code it is built with; changing a value runs it, like a script.",
+        "showCode": "Show code",
+        "new": "Place",
+        "own": "Own ones come from a script: s3d.parametric(name, parameters, (p) => { … })."
+      },
+      "presets": {
+        "shelf": "Shelf",
+        "table": "Table",
+        "fence": "Fence",
+        "stairs": "Stairs"
+      },
+      "params": {
+        "width": "Width",
+        "depth": "Depth",
+        "height": "Height",
+        "boards": "Boards",
+        "thickness": "Thickness",
+        "leg": "Leg",
+        "length": "Length",
+        "spacing": "Post spacing",
+        "slats": "Slats",
+        "steps": "Steps",
+        "rise": "Rise",
+        "run": "Going",
+        "material": "Material"
+      },
+      "errors": {
+        "notFunction": "A parametric component needs a build function: (p) => { … }.",
+        "notParametric": "This is not a parametric component."
+      },
+      "script": {
+        "parametric": "A component from a build function (p) => { … } and its parameters (lengths in metres, whole counts, materials); it keeps both and can be changed in the panel.",
+        "rebuild": "Builds the component of an instance again with new values – the panel runs this when a value changes."
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "parametric": {
+      "plugin": {
+        "name": "Componentes paramétricos",
+        "description": "Componentes que guardan cómo se construyen y sus valores – ancho, número, material … – y se reconstruyen cuando uno cambia, todas las copias con ellos. Estantería, mesa, valla y escalera listas para colocar; las tuyas por script."
+      },
+      "panel": {
+        "select": "Selecciona un componente paramétrico para cambiar sus valores – o coloca uno listo:",
+        "copies": "{count} copias en el modelo – cambian todas.",
+        "noMaterial": "(ninguno)",
+        "code": "Este componente lleva el código con el que se construye; cambiar un valor lo ejecuta, como un script.",
+        "showCode": "Ver código",
+        "new": "Colocar",
+        "own": "Los tuyos salen de un script: s3d.parametric(nombre, parámetros, (p) => { … })."
+      },
+      "presets": {
+        "shelf": "Estantería",
+        "table": "Mesa",
+        "fence": "Valla",
+        "stairs": "Escalera"
+      },
+      "params": {
+        "width": "Ancho",
+        "depth": "Fondo",
+        "height": "Alto",
+        "boards": "Baldas",
+        "thickness": "Grosor",
+        "leg": "Pata",
+        "length": "Largo",
+        "spacing": "Separación de postes",
+        "slats": "Tablillas",
+        "steps": "Peldaños",
+        "rise": "Contrahuella",
+        "run": "Huella",
+        "material": "Material"
+      },
+      "errors": {
+        "notFunction": "Un componente paramétrico necesita una función de construcción: (p) => { … }.",
+        "notParametric": "No es un componente paramétrico."
+      },
+      "script": {
+        "parametric": "Un componente a partir de una función de construcción (p) => { … } y sus parámetros (longitudes en metros, números enteros, materiales); guarda ambos y se cambia en el panel.",
+        "rebuild": "Reconstruye el componente de una instancia con valores nuevos – el panel lo ejecuta cuando cambia un valor."
+      }
+    }
+  }
+}

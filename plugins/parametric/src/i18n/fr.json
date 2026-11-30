@@ -1,0 +1,51 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "parametric": {
+      "plugin": {
+        "name": "Composants paramétriques",
+        "description": "Des composants qui gardent leur façon d’être construits et leurs valeurs – largeur, nombre, matériau … – et se reconstruisent quand l’une change, toutes les copies avec. Étagère, table, clôture et escalier prêts à poser ; les vôtres par script."
+      },
+      "panel": {
+        "select": "Sélectionnez un composant paramétrique pour changer ses valeurs – ou posez-en un prêt :",
+        "copies": "{count} copies dans le modèle – toutes changent.",
+        "noMaterial": "(aucun)",
+        "code": "Ce composant porte le code qui le construit ; changer une valeur l’exécute, comme un script.",
+        "showCode": "Voir le code",
+        "new": "Poser",
+        "own": "Les vôtres viennent d’un script : s3d.parametric(nom, paramètres, (p) => { … })."
+      },
+      "presets": {
+        "shelf": "Étagère",
+        "table": "Table",
+        "fence": "Clôture",
+        "stairs": "Escalier"
+      },
+      "params": {
+        "width": "Largeur",
+        "depth": "Profondeur",
+        "height": "Hauteur",
+        "boards": "Tablettes",
+        "thickness": "Épaisseur",
+        "leg": "Pied",
+        "length": "Longueur",
+        "spacing": "Écart des poteaux",
+        "slats": "Lattes",
+        "steps": "Marches",
+        "rise": "Hauteur de marche",
+        "run": "Giron",
+        "material": "Matériau"
+      },
+      "errors": {
+        "notFunction": "Un composant paramétrique a besoin d’une fonction de construction : (p) => { … }.",
+        "notParametric": "Ce n’est pas un composant paramétrique."
+      },
+      "script": {
+        "parametric": "Un composant à partir d’une fonction de construction (p) => { … } et de ses paramètres (longueurs en mètres, nombres entiers, matériaux) ; il garde les deux et se modifie dans le panneau.",
+        "rebuild": "Reconstruit le composant d’une instance avec de nouvelles valeurs – le panneau l’exécute quand une valeur change."
+      }
+    }
+  }
+}

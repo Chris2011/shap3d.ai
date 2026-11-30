@@ -1,0 +1,51 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "parametric": {
+      "plugin": {
+        "name": "Parametrische Komponenten",
+        "description": "Komponenten, die sich merken, wie sie gebaut werden, und ihre Werte – Breite, Anzahl, Material … – und sich neu bauen, wenn einer sich ändert, alle Kopien mit. Regal, Tisch, Zaun und Treppe fertig zum Platzieren; eigene per Skript."
+      },
+      "panel": {
+        "select": "Wähle eine parametrische Komponente, um ihre Werte zu ändern – oder platziere eine fertige:",
+        "copies": "{count} Kopien im Modell – alle ändern sich.",
+        "noMaterial": "(keins)",
+        "code": "Diese Komponente trägt den Code, mit dem sie gebaut wird; ein geänderter Wert führt ihn aus, wie ein Skript.",
+        "showCode": "Code ansehen",
+        "new": "Platzieren",
+        "own": "Eigene entstehen per Skript: s3d.parametric(name, parameter, (p) => { … })."
+      },
+      "presets": {
+        "shelf": "Regal",
+        "table": "Tisch",
+        "fence": "Zaun",
+        "stairs": "Treppe"
+      },
+      "params": {
+        "width": "Breite",
+        "depth": "Tiefe",
+        "height": "Höhe",
+        "boards": "Böden",
+        "thickness": "Stärke",
+        "leg": "Bein",
+        "length": "Länge",
+        "spacing": "Pfostenabstand",
+        "slats": "Latten",
+        "steps": "Stufen",
+        "rise": "Steigung",
+        "run": "Auftritt",
+        "material": "Material"
+      },
+      "errors": {
+        "notFunction": "Eine parametrische Komponente braucht eine Bau-Funktion: (p) => { … }.",
+        "notParametric": "Das ist keine parametrische Komponente."
+      },
+      "script": {
+        "parametric": "Eine Komponente aus einer Bau-Funktion (p) => { … } und ihren Parametern (Längen in Metern, ganze Anzahlen, Materialien); sie behält beides und lässt sich im Panel ändern.",
+        "rebuild": "Baut die Komponente einer Instanz mit neuen Werten neu – das Panel führt das aus, wenn sich ein Wert ändert."
+      }
+    }
+  }
+}
