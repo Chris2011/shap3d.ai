@@ -13,14 +13,16 @@ import S3dPhysicsPanel from './S3dPhysicsPanel.vue';
 import { BODY_FORMAT, validBodyData } from './data';
 import { drawPhysics } from './drawing';
 import { markSelected } from './edit';
-import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, PULL_TOOL_ID } from './names';
+import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, POSE_TOOL_ID, PULL_TOOL_ID } from './names';
+import { createPoseTool, poseJoint } from './pose';
 import { loadRapier } from './rapier';
 import { scriptBodies, scriptBody, scriptJoint, scriptRemove, scriptSettings, scriptStart, whenStarted } from './script';
 import { currentSim, keepPositions, pauseSim, resetSim, startSim, stepSim } from './sim';
 import { modelFingerprint } from './scene';
 import { stopRecording } from './recorder';
 import { createJointTool, createPullTool } from './tools';
-import { MESSAGES, useRuntime } from './runtime';
+import type { Instance } from '../../../src/core/model';
+import { MESSAGES, t, useRuntime } from './runtime';
 import { learn, usePhysicsState } from './state';
 import { injectStyles } from './styles';
 import { DEMOS } from './demos';
@@ -78,7 +80,7 @@ const plugin: S3dPlugin = {
       id: MODE,
       label: 'physics.mode',
       icon: 'physics',
-      tools: ['select', PULL_TOOL_ID, JOINT_TOOL_ID, 'move', 'rotate', 'scale', 'eraser', 'orbit', 'pan', 'tape'],
+      tools: ['select', PULL_TOOL_ID, JOINT_TOOL_ID, POSE_TOOL_ID, 'move', 'rotate', 'scale', 'eraser', 'orbit', 'pan', 'tape'],
       panels: [`physics.${GUIDE_PANEL}`, `physics.${PANEL}`, 'entityinfo', 'outliner'],
       // the first time the guide, then the Physics panel
       enter: () => {
@@ -94,6 +96,7 @@ const plugin: S3dPlugin = {
       icon: 'physics-joint',
       create: (editor) => createJointTool(editor),
     });
+    context.tools.register({ id: 'pose', name: 'physics.tools.pose', icon: 'rotate', create: (editor) => createPoseTool(editor) });
     context.overlay.draw((overlay) => drawPhysics(overlay));
 
     // a change of the model while it runs: back to the start (the bodies are built from the model) – the settings
@@ -139,6 +142,21 @@ const plugin: S3dPlugin = {
       description: 'physics.script.joint',
       example: "s3d.physicsJoint(door, { kind: 'hinge', to: 'world', at: [0, 0, 0], axis: [0, 0, 1], min: 0, max: 110 });",
     });
+    context.script.extend(
+      'physicsPose',
+      (_api, group: { inst?: Instance }, position: number) => {
+        if (!group?.inst) {
+          throw new Error(t('physics.tools.poseMiss'));
+        }
+        return poseJoint(context.editor, group.inst, Number(position));
+      },
+      {
+        category: 'Plugins',
+        signature: 's3d.physicsPose(group, position)',
+        description: 'physics.script.pose',
+        example: 's3d.physicsPose(door, 80);',
+      },
+    );
     context.script.extend('physicsSettings', scriptSettings, {
       category: 'Plugins',
       signature: 's3d.physicsSettings({ gravity, wind: [x, y, z], air, ground, speed })',
@@ -232,6 +250,12 @@ const plugin: S3dPlugin = {
       label: 'physics.commands.pull',
       icon: 'physics-pull',
       run: (editor) => editor.setTool(PULL_TOOL_ID),
+    });
+    context.commands.register({
+      id: 'pose',
+      label: 'physics.commands.pose',
+      icon: 'rotate',
+      run: (editor) => editor.setTool(POSE_TOOL_ID),
     });
     context.commands.register({
       id: 'joint',

@@ -12,7 +12,8 @@
     "lint:fix": "oxlint --fix src",
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
-    "i18n": "node ../../scripts/i18n.mjs check --package ."
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0"
@@ -95,6 +96,13 @@
       "command": "physics.pause,physics.open",
       "camera": "1.5,-13,9",
       "target": "3,0,0.8"
+    },
+    {
+      "name": "physics-pose",
+      "file": "demo-pose.js",
+      "command": "physics.pose,physics.open",
+      "camera": "2.2,-2.8,2.0",
+      "target": "0.1,-0.4,0.5"
     }
   ]
 }

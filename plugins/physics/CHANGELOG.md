@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Move joints** (tool, button in the simple view, command _Move parts on their joints_) – like mates in a CAD assembly, without a simulation: drag a part with a hinge or slider and it turns or slides within its limits, the parts hanging on it come along (a robot arm's links). One undo step per drag; the joint keeps its position (`position`), and the simulation counts limits and motor positions from the joint's rest. Edges that cut into other parts show red while dragging; parts lying against each other do not count. `s3d.physicsPose(group, position)` for scripts.
 - The Physics and guide tiles only show in the physics mode, so they stay out of the way while modelling. The commands that open them switch to the mode.
 - Going back on the timeline and on from there simulates up to that moment in slices: the app stays usable and the panel shows it is working. The timeline stops recording at 256 MB (a lot of liquid); the simulation goes on.
 - The practice scene asks before it replaces a model with something in it.

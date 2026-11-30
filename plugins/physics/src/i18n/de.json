@@ -152,7 +152,11 @@
         "jointStatusFirst": "{kind}: eine Fläche des Körpers anklicken, der das Gelenk bekommt.",
         "jointStatusSecond": "{kind}: den Körper anklicken, an dem es hängt – denselben für die Gruppe, in der es liegt, ins Leere für die Welt. Esc bricht ab.",
         "pullMiss": "Dort ist kein dynamischer Körper – auf einen Körper drücken, der fällt (keinen statischen), und ziehen",
-        "jointAdded": "{kind} an {name}, gehalten von {to} – im Physik-Panel einstellen"
+        "jointAdded": "{kind} an {name}, gehalten von {to} – im Physik-Panel einstellen",
+        "pose": "Gelenke bewegen",
+        "poseStatus": "Ein Teil mit Scharnier oder Schiene ziehen: Es dreht oder schiebt sich innerhalb seiner Grenzen, die Teile daran gehen mit – ohne Simulation. Rote Kanten schneiden in andere Teile.",
+        "poseCollides": "{count} Kanten schneiden in andere Teile (rot).",
+        "poseMiss": "Hier ist kein Scharnier und keine Schiene – gib dem Teil zuerst mit dem Gelenk-Werkzeug eins."
       },
       "commands": {
         "start": "Simulation starten oder anhalten",
@@ -166,13 +170,15 @@
         "none": "Auswahl zu einfachen Gruppen machen",
         "pull": "Körper ziehen",
         "joint": "Gelenk hinzufügen",
-        "guide": "Physik-Anleitung"
+        "guide": "Physik-Anleitung",
+        "pose": "Teile an ihren Gelenken bewegen"
       },
       "undo": {
         "body": "Physik-Körper",
         "joint": "Gelenk",
         "keep": "Simulation übernehmen",
-        "settings": "Physik-Einstellungen"
+        "settings": "Physik-Einstellungen",
+        "pose": "Gelenk bewegen"
       },
       "errors": {
         "load": "Die Physik-Engine konnte nicht geladen werden: {error}",
@@ -189,7 +195,8 @@
         "settings": "Schwerkraft, Wind, Luftwiderstand, Boden und Tempo der Simulation – gibt die Einstellungen zurück.",
         "start": "Startet die Simulation, sobald das Skript fertig ist – `at` Sekunden gleich vorausrechnen, `pause` dort anhalten.",
         "bodies": "Alle Körper und Bereiche des Modells mit ihren Daten.",
-        "remove": "Macht einen Körper wieder zur einfachen Gruppe."
+        "remove": "Macht einen Körper wieder zur einfachen Gruppe.",
+        "pose": "Dreht oder schiebt ein Teil an seinem ersten Scharnier oder seiner ersten Schiene auf eine Stellung (Grad oder Meter ab der Ruhelage, innerhalb der Grenzen), die Teile daran mit – wie das Werkzeug Gelenke bewegen; gibt die Stellung zurück."
       },
       "demos": {
         "playground": {

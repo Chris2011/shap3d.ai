@@ -57,9 +57,11 @@ export interface JointData {
   toAt?: Vec;
   /** rope: the longest it gets; spring: the length it rests at – default the distance at the start */
   length?: number;
-  /** hinge (degrees) and slider (metres): how far it may turn or move from where it starts */
+  /** hinge (degrees) and slider (metres): how far it may turn or move from its rest */
   min?: number;
   max?: number;
+  /** hinge (degrees) and slider (metres): how far it is turned or moved from its rest by hand (the pose tool) */
+  position?: number;
   motor?: MotorData;
   /** the motor's target over time: [seconds, value] pairs, repeated – a robot arm's program */
   program?: [number, number][];

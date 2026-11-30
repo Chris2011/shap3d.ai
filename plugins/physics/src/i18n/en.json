@@ -152,7 +152,11 @@
         "jointStatusFirst": "{kind}: click a face of the body that gets the joint.",
         "jointStatusSecond": "{kind}: click the body it holds on to – the same body for the group it lies in, empty space for the world. Esc cancels.",
         "pullMiss": "No dynamic body there – press on a body that falls (not a static one) and drag",
-        "jointAdded": "{kind} on {name}, held by {to} – set it up in the Physics panel"
+        "jointAdded": "{kind} on {name}, held by {to} – set it up in the Physics panel",
+        "pose": "Move joints",
+        "poseStatus": "Drag a part with a hinge or slider: it turns or slides within its limits, the parts on it come along – no simulation. Red edges cut into other parts.",
+        "poseCollides": "{count} edges cut into other parts (red).",
+        "poseMiss": "No hinge or slider here – give the part one with the joint tool first."
       },
       "commands": {
         "start": "Start or pause the simulation",
@@ -166,13 +170,15 @@
         "none": "Make selection plain groups",
         "pull": "Pull bodies",
         "joint": "Add a joint",
-        "guide": "Physics guide"
+        "guide": "Physics guide",
+        "pose": "Move parts on their joints"
       },
       "undo": {
         "body": "Physics body",
         "joint": "Joint",
         "keep": "Keep simulation",
-        "settings": "Physics settings"
+        "settings": "Physics settings",
+        "pose": "Move joint"
       },
       "errors": {
         "load": "The physics engine could not be loaded: {error}",
@@ -189,7 +195,8 @@
         "settings": "Gravity, wind, air drag, the ground and the speed of the simulation – returns the settings.",
         "start": "Starts the simulation once the script is done – `at` seconds simulated at once, `pause` to stay there.",
         "bodies": "Every body and region in the model with its data.",
-        "remove": "Makes a body a plain group again."
+        "remove": "Makes a body a plain group again.",
+        "pose": "Turns or slides a part on its first hinge or slider to a position (degrees or metres from its rest, within its limits), the parts on it along – as the Move joints tool; returns the position."
       },
       "demos": {
         "playground": {

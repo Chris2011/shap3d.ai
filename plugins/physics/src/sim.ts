@@ -400,7 +400,9 @@ const buildJoint = (state: Simulation, owner: SimBody, data: JointData, index: n
   if ((data.kind === 'hinge' || data.kind === 'slider') && (data.min !== undefined || data.max !== undefined)) {
     const unit = data.kind === 'hinge' ? DEG : 1;
     params.limitsEnabled = true;
-    params.limits = [(data.min ?? -1e6) * unit, (data.max ?? 1e6) * unit];
+    // limits count from the joint's rest; the simulation starts where the part was moved by hand (position)
+    const moved = data.position ?? 0;
+    params.limits = [((data.min ?? -1e6) - moved) * unit, ((data.max ?? 1e6) - moved) * unit];
   }
   const joint = world.createImpulseJoint(params, other?.rb ?? state.fixed, owner.rb, true);
   joint.setContactsEnabled(false);
@@ -440,7 +442,8 @@ const driveMotors = (state: Simulation) => {
       unitJoint.configureMotorVelocity(value * unit, 20 * strength);
     } else {
       const stiffness = 600 * strength;
-      unitJoint.configureMotorPosition(value * unit, stiffness, 2 * Math.sqrt(stiffness));
+      // a position counts from the joint's rest, the simulation from where the part was moved by hand
+      unitJoint.configureMotorPosition((value - (joint.data.position ?? 0)) * unit, stiffness, 2 * Math.sqrt(stiffness));
     }
     joint.owner.rb.wakeUp();
   }

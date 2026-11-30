@@ -28,6 +28,9 @@
       <button class="s3d-btn" :title="t('physics.tools.pullStatus')" @click="editor.setTool(PULL_TOOL_ID)">
         {{ t('physics.tools.pull') }}
       </button>
+      <button class="s3d-btn" :title="t('physics.tools.poseStatus')" @click="editor.setTool(POSE_TOOL_ID)">
+        {{ t('physics.tools.pose') }}
+      </button>
     </div>
     <S3dPhysicsTimeline />
   </section>
@@ -142,7 +145,7 @@ import S3dPhysicsTimeline from './S3dPhysicsTimeline.vue';
 import type { Instance } from '../../../src/core/model';
 import { MATERIALS, bodyData, isRegion, settingsOf, type BodyData, type JointData, type JointKind } from './data';
 import { changeJoint, changeSelected, changeSettings, markSelected, selectedInstances } from './edit';
-import { JOINT_TOOL_ID, PULL_TOOL_ID } from './names';
+import { JOINT_TOOL_ID, POSE_TOOL_ID, PULL_TOOL_ID } from './names';
 import { findInstance, physicsInstances } from './scene';
 import { keepPositions, pauseSim, resetSim, startSim } from './sim';
 import { currentJointKind, setJointKind } from './tools';

@@ -152,7 +152,11 @@
         "jointStatusFirst": "{kind}: haz clic en una cara del cuerpo que recibe la unión.",
         "jointStatusSecond": "{kind}: haz clic en el cuerpo que lo sujeta – el mismo para el grupo que lo contiene, el vacío para el mundo. Esc cancela.",
         "pullMiss": "No hay un cuerpo dinámico ahí – pulsa sobre un cuerpo que cae (no uno estático) y arrastra",
-        "jointAdded": "{kind} en {name}, sujeto a {to} – ajústalo en el panel Física"
+        "jointAdded": "{kind} en {name}, sujeto a {to} – ajústalo en el panel Física",
+        "pose": "Mover articulaciones",
+        "poseStatus": "Arrastra una pieza con bisagra o corredera: gira o se desliza dentro de sus límites y las piezas unidas la siguen – sin simulación. Las aristas rojas entran en otras piezas.",
+        "poseCollides": "{count} aristas entran en otras piezas (rojo).",
+        "poseMiss": "Aquí no hay bisagra ni corredera – dale primero una a la pieza con la herramienta de articulación."
       },
       "commands": {
         "start": "Iniciar o pausar la simulación",
@@ -166,13 +170,15 @@
         "none": "Convertir la selección en grupos simples",
         "pull": "Tirar de cuerpos",
         "joint": "Añadir una unión",
-        "guide": "Guía de física"
+        "guide": "Guía de física",
+        "pose": "Mover piezas en sus articulaciones"
       },
       "undo": {
         "body": "Cuerpo físico",
         "joint": "Unión",
         "keep": "Conservar la simulación",
-        "settings": "Ajustes de física"
+        "settings": "Ajustes de física",
+        "pose": "Mover articulación"
       },
       "errors": {
         "load": "No se pudo cargar el motor de física: {error}",
@@ -189,7 +195,8 @@
         "settings": "Gravedad, viento, resistencia del aire, suelo y velocidad de la simulación – devuelve los ajustes.",
         "start": "Inicia la simulación cuando termina el script – `at` segundos simulados de golpe, `pause` para quedarse ahí.",
         "bodies": "Todos los cuerpos y zonas del modelo con sus datos.",
-        "remove": "Vuelve a convertir un cuerpo en un grupo simple."
+        "remove": "Vuelve a convertir un cuerpo en un grupo simple.",
+        "pose": "Gira o desliza una pieza en su primera bisagra o corredera hasta una posición (grados o metros desde el reposo, dentro de sus límites), con las piezas unidas – como la herramienta Mover articulaciones; devuelve la posición."
       },
       "demos": {
         "playground": {

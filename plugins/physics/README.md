@@ -37,6 +37,10 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - Everything else that is visible – loose faces, plain groups – is the still world the bodies collide with, and a **ground** at height 0 catches what falls (it can be switched off).
 - **Material** (wood, steel, stone, rubber, ice, plastic, foam or own values): density, friction and bounce – the friction of two surfaces is their mean, so ice slides down a ramp where wood sticks. A **mass** in kg overrides the density.
 - **Shape**: _Automatic_ makes a dynamic body of convex hulls – one for its own faces and one for every plain group inside it, so a table of a top and four legs keeps its shape – and static and moving bodies of their exact faces. Or one convex hull (a boat whose inside counts in the water), a box, a sphere or a cylinder along the group's own axes.
+- **Move joints** without a simulation (tool _Move joints_, like mates in a CAD assembly): drag a part with a hinge or slider – it turns or slides within its limits, the parts hanging on it come along. Edges that cut into other parts show red. The joint keeps its position; a simulation started afterwards counts limits from the joint's rest.
+
+  ![Move joints: a cabinet with its door hinged open 70° and the drawer pulled out, a chair where the door swings](docs/physics-pose.png)
+
 - **Start speed and turn** of dynamic bodies, drawn as blue arrows.
 - **Forces**: a constant **force** in model axes (red arrow), **thrust** in the body's own axes that turns with it (a rocket, a drone hovering on its rotors), **lift** of a wing (upwards along its own z, growing with the square of its speed along its own x) and **air drag** – its own value or, with _Air drag_ on, one from its size; **wind** blows everywhere.
 - **Joints** – each body can have several, to another body, to the group it lies in or to the world:
@@ -101,6 +105,7 @@ The demos in [`docs/`](docs) are the scripts the screenshots are made with – a
 | [`demo-water.js`](docs/demo-water.js)       | A pool with a current: foam, wood, a plank, a steel cube and a boat                             |
 | [`demo-liquid.js`](docs/demo-liquid.js)     | A dam break: liquid flowing around a pillar towards foam boxes                                  |
 | [`demo-tunnel.js`](docs/demo-tunnel.js)     | A wind tunnel around a car, a pillar and a wall, and a beach ball blown away                    |
+| [`demo-pose.js`](docs/demo-pose.js)         | A cabinet's door and drawer set by hand with `s3d.physicsPose()`, a chair in the door's way     |
 
 ## Build and install
 
@@ -127,6 +132,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run i1
 - Dynamic bodies are convex hulls: a concave shape needs its parts as groups inside it (or a box, sphere or cylinder). Exact faces are only for static and moving bodies.
 - The drops and the smoke are drawn over the view – they are not hidden by bodies in front of them.
 - The wind tunnel blows along one axis of its box; the air does not take the speed of moving bodies, only their place.
-- Joints count from where the bodies start: limits and programs are angles or ways from there.
+- Joints count from their rest: limits and programs are angles or ways from where the parts were before they were moved with _Move joints_.
+- _Move joints_ checks collisions along edges: a part lying wholly inside another, with no edge crossing a face, is not shown.
 
 Third-party software: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

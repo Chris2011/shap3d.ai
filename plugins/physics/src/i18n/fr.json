@@ -152,7 +152,11 @@
         "jointStatusFirst": "{kind} : cliquez une face du corps qui reçoit la liaison.",
         "jointStatusSecond": "{kind} : cliquez le corps qui le tient – le même pour le groupe qui le contient, le vide pour le monde. Échap annule.",
         "pullMiss": "Pas de corps dynamique ici – appuyez sur un corps qui tombe (pas statique) et faites glisser",
-        "jointAdded": "{kind} sur {name}, tenu par {to} – à régler dans le panneau Physique"
+        "jointAdded": "{kind} sur {name}, tenu par {to} – à régler dans le panneau Physique",
+        "pose": "Bouger les liaisons",
+        "poseStatus": "Faites glisser une pièce avec charnière ou glissière : elle tourne ou glisse dans ses limites, les pièces qui y tiennent suivent – sans simulation. Les arêtes rouges entrent dans d’autres pièces.",
+        "poseCollides": "{count} arêtes entrent dans d’autres pièces (rouge).",
+        "poseMiss": "Pas de charnière ni de glissière ici – donnez-en d’abord une à la pièce avec l’outil liaison."
       },
       "commands": {
         "start": "Démarrer ou mettre en pause la simulation",
@@ -166,13 +170,15 @@
         "none": "Faire de la sélection des groupes simples",
         "pull": "Tirer les corps",
         "joint": "Ajouter une liaison",
-        "guide": "Guide de physique"
+        "guide": "Guide de physique",
+        "pose": "Bouger les pièces sur leurs liaisons"
       },
       "undo": {
         "body": "Corps physique",
         "joint": "Liaison",
         "keep": "Conserver la simulation",
-        "settings": "Réglages physiques"
+        "settings": "Réglages physiques",
+        "pose": "Bouger une liaison"
       },
       "errors": {
         "load": "Le moteur physique n’a pas pu être chargé : {error}",
@@ -189,7 +195,8 @@
         "settings": "Gravité, vent, traînée, sol et vitesse de la simulation – renvoie les réglages.",
         "start": "Démarre la simulation une fois le script terminé – `at` secondes simulées d’emblée, `pause` pour s’y arrêter.",
         "bodies": "Tous les corps et zones du modèle avec leurs données.",
-        "remove": "Refait d’un corps un groupe simple."
+        "remove": "Refait d’un corps un groupe simple.",
+        "pose": "Tourne ou fait glisser une pièce sur sa première charnière ou glissière jusqu’à une position (degrés ou mètres depuis le repos, dans ses limites), les pièces qui y tiennent avec – comme l’outil Bouger les liaisons ; renvoie la position."
       },
       "demos": {
         "playground": {
