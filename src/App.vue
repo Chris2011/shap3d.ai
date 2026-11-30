@@ -52,7 +52,7 @@
       class="s3d-panel absolute top-13 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 py-1 pe-1.5 ps-2.5 text-xs"
     >
       <S3dIcon name="group" :size="16" /> {{ t('app.editing') }} <b>{{ editor.ui.contextName }}</b>
-      <button class="s3d-btn small" @click="editor.exitContext(true)">{{ t('common.close') }}</button>
+      <S3dButton small @click="editor.exitContext(true)">{{ t('common.close') }}</S3dButton>
     </div>
   </div>
 </template>
@@ -74,6 +74,7 @@ import S3dDialogs from './components/S3dDialogs.vue';
 import S3dProjects from './components/S3dProjects.vue';
 import { PLUGIN_WINDOWS, WORKSPACES, workspaceState } from './plugins/uiExtensions';
 import S3dIcon from './components/S3dIcon.vue';
+import S3dButton from './components/ui/S3dButton.vue';
 import S3dWelcomeTour from './components/S3dWelcomeTour.vue';
 import { openTour, tourSeen } from './components/tour';
 import { createEditor, installKeyboard } from './engine/setup';

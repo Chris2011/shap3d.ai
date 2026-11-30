@@ -5,18 +5,16 @@
       <S3dToggleSwitch v-model="meshView.on" :label="t('palette.meshView')" @update:model-value="redraw()" />
     </label>
     <div class="mt-1.5 mb-0.5 ms-0.5" :class="{ 'opacity-50': !meshView.on }">
-      <label class="s3d-check"
-        ><input v-model="meshView.points" type="checkbox" :disabled="!meshView.on" @change="redraw()" />
-        <i class="inline-block h-2.5 w-3.5 bg-[radial-gradient(circle,#0e8ca0_3px,transparent_3.5px)]"></i> {{ t('mesh.vertices') }}</label
+      <S3dCheckbox v-model="meshView.points" :disabled="!meshView.on" @update:model-value="redraw()">
+        <i class="inline-block h-2.5 w-3.5 bg-[radial-gradient(circle,#0e8ca0_3px,transparent_3.5px)]"></i>
+        {{ t('mesh.vertices') }}</S3dCheckbox
       >
-      <label class="s3d-check"
-        ><input v-model="meshView.triangles" type="checkbox" :disabled="!meshView.on" @change="redraw()" />
+      <S3dCheckbox v-model="meshView.triangles" :disabled="!meshView.on" @update:model-value="redraw()">
         <i class="inline-block h-2.5 w-3.5 -skew-y-[25deg] border-b-[1.5px] border-brand-deep opacity-60"></i>
-        {{ t('mesh.faceTriangles') }}</label
+        {{ t('mesh.faceTriangles') }}</S3dCheckbox
       >
-      <label class="s3d-check"
-        ><input v-model="meshView.soft" type="checkbox" :disabled="!meshView.on" @change="redraw()" />
-        <i class="inline-block h-2.5 w-3.5 border-b-[1.5px] border-dashed border-ink-2"></i> {{ t('mesh.softEdges') }}</label
+      <S3dCheckbox v-model="meshView.soft" :disabled="!meshView.on" @update:model-value="redraw()">
+        <i class="inline-block h-2.5 w-3.5 border-b-[1.5px] border-dashed border-ink-2"></i> {{ t('mesh.softEdges') }}</S3dCheckbox
       >
     </div>
 
@@ -49,20 +47,20 @@
     <template v-if="res">
       <div class="mt-3.5 mb-1.5 s3d-caption text-navy">{{ t('mesh.resolution', { shape: res.label }) }}</div>
       <div class="flex items-center gap-1.5">
-        <button class="s3d-btn small" :title="t('mesh.less')" @click="applyRes(res.value - step(res.value))">−</button>
-        <input
+        <S3dButton small :title="t('mesh.less')" @click="applyRes(res.value - step(res.value))">−</S3dButton>
+        <S3dTextInput
           v-model.number="draft"
-          class="s3d-input w-17.5 text-center"
+          class="w-17.5 text-center"
           type="number"
           :min="res.min"
           max="256"
-          @change="applyRes(draft)"
+          @commit="applyRes(draft)"
           @keydown.enter="applyRes(draft)"
         />
         <span class="flex-1 text-ink-2">{{ res.unit }}</span>
-        <button class="s3d-btn small" :title="t('mesh.more')" @click="applyRes(res.value + step(res.value))">+</button>
+        <S3dButton small :title="t('mesh.more')" @click="applyRes(res.value + step(res.value))">+</S3dButton>
       </div>
-      <input v-model.number="draft" class="mt-2 mb-1 w-full" type="range" :min="res.min" max="96" step="1" @change="applyRes(draft)" />
+      <S3dRangeSlider v-model="draft" class="mt-2 mb-1 w-full" :min="res.min" max="96" step="1" @change="applyRes(draft)" />
       <div class="flex flex-wrap gap-1">
         <button
           v-for="preset in res.presets"
@@ -81,14 +79,13 @@
     <template v-if="inst">
       <div class="mt-3.5 mb-1.5 s3d-caption text-navy">{{ t('mesh.change') }}</div>
       <div class="grid grid-cols-[repeat(2,1fr)] gap-1.5 [&_.s3d-btn]:px-1.5">
-        <button class="s3d-btn" :title="t('mesh.moreKeepTitle')" @click="more(false)">{{ t('mesh.moreKeep') }}</button>
-        <button class="s3d-btn" :title="t('mesh.moreRoundTitle')" @click="more(true)">{{ t('mesh.moreRound') }}</button>
+        <S3dButton :title="t('mesh.moreKeepTitle')" @click="more(false)">{{ t('mesh.moreKeep') }}</S3dButton>
+        <S3dButton :title="t('mesh.moreRoundTitle')" @click="more(true)">{{ t('mesh.moreRound') }}</S3dButton>
       </div>
       <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <button class="s3d-btn" @click="less()">{{ t('mesh.lessButton') }}</button>
+        <S3dButton @click="less()">{{ t('mesh.lessButton') }}</S3dButton>
         <label class="flex flex-[1_1_100%] items-center gap-1.5 text-ink-2"
-          >{{ t('mesh.to') }} <input class="min-w-0 flex-1" v-model.number="keep" type="range" min="10" max="90" step="5" />
-          <b>{{ keep }} %</b></label
+          >{{ t('mesh.to') }} <S3dRangeSlider v-model="keep" class="min-w-0 flex-1" min="10" max="90" step="5" /> <b>{{ keep }} %</b></label
         >
       </div>
       <p class="mt-2 mb-0 text-[0.71875rem]/[1.45] text-ink-2">
@@ -101,6 +98,10 @@
 </template>
 
 <script setup lang="ts">
+import S3dButton from '../ui/S3dButton.vue';
+import S3dCheckbox from '../ui/S3dCheckbox.vue';
+import S3dRangeSlider from '../ui/S3dRangeSlider.vue';
+import S3dTextInput from '../ui/S3dTextInput.vue';
 import S3dToggleSwitch from '../ui/S3dToggleSwitch.vue';
 import { computed, ref, watch } from 'vue';
 import { useEditor } from '../keys';

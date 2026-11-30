@@ -1,6 +1,6 @@
 <template>
   <S3dFieldRow :label="t('materials.texture')">
-    <select class="s3d-input" :value="surfaceValue" :aria-label="t('materials.texture')" @change="choose">
+    <S3dSelect :model-value="surfaceValue" :aria-label="t('materials.texture')" @change="choose">
       <option value="">{{ t('materials.noTexture') }}</option>
       <option :value="IMAGE_VALUE">{{ t('materials.image') }}</option>
       <option v-for="(label, kind) in TEXTURES" :key="kind" :value="kind">{{ label }}</option>
@@ -15,12 +15,13 @@
           {{ t('materials.shaderMissing', { shader: shown.shader }) }}
         </option>
       </optgroup>
-    </select>
+    </S3dSelect>
   </S3dFieldRow>
 </template>
 
 <script setup lang="ts">
 import S3dFieldRow from '../../ui/S3dFieldRow.vue';
+import S3dSelect from '../../ui/S3dSelect.vue';
 import type { MaterialDef } from '../../../core/document';
 import { TEXTURES } from '../../../core/textures';
 import { SURFACE_SHADERS, type SurfaceShader } from '../../../engine/surfaceShaders';

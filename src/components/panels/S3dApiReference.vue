@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-0 flex-col border-t border-line bg-surface-2">
     <div class="flex items-center gap-2 px-2.5 pt-2 pb-1">
-      <input v-model="query" class="s3d-input h-7 flex-1" :placeholder="t('apiReference.search')" spellcheck="false" @keydown.stop />
+      <S3dTextInput v-model="query" class="h-7 flex-1" :placeholder="t('apiReference.search')" spellcheck="false" @keydown.stop />
       <span class="whitespace-nowrap text-[0.6875rem] text-muted">{{
         t('apiReference.counts', { commands: entries.length, materials: mats.length })
       }}</span>
@@ -122,6 +122,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
+import S3dTextInput from '../ui/S3dTextInput.vue';
 import { API_CATALOG, API_CATEGORIES, categoryLabel, type ApiCategory } from '../../scripting/catalog';
 import {
   MATERIAL_LIBRARY,

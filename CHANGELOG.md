@@ -41,6 +41,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Ted M.** (new built-in plugin) _(Ted M. 1.0.0)_: a companion in the bottom left corner of the 3D view – a cube with sunglasses. He speaks only when clicked; a small dot on his figure says that he can explain a tool not seen with him yet, nothing ever pops up. His bubble explains the tool in hand (what it does, its key, its steps), answers questions about using the app from what he knows – the tools and a dozen common questions, found by their words, umlauts and accents folded – and takes you to a tool or hands over to the AI assistant. When the app reports a problem – a body that is not closed, a length it did not understand, a locked group – a red dot appears on him, and clicked he says what happened and what helps. _Take a break_ sends him away until tomorrow; _View › Ask Ted_ brings him back, and the plugin manager switches him off for good.
 
+### Changed
+
+- Panels, dialogs and the built-in plugins (mesh, tags, outliner, holes, pattern, mirror, 3D text, print check, script editor, terrain, remote, translations, AI wizard) use the shared buttons, text fields, drop-downs, checkboxes and sliders throughout instead of hand-written ones – same look and behaviour, one place to change them.
+
 ## [0.13.0] – 2026-11-28
 
 ### Added

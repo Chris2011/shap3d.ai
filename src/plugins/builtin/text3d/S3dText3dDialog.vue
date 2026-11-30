@@ -10,13 +10,13 @@
     ></textarea>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('text3d.dialog.font') }}</span>
-      <select v-model="form.font" class="s3d-input">
+      <S3dSelect v-model="form.font">
         <optgroup v-for="category in categories" :key="category" :label="categoryLabel(category)">
           <option v-for="font in FONTS.filter((candidate) => candidate.category === category)" :key="font.id" :value="font.id">
             {{ fontLabel(font) }}
           </option>
         </optgroup>
-      </select>
+      </S3dSelect>
     </div>
     <!-- preview in the chosen font (CSS), so you see the style before placing -->
     <div
@@ -35,24 +35,28 @@
     </div>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('text3d.dialog.height') }}</span
-      ><input v-model="form.size" class="s3d-input" @keydown.stop />
+      ><S3dTextInput v-model="form.size" @keydown.stop />
     </div>
-    <label class="s3d-check"><input type="checkbox" v-model="form.filled" /> {{ t('text3d.dialog.filled') }}</label>
+    <S3dCheckbox v-model="form.filled">{{ t('text3d.dialog.filled') }}</S3dCheckbox>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('text3d.dialog.depth') }}</span
-      ><input v-model="form.depth" class="s3d-input" :disabled="!form.filled" @keydown.stop />
+      ><S3dTextInput v-model="form.depth" :disabled="!form.filled" @keydown.stop />
     </div>
-    <label class="s3d-check"><input type="checkbox" v-model="form.upright" /> {{ t('text3d.dialog.upright') }}</label>
+    <S3dCheckbox v-model="form.upright">{{ t('text3d.dialog.upright') }}</S3dCheckbox>
     <div class="mt-3.5 flex justify-end gap-2">
-      <button class="s3d-btn" @click="cancel">{{ t('common.cancel') }}</button
-      ><button class="s3d-btn primary" :disabled="!form.text.trim() || loading" @click="place">{{ t('tools.place') }}</button>
+      <S3dButton @click="cancel">{{ t('common.cancel') }}</S3dButton
+      ><S3dButton primary :disabled="!form.text.trim() || loading" @click="place">{{ t('tools.place') }}</S3dButton>
     </div>
   </S3dModalDialog>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import S3dButton from '../../../components/ui/S3dButton.vue';
+import S3dCheckbox from '../../../components/ui/S3dCheckbox.vue';
 import S3dModalDialog from '../../../components/ui/S3dModalDialog.vue';
+import S3dSelect from '../../../components/ui/S3dSelect.vue';
+import S3dTextInput from '../../../components/ui/S3dTextInput.vue';
 import { useEditor } from '../../../components/keys';
 import { parseLength } from '../../../core/units';
 import { FONTS, CUSTOM_CATEGORY, categoryLabel, fontLabel, findFont, loadFont, previewFamily } from './fonts';

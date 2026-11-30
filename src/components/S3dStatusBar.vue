@@ -39,7 +39,7 @@
         <div :class="HEADING">{{ t('statusbar.fineTuning') }}</div>
         <div v-for="action in ACTIONS" :key="'s' + action" class="my-0.75 flex items-center gap-1.5">
           <span class="w-16">{{ ACTION_LABEL[action] }}</span>
-          <input class="flex-1" type="range" min="0.25" max="3" step="0.05" v-model.number="nav.sensitivity[action]" />
+          <S3dRangeSlider v-model="nav.sensitivity[action]" class="flex-1" min="0.25" max="3" step="0.05" />
           <label class="flex items-center gap-0.75 whitespace-nowrap"
             ><input type="checkbox" v-model="nav.invert[action]" /> {{ t('statusbar.invert') }}</label
           >
@@ -73,6 +73,7 @@
 import S3dSegmentedControl from './ui/S3dSegmentedControl.vue';
 import { ref, shallowRef, computed, watch, nextTick } from 'vue';
 import S3dIconButton from './ui/S3dIconButton.vue';
+import S3dRangeSlider from './ui/S3dRangeSlider.vue';
 import { nav, wheelAction, ACTION_LABEL, type NavAction } from '../engine/navigation';
 import { useTemplateRef } from 'vue';
 import { usePopover } from '../composables/usePopover';

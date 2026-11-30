@@ -5,55 +5,57 @@
 
     <div v-if="procedure.kind === 'solid'" class="s3d-row">
       <span class="s3d-label">{{ t('procedures.operation') }}</span>
-      <select class="s3d-input" :value="procedure.params.operation" @change="setParams({ operation: inputValue($event) })">
+      <S3dSelect :model-value="procedure.params.operation as string" @update:model-value="setParams({ operation: $event })">
         <option v-for="operation in PROCEDURE_SOLID_OPS" :key="operation" :value="operation">{{ t(`commands.solid-${operation}`) }}</option>
-      </select>
+      </S3dSelect>
     </div>
 
     <template v-if="procedure.kind === 'edges'">
       <div class="s3d-row">
         <span class="s3d-label">{{ t('procedures.edgeTreatment') }}</span>
-        <select class="s3d-input" :value="procedure.params.treatment" @change="setParams({ treatment: inputValue($event) })">
+        <S3dSelect :model-value="procedure.params.treatment as string" @update:model-value="setParams({ treatment: $event })">
           <option value="round">{{ t('procedures.round') }}</option>
           <option value="chamfer">{{ t('procedures.chamfer') }}</option>
-        </select>
+        </S3dSelect>
       </div>
       <div class="s3d-row">
         <span class="s3d-label">{{ t(procedure.params.treatment === 'round' ? 'procedures.radius' : 'procedures.chamferWidth') }}</span>
-        <input class="s3d-input" :value="lengthText('size')" @change="setLength('size', $event)" @keydown.stop />
+        <S3dTextInput :model-value="lengthText('size')" @change="setLength('size', $event)" @keydown.stop />
       </div>
     </template>
 
     <template v-if="procedure.kind === 'copyalong'">
       <div class="s3d-row">
         <span class="s3d-label">{{ t('procedures.distribute') }}</span>
-        <select class="s3d-input" :value="procedure.params.mode" @change="setParams({ mode: inputValue($event) })">
+        <S3dSelect :model-value="procedure.params.mode as string" @update:model-value="setParams({ mode: $event })">
           <option value="count">{{ t('procedures.byCount') }}</option>
           <option value="spacing">{{ t('procedures.bySpacing') }}</option>
-        </select>
+        </S3dSelect>
       </div>
       <div v-if="procedure.params.mode === 'count'" class="s3d-row">
         <span class="s3d-label">{{ t('procedures.count') }}</span>
-        <input class="s3d-input" type="number" min="1" step="1" :value="procedure.params.count" @change="setCount($event)" @keydown.stop />
+        <S3dTextInput
+          type="number"
+          min="1"
+          step="1"
+          :model-value="procedure.params.count as number"
+          @change="setCount($event)"
+          @keydown.stop
+        />
       </div>
       <div v-else class="s3d-row">
         <span class="s3d-label">{{ t('procedures.spacing') }}</span>
-        <input class="s3d-input" :value="lengthText('spacing')" @change="setLength('spacing', $event)" @keydown.stop />
+        <S3dTextInput :model-value="lengthText('spacing')" @change="setLength('spacing', $event)" @keydown.stop />
       </div>
-      <label class="s3d-check">
-        <input
-          type="checkbox"
-          :checked="!!procedure.params.align"
-          @change="setParams({ align: ($event.target as HTMLInputElement).checked })"
-        />
+      <S3dCheckbox :model-value="!!procedure.params.align" @update:model-value="setParams({ align: $event })">
         {{ t('procedures.align') }}
-      </label>
+      </S3dCheckbox>
     </template>
 
     <template v-if="procedure.kind === 'shell'">
       <div class="s3d-row">
         <span class="s3d-label">{{ t('procedures.thickness') }}</span>
-        <input class="s3d-input" :value="lengthText('thickness')" @change="setLength('thickness', $event)" @keydown.stop />
+        <S3dTextInput :model-value="lengthText('thickness')" @change="setLength('thickness', $event)" @keydown.stop />
       </div>
       <div class="s3d-row">
         <span class="s3d-label">{{ t('procedures.openFaces') }}</span>
@@ -72,8 +74,8 @@
     <p v-if="procedure.error" class="my-1 text-red-600" role="alert">{{ t(procedure.error) }}</p>
     <p class="my-1 text-ink-2">{{ t('procedures.editHint') }}</p>
     <div class="mt-1.5 flex flex-wrap gap-1.5">
-      <button class="s3d-btn" @click="runCommand(editor, 'editGroup')">{{ t('procedures.editInputs') }}</button>
-      <button class="s3d-btn" @click="runCommand(editor, 'explodeToInputs')">{{ t('commands.explodeToInputs') }}</button>
+      <S3dButton @click="runCommand(editor, 'editGroup')">{{ t('procedures.editInputs') }}</S3dButton>
+      <S3dButton @click="runCommand(editor, 'explodeToInputs')">{{ t('commands.explodeToInputs') }}</S3dButton>
     </div>
   </div>
 </template>
@@ -83,10 +85,14 @@ import { computed } from 'vue';
 import S3dHoleParams from './procedures/S3dHoleParams.vue';
 import S3dMirrorParams from './procedures/S3dMirrorParams.vue';
 import S3dPatternParams from './procedures/S3dPatternParams.vue';
+import S3dButton from '../ui/S3dButton.vue';
+import S3dCheckbox from '../ui/S3dCheckbox.vue';
+import S3dSelect from '../ui/S3dSelect.vue';
+import S3dTextInput from '../ui/S3dTextInput.vue';
 import { isProcedureInput } from '../../core/model';
 import { PROCEDURE_SOLID_OPS } from '../../core/procedures';
 import { runCommand } from '../../engine/commands';
-import { inputValue, useProcedureParams } from '../../composables/useProcedureParams';
+import { useProcedureParams } from '../../composables/useProcedureParams';
 import { t } from '../../i18n';
 
 const { editor, instance, procedure, setParams, setCount, setLength, lengthText } = useProcedureParams();

@@ -15,19 +15,19 @@
         "
         >{{ preset.mode === 'mesh' ? t('ai.wizard.mesh') : t('ai.wizard.code') }}</span
       >
-      <select
+      <S3dSelect
         v-if="variants.length > 1"
-        class="s3d-input h-6 w-auto py-0 font-mono text-[0.6875rem]"
-        :value="variant.quant"
+        class="h-6 w-auto py-0 font-mono text-[0.6875rem]"
+        :model-value="variant.quant"
         :title="t('ai.wizard.quantTitle')"
         :aria-label="t('ai.wizard.quantTitle')"
         @click.stop
-        @change="chooseQuant(valueOf($event))"
+        @update:model-value="chooseQuant"
       >
         <option v-for="option in variants" :key="option.quant" :value="option.quant">
           {{ option.quant }}{{ option.quant === RECOMMENDED_QUANT ? ' ★' : '' }}{{ variantInstalled(option) ? ' ✓' : '' }}
         </option>
-      </select>
+      </S3dSelect>
       <span class="text-[0.6875rem] text-muted"
         >{{ variant.estimated ? '≈ ' : ''
         }}{{ formatNumber(variant.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }} GB</span
@@ -49,8 +49,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import S3dButton from '../../../../components/ui/S3dButton.vue';
+import S3dSelect from '../../../../components/ui/S3dSelect.vue';
 import S3dPullProgress from '../S3dPullProgress.vue';
-import { valueOf } from '../../../../utils/inputEvent';
 import { downloads, cancelDownload, presetVariants, type ModelPreset } from '../providers';
 import { RECOMMENDED_QUANT } from '../hfsearch';
 import { useAiSetup } from './useAiSetup';

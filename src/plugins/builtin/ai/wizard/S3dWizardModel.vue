@@ -34,7 +34,7 @@
       </div>
     </template>
     <label for="s3d-ai-model" class="mt-2.5 mb-1 block text-xs font-semibold">{{ t('ai.wizard.enterModel') }}</label>
-    <input id="s3d-ai-model" v-model="draft.model" class="s3d-input" spellcheck="false" :placeholder="t('ai.wizard.modelPlaceholder')" />
+    <S3dTextInput id="s3d-ai-model" v-model="draft.model" spellcheck="false" :placeholder="t('ai.wizard.modelPlaceholder')" />
     <p class="my-1.5 text-xs text-ink-2">{{ t('ai.wizard.installHint') }}</p>
   </div>
 </template>
@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import S3dButton from '../../../../components/ui/S3dButton.vue';
+import S3dTextInput from '../../../../components/ui/S3dTextInput.vue';
 import S3dPullProgress from '../S3dPullProgress.vue';
 import S3dModelPresetCard from './S3dModelPresetCard.vue';
 import { richText } from '../../../../utils/safeHtml';

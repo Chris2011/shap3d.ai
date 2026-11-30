@@ -1,21 +1,20 @@
 <template>
   <label class="mt-1.5 grid grid-cols-[4.5rem_1fr_4.625rem] items-center gap-1.5"
     ><slot name="label">{{ label }}</slot>
-    <input
+    <S3dRangeSlider
       class="w-full"
-      type="range"
       :min="min"
       :max="max"
       :step="step"
-      :value="modelValue"
+      :model-value="modelValue"
       :disabled="disabled"
-      @input="emit('update:modelValue', numberOf($event))"
+      @update:model-value="emit('update:modelValue', $event)"
     /><span class="whitespace-nowrap text-end text-ink tabular-nums">{{ valueText }}</span></label
   >
 </template>
 
 <script setup lang="ts">
-import { numberOf } from '../../../../utils/inputEvent';
+import S3dRangeSlider from '../../../../components/ui/S3dRangeSlider.vue';
 
 /** A terrain setting: label (or the `label` slot, e.g. with an on/off box), slider (v-model) and its value. */
 defineProps<{

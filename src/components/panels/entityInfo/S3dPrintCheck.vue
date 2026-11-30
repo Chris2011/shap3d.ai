@@ -3,9 +3,9 @@
     <div class="mb-1.5 font-semibold">{{ t('printCheck.title') }}</div>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('printCheck.overhang') }}</span>
-      <input v-model.number="overhang" class="s3d-input" type="number" min="0" max="89" step="5" @keydown.stop />
+      <S3dTextInput v-model.number="overhang" type="number" min="0" max="89" step="5" @keydown.stop />
     </div>
-    <button class="s3d-btn" @click="run">{{ t('printCheck.run') }}</button>
+    <S3dButton @click="run">{{ t('printCheck.run') }}</S3dButton>
     <template v-if="result">
       <p v-if="!result.check" class="my-1 text-ink-2">{{ t('printCheck.noFaces') }}</p>
       <template v-else>
@@ -16,10 +16,10 @@
           <span class="s3d-label">{{ t(`printCheck.${row.key}`) }}</span>
           <span class="flex items-center gap-1.5">
             {{ row.text }}
-            <button v-if="row.count && !group.definition.procedure" class="s3d-btn" @click="row.show()">{{ t('printCheck.show') }}</button>
-            <button v-if="row.fix && row.count && !group.definition.procedure" class="s3d-btn" @click="row.fix()">
+            <S3dButton v-if="row.count && !group.definition.procedure" @click="row.show()">{{ t('printCheck.show') }}</S3dButton>
+            <S3dButton v-if="row.fix && row.count && !group.definition.procedure" @click="row.fix()">
               {{ t('printCheck.turn') }}
-            </button>
+            </S3dButton>
           </span>
         </div>
         <p v-if="result.nested" class="my-1 text-ink-2">{{ t('printCheck.nested') }}</p>
@@ -30,6 +30,8 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import S3dButton from '../../ui/S3dButton.vue';
+import S3dTextInput from '../../ui/S3dTextInput.vue';
 import type { Instance } from '../../../core/model';
 import { printable, type PrintCheck } from '../../../core/printCheck';
 import { checkForPrinting, showFinding, turnFacesRound } from '../../../engine/commands/printCheck';

@@ -3,9 +3,9 @@
   <div class="flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2">
     <label class="flex items-center gap-1.5 font-semibold"
       >{{ t('i18n.editor.target') }}
-      <select v-model="editorState.target" class="s3d-input h-7 w-40 font-normal">
+      <S3dSelect v-model="editorState.target" class="h-7 w-40 font-normal">
         <option v-for="entry in targets" :key="entry.code" :value="entry.code">{{ entry.name }} ({{ entry.code }})</option>
-      </select>
+      </S3dSelect>
     </label>
     <S3dButton
       small
@@ -43,6 +43,7 @@
 <script setup lang="ts">
 import S3dIcon from '../../../../components/S3dIcon.vue';
 import S3dButton from '../../../../components/ui/S3dButton.vue';
+import S3dSelect from '../../../../components/ui/S3dSelect.vue';
 import { pickFile } from '../../../../engine/commands';
 import { t, formatNumber } from '../../../../i18n';
 import { editorState } from '../state';

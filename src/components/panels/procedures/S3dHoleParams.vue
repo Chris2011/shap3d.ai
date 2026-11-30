@@ -2,45 +2,42 @@
   <template v-if="holes.length && spec">
     <div v-if="holes.length > 1" class="s3d-row">
       <span class="s3d-label">{{ t('holes.panel.hole') }}</span>
-      <select class="s3d-input" :value="String(chosen)" @change="picked = Number(inputValue($event))">
+      <S3dSelect :model-value="String(chosen)" @update:model-value="picked = Number($event)">
         <option v-for="(hole, index) in holes" :key="hole.id" :value="String(index)">{{ hole.definition.name }}</option>
-      </select>
+      </S3dSelect>
     </div>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('holes.panel.thread') }}</span>
-      <select class="s3d-input" :value="spec.thread ?? ''" @change="setThread(inputValue($event))">
+      <S3dSelect :model-value="spec.thread ?? ''" @update:model-value="setThread">
         <option value="">–</option>
         <option v-for="thread in THREADS" :key="thread" :value="thread">{{ thread }}</option>
-      </select>
+      </S3dSelect>
     </div>
     <div v-if="!spec.thread" class="s3d-row">
       <span class="s3d-label">{{ t('holes.panel.diameter') }}</span>
-      <input class="s3d-input" :value="editor.fmt(spec.diameter)" @change="setLength('diameter', $event)" @keydown.stop />
+      <S3dTextInput :model-value="editor.fmt(spec.diameter)" @change="setLength('diameter', $event)" @keydown.stop />
     </div>
-    <label class="s3d-check">
-      <input type="checkbox" :checked="spec.depth == null" @change="setThrough(($event.target as HTMLInputElement).checked)" />
-      {{ t('holes.panel.through') }}
-    </label>
+    <S3dCheckbox :model-value="spec.depth == null" @update:model-value="setThrough">{{ t('holes.panel.through') }}</S3dCheckbox>
     <div v-if="spec.depth != null" class="s3d-row">
       <span class="s3d-label">{{ t('holes.panel.depth') }}</span>
-      <input class="s3d-input" :value="editor.fmt(spec.depth)" @change="setLength('depth', $event)" @keydown.stop />
+      <S3dTextInput :model-value="editor.fmt(spec.depth)" @change="setLength('depth', $event)" @keydown.stop />
     </div>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('holes.panel.head') }}</span>
-      <select class="s3d-input" :value="spec.head" @change="setHead(inputValue($event) as HoleSpec['head'])">
+      <S3dSelect :model-value="spec.head" @update:model-value="setHead($event as HoleSpec['head'])">
         <option value="none">{{ t('holes.panel.none') }}</option>
         <option value="countersink">{{ t('holes.panel.countersink') }}</option>
         <option value="counterbore">{{ t('holes.panel.counterbore') }}</option>
-      </select>
+      </S3dSelect>
     </div>
     <template v-if="spec.head !== 'none'">
       <div class="s3d-row">
         <span class="s3d-label">{{ t('holes.panel.headDiameter') }}</span>
-        <input class="s3d-input" :value="editor.fmt(spec.headDiameter)" @change="setLength('headDiameter', $event)" @keydown.stop />
+        <S3dTextInput :model-value="editor.fmt(spec.headDiameter)" @change="setLength('headDiameter', $event)" @keydown.stop />
       </div>
       <div v-if="spec.head === 'counterbore'" class="s3d-row">
         <span class="s3d-label">{{ t('holes.panel.headDepth') }}</span>
-        <input class="s3d-input" :value="editor.fmt(spec.headDepth)" @change="setLength('headDepth', $event)" @keydown.stop />
+        <S3dTextInput :model-value="editor.fmt(spec.headDepth)" @change="setLength('headDepth', $event)" @keydown.stop />
       </div>
     </template>
   </template>
@@ -48,6 +45,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import S3dCheckbox from '../../ui/S3dCheckbox.vue';
+import S3dSelect from '../../ui/S3dSelect.vue';
+import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { THREAD_CORES, type HoleSpec } from '../../../core/holes';
 import { parseLength } from '../../../core/units';
 import { changeHole, drilledHoles, holeSpecOf } from '../../../engine/commands/holes';

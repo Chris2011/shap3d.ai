@@ -1,35 +1,35 @@
 <template>
   <div class="s3d-row">
     <span class="s3d-label">{{ t('procedures.patternMode') }}</span>
-    <select class="s3d-input" :value="params.mode" @change="setParams({ mode: inputValue($event) })">
+    <S3dSelect :model-value="String(params.mode)" @update:model-value="setParams({ mode: $event })">
       <option value="linear">{{ t('procedures.patternLinear') }}</option>
       <option value="circular">{{ t('procedures.patternCircular') }}</option>
-    </select>
+    </S3dSelect>
   </div>
   <div class="s3d-row">
     <span class="s3d-label">{{ t('procedures.count') }}</span>
-    <input class="s3d-input" type="number" min="1" step="1" :value="params.count" @change="setCount($event)" @keydown.stop />
+    <S3dTextInput type="number" min="1" step="1" :model-value="String(params.count)" @change="setCount($event)" @keydown.stop />
   </div>
   <div class="s3d-row">
     <span class="s3d-label">{{ t(circular ? 'procedures.patternAbout' : 'procedures.patternAlong') }}</span>
-    <select class="s3d-input" :value="params.axis" @change="setParams({ axis: inputValue($event) })">
+    <S3dSelect :model-value="String(params.axis)" @update:model-value="setParams({ axis: $event })">
       <option value="x">{{ t('contextMenu.red') }}</option>
       <option value="y">{{ t('contextMenu.green') }}</option>
       <option value="z">{{ t('contextMenu.blue') }}</option>
-    </select>
+    </S3dSelect>
   </div>
   <div v-if="!circular" class="s3d-row">
     <span class="s3d-label">{{ t('procedures.spacing') }}</span>
-    <input class="s3d-input" :value="lengthText('spacing')" @change="setLength('spacing', $event)" @keydown.stop />
+    <S3dTextInput :model-value="lengthText('spacing')" @change="setLength('spacing', $event)" @keydown.stop />
   </div>
   <template v-else>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('procedures.patternAngle') }}</span>
-      <input class="s3d-input" :value="angleText" @change="setAngle($event)" @keydown.stop />
+      <S3dTextInput :model-value="angleText" @change="setAngle($event)" @keydown.stop />
     </div>
     <div class="s3d-row">
       <span class="s3d-label">{{ t('procedures.patternCenter') }}</span>
-      <input class="s3d-input" :value="centerText" @change="setCenter($event)" @keydown.stop />
+      <S3dTextInput :model-value="centerText" @change="setCenter($event)" @keydown.stop />
     </div>
   </template>
 </template>
@@ -37,6 +37,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { MathUtils } from 'three';
+import S3dSelect from '../../ui/S3dSelect.vue';
+import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { parseLength, formatAngle } from '../../../core/units';
 import { typedAngle } from '../../../tools/modify/rotateAngle';
 import { inputValue, useProcedureParams } from '../../../composables/useProcedureParams';

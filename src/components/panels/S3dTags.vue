@@ -1,22 +1,17 @@
 <template>
   <div class="mb-2 flex gap-1.5 [&_.s3d-btn]:flex [&_.s3d-btn]:items-center [&_.s3d-btn]:gap-1">
-    <button class="s3d-btn small" @click="add"><S3dIcon name="plus" :size="14" /> {{ t('tags.add') }}</button>
-    <button
-      class="s3d-btn small"
+    <S3dButton small @click="add"><S3dIcon name="plus" :size="14" /> {{ t('tags.add') }}</S3dButton>
+    <S3dButton
+      small
       :disabled="!editor.selection.size"
       :title="t(editor.selection.size ? 'tags.assignTitle' : 'tags.selectFirst')"
       @click="assign"
     >
       {{ t('tags.assign') }}
-    </button>
-    <button
-      class="s3d-btn small"
-      :disabled="!scenes.length"
-      :title="t(scenes.length ? 'tags.toScenesTitle' : 'tags.scenesFirst')"
-      @click="openToScenes"
-    >
+    </S3dButton>
+    <S3dButton small :disabled="!scenes.length" :title="t(scenes.length ? 'tags.toScenesTitle' : 'tags.scenesFirst')" @click="openToScenes">
       {{ t('tags.toScenes') }}
-    </button>
+    </S3dButton>
   </div>
   <!-- the highlighted tag's visibility into the chosen scenes (SketchUp 2025 "Apply Tags to Scenes") -->
   <div v-if="toScenes" class="mb-2 rounded-[3px] border border-line p-2 text-xs">
@@ -27,8 +22,8 @@
       <input v-model="chosenScenes" type="checkbox" :value="scene.id" /> {{ scene.name }}
     </label>
     <div class="mt-2 flex gap-1.5">
-      <button class="s3d-btn small" :disabled="!chosenScenes.length" @click="applyToScenes">{{ t('tags.apply') }}</button>
-      <button class="s3d-btn small" @click="toScenes = false">{{ t('common.cancel') }}</button>
+      <S3dButton small :disabled="!chosenScenes.length" @click="applyToScenes">{{ t('tags.apply') }}</S3dButton>
+      <S3dButton small @click="toScenes = false">{{ t('common.cancel') }}</S3dButton>
     </div>
   </div>
   <div class="rounded-[3px] border border-line">
@@ -42,11 +37,10 @@
       <button class="flex bg-transparent p-0.5 text-[#4a535b] dark:text-ink-2" @click.stop="toggle(tag)">
         <S3dIcon :name="tag.visible ? 'eye' : 'eyeOff'" :size="16" />
       </button>
-      <input
+      <S3dTextInput
         v-if="editing === tag.name"
-        class="s3d-input"
-        :value="tag.name"
-        @change="rename(tag, ($event.target as HTMLInputElement).value)"
+        :model-value="tag.name"
+        @commit="rename(tag, $event)"
         @blur="editing = null"
         @keydown.enter="($event.target as HTMLInputElement).blur()"
       />
@@ -76,6 +70,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import S3dIcon from '../S3dIcon.vue';
+import S3dButton from '../ui/S3dButton.vue';
+import S3dTextInput from '../ui/S3dTextInput.vue';
 import { useEditor } from '../keys';
 import type { Tag } from '../../core/document';
 import type { Entities } from '../../core/model';

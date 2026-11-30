@@ -5,9 +5,9 @@
     <div class="flex-1">
       <div class="font-bold">{{ statusInfo.text }}</div>
       <div class="text-[0.6875rem] text-ink-2">{{ t('remote.panel.server', { url: origin }) }}</div>
-      <button v-if="remoteState.connected && !remoteState.active" class="s3d-btn small mt-1.5" @click="useThisTab">
+      <S3dButton v-if="remoteState.connected && !remoteState.active" small class="mt-1.5" @click="useThisTab">
         {{ t('remote.panel.useThisTab') }}
-      </button>
+      </S3dButton>
     </div>
   </div>
 
@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useClipboard } from '@vueuse/core';
+import S3dButton from '../../../components/ui/S3dButton.vue';
 import { remoteState, useThisTab, clearLog } from './connection';
 import { t, language } from '../../../i18n';
 

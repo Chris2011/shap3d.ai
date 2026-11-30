@@ -11,18 +11,18 @@
         @keydown.enter.exact.prevent="ok"
         @keydown.esc="cancel"
       ></textarea>
-      <input v-else ref="first" v-model="val" class="s3d-input" @keydown.enter="ok" @keydown.esc="cancel" />
+      <S3dTextInput v-else :ref="keepFirst" v-model="val" @keydown.enter="ok" @keydown.esc="cancel" />
       <div class="mt-3.5 flex justify-end gap-2">
-        <button class="s3d-btn" @click="cancel">{{ t('common.cancel') }}</button
-        ><button class="s3d-btn primary" @click="ok">{{ t('common.ok') }}</button>
+        <S3dButton @click="cancel">{{ t('common.cancel') }}</S3dButton
+        ><S3dButton primary @click="ok">{{ t('common.ok') }}</S3dButton>
       </div>
     </template>
     <!-- confirm -->
     <template v-else-if="dialog.kind === 'confirm'">
       <div class="mb-3 text-[0.9375rem] font-semibold">{{ dialog.data.title }}</div>
       <div class="mt-3.5 flex justify-end gap-2">
-        <button class="s3d-btn" @click="answer(false)">{{ t('common.no') }}</button
-        ><button ref="first" class="s3d-btn primary" @click="answer(true)">{{ t('common.yes') }}</button>
+        <S3dButton @click="answer(false)">{{ t('common.no') }}</S3dButton
+        ><S3dButton :ref="keepFirst" primary @click="answer(true)">{{ t('common.yes') }}</S3dButton>
       </div>
     </template>
     <!-- a few options -->
@@ -32,16 +32,18 @@
         <template v-for="option in dialog.data.options" :key="option.id">
           <label v-if="option.choices" class="grid gap-1">
             <span class="s3d-label">{{ localize(option.label) }}</span>
-            <select v-model="optionValues[option.id]" class="s3d-input">
+            <S3dSelect :model-value="optionValues[option.id] as string" @update:model-value="optionValues[option.id] = $event">
               <option v-for="choice in option.choices" :key="choice.value" :value="choice.value">{{ localize(choice.label) }}</option>
-            </select>
+            </S3dSelect>
           </label>
-          <label v-else class="s3d-check"><input v-model="optionValues[option.id]" type="checkbox" /> {{ localize(option.label) }}</label>
+          <S3dCheckbox v-else :model-value="optionValues[option.id] as boolean" @update:model-value="optionValues[option.id] = $event">
+            {{ localize(option.label) }}</S3dCheckbox
+          >
         </template>
       </div>
       <div class="mt-3.5 flex justify-end gap-2">
-        <button class="s3d-btn" @click="dialog.data.resolve(null)">{{ t('common.cancel') }}</button
-        ><button ref="first" class="s3d-btn primary" @click="dialog.data.resolve({ ...optionValues })">{{ t('common.ok') }}</button>
+        <S3dButton @click="dialog.data.resolve(null)">{{ t('common.cancel') }}</S3dButton
+        ><S3dButton :ref="keepFirst" primary @click="dialog.data.resolve({ ...optionValues })">{{ t('common.ok') }}</S3dButton>
       </div>
     </template>
     <!-- help -->
@@ -56,14 +58,18 @@
         </div>
       </div>
       <div class="mt-3.5 flex justify-end gap-2">
-        <button ref="first" class="s3d-btn primary" @click="editor.ui.dialog = null">{{ t('common.close') }}</button>
+        <S3dButton :ref="keepFirst" primary @click="editor.ui.dialog = null">{{ t('common.close') }}</S3dButton>
       </div>
     </template>
   </S3dModalDialog>
 </template>
 
 <script setup lang="ts">
+import S3dButton from './ui/S3dButton.vue';
+import S3dCheckbox from './ui/S3dCheckbox.vue';
 import S3dModalDialog from './ui/S3dModalDialog.vue';
+import S3dSelect from './ui/S3dSelect.vue';
+import S3dTextInput from './ui/S3dTextInput.vue';
 import { ref, shallowRef, computed, watch, nextTick, reactive } from 'vue';
 import { useEditor } from './keys';
 import { t, localize, shortcutLabel } from '../i18n';
@@ -73,6 +79,10 @@ const dialog = computed(() => editor.ui.dialog);
 const val = ref('');
 const optionValues = ref<Record<string, string | boolean>>({});
 const first = shallowRef<HTMLElement | null>(null);
+/** the element to focus – a library component hands over its root element */
+const keepFirst = (target: unknown) => {
+  first.value = (target as { $el?: HTMLElement } | null)?.$el ?? (target as HTMLElement | null);
+};
 watch(dialog, (current) => {
   if (current?.kind === 'prompt') {
     val.value = current.data.value ?? '';

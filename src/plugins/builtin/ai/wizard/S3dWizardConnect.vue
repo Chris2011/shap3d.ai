@@ -7,14 +7,13 @@
       <li v-for="(setupStep, i) in info.setup" :key="i"><span v-html="setupStepHtml(t(setupStep))"></span></li>
     </ol>
     <label for="s3d-ai-base-url" class="mt-2.5 mb-1 block text-xs font-semibold">{{ t('ai.wizard.baseUrl') }}</label>
-    <input id="s3d-ai-base-url" v-model="draft.baseUrl" class="s3d-input" spellcheck="false" />
+    <S3dTextInput id="s3d-ai-base-url" v-model="draft.baseUrl" spellcheck="false" />
     <label for="s3d-ai-key" class="mt-2.5 mb-1 block text-xs font-semibold"
       >{{ t('ai.wizard.apiKey') }} <span v-if="!info.needsKey">{{ t('ai.wizard.optional') }}</span></label
     >
-    <input
+    <S3dTextInput
       id="s3d-ai-key"
       v-model="draft.apiKey"
-      class="s3d-input"
       type="password"
       autocomplete="off"
       spellcheck="false"
@@ -33,6 +32,7 @@
 
 <script setup lang="ts">
 import S3dButton from '../../../../components/ui/S3dButton.vue';
+import S3dTextInput from '../../../../components/ui/S3dTextInput.vue';
 import { setupStepHtml } from '../setupText';
 import { useAiSetup } from './useAiSetup';
 import { t } from '../../../../i18n';

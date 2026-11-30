@@ -1,9 +1,9 @@
 <template>
   <!-- search, filter, preview -->
   <div class="flex flex-wrap items-center gap-2.5 border-b border-line px-3 py-1.5">
-    <input
+    <S3dTextInput
       v-model="editorState.search"
-      class="s3d-input h-7 min-w-40 flex-1"
+      class="h-7 min-w-40 flex-1"
       :placeholder="t('i18n.editor.search')"
       :aria-label="t('i18n.editor.search')"
       spellcheck="false"
@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import S3dCheckbox from '../../../../components/ui/S3dCheckbox.vue';
+import S3dTextInput from '../../../../components/ui/S3dTextInput.vue';
 import S3dToggleSwitch from '../../../../components/ui/S3dToggleSwitch.vue';
 import { t } from '../../../../i18n';
 import { editorState } from '../state';

@@ -5,23 +5,23 @@
       <label
         >{{ t('terrain.panel.width') }}
         <span class="flex items-center gap-1"
-          ><input v-model.number="terrainUi.newW" class="s3d-input h-6.5 w-full" type="number" min="1" max="500" /> m</span
+          ><S3dTextInput v-model.number="terrainUi.newW" class="h-6.5 w-full" type="number" min="1" max="500" /> m</span
         ></label
       >
       <label
         >{{ t('terrain.panel.depth') }}
         <span class="flex items-center gap-1"
-          ><input v-model.number="terrainUi.newD" class="s3d-input h-6.5 w-full" type="number" min="1" max="500" /> m</span
+          ><S3dTextInput v-model.number="terrainUi.newD" class="h-6.5 w-full" type="number" min="1" max="500" /> m</span
         ></label
       >
     </div>
     <label class="flex flex-col gap-0.75"
       >{{ t('terrain.panel.detail') }}
-      <select v-model="terrainUi.detail" class="s3d-input mb-1.5 h-6.5">
+      <S3dSelect v-model="terrainUi.detail" class="mb-1.5 h-6.5">
         <option value="grob">{{ t('terrain.panel.coarse') }}</option>
         <option value="mittel">{{ t('terrain.panel.medium') }}</option>
         <option value="fein">{{ t('terrain.panel.fine') }}</option>
-      </select>
+      </S3dSelect>
     </label>
     <S3dCheckbox v-model="terrainUi.startHills">{{ t('terrain.panel.startHills') }}</S3dCheckbox>
     <div class="mt-3 flex justify-end gap-2">
@@ -33,6 +33,8 @@
 <script setup lang="ts">
 import S3dButton from '../../../../components/ui/S3dButton.vue';
 import S3dCheckbox from '../../../../components/ui/S3dCheckbox.vue';
+import S3dSelect from '../../../../components/ui/S3dSelect.vue';
+import S3dTextInput from '../../../../components/ui/S3dTextInput.vue';
 import { useEditor } from '../../../../components/keys';
 import { richText } from '../../../../utils/safeHtml';
 import { terrainUi, createNew } from '../session';

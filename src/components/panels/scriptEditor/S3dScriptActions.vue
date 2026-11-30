@@ -2,10 +2,10 @@
   <div class="flex items-center gap-2.5 px-2.5 pb-1.5 text-xs">
     <S3dCheckbox v-model="clearFirst">{{ t('scriptEditor.clearFirst') }}</S3dCheckbox>
     <span class="flex-1"></span>
-    <select
+    <S3dSelect
       v-if="convertTargets.length"
-      class="s3d-input h-6 w-auto py-0 text-xs"
-      value=""
+      class="h-6 w-auto py-0 text-xs"
+      model-value=""
       :title="t('scriptEditor.convertTitle')"
       :aria-label="t('scriptEditor.convertTitle')"
       :disabled="running"
@@ -13,7 +13,7 @@
     >
       <option value="" disabled>{{ t('scriptEditor.convertTo') }}</option>
       <option v-for="format in convertTargets" :key="format.id" :value="format.id">{{ format.label }}</option>
-    </select>
+    </S3dSelect>
     <button v-if="beforeConvert" type="button" class="s3d-link" :title="t('scriptEditor.undoConvertTitle')" @click="undoConvert">
       {{ t('scriptEditor.undoConvert') }}
     </button>
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import S3dCheckbox from '../../ui/S3dCheckbox.vue';
+import S3dSelect from '../../ui/S3dSelect.vue';
 import { useEditor } from '../../keys';
 import { useScripts } from '../../../composables/useScripts';
 import { useScriptEditorState } from '../../../composables/useScriptEditorState';

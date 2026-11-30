@@ -6,7 +6,7 @@
       <option value="obj">OBJ-Mesh</option>
       <option v-for="language in SCRIPT_LANGUAGES" :key="language.id" :value="language.id">{{ localize(language.label) }}</option>
     </S3dSelect>
-    <select class="s3d-input flex-1" value="" :aria-label="t('scriptEditor.loadExample')" @change="pick">
+    <S3dSelect class="flex-1" model-value="" :aria-label="t('scriptEditor.loadExample')" @change="pick">
       <!-- only what is written in the chosen language: the app's examples, a plugin language's own, then those
            the plugins bring (one group each), then the user's scripts -->
       <option value="" disabled>{{ t('scriptEditor.loadExample') }}</option>
@@ -24,7 +24,7 @@
       <optgroup v-if="savedHere.length" :label="t('scriptEditor.myScripts')">
         <option v-for="script in savedHere" :key="script.name" :value="'my:' + script.name">{{ script.name }}</option>
       </optgroup>
-    </select>
+    </S3dSelect>
     <S3dScriptRunButton :running="running" @click="run" />
     <!-- while running: a thin bar under the row -->
     <div

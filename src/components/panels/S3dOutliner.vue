@@ -1,5 +1,5 @@
 <template>
-  <input v-model="filter" class="s3d-input mb-2" :placeholder="t('outliner.filter')" />
+  <S3dTextInput v-model="filter" class="mb-2" :placeholder="t('outliner.filter')" />
   <S3dSegmentedControl v-model="sortBy" class="mb-2" :options="SORT_OPTIONS" />
   <div class="text-[0.78125rem]">
     <div
@@ -39,6 +39,7 @@ import { useLocalStorage } from '@vueuse/core';
 import S3dIcon from '../S3dIcon.vue';
 import S3dOutlinerNode from './S3dOutlinerNode.vue';
 import S3dSegmentedControl from '../ui/S3dSegmentedControl.vue';
+import S3dTextInput from '../ui/S3dTextInput.vue';
 import { useEditor } from '../keys';
 import type { Entities, Instance } from '../../core/model';
 import { useSelection } from '../../composables/useModel';
