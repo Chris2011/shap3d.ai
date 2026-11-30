@@ -63,6 +63,7 @@ Plugin panels are components or `mount(element)` functions registered with `cont
 
 ## Do not
 
+- Do not write a plain `<button>`, `<input>`, `<select>` or the `s3d-btn`/`s3d-input` classes when `src/components/ui/` has a component for it. Look there first, every time: a text button is `S3dButton`, a ✕ is `S3dCloseButton`, an icon button `S3dIconButton`, a text field `S3dTextInput`. This holds for `src/` and the built-in plugins in `src/plugins/builtin/`. A native element is fine only when no component fits – a figure, a chip, a list row that is clickable as a whole. Plugin packages in `plugins/` cannot import the library and keep the `s3d-…` classes.
 - Do not touch the DOM directly when a binding can do it.
 - Do not use `$parent` or `$refs` to reach into another component.
 - Do not use `defineExpose` unless a parent really must call in. `focusVcb` on the status bar is that kind of case.

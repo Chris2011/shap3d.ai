@@ -1,5 +1,6 @@
 // Self-check of Ted's help search – run with: node scripts/checks/tedHelp.check.mts
 import assert from 'node:assert/strict';
+import { matchError } from '../../src/plugins/builtin/ted/errors.ts';
 import { searchHelp, wordsOf } from '../../src/plugins/builtin/ted/helpSearch.ts';
 
 assert.deepEqual(wordsOf('Wie füge ich Flächen zusammen?'), ['wie', 'fuge', 'ich', 'flachen', 'zusammen']);
@@ -18,4 +19,11 @@ assert.equal(searchHelp('verschieb', entries)[0].id, 'move');
 assert.deepEqual(searchHelp('Raumschiff', entries), []);
 assert.deepEqual(searchHelp('?', entries), []);
 assert.equal(searchHelp('länge', entries, 1).length, 1);
+// a toast is matched to its message, placeholders match anything
+const messages = { notASolid: '„{name}“ ist kein geschlossener Körper.', invalidLength: 'Ungültige Länge: {value}', locked: 'Gesperrt' };
+assert.equal(matchError('„Tisch (2)“ ist kein geschlossener Körper.', messages), 'notASolid');
+assert.equal(matchError('Ungültige Länge: 12x', messages), 'invalidLength');
+assert.equal(matchError(' Gesperrt ', messages), 'locked');
+assert.equal(matchError('Gesperrt und mehr', messages), null);
+assert.equal(matchError('Kopiert', messages), null);
 console.log('tedHelp ok');

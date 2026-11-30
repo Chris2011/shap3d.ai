@@ -8,9 +8,17 @@
     >
       <header class="flex items-center gap-2">
         <span class="flex-1 font-bold text-navy">{{ t('ted.name') }}</span>
-        <button class="s3d-btn" :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</button>
-        <button class="s3d-btn" :aria-label="t('ted.close')" @click="tedState.open = false">×</button>
+        <S3dButton small :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
+        <S3dCloseButton size="sm" :title="t('ted.close')" @click="tedState.open = false" />
       </header>
+
+      <!-- the message that just came up -->
+      <div v-if="lastError" class="flex flex-col gap-1 rounded border border-danger/40 bg-danger/8 p-2" role="status">
+        <span class="font-semibold">{{ t('ted.justNow') }}</span>
+        <span class="text-ink-2 italic">{{ lastError.text }}</span>
+        <p class="m-0">{{ t(`ted.error.${lastError.id}`) }}</p>
+        <S3dButton small class="self-start" @click="lastError = null">{{ t('ted.gotIt') }}</S3dButton>
+      </div>
 
       <!-- the tool in hand -->
       <div v-if="coach" class="flex flex-col gap-1">
@@ -25,16 +33,16 @@
       <p v-else class="m-0">{{ t('ted.hello') }}</p>
 
       <!-- ask -->
-      <input v-model="question" class="s3d-input" type="search" :placeholder="t('ted.ask')" :aria-label="t('ted.ask')" @keydown.stop />
+      <S3dTextInput v-model="question" type="search" :placeholder="t('ted.ask')" :aria-label="t('ted.ask')" @keydown.stop />
       <ul v-if="answers.length" class="m-0 flex list-none flex-col gap-2 p-0">
         <li v-for="answer in answers" :key="answer.id" class="flex flex-col gap-1 rounded bg-panel-2 p-2">
           <span class="font-semibold">{{ answer.title }}</span>
           <span class="text-ink-2">{{ answer.text }}</span>
-          <button v-if="answer.tool" class="s3d-btn self-start" @click="editor.setTool(answer.tool)">{{ t('ted.useTool') }}</button>
+          <S3dButton v-if="answer.tool" small class="self-start" @click="editor.setTool(answer.tool)">{{ t('ted.useTool') }}</S3dButton>
         </li>
       </ul>
       <p v-else-if="question.trim()" class="m-0 text-ink-2">{{ t('ted.unknown') }}</p>
-      <button v-if="aiThere" class="s3d-btn self-start" @click="askAi">{{ t('ted.askAi') }}</button>
+      <S3dButton v-if="aiThere" class="self-start" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
     </section>
 
     <button
@@ -59,7 +67,12 @@
         <!-- a tuft on top -->
         <path d="M24 6 Q26 0 29 5" stroke="#f59f00" stroke-width="2" fill="none" stroke-linecap="round" />
       </svg>
-      <span v-if="newTool && !tedState.open" class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full bg-[#f59f00]" :title="t('ted.newTool')" />
+      <span
+        v-if="newError || (newTool && !tedState.open)"
+        class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full"
+        :class="newError ? 'bg-danger' : 'bg-[#f59f00]'"
+        :title="newError ? t('ted.newError') : t('ted.newTool')"
+      />
     </button>
   </div>
 </template>
@@ -67,10 +80,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useEditor } from '../../../components/keys';
+import S3dButton from '../../../components/ui/S3dButton.vue';
+import S3dCloseButton from '../../../components/ui/S3dCloseButton.vue';
+import S3dTextInput from '../../../components/ui/S3dTextInput.vue';
 import { PANEL_INFO, showPanel } from '../../../components/panelState';
 import { TOOL_INFO } from '../../../engine/setup';
 import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
+import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
 import { isTedAway, markExplained, pauseTed, tedState } from './state';
 
@@ -131,6 +148,30 @@ watch(
   ([open, tool]) => {
     if (open && coach.value) {
       markExplained(tool);
+    }
+  },
+);
+
+/** the last message Ted can explain – a red dot until his bubble showed it */
+const lastError = ref<{ id: string; text: string } | null>(null);
+const errorSeen = ref(false);
+const newError = computed(() => !!lastError.value && !errorSeen.value);
+const errorTexts = computed(() => Object.fromEntries(ERROR_IDS.map((id) => [id, t(`toast.${id}`)])));
+watch(
+  () => editor.ui.toast,
+  (toast) => {
+    const id = toast ? matchError(toast, errorTexts.value) : null;
+    if (id) {
+      lastError.value = { id, text: toast };
+      errorSeen.value = tedState.open;
+    }
+  },
+);
+watch(
+  () => tedState.open,
+  (open) => {
+    if (open && lastError.value) {
+      errorSeen.value = true;
     }
   },
 );

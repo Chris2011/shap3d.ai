@@ -71,6 +71,23 @@
           "q": "Comment voir les ombres d’une journée ?",
           "a": "Le panneau Ombres règle le mois et l’heure ; le plugin Étude d’ensoleillement montre les heures de soleil de chaque face."
         }
+      },
+      "justNow": "Ceci vient d’apparaître :",
+      "gotIt": "Compris",
+      "newError": "Ted peut expliquer le dernier message",
+      "error": {
+        "notASolid": "Quelque part, une arête ne borde qu’une face (un trou) ou aucune (une ligne libre). Regardez en mode rayons X (« Vérifier pour l’impression 3D » montre les endroits), fermez le trou avec Ligne ou supprimez la ligne libre.",
+        "selectTwoSolids": "Union, soustraction et intersection demandent des corps fermés – groupes ou composants sans trou. Groupez d’abord les pièces ; un corps troué doit d’abord être fermé.",
+        "holesNeedSolids": "Un trou se découpe dans un corps fermé. Vérifiez que le groupe est fermé – « Vérifier pour l’impression 3D » montre où il est ouvert.",
+        "solidFailed": "Les corps n’ont pas pu être combinés, souvent parce qu’ils se touchent seulement ou partagent exactement des faces. Déplacez-en un un peu pour qu’ils se chevauchent vraiment, ou vérifiez qu’ils sont fermés.",
+        "edgesNotInProcedure": "Ce groupe est reconstruit à partir de ses réglages, ses arêtes ne se modifient donc pas à la main. Éclatez-le (menu contextuel), regroupez les pièces libres, puis arrondissez.",
+        "selectEdgesInGroup": "L’arrondi agit sur les arêtes d’un groupe : double-cliquez le groupe pour l’ouvrir, sélectionnez les arêtes extérieures, puis arrondissez.",
+        "noOuterEdges": "Seule une arête où deux faces se rencontrent en angle peut être arrondie – pas au milieu d’une face plane ni sur un bord ouvert.",
+        "roundCornerTooShort": "Le rayon est plus grand que les arêtes ne le permettent. Tapez un rayon plus petit ou allongez les arêtes.",
+        "invalidLength": "Ted n’a pas compris ce nombre. Tapez des chiffres, avec une unité si vous voulez – 1200, 1,2m, 30cm, 5' 6\" – puis Entrée.",
+        "locked": "Ce groupe est verrouillé pour ne pas être modifié par erreur. Déverrouillez-le dans le menu contextuel, puis modifiez-le.",
+        "saveFailed": "Le navigateur n’a pas permis l’enregistrement – souvent son stockage est plein. Enregistrez plutôt dans un fichier (Enregistrer sous (téléchargement)) et supprimez d’anciens projets.",
+        "noValidPath": "Suivez-moi demande un chemin d’arêtes reliées et une face à faire glisser le long. Sélectionnez les arêtes en une chaîne, puis cliquez la face."
       }
     }
   }

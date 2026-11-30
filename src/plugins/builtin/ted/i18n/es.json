@@ -71,6 +71,23 @@
           "q": "¿Cómo veo las sombras de un día?",
           "a": "El panel Sombras ajusta mes y hora; el plugin Estudio solar muestra las horas de sol de cada cara."
         }
+      },
+      "justNow": "Esto acaba de aparecer:",
+      "gotIt": "Entendido",
+      "newError": "Ted puede explicar el último mensaje",
+      "error": {
+        "notASolid": "En algún sitio una arista toca solo una cara (un agujero) o ninguna (una línea suelta). Míralo en rayos X («Comprobar para impresión 3D» muestra los puntos), cierra el agujero con Línea o borra la línea suelta.",
+        "selectTwoSolids": "Unir, restar e intersecar necesitan cuerpos cerrados: grupos o componentes sin agujeros. Agrupa primero las piezas; un cuerpo con agujero debe cerrarse antes.",
+        "holesNeedSolids": "Un agujero se corta en un cuerpo cerrado. Comprueba que el grupo esté cerrado: «Comprobar para impresión 3D» muestra dónde está abierto.",
+        "solidFailed": "No se pudieron combinar los cuerpos, casi siempre porque solo se tocan o comparten caras exactas. Mueve uno un poco para que se solapen de verdad, o comprueba que ambos estén cerrados.",
+        "edgesNotInProcedure": "Este grupo se reconstruye a partir de sus ajustes, así que sus aristas no se cambian a mano. Descomponlo (menú contextual), vuelve a agrupar las piezas sueltas y luego redondea.",
+        "selectEdgesInGroup": "Redondear actúa sobre aristas dentro de un grupo: haz doble clic en el grupo para abrirlo, selecciona las aristas exteriores y redondea.",
+        "noOuterEdges": "Solo se puede redondear una arista donde dos caras se encuentran en ángulo, no en medio de una cara plana ni en un borde abierto.",
+        "roundCornerTooShort": "El radio es mayor de lo que permiten las aristas. Escribe un radio menor o alarga las aristas.",
+        "invalidLength": "Ted no entendió ese número. Escribe cifras, con unidad si quieres – 1200, 1,2m, 30cm, 5' 6\" – y pulsa Intro.",
+        "locked": "Este grupo está bloqueado para no cambiarlo por error. Desbloquéalo en el menú contextual y luego cámbialo.",
+        "saveFailed": "El navegador no dejó guardar; a menudo su almacenamiento está lleno. Guarda como archivo (Guardar como (descarga)) y borra proyectos antiguos.",
+        "noValidPath": "Sígueme necesita un camino de aristas unidas y una cara que lo recorra. Selecciona las aristas en una cadena y haz clic en la cara."
       }
     }
   }

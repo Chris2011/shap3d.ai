@@ -71,6 +71,23 @@
           "q": "How do I see the shadows of a day?",
           "a": "The Shadows panel sets month and hour; the Sun study plugin shows the hours of sun on every face."
         }
+      },
+      "justNow": "This just came up:",
+      "gotIt": "Got it",
+      "newError": "Ted can explain the last message",
+      "error": {
+        "notASolid": "Somewhere an edge borders only one face (a hole) or none (a loose line). Look at it in X-ray (“Check for 3D printing” shows the spots), close the hole with Line or delete the loose line.",
+        "selectTwoSolids": "Union, subtract and intersect need closed bodies – groups or components without holes. Group the parts first; a body with a hole has to be closed before.",
+        "holesNeedSolids": "A hole is cut out of a closed body. Make sure the group is closed – “Check for 3D printing” shows where it is open.",
+        "solidFailed": "The bodies could not be combined, mostly because they only touch or share faces exactly. Move one a little so they really overlap, or check that both are closed.",
+        "edgesNotInProcedure": "This group is rebuilt from its settings, so its edges cannot be changed by hand. Explode it (context menu), group the loose parts again and round then.",
+        "selectEdgesInGroup": "Rounding works on edges inside a group: double-click the group to open it, select the outer edges, then round.",
+        "noOuterEdges": "Only an edge where two faces meet at an angle can be rounded – not one in the middle of a flat face or at an open rim.",
+        "roundCornerTooShort": "The radius is bigger than the edges allow. Type a smaller radius, or make the edges longer.",
+        "invalidLength": "Ted did not understand that number. Type digits with a unit if you like – 1200, 1.2m, 30cm, 5' 6\" – and press Enter.",
+        "locked": "This group is locked so it cannot be changed by mistake. Unlock it in the context menu, then change it.",
+        "saveFailed": "The browser did not let the app save – often its storage is full. Save as a file instead (Save as (download)) and delete old projects.",
+        "noValidPath": "Follow Me needs a path of connected edges and a face to sweep along it. Select the edges in one chain, then click the face."
       }
     }
   }

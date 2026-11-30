@@ -71,6 +71,23 @@
           "q": "Wie sehe ich die Schatten eines Tages?",
           "a": "Das Panel Schatten stellt Monat und Uhrzeit ein; das Plugin Sonnenstudie zeigt die Sonnenstunden jeder Fläche."
         }
+      },
+      "justNow": "Das kam eben:",
+      "gotIt": "Verstanden",
+      "newError": "Ted kann die letzte Meldung erklären",
+      "error": {
+        "notASolid": "Irgendwo grenzt eine Kante nur an eine Fläche (ein Loch) oder an keine (eine lose Linie). Im Röntgen-Modus nachsehen („Für 3D-Druck prüfen“ zeigt die Stellen), das Loch mit Linie schließen oder die lose Linie löschen.",
+        "selectTwoSolids": "Vereinigen, Abziehen und Schneiden brauchen geschlossene Körper – Gruppen oder Komponenten ohne Löcher. Die Teile erst gruppieren; ein Körper mit Loch muss vorher geschlossen werden.",
+        "holesNeedSolids": "Ein Loch wird aus einem geschlossenen Körper geschnitten. Prüfen, ob die Gruppe geschlossen ist – „Für 3D-Druck prüfen“ zeigt, wo sie offen ist.",
+        "solidFailed": "Die Körper ließen sich nicht verrechnen, meist weil sie sich nur berühren oder Flächen genau teilen. Einen etwas verschieben, damit sie sich wirklich überlappen, oder prüfen, ob beide geschlossen sind.",
+        "edgesNotInProcedure": "Diese Gruppe wird aus ihren Einstellungen neu gebaut, darum lassen sich ihre Kanten nicht von Hand ändern. Erst auflösen (Kontextmenü), die losen Teile neu gruppieren, dann abrunden.",
+        "selectEdgesInGroup": "Abrunden wirkt auf Kanten in einer Gruppe: Gruppe doppelklicken, um sie zu öffnen, die Außenkanten wählen, dann abrunden.",
+        "noOuterEdges": "Abrunden geht nur an einer Kante, an der zwei Flächen im Winkel zusammenstoßen – nicht mitten in einer ebenen Fläche und nicht an einem offenen Rand.",
+        "roundCornerTooShort": "Der Radius ist größer, als die Kanten erlauben. Einen kleineren Radius tippen oder die Kanten verlängern.",
+        "invalidLength": "Diese Zahl hat Ted nicht verstanden. Ziffern tippen, gern mit Einheit – 1200, 1,2m, 30cm, 5' 6\" – und Enter drücken.",
+        "locked": "Diese Gruppe ist gesperrt, damit sie nicht aus Versehen geändert wird. Im Kontextmenü entsperren, dann ändern.",
+        "saveFailed": "Der Browser hat das Speichern nicht erlaubt – oft ist sein Speicher voll. Stattdessen als Datei speichern (Speichern unter (Download)) und alte Projekte löschen.",
+        "noValidPath": "Folge mir braucht einen Pfad aus verbundenen Kanten und eine Fläche, die ihm folgt. Die Kanten als eine Kette wählen, dann die Fläche anklicken."
       }
     }
   }

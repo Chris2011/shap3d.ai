@@ -8,6 +8,8 @@ updated: 2026-11-22
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-30: Vue components, Do not: no plain `<button>`/`<input>` or `s3d-btn` classes where a library component fits – the user found Ted M. written with plain buttons although `S3dButton` exists.
+
 - 2026-11-22: Principles: long definition lists split by menu and joined in order in the registry – after splitting `src/engine/commands.ts` (1500 lines).
 
 - 2026-11-22: Principles: about 200 lines of code per file, look for copies before splitting – the user asked for it after `src/tools/modify/` still had 350-line files and repeated code.
