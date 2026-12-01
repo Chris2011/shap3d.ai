@@ -42,6 +42,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Ted M.** (new built-in plugin) _(Ted M. 1.0.0)_: a companion in the bottom left corner of the 3D view – a cube with sunglasses. He speaks only when clicked; a small dot on his figure says that he can explain a tool not seen with him yet, nothing ever pops up. His bubble explains the tool in hand (what it does, its key, its steps), answers questions about using the app from what he knows – the tools and a dozen common questions, found by their words, umlauts and accents folded – and takes you to a tool or hands over to the AI assistant. When the app reports a problem – a body that is not closed, a length it did not understand, a locked group – a red dot appears on him, and clicked he says what happened and what helps. _Take a break_ sends him away until tomorrow; _View › Ask Ted_ brings him back, and the plugin manager switches him off for good.
 - **The session comes back after a reload**: the model – saved or not –, its undo and redo steps, the other model tabs with theirs, the view, the open group, the selection, the panel shown, the polygon view and a plugin's mode (physics, animation …). Written a moment after each change and when the page is hidden, no longer only every 15 seconds; kept in the browser's IndexedDB, as undo steps do not fit into its other storage. _File › Autosave (in the browser)_ off keeps nothing. The autosave of earlier versions is taken over once.
 
+- **Opening a model asks too** (_File › Open_ / Ctrl+O, a dropped `.shap3d.json`, a click in _Projects_): one already open in a tab is shown there; otherwise, with work in the model shown, it opens **in this tab** instead of it or in a **new tab**, which keeps the model shown as it is.
 - **Importing asks where the file goes** (dropped or _File › Import_) once there is work in the model: a **new model** in a tab of its own, named after the file – or **added to this model** as a component. Nothing is overwritten either way; scripts and plugins import without asking.
 
 ### Changed
@@ -51,6 +52,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- **“Editing: …”** of an open group or component sits below the model tabs when several models are open – it covered them.
+- **Copy and remove on a project card** sit on a background of their own with a border, so they show on any preview.
 - **STL** files come in at their real size: STL has no unit, and 3D printing and SketchUp write millimetres – they were read as metres, a 4 m model came in 4 km big. A part under a millimetre is still read as metres.
 - **Imported meshes** whose flat parts touch themselves at a corner (the cut-out scale figure in a SketchUp STL, letters, a window frame on a wall) become faces again instead of thousands of loose triangles: such an outline is cut at the corner into simple loops.
 - **Outlines** (profiles) are half as thick (1.2 instead of 2.4 pixels) and no longer flicker black in the night scene while the view turns: rebuilt for the new view, they took the day colour for a frame.
