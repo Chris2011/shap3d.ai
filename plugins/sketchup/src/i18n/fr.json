@@ -1,0 +1,22 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "sketchup": {
+      "plugin": {
+        "name": "Fichiers SketchUp",
+        "description": "Ouvre les fichiers SketchUp (.skp, SketchUp 4 à 2026) avec leurs faces, arêtes, groupes, composants, matériaux, balises et cotes, et enregistre le modèle en .skp pour SketchUp 2017 et plus récent – dans le navigateur, sans SketchUp."
+      },
+      "errors": {
+        "unreadable": "« {name} » n’a pas pu être lu comme fichier SketchUp.",
+        "empty": "Le fichier SketchUp ne contient aucune géométrie.",
+        "partly": "{count} parties du fichier n’ont pas pu être lues"
+      },
+      "imported": "{file} (SketchUp {version}) : {faces} faces, {edges} arêtes, {components} groupes et composants",
+      "undo": {
+        "import": "Import SketchUp"
+      }
+    }
+  }
+}

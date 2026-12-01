@@ -1,0 +1,36 @@
+{
+  "name": "s3d-plugin-sketchup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SketchUp files for Shap3D.ai: opens .skp files of SketchUp 4 to 2026 with their faces, edges, groups, components, materials with textures and tags, and saves the model as .skp (SketchUp 2017 and later) – in the browser, without SketchUp or its SDK.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "openskp": "1.7.0"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "sketchup",
+    "name": "SketchUp files",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "icon": "docs/icon.svg"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "sketchup": {
+      "plugin": {
+        "name": "SketchUp files",
+        "description": "Opens SketchUp files (.skp, SketchUp 4 to 2026) with their faces, edges, groups, components, materials, tags and dimensions, and saves the model as .skp for SketchUp 2017 and later – in the browser, without SketchUp."
+      },
+      "errors": {
+        "unreadable": "“{name}” could not be read as a SketchUp file.",
+        "empty": "The SketchUp file contains no geometry.",
+        "partly": "{count} parts of the file could not be read"
+      },
+      "imported": "{file} (SketchUp {version}): {faces} faces, {edges} edges, {components} groups and components",
+      "undo": {
+        "import": "SketchUp import"
+      }
+    }
+  }
+}

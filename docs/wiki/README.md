@@ -20,6 +20,7 @@ Everything about Shap3D.ai in detail – the [README](../../README.md) only has 
 - [Plugin packages](plugin-packages.md) – the packages in this repository:
   - OpenSCAD – [overview](plugin-packages.md#the-openscad-plugin) · [README](../../plugins/openscad/README.md)
   - IFC – [overview](plugin-packages.md#the-ifc-plugin) · [README](../../plugins/ifc/README.md)
+  - SketchUp files – [overview](plugin-packages.md#the-sketchup-files-plugin) · [README](../../plugins/sketchup/README.md)
   - LayOut – [overview](plugin-packages.md#the-layout-plugin) · [README](../../plugins/layout/README.md)
   - Room planner – [overview](plugin-packages.md#the-room-planner-plugin) · [README](../../plugins/roomplanner/README.md)
   - Shader materials – [overview](plugin-packages.md#the-shader-materials-plugin) · [README](../../plugins/shaders/README.md)

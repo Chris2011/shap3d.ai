@@ -1,0 +1,22 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "sketchup": {
+      "plugin": {
+        "name": "SketchUp-Dateien",
+        "description": "Öffnet SketchUp-Dateien (.skp, SketchUp 4 bis 2026) mit Flächen, Kanten, Gruppen, Komponenten, Materialien, Tags und Maßen und speichert das Modell als .skp für SketchUp 2017 und neuer – im Browser, ohne SketchUp."
+      },
+      "errors": {
+        "unreadable": "„{name}“ ließ sich nicht als SketchUp-Datei lesen.",
+        "empty": "Die SketchUp-Datei enthält keine Geometrie.",
+        "partly": "{count} Teile der Datei ließen sich nicht lesen"
+      },
+      "imported": "{file} (SketchUp {version}): {faces} Flächen, {edges} Kanten, {components} Gruppen und Komponenten",
+      "undo": {
+        "import": "SketchUp-Import"
+      }
+    }
+  }
+}

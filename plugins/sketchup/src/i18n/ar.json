@@ -1,0 +1,22 @@
+{
+  "code": "ar",
+  "name": "العربية",
+  "dir": "rtl",
+  "messages": {
+    "sketchup": {
+      "plugin": {
+        "name": "ملفات SketchUp",
+        "description": "يفتح ملفات SketchUp (‎.skp، من SketchUp 4 إلى 2026) بأوجهها وحوافها ومجموعاتها ومكوّناتها وموادها ووسومها وأبعادها، ويحفظ النموذج بصيغة ‎.skp لـ SketchUp 2017 وما بعده – في المتصفح ومن دون SketchUp."
+      },
+      "errors": {
+        "unreadable": "تعذّرت قراءة «{name}» كملف SketchUp.",
+        "empty": "لا يحتوي ملف SketchUp على أي هندسة.",
+        "partly": "تعذّرت قراءة {count} من أجزاء الملف"
+      },
+      "imported": "{file} (SketchUp {version}): {faces} وجه، {edges} حافة، {components} مجموعة ومكوّن",
+      "undo": {
+        "import": "استيراد SketchUp"
+      }
+    }
+  }
+}

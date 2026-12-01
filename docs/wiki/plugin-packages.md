@@ -66,6 +66,24 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/ifc/dist`.
 
 Details in [its README](../../plugins/ifc/README.md).
 
+## The SketchUp files plugin
+
+The package in [`plugins/sketchup/`](../../plugins/sketchup) opens **SketchUp files** (`.skp`) and saves the model as `.skp` – in the browser, without SketchUp, its SDK or a converter. It reads and writes them with [OpenSKP](https://github.com/iamahsanmehmood/openskp) (MIT, built in, about 290 kB). Unlike STL or OBJ, which only carry triangles, a SketchUp file keeps every edge – also the lines that divide a flat face –, groups, components, materials, tags and dimensions.
+
+```bash
+cd plugins/sketchup
+npm ci
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/sketchup/dist`.
+
+- **Import** of SketchUp 4 to 2026: faces with holes, edges (soft, smooth, hidden), groups, components sharing their definition, materials with textures, tags and dimensions – as one group at SketchUp's own position.
+- **Export as .skp** (_Export as SketchUp (SKP)_ in the command palette): SketchUp 2017 format, opens in SketchUp 2017 and later.
+- **Limits:** no texts, section planes, scenes or guides; soft edges between faces and procedural textures are not written.
+
+Details in [its README](../../plugins/sketchup/README.md).
+
 ## The LayOut plugin
 
 The package in [`plugins/layout/`](../../plugins/layout) adds sheets for plans **next to the 3D model** – a workspace _Sheets_ that the switch _Model | Sheets_ in the top bar opens. It needs no dependencies of its own and is built like the others:

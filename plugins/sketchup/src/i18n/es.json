@@ -1,0 +1,22 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "sketchup": {
+      "plugin": {
+        "name": "Archivos de SketchUp",
+        "description": "Abre archivos de SketchUp (.skp, SketchUp 4 a 2026) con sus caras, aristas, grupos, componentes, materiales, etiquetas y cotas, y guarda el modelo como .skp para SketchUp 2017 y posteriores, en el navegador y sin SketchUp."
+      },
+      "errors": {
+        "unreadable": "«{name}» no se pudo leer como archivo de SketchUp.",
+        "empty": "El archivo de SketchUp no contiene geometría.",
+        "partly": "{count} partes del archivo no se pudieron leer"
+      },
+      "imported": "{file} (SketchUp {version}): {faces} caras, {edges} aristas, {components} grupos y componentes",
+      "undo": {
+        "import": "Importación de SketchUp"
+      }
+    }
+  }
+}
