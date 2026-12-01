@@ -10,6 +10,13 @@ export abstract class EditorHistory extends EditorTools {
   private redoStack: HistoryEntry[] = [];
   private packSnapshot = createSnapshotPacker();
   private commitDepth = 0;
+  /** told of every step taken, undone or redone, with its label – e.g. Ted noticing how the model is built */
+  historyListeners: ((kind: 'step' | 'undo' | 'redo', label: string) => void)[] = [];
+  private tellHistory(kind: 'step' | 'undo' | 'redo', label: string) {
+    for (const listener of [...this.historyListeners]) {
+      listener(kind, label);
+    }
+  }
 
   private snapshot() {
     return this.model.toJSON();
@@ -39,6 +46,7 @@ export abstract class EditorHistory extends EditorTools {
     this.redoStack = [];
     this.pushUndo(label, snap, path);
     this.changed();
+    this.tellHistory('step', label);
     return result;
   }
   /** a new undo step; the oldest ones go when there are too many or they take too much memory */
@@ -84,9 +92,11 @@ export abstract class EditorHistory extends EditorTools {
     }
     this.settle();
     this.redoStack = [];
-    this.pushUndo(this.operation.label, this.operation.snap, this.operation.path);
+    const { label } = this.operation;
+    this.pushUndo(label, this.operation.snap, this.operation.path);
     this.operation = null;
     this.changed();
+    this.tellHistory('step', label);
   }
   abortOp() {
     if (!this.operation) {
@@ -149,6 +159,7 @@ export abstract class EditorHistory extends EditorTools {
     this.restore(unpackSnapshot(entry.snap), entry.path);
     this.updateHistoryUi();
     this.toast(t('editor.undone', { action: localize(entry.label) }));
+    this.tellHistory('undo', entry.label);
   }
   redo() {
     if (this.cancelAction()) {
@@ -166,6 +177,7 @@ export abstract class EditorHistory extends EditorTools {
     this.restore(unpackSnapshot(entry.snap), entry.path);
     this.updateHistoryUi();
     this.toast(t('editor.redone', { action: localize(entry.label) }));
+    this.tellHistory('redo', entry.label);
   }
   private updateHistoryUi() {
     this.ui.historyRev++;

@@ -1,11 +1,22 @@
 import { reactive } from 'vue';
 import type { PluginContext } from '../../types';
+import { tipFor, WINDOW, type TedEvent, type TipId } from './tips';
 
 /**
  * Ted's state: whether his bubble is open, until when he takes a break (he stays away until then), and the tools he has
- * explained already – a new one gets the small dot on his figure, once.
+ * explained already – a new one gets the small dot on his figure, once. A tip he has for the way the model is built
+ * shows the same way, once each (`tipsGiven`).
  */
-export const tedState = reactive({ open: false, pausedUntil: 0, explained: [] as string[] });
+export const tedState = reactive({
+  open: false,
+  pausedUntil: 0,
+  explained: [] as string[],
+  tip: null as TipId | null,
+  tipsGiven: [] as string[],
+});
+
+/** what happened lately – only kept in memory */
+const events: TedEvent[] = [];
 
 let storage: PluginContext['storage'] | null = null;
 
@@ -14,6 +25,28 @@ export const loadTed = (context: PluginContext) => {
   storage = context.storage;
   tedState.pausedUntil = Number(storage.get('pausedUntil', 0)) || 0;
   tedState.explained = (storage.get('explained', []) as string[]).filter((id) => typeof id === 'string');
+  tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
+};
+
+/** Ted notices a step or a tool – a tip that fits waits as a dot on his figure */
+export const noticeEvent = (event: TedEvent) => {
+  events.push(event);
+  events.splice(0, Math.max(0, events.length - WINDOW));
+  tedState.tip ??= tipFor(events, tedState.tipsGiven);
+};
+
+/** the tip was shown: never again */
+export const markTipGiven = () => {
+  if (tedState.tip && !tedState.tipsGiven.includes(tedState.tip)) {
+    tedState.tipsGiven.push(tedState.tip);
+    storage?.set('tipsGiven', [...tedState.tipsGiven]);
+  }
+};
+
+/** "Got it": the tip goes */
+export const dismissTip = () => {
+  markTipGiven();
+  tedState.tip = null;
 };
 
 /** "Ted, Pause": away until the start of tomorrow */

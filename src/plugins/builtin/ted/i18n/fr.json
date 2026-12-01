@@ -88,6 +88,14 @@
         "locked": "Ce groupe est verrouillé pour ne pas être modifié par erreur. Déverrouillez-le dans le menu contextuel, puis modifiez-le.",
         "saveFailed": "Le navigateur n’a pas permis l’enregistrement – souvent son stockage est plein. Enregistrez plutôt dans un fichier (Enregistrer sous (téléchargement)) et supprimez d’anciens projets.",
         "noValidPath": "Suivez-moi demande un chemin d’arêtes reliées et une face à faire glisser le long. Sélectionnez les arêtes en une chaîne, puis cliquez la face."
+      },
+      "tipTitle": "Une astuce",
+      "newTip": "Ted a une astuce pour vous",
+      "tip": {
+        "moveUndone": "Déplacer puis annuler encore ? Pendant le déplacement, une flèche du clavier bloque la direction : → rouge, ← vert, ↑ bleu – et une distance tapée déplace exactement d’autant.",
+        "linesToRectangle": "Des rectangles ligne par ligne ? L’outil Rectangle (R) en trace un en deux clics – tapez sa taille comme « 3m;4m ».",
+        "copyOneByOne": "Une copie après l’autre ? Après la première copie (Déplacer avec Ctrl), tapez « 5x » pour cinq de plus au même écart, ou « /5 » pour diviser la distance.",
+        "orbitTool": "Toujours reprendre Orbite ? Maintenez le bouton du milieu de la souris pour tourner la vue dans chaque outil, avec Maj pour la déplacer – sans changer d’outil."
       }
     }
   }

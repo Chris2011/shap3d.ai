@@ -1,6 +1,6 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
-import { bringTedBack, loadTed, tedState } from './state';
+import { bringTedBack, loadTed, noticeEvent, tedState } from './state';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -28,6 +28,16 @@ const tedPlugin: S3dPlugin = {
   activate(context) {
     loadTed(context);
     context.ui.addWindow(S3dTed);
+    // what he notices for his tips: steps taken and undone, and the tools taken
+    const editor = context.editor;
+    const onHistory = (kind: 'step' | 'undo' | 'redo', label: string) => noticeEvent({ kind, name: label });
+    const onTool = () => noticeEvent({ kind: 'tool', name: editor.ui.tool });
+    editor.historyListeners.push(onHistory);
+    editor.onToolChange.push(onTool);
+    context.onDispose(() => {
+      editor.historyListeners.splice(editor.historyListeners.indexOf(onHistory), 1);
+      editor.onToolChange.splice(editor.onToolChange.indexOf(onTool), 1);
+    });
     context.commands.register({
       id: 'ask',
       label: 'ted.command.ask',

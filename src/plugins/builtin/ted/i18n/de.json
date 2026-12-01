@@ -88,6 +88,14 @@
         "locked": "Diese Gruppe ist gesperrt, damit sie nicht aus Versehen geändert wird. Im Kontextmenü entsperren, dann ändern.",
         "saveFailed": "Der Browser hat das Speichern nicht erlaubt – oft ist sein Speicher voll. Stattdessen als Datei speichern (Speichern unter (Download)) und alte Projekte löschen.",
         "noValidPath": "Folge mir braucht einen Pfad aus verbundenen Kanten und eine Fläche, die ihm folgt. Die Kanten als eine Kette wählen, dann die Fläche anklicken."
+      },
+      "tipTitle": "Ein Tipp",
+      "newTip": "Ted hat einen Tipp für dich",
+      "tip": {
+        "moveUndone": "Verschieben und wieder rückgängig? Beim Verschieben hält eine Pfeiltaste die Richtung: → rot, ← grün, ↑ blau – und eine getippte Entfernung verschiebt genau so weit.",
+        "linesToRectangle": "Rechtecke Linie für Linie? Das Rechteck-Werkzeug (R) zieht eins mit zwei Klicks – die Größe tippst du wie „3m;4m“.",
+        "copyOneByOne": "Eine Kopie nach der anderen? Nach der ersten Kopie (Verschieben mit Strg) „5x“ tippen für fünf weitere im selben Abstand, oder „/5“, um die Strecke zu teilen.",
+        "orbitTool": "Immer wieder Orbit nehmen? Mit gedrückter mittlerer Maustaste drehst du die Ansicht in jedem Werkzeug, mit Umschalt verschiebst du sie – ohne Werkzeugwechsel."
       }
     }
   }

@@ -88,6 +88,14 @@
         "locked": "This group is locked so it cannot be changed by mistake. Unlock it in the context menu, then change it.",
         "saveFailed": "The browser did not let the app save – often its storage is full. Save as a file instead (Save as (download)) and delete old projects.",
         "noValidPath": "Follow Me needs a path of connected edges and a face to sweep along it. Select the edges in one chain, then click the face."
+      },
+      "tipTitle": "A tip",
+      "newTip": "Ted has a tip for you",
+      "tip": {
+        "moveUndone": "Moving and undoing again? While moving, an arrow key holds the direction: → red, ← green, ↑ blue – and typing a distance moves exactly that far.",
+        "linesToRectangle": "Drawing rectangles line by line? The Rectangle tool (R) makes one in two clicks – type its size like “3m;4m”.",
+        "copyOneByOne": "Copying one after the other? After the first copy (Move with Ctrl) type “5x” for five more at the same spacing, or “/5” to divide the distance.",
+        "orbitTool": "Taking Orbit again and again? Hold the middle mouse button to turn the view in every tool, with Shift to pan – no tool change needed."
       }
     }
   }

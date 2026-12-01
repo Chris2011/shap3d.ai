@@ -88,6 +88,14 @@
         "locked": "Este grupo está bloqueado para no cambiarlo por error. Desbloquéalo en el menú contextual y luego cámbialo.",
         "saveFailed": "El navegador no dejó guardar; a menudo su almacenamiento está lleno. Guarda como archivo (Guardar como (descarga)) y borra proyectos antiguos.",
         "noValidPath": "Sígueme necesita un camino de aristas unidas y una cara que lo recorra. Selecciona las aristas en una cadena y haz clic en la cara."
+      },
+      "tipTitle": "Un consejo",
+      "newTip": "Ted tiene un consejo para ti",
+      "tip": {
+        "moveUndone": "¿Mover y deshacer otra vez? Al mover, una tecla de flecha fija la dirección: → rojo, ← verde, ↑ azul; y una distancia escrita mueve exactamente esa medida.",
+        "linesToRectangle": "¿Rectángulos línea a línea? La herramienta Rectángulo (R) traza uno con dos clics; escribe su tamaño como «3m;4m».",
+        "copyOneByOne": "¿Una copia tras otra? Tras la primera copia (Mover con Ctrl) escribe «5x» para cinco más con la misma separación, o «/5» para dividir la distancia.",
+        "orbitTool": "¿Tomas Órbita una y otra vez? Mantén pulsado el botón central del ratón para girar la vista en cualquier herramienta, con Mayús para desplazarla, sin cambiar de herramienta."
       }
     }
   }

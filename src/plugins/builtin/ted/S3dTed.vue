@@ -20,6 +20,16 @@
         <S3dButton small class="self-start" @click="lastError = null">{{ t('ted.gotIt') }}</S3dButton>
       </div>
 
+      <!-- a tip for the way the model is built, once -->
+      <div v-if="tedState.tip" class="flex flex-col gap-1 rounded border border-ok/40 bg-ok-bg p-2" role="status">
+        <span class="font-semibold">{{ t('ted.tipTitle') }}</span>
+        <p class="m-0">{{ t(`ted.tip.${tedState.tip}`) }}</p>
+        <div class="flex gap-2">
+          <S3dButton v-if="tipTool" small @click="takeTipTool">{{ t('ted.useTool') }}</S3dButton>
+          <S3dButton small @click="dismissTip">{{ t('ted.gotIt') }}</S3dButton>
+        </div>
+      </div>
+
       <!-- the tool in hand -->
       <div v-if="coach" class="flex flex-col gap-1">
         <div class="font-semibold">
@@ -68,10 +78,10 @@
         <path d="M24 6 Q26 0 29 5" stroke="#f59f00" stroke-width="2" fill="none" stroke-linecap="round" />
       </svg>
       <span
-        v-if="newError || (newTool && !tedState.open)"
+        v-if="newError || (!tedState.open && (tedState.tip || newTool))"
         class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full"
-        :class="newError ? 'bg-danger' : 'bg-[#f59f00]'"
-        :title="newError ? t('ted.newError') : t('ted.newTool')"
+        :class="newError ? 'bg-danger' : tedState.tip ? 'bg-ok' : 'bg-[#f59f00]'"
+        :title="newError ? t('ted.newError') : tedState.tip ? t('ted.newTip') : t('ted.newTool')"
       />
     </button>
   </div>
@@ -89,7 +99,8 @@ import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import { isTedAway, markExplained, pauseTed, tedState } from './state';
+import { dismissTip, isTedAway, markExplained, markTipGiven, pauseTed, tedState } from './state';
+import { TIPS } from './tips';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
 const editor = useEditor();
@@ -172,6 +183,23 @@ watch(
   (open) => {
     if (open && lastError.value) {
       errorSeen.value = true;
+    }
+  },
+);
+
+// a tip shown counts as given – it stays until his bubble closes or "Got it"
+const tipTool = computed(() => TIPS.find((tip) => tip.id === tedState.tip)?.tool ?? null);
+const takeTipTool = () => {
+  editor.setTool(tipTool.value!);
+  dismissTip();
+};
+watch(
+  () => [tedState.open, tedState.tip] as const,
+  ([open, tip], [wasOpen]) => {
+    if (open && tip) {
+      markTipGiven();
+    } else if (!open && wasOpen && tip && tedState.tipsGiven.includes(tip)) {
+      tedState.tip = null;
     }
   },
 );
