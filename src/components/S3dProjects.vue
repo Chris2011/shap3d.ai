@@ -52,12 +52,10 @@ watch(
 );
 
 const open = async (entry: ProjectEntry) => {
-  if (!editor.ui.saved && !(await editor.confirm(t('confirm.discardChanges')))) {
-    return;
-  }
   try {
-    await openProject(editor, entry.id);
-    closeProjects();
+    if (await openProject(editor, entry.id)) {
+      closeProjects();
+    }
   } catch {
     editor.toast(t('toast.loadFailed'));
   }

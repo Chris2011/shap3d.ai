@@ -458,6 +458,18 @@
       "sectionNumbered": "",
       "sectionNumbered#en": "Section {number}"
     },
+    "openModel": {
+      "where": {
+        "title": "",
+        "title#en": "Open “{name}”",
+        "text": "",
+        "text#en": "Open it in this tab instead of the model shown, or in a tab of its own – then the model shown stays as it is.",
+        "here": "",
+        "here#en": "In this tab",
+        "new": "",
+        "new#en": "New tab"
+      }
+    },
     "import": {
       "where": {
         "title": "",

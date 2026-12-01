@@ -147,6 +147,14 @@
       "defaultMaterial": "Standard",
       "sectionNumbered": "Schnitt {number}"
     },
+    "openModel": {
+      "where": {
+        "title": "„{name}“ öffnen",
+        "text": "In diesem Tab statt des gezeigten Modells öffnen oder in einem eigenen Tab – dann bleibt das gezeigte Modell, wie es ist.",
+        "here": "In diesem Tab",
+        "new": "Neuer Tab"
+      }
+    },
     "import": {
       "where": {
         "title": "Wohin mit „{name}“?",

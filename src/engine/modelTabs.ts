@@ -104,3 +104,45 @@ export const closeTab = async (editor: Editor, id: number) => {
     unpark(editor, modelTabs.list[Math.max(0, index - 1)]);
   }
 };
+
+/** has the user done something with the model shown – not a fresh start with nothing but the scale figure? */
+export const modelHasWork = (editor: Editor) => editor.ui.canUndo || !editor.ui.saved;
+
+/** the tab holding the model saved as `projectId` – the one shown included */
+const tabWithProject = (editor: Editor, projectId: string) =>
+  editor.model.settings.projectId === projectId
+    ? shownTab(editor)
+    : modelTabs.list.find((tab) => tab.parked && JSON.parse(tab.parked.text).settings?.projectId === projectId);
+
+/**
+ * Opens a saved model (its JSON): shows its tab when it is open already; otherwise, with work in the model shown,
+ * asks whether it replaces that one or opens in a tab of its own. false: cancelled.
+ */
+export const openModel = async (editor: Editor, json: { name?: string; settings?: { projectId?: string } }, name?: string) => {
+  const projectId = json.settings?.projectId;
+  const open = projectId ? tabWithProject(editor, projectId) : undefined;
+  if (open) {
+    switchTab(editor, open.id);
+    return true;
+  }
+  if (modelHasWork(editor)) {
+    const choice = await editor.choose(t('openModel.where.title', { name: name ?? json.name ?? '' }), t('openModel.where.text'), [
+      { id: 'here', label: t('openModel.where.here') },
+      { id: 'new', label: t('openModel.where.new') },
+    ]);
+    if (!choice) {
+      return false;
+    }
+    if (choice === 'new') {
+      openNewTab(editor);
+    } else if (!editor.ui.saved && !(await editor.confirm(t('confirm.discardChanges')))) {
+      return false;
+    }
+  }
+  editor.loadJSON(json);
+  if (name) {
+    editor.model.name = name;
+  }
+  shownTab(editor).name = editor.model.name;
+  return true;
+};

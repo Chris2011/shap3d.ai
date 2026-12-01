@@ -10,7 +10,7 @@ import type { PlaceTool } from '../../tools/place';
 import { pluginImporters, type LoadedScene } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
 import { IMAGE_EXTS, importImage } from './importImage';
-import { openNewTab } from '../modelTabs';
+import { modelHasWork, openModel, openNewTab } from '../modelTabs';
 import { t } from '../../i18n';
 
 /** Import mesh files as a component made of faces (coplanar triangles merged). */
@@ -75,9 +75,6 @@ export interface ImportOptions {
   ask?: boolean;
 }
 
-/** has the user done something with the model shown – not a fresh start with nothing but the scale figure? */
-const modelHasWork = (editor: Editor) => editor.ui.canUndo || !editor.ui.saved;
-
 /** where a file goes: a new model (a tab of its own, the one shown stays as it is) or this one – null: cancelled */
 const askWhere = async (editor: Editor, name: string) => {
   if (!modelHasWork(editor)) {
@@ -136,9 +133,10 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (ext === 'json') {
     const json = JSON.parse(await file.text());
     if (typeof json.format === 'string' && json.format.startsWith('shap3d/')) {
-      editor.loadJSON(json);
-      editor.model.name = file.name.replace(/\.(shap3d|formwerk|suv)\.json$|\.json$/i, '');
-      void rememberProject(editor);
+      // already open: its tab; else asked whether it replaces the model shown or gets a tab of its own
+      if (await openModel(editor, json, file.name.replace(/\.(shap3d|formwerk|suv)\.json$|\.json$/i, ''))) {
+        void rememberProject(editor);
+      }
       return;
     }
     throw new Error(t('import.unknownJson'));

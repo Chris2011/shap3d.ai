@@ -5,6 +5,7 @@
 import type { Editor } from './editor';
 import { newId } from '../core/model';
 import { viewThumbnail } from './scenes';
+import { openModel } from './modelTabs';
 
 export interface ProjectEntry {
   id: string;
@@ -87,10 +88,8 @@ const loadModel = async (id: string) => {
   return JSON.parse(json);
 };
 
-/** Opens a model of the overview in the editor. */
-export const openProject = async (editor: Editor, id: string) => {
-  editor.loadJSON(await loadModel(id));
-};
+/** Opens a model of the overview – in its tab when it is open already, else asked where (see openModel); false: cancelled. */
+export const openProject = async (editor: Editor, id: string) => openModel(editor, await loadModel(id));
 
 /** A copy as a new entry, named `name`, with its own id. */
 export const duplicateProject = async (entry: ProjectEntry, name: string) => {

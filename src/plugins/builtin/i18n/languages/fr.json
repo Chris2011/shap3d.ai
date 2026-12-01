@@ -147,6 +147,14 @@
       "defaultMaterial": "Par défaut",
       "sectionNumbered": "Coupe {number}"
     },
+    "openModel": {
+      "where": {
+        "title": "Ouvrir « {name} »",
+        "text": "L’ouvrir dans cet onglet à la place du modèle affiché, ou dans son propre onglet – le modèle affiché reste alors tel quel.",
+        "here": "Dans cet onglet",
+        "new": "Nouvel onglet"
+      }
+    },
     "import": {
       "where": {
         "title": "Où placer « {name} » ?",

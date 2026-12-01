@@ -147,6 +147,14 @@
       "defaultMaterial": "Predeterminado",
       "sectionNumbered": "Sección {number}"
     },
+    "openModel": {
+      "where": {
+        "title": "Abrir «{name}»",
+        "text": "Ábrelo en esta pestaña en lugar del modelo mostrado, o en una pestaña propia; así el modelo mostrado se queda como está.",
+        "here": "En esta pestaña",
+        "new": "Pestaña nueva"
+      }
+    },
     "import": {
       "where": {
         "title": "¿Dónde va «{name}»?",

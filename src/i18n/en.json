@@ -147,6 +147,14 @@
       "defaultMaterial": "Default",
       "sectionNumbered": "Section {number}"
     },
+    "openModel": {
+      "where": {
+        "title": "Open “{name}”",
+        "text": "Open it in this tab instead of the model shown, or in a tab of its own – then the model shown stays as it is.",
+        "here": "In this tab",
+        "new": "New tab"
+      }
+    },
     "import": {
       "where": {
         "title": "Where should “{name}” go?",
