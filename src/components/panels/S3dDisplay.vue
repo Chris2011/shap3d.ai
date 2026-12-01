@@ -39,10 +39,10 @@ const editor = useEditor();
 /** command ids with the message key of their label here; options with a parent only take effect while the parent is on */
 const OPTS: { id: string; label: string; parent?: string }[] = [
   { id: 'toggleAxes', label: 'commands.toggleAxes' },
-  { id: 'toggleRulers', label: 'display.rulers', parent: 'toggleAxes' },
+  { id: 'toggleRulers', label: 'display.rulers', parent: findCommand('toggleRulers')?.parent },
   { id: 'toggleGrid', label: 'display.grid' },
-  { id: 'toggleGridAxes', label: 'commands.toggleGridAxes', parent: 'toggleGrid' },
-  { id: 'toggleGridLabels', label: 'display.labels', parent: 'toggleGrid' },
+  { id: 'toggleGridAxes', label: 'commands.toggleGridAxes', parent: findCommand('toggleGridAxes')?.parent },
+  { id: 'toggleGridLabels', label: 'display.labels', parent: findCommand('toggleGridLabels')?.parent },
   { id: 'togglePeopleSize', label: 'commands.togglePeopleSize' },
   { id: 'toggleGuides', label: 'commands.toggleGuides' },
   { id: 'toggleGumball', label: 'commands.toggleGumball' },

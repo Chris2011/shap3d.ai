@@ -24,7 +24,13 @@
         <div v-if="row.header" class="px-3.5 pt-2 pb-0.75 text-[0.65625rem] font-bold tracking-[0.0375rem] text-muted uppercase">
           {{ row.header }}
         </div>
-        <S3dPaletteRow :row="row" :selected="i === selected" :data-i="i" @mousemove="selected = i" @click="run(row, $event.shiftKey)" />
+        <S3dPaletteRow
+          :row="row"
+          :selected="i === selected"
+          :data-i="i"
+          @mousemove="selected = i"
+          @click="run(row, $event.shiftKey || !!row.item.switch)"
+        />
       </template>
       <div v-if="!rows.length" class="p-3.5 text-ink-2">{{ t('palette.noMatches', { query: palette.query }) }}</div>
     </div>
@@ -44,7 +50,7 @@ import { moveSelection } from '../utils/listNavigation';
 import { palette, closePalette, recentIds, pushRecent } from './paletteState';
 import { t } from '../i18n';
 
-/** Command palette: search commands, objects and materials, run with Enter (Shift+Enter keeps it open). */
+/** Command palette: search commands, objects and materials, run with Enter (Shift+Enter keeps it open; a click on a switch too). */
 const editor = useEditor();
 const input = useTemplateRef<HTMLInputElement>('input');
 const list = useTemplateRef<HTMLDivElement>('list');

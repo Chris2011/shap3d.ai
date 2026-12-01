@@ -49,6 +49,7 @@ export const VIEW_COMMANDS: CommandDefinition[] = [
   },
   {
     id: 'toggleRulers',
+    parent: 'toggleAxes',
     group: 'view',
     run: (editor) => {
       measureView.rulers = !measureView.rulers;
@@ -67,6 +68,7 @@ export const VIEW_COMMANDS: CommandDefinition[] = [
   },
   {
     id: 'toggleGridAxes',
+    parent: 'toggleGrid',
     group: 'view',
     run: (editor) => {
       measureView.gridAxes = !measureView.gridAxes;
@@ -76,6 +78,7 @@ export const VIEW_COMMANDS: CommandDefinition[] = [
   },
   {
     id: 'toggleGridLabels',
+    parent: 'toggleGrid',
     group: 'view',
     run: (editor) => {
       measureView.labels = !measureView.labels;

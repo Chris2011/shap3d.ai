@@ -27,6 +27,8 @@ export interface PaletteItem {
   shortcut?: string;
   /** on/off state – shown as a switch, Umschalt+Enter toggles without closing */
   checked?: () => boolean;
+  /** a switch (not a panel): clicked with the mouse it flips and the palette stays open, to flip more */
+  switch?: boolean;
   enabled?: () => boolean;
   run: () => void;
   /** prefix filter: '>' actions (default), '@' objects, '#' materials */
@@ -74,6 +76,14 @@ const GROUP_ICON: Record<string, string> = {
   plugins: 'plugin',
 };
 
+/** a part of the polygon view switched on from the palette switches the polygon view on too – there it is one click */
+const switchMeshPart = (part: 'points' | 'triangles' | 'soft', value: boolean) => {
+  meshView[part] = value;
+  if (value) {
+    meshView.on = true;
+  }
+};
+
 export const paletteItems = (editor: Editor): PaletteItem[] => {
   const out: PaletteItem[] = [];
   const toggle = (
@@ -92,6 +102,7 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
       icon,
       keywords,
       checked: get,
+      switch: true,
       run: () => {
         set(!get());
         editor.invalidate();
@@ -117,6 +128,8 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
 
   // commands (menus)
   for (const command of COMMANDS) {
+    const parent = command.parent ? COMMANDS.find((candidate) => candidate.id === command.parent) : undefined;
+    const parentOn = () => !parent?.checked || !!parent.checked(editor);
     out.push({
       id: 'c:' + command.id,
       label: command.label,
@@ -124,9 +137,19 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
       icon: command.icon ?? GROUP_ICON[GROUP_ALIASES[command.group] ?? command.group] ?? 'chevron',
       shortcut: command.shortcut,
       keywords: `${command.id} ${SYNONYMS[command.id] ?? ''} ${command.keywords ?? ''}`,
-      checked: command.checked ? () => !!command.checked!(editor) : undefined,
+      // a switch under another one shows on only while that one is on, and switching it on switches that one on too
+      checked: command.checked ? () => parentOn() && !!command.checked!(editor) : undefined,
+      switch: !!command.checked,
       enabled: command.enabled ? () => command.enabled!(editor) : undefined,
-      run: () => runCommand(editor, command.id),
+      run: () => {
+        if (!parentOn()) {
+          runCommand(editor, parent!.id);
+          if (command.checked?.(editor)) {
+            return;
+          }
+        }
+        runCommand(editor, command.id);
+      },
     });
   }
 
@@ -162,8 +185,8 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
     'v:mesh-points',
     t('palette.meshPoints'),
     t('panels.mesh'),
-    () => meshView.points,
-    (value) => (meshView.points = value),
+    () => meshView.on && meshView.points,
+    (value) => switchMeshPart('points', value),
     'mesh',
     'vertices punkte',
   );
@@ -171,8 +194,8 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
     'v:mesh-tris',
     t('palette.meshTriangles'),
     t('panels.mesh'),
-    () => meshView.triangles,
-    (value) => (meshView.triangles = value),
+    () => meshView.on && meshView.triangles,
+    (value) => switchMeshPart('triangles', value),
     'mesh',
     'triangles',
   );
@@ -180,8 +203,8 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
     'v:mesh-soft',
     t('palette.meshSoft'),
     t('panels.mesh'),
-    () => meshView.soft,
-    (value) => (meshView.soft = value),
+    () => meshView.on && meshView.soft,
+    (value) => switchMeshPart('soft', value),
     'mesh',
     'soft edges',
   );
@@ -288,6 +311,7 @@ export const paletteItems = (editor: Editor): PaletteItem[] => {
       group: t('panels.tags'),
       icon: 'tags',
       checked: () => tag.visible,
+      switch: true,
       run: () =>
         editor.commit('undo.tagVisibility', () => {
           tag.visible = !tag.visible;
