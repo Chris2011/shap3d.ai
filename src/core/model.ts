@@ -14,6 +14,7 @@ import {
   polygonArea,
   isCollinear,
 } from './geometry';
+import { simpleLoops } from './loops';
 
 let NEXT_ID = 1;
 export const newId = () => NEXT_ID++;
@@ -678,7 +679,7 @@ export class Entities {
   }
 
   /** Planar half-edge traversal → CCW cycles (faces) and CW cycles (component boundaries). */
-  extractCycles(edgeIds: Iterable<number>, normal: V3, origin: V3) {
+  extractCycles(edgeIds: Iterable<number>, normal: V3, origin: V3, splitPinched = false) {
     const adj = new Map<number, Set<number>>();
     for (const id of edgeIds) {
       const edge = this.edges.get(id);
@@ -750,14 +751,16 @@ export class Entities {
             break;
           }
         }
-        if (new Set(cyc).size !== cyc.length) {
-          continue;
-        } // non-simple (bridges) – skip
-        const area = signedArea2D(cyc.map((k) => planar.get(k)!));
-        if (Math.abs(area) < 1e-12) {
-          continue;
+        // non-simple (bridges) – skipped; or, asked for, cut where it touches itself into simple loops (an outline
+        // pinched at a corner, like a figure's arm touching its side)
+        const loops = new Set(cyc).size === cyc.length ? [cyc] : splitPinched ? simpleLoops(cyc) : [];
+        for (const loop of loops) {
+          const area = signedArea2D(loop.map((k) => planar.get(k)!));
+          if (Math.abs(area) < 1e-12) {
+            continue;
+          }
+          (area > 0 ? pos : neg).push(loop);
         }
-        (area > 0 ? pos : neg).push(cyc);
       }
     }
     // assign holes
@@ -1247,7 +1250,7 @@ export class Entities {
       const outline = [...inGroup].filter(([, count]) => count === 1).map(([id]) => id);
       const first = group.reduce((largest, face) => (this.faceArea(face) > this.faceArea(largest) ? face : largest));
       const normal = this.faceNormal(first);
-      const cycles = this.extractCycles(outline, normal, this.positionOf(first.outer[0]).clone());
+      const cycles = this.extractCycles(outline, normal, this.positionOf(first.outer[0]).clone(), true);
       // a hole also comes back as a region of its own (its inside)
       const holeVertices = new Set(cycles.flatMap(({ holes }) => holes.flat()));
       const regions = cycles.filter(({ outer }) => !holeVertices.has(outer[0]));
@@ -1257,7 +1260,8 @@ export class Entities {
         (sum, { outer, holes }) => sum + areaOf(outer) - holes.reduce((inner, hole) => inner + areaOf(hole), 0),
         0,
       );
-      if (Math.abs(found - wanted) > Math.max(1e-12, wanted * 1e-6)) {
+      // float rounding of many small triangles adds up to about 1e-5 – a wrong outline is off by far more
+      if (Math.abs(found - wanted) > Math.max(1e-12, wanted * 1e-4)) {
         continue;
       }
       const props = { material: first.material, backMaterial: first.backMaterial, tag: first.tag };
