@@ -47,9 +47,11 @@
         {{ editor.ui.toast }}
       </div></transition
     >
+    <!-- below the model tabs when there are several -->
     <div
       v-if="editor.ui.contextName"
-      class="s3d-panel absolute top-13 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 py-1 pe-1.5 ps-2.5 text-xs"
+      class="s3d-panel absolute left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 py-1 pe-1.5 ps-2.5 text-xs"
+      :class="modelTabs.list.length > 1 && !activeWorkspace ? 'top-22' : 'top-13'"
     >
       <S3dIcon name="group" :size="16" /> {{ t('app.editing') }} <b>{{ editor.ui.contextName }}</b>
       <S3dButton small @click="editor.exitContext(true)">{{ t('common.close') }}</S3dButton>
@@ -64,6 +66,7 @@ import S3dViewport from './components/S3dViewport.vue';
 import S3dTopBar from './components/S3dTopBar.vue';
 import S3dSceneTabs from './components/S3dSceneTabs.vue';
 import S3dModelTabs from './components/S3dModelTabs.vue';
+import { modelTabs } from './engine/modelTabs';
 import S3dMainToolbar from './components/S3dMainToolbar.vue';
 import S3dRightPanels from './components/S3dRightPanels.vue';
 import S3dStatusBar from './components/S3dStatusBar.vue';
