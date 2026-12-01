@@ -63,19 +63,60 @@
       :aria-expanded="tedState.open"
       @click="toggle"
     >
-      <!-- Ted: a cube with sunglasses and a grin -->
-      <svg width="52" height="56" viewBox="0 0 52 56" aria-hidden="true">
-        <ellipse cx="26" cy="53" rx="15" ry="3" fill="rgba(0,0,0,.18)" />
-        <polygon points="26,4 47,15 26,26 5,15" fill="#3b5bdb" />
-        <polygon points="5,15 26,26 26,50 5,39" fill="#1f2f8a" />
-        <polygon points="26,26 47,15 47,39 26,50" fill="#2c41b3" />
-        <!-- sunglasses on the right face -->
-        <path d="M28 29 L45 20.5 L45 25 Q41 29 37 27.5 L35 28.5 Q33 33 29 33 Z" fill="#111" />
-        <path d="M30.5 29.5 L34 27.8" stroke="#6e7fff" stroke-width="1" stroke-linecap="round" />
-        <!-- the grin -->
-        <path d="M31 38 Q36 39 41 34" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" />
-        <!-- a tuft on top -->
-        <path d="M24 6 Q26 0 29 5" stroke="#f59f00" stroke-width="2" fill="none" stroke-linecap="round" />
+      <!-- Ted: an architect – jacket, tie, a roll of plans under his arm; shaded so he looks round -->
+      <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="s3d-ted-skin" cx="0.38" cy="0.35" r="0.75">
+            <stop offset="0" stop-color="#f6d2b4" />
+            <stop offset="1" stop-color="#d9a37f" />
+          </radialGradient>
+          <linearGradient id="s3d-ted-jacket" x1="0" x2="1">
+            <stop offset="0" stop-color="#4a5a73" />
+            <stop offset="0.55" stop-color="#36445a" />
+            <stop offset="1" stop-color="#232d3d" />
+          </linearGradient>
+          <linearGradient id="s3d-ted-roll" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#8fb8ff" />
+            <stop offset="1" stop-color="#3f74d6" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="28" cy="61" rx="17" ry="2.6" fill="rgba(0,0,0,.2)" />
+        <!-- jacket and shoulders -->
+        <path d="M9 60 Q9 43 19 39 L28 37 L37 39 Q47 43 47 60 Z" fill="url(#s3d-ted-jacket)" />
+        <!-- shirt and tie -->
+        <path d="M22 38.5 L28 50 L34 38.5 Z" fill="#f4f6f8" />
+        <path d="M27 40 L29 40 L30 47 L28 51 L26 47 Z" fill="#9c2b3a" />
+        <path d="M22 38.5 L26 44 L24 45.5 Z M34 38.5 L30 44 L32 45.5 Z" fill="#2a3547" />
+        <!-- neck -->
+        <path d="M24.5 33 L31.5 33 L31 38.5 L25 38.5 Z" fill="#d49c78" />
+        <!-- ears and head -->
+        <ellipse cx="17.6" cy="23.5" rx="2.2" ry="3.2" fill="#dca783" />
+        <ellipse cx="38.4" cy="23.5" rx="2.2" ry="3.2" fill="#d49c78" />
+        <ellipse cx="28" cy="22" rx="10.5" ry="12" fill="url(#s3d-ted-skin)" />
+        <!-- hair, swept to one side -->
+        <path d="M17.4 20 Q16.5 9 27 8.6 Q37.8 8.4 38.8 19 Q36 13.5 30 14.6 Q24 12.8 19.8 16.2 Q18.4 17.6 17.4 20 Z" fill="#5a3a22" />
+        <path d="M21 14.8 Q26 11 33 12.2" stroke="#7a5233" stroke-width="1" fill="none" stroke-linecap="round" />
+        <!-- brows, eyes, smile -->
+        <path
+          d="M21.6 19.4 Q24 18.2 26 19.2 M30 19.2 Q32 18.2 34.4 19.4"
+          stroke="#4a2f1c"
+          stroke-width="1.1"
+          fill="none"
+          stroke-linecap="round"
+        />
+        <ellipse cx="24" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
+        <ellipse cx="32" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
+        <circle cx="24.4" cy="22.1" r="0.35" fill="#fff" />
+        <circle cx="32.4" cy="22.1" r="0.35" fill="#fff" />
+        <path d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
+        <!-- a roll of plans under his arm -->
+        <g transform="rotate(-24 41 50)">
+          <rect x="30" y="47" width="22" height="6" rx="1" fill="url(#s3d-ted-roll)" />
+          <ellipse cx="52" cy="50" rx="1.6" ry="3" fill="#cfe0ff" />
+          <ellipse cx="52" cy="50" rx="0.6" ry="1.2" fill="#3f74d6" />
+        </g>
+        <!-- the hand holding it -->
+        <ellipse cx="38.5" cy="52.5" rx="2.6" ry="2.2" fill="#d9a37f" />
       </svg>
       <span
         v-if="newError || (!tedState.open && (tedState.tip || newTool))"
