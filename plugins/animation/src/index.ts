@@ -48,11 +48,8 @@ import {
 } from './script';
 import { useAnimationState } from './state';
 import { injectStyles } from './styles';
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import ICONSvg from '../docs/icon.svg?raw';
-
-const ICON = ICONSvg;
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import ICON from '../docs/icon.svg?raw';
 
 /** is the user typing into a field (the I key is a letter then)? */
 const typing = (event: KeyboardEvent) => {

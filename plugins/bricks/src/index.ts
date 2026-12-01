@@ -15,14 +15,11 @@ import { useScripting } from './script';
 import { useBrickState } from './state';
 import { injectStyles } from './styles';
 import { createBuildTool, TOOL_ID } from './tool';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const PANEL = 'designer';
 const MODE = 'designer';
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
-
-const PLUGIN_ICON = PLUGIN_ICONSvg;
 
 const plugin: S3dPlugin = {
   id: 'bricks',

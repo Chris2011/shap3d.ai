@@ -31,7 +31,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/openscad.png"
+    "thumbnail": "docs/openscad.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

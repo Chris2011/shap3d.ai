@@ -7,6 +7,7 @@ export default {
   name: 'Stückliste & Punktimport',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.5M4 12h.5M4 18h.5"/></g>',
   description: 'Exportiert alle Gruppen/Komponenten als CSV-Stückliste und importiert Punktlisten (.xyz, .pts) als Hilfspunkte.',
 
   activate(context) {

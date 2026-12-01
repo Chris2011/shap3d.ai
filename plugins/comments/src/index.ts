@@ -9,13 +9,10 @@ import { MESSAGES, t, useRuntime } from './runtime';
 import { commentsOf, currentView, updateComments } from './store';
 import { injectStyles } from './styles';
 import { createPinTool } from './tool';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 type CommentCall = { at?: [number, number, number]; view?: CameraView; resolved?: boolean; replies?: string[] };
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
-
-const PLUGIN_ICON = PLUGIN_ICONSvg;
 
 const commentsPlugin: S3dPlugin = {
   id: 'comments',

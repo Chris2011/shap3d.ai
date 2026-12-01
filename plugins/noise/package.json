@@ -27,7 +27,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/noise.png"
+    "thumbnail": "docs/noise.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

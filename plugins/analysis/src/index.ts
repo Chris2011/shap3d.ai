@@ -5,11 +5,8 @@ import S3dAnalysisPanel from './S3dAnalysisPanel.vue';
 import { drawOverlay, rebuild, useAnalysisState, type AnalysisMode, type Axis } from './overlay';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
-
-const PLUGIN_ICON = PLUGIN_ICONSvg;
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const analysisPlugin: S3dPlugin = {
   id: 'analysis',

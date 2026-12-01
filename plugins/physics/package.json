@@ -31,7 +31,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/physics.png"
+    "thumbnail": "docs/physics.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

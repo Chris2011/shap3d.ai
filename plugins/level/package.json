@@ -27,7 +27,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/level.png"
+    "thumbnail": "docs/level.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

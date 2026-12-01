@@ -11,12 +11,10 @@ import { addSheetFromScenes, printSheets } from './actions';
 import { loadDocument } from './document';
 import { injectStyles } from './styles';
 import { MESSAGES, useRuntime } from './runtime';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const WORKSPACE = 'sheets';
-
-/** its icon: in the plugin manager, on its tiles */
-const PLUGIN_ICON =
-  '<rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 8h7v6.5h-7zM15.5 8h2M15.5 11h2M12 16.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4"/>';
 
 const plugin: S3dPlugin = {
   id: 'layout',

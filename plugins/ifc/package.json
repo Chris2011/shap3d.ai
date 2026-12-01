@@ -24,6 +24,9 @@
     ],
     "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
   },
+  "portal": {
+    "icon": "docs/icon.svg"
+  },
   "shap3d": {
     "id": "ifc",
     "name": "IFC (BIM)",

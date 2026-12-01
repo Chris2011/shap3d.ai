@@ -2,7 +2,7 @@
   <article class="card" @click="open">
     <S3dPluginPicture :plugin="plugin" />
     <h2>
-      <a :href="`#/${plugin.id}`" @click.stop>{{ plugin.name }}</a>
+      <a :href="`#/${plugin.id}`" @click.stop><S3dPluginIcon :plugin="plugin" />{{ plugin.name }}</a>
       <S3dPluginBadges :plugin="plugin" />
     </h2>
     <div class="meta">{{ [plugin.version, plugin.author, plugin.license].filter(Boolean).join(' · ') }}</div>
@@ -18,6 +18,7 @@
 <script setup lang="ts">
 import S3dInstallButton from './S3dInstallButton.vue';
 import S3dPluginBadges from './S3dPluginBadges.vue';
+import S3dPluginIcon from './S3dPluginIcon.vue';
 import S3dPluginPicture from './S3dPluginPicture.vue';
 import type { PortalPlugin } from './catalog';
 

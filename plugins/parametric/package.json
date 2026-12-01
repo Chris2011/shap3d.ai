@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/parametric.png"
+    "thumbnail": "docs/parametric.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

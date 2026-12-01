@@ -6,13 +6,10 @@ import { bakeDecal, decalFromImage } from './bake';
 import { createDecalTool, surfaceAt } from './decalTool';
 import { MESSAGES, t, useRuntime } from './runtime';
 import { injectStyles } from './styles';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 type Point = [number, number, number];
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
-
-const PLUGIN_ICON = PLUGIN_ICONSvg;
 
 const decalsPlugin: S3dPlugin = {
   id: 'decals',

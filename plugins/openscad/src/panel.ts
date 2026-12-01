@@ -4,6 +4,8 @@ import { EXAMPLES } from './examples';
 import { isFont, isScad } from './fonts';
 import { formatSize, t } from './i18n';
 import { UNITS, unitLabel, type Settings } from './settings';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import OPENSCAD_ICON from '../docs/icon.svg?raw';
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!);
@@ -11,10 +13,6 @@ const escapeHtml = (value: string) =>
 const text = (key: string, params?: Record<string, unknown>) => escapeHtml(t(key, params));
 
 /** The "OpenSCAD" panel: status, unit, geometry kernel and the file library. Plain DOM, re-rendered when the language changes. */
-/** the plugin's icon: in the plugin manager and on its tile */
-export const OPENSCAD_ICON =
-  '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v17M5 8h14M5 16h14" fill="none" stroke="#e8a33d" stroke-width="1.6"/>';
-
 export const registerPanel = (context: PluginContext, engine: Engine, settings: Settings, openFromLibrary: (path: string) => void) => {
   const openEditor = () => context.script.openInEditor('openscad', EXAMPLES[0].code);
 

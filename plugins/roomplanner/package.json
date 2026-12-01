@@ -27,7 +27,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/roomplanner.png"
+    "thumbnail": "docs/roomplanner.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

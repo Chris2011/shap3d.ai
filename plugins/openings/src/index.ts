@@ -12,12 +12,10 @@ import { MESSAGES, THREE, t, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 import { createPlaceTool } from './tool';
 import { followOpenings } from './follow';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 type OpeningCall = Partial<OpeningParams> & { at?: [number, number, number] };
-
-/** its icon: in the plugin manager, on its tiles */
-const PLUGIN_ICON =
-  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="1"/><path d="M12 3v18M4.5 11.5h15"/><path d="M9.5 15.5v1.5M14.5 15.5v1.5"/></g>';
 
 const openingsPlugin: S3dPlugin = {
   id: 'openings',

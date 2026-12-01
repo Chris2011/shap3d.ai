@@ -7,14 +7,17 @@
     loading="lazy"
     @error="broken = true"
   />
-  <div v-else class="picture logo" :style="{ '--hue': hue }" aria-hidden="true">{{ initials }}</div>
+  <div v-else class="picture logo" :style="{ '--hue': hue }" aria-hidden="true">
+    <span v-if="plugin.icon" class="logo-icon" :style="{ '--icon': `url('${plugin.icon}')` }"></span>
+    <template v-else>{{ initials }}</template>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { PortalPlugin } from './catalog';
 
-/** a plugin's picture – its thumbnail, or a logo of its initials in a colour of its own */
+/** a plugin's picture – its thumbnail, or a logo of its icon (or initials) in a colour of its own */
 const props = defineProps<{ plugin: PortalPlugin }>();
 
 const broken = ref(false);
@@ -38,6 +41,13 @@ const hue = computed(() => [...props.plugin.id].reduce((sum, char) => sum + char
   border-radius: 6px;
   object-fit: cover;
   background: var(--line);
+}
+
+.logo-icon {
+  width: 30%;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
 }
 
 .logo {

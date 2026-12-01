@@ -6,10 +6,8 @@ import S3dParametricPanel from './S3dParametricPanel.vue';
 import { parametric, parametricRebuild } from './build';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
-
-/** its icon: in the plugin manager, on its tiles */
-const PLUGIN_ICON =
-  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></g>';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const parametricPlugin: S3dPlugin = {
   id: 'parametric',

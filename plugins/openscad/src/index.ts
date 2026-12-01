@@ -10,9 +10,11 @@ import type { S3dPlugin } from '../../../src/plugins/types';
 import { createEngine } from './engine';
 import { registerFiles } from './files';
 import { MESSAGES, useI18n } from './i18n';
-import { registerPanel, OPENSCAD_ICON } from './panel';
+import { registerPanel } from './panel';
 import { registerScripting } from './scripting';
 import { loadSettings } from './settings';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import OPENSCAD_ICON from '../docs/icon.svg?raw';
 
 const plugin: S3dPlugin = {
   id: 'openscad',

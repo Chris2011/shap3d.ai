@@ -30,8 +30,10 @@ export interface PortalPlugin {
   installUrl: string;
   /** the release's zip (official plugins) */
   zip?: string;
-  /** a picture of it (absolute) – without one the card shows its initials */
+  /** a picture of it (absolute) – without one the card shows its icon or initials */
   thumbnail?: string;
+  /** its icon, an SVG (absolute) – shown as a mask in the portal's colour */
+  icon?: string;
   /** its README (absolute), shown on its page */
   readme?: string;
   /** where relative links and pictures in the README point (absolute) */
@@ -64,6 +66,7 @@ export const loadCatalog = async (): Promise<{ plugins: PortalPlugin[]; updated?
       installUrl: new URL(String(plugin.latest ?? plugin.url), url).href,
       zip: webUrl(plugin.zip),
       thumbnail: plugin.thumbnail ? new URL(String(plugin.thumbnail), url).href : undefined,
+      icon: plugin.icon ? new URL(String(plugin.icon), url).href : undefined,
       readme: plugin.readme ? new URL(String(plugin.readme), url).href : undefined,
       readmeBase: plugin.readmeBase ? new URL(String(plugin.readmeBase), url).href : undefined,
     })),

@@ -29,9 +29,8 @@ import { drawLevel, drawNav } from './drawing';
 import { buildNav, shownNav, toggleNav } from './nav';
 import { createPlaceTool } from './tool';
 import { DEMOS } from './demos';
-
-const ICON =
-  '<path d="M5 20V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 5h10l-2.5 3 2.5 3h-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 20l3.5-6 3.5 6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import ICON from '../docs/icon.svg?raw';
 
 /** the block tool: a floor plan of two rooms on a grid */
 const BLOCK_ICON =

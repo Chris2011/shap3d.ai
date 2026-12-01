@@ -11,12 +11,7 @@
       @keydown.enter.self="open = !open"
       @keydown.space.self.prevent="open = !open"
     >
-      <span
-        class="flex size-9 flex-none items-center justify-center rounded bg-surface-2 text-navy"
-        :class="{ 'opacity-50': !plugin.enabled }"
-      >
-        <S3dIcon :name="plugin.icon ?? 'plugin'" :size="24" />
-      </span>
+      <S3dPluginIcon :name="plugin.icon" :url="catalogIcon(plugin.id)" :class="{ 'opacity-50': !plugin.enabled }" />
       <div class="min-w-0 flex-1">
         <div class="flex items-baseline gap-1.5">
           <span class="truncate font-semibold text-navy">{{ localize(plugin.name) }}</span>
@@ -92,11 +87,13 @@ import { computed, ref } from 'vue';
 import S3dIcon from '../../S3dIcon.vue';
 import S3dButton from '../../ui/S3dButton.vue';
 import S3dToggleSwitch from '../../ui/S3dToggleSwitch.vue';
+import S3dPluginIcon from './S3dPluginIcon.vue';
 import { useEditor } from '../../keys';
 import { PANEL_INFO, showPanel } from '../../panelState';
 import { download } from '../../../engine/commands';
 import { pluginSource, removePlugin, setPluginEnabled, type PluginEntry } from '../../../plugins/registry';
 import { usePluginManagerState } from '../../../composables/usePluginManagerState';
+import { catalogIcon } from '../../../composables/usePluginCatalogs';
 import { t, localize, formatNumber } from '../../../i18n';
 
 /** One installed plugin as a row like in VS Code: icon, name, a line of description, switch, updates; a click shows details, its panels, source and remove. */

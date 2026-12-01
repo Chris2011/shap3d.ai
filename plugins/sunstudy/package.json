@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/sunstudy.png"
+    "thumbnail": "docs/sunstudy.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

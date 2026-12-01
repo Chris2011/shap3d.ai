@@ -7,6 +7,7 @@ export default {
   name: 'Koordinaten & Hilfspunkte',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></g>',
   description: 'Zeigt unten links die Koordinaten des eingerasteten Punkts und bringt das Werkzeug „Hilfspunkt“ (Taste J) mit.',
 
   activate(context) {

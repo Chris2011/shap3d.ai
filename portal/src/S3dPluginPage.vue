@@ -4,7 +4,7 @@
     <div class="head">
       <S3dPluginPicture class="picture" :plugin="plugin" />
       <div class="about">
-        <h1>{{ plugin.name }} <S3dPluginBadges :plugin="plugin" /></h1>
+        <h1><S3dPluginIcon :plugin="plugin" />{{ plugin.name }} <S3dPluginBadges :plugin="plugin" /></h1>
         <div class="meta">{{ [plugin.version, plugin.author, plugin.license].filter(Boolean).join(' · ') }}</div>
         <p>{{ plugin.description }}</p>
         <div v-if="plugin.minAppVersion" class="meta">Needs Shap3D.ai {{ plugin.minAppVersion }} or newer</div>
@@ -28,6 +28,7 @@
 import { ref, watch } from 'vue';
 import S3dInstallButton from './S3dInstallButton.vue';
 import S3dPluginBadges from './S3dPluginBadges.vue';
+import S3dPluginIcon from './S3dPluginIcon.vue';
 import S3dPluginPicture from './S3dPluginPicture.vue';
 import { readmeHtml, type PortalPlugin } from './catalog';
 

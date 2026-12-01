@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/openings.png"
+    "thumbnail": "docs/openings.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

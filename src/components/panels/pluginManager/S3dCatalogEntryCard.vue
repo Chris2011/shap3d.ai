@@ -1,8 +1,6 @@
 <template>
   <div class="flex items-start gap-2.5 border-b border-line px-3 py-2 hover:bg-hover">
-    <span class="flex size-9 flex-none items-center justify-center rounded bg-surface-2 text-navy">
-      <S3dIcon :name="icon" :size="24" />
-    </span>
+    <S3dPluginIcon :name="installedIcon" :url="entry.icon" />
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-baseline gap-x-1.5">
         <span class="truncate font-semibold text-navy">{{ entry.name }}</span>
@@ -42,7 +40,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import S3dIcon from '../../S3dIcon.vue';
+import S3dPluginIcon from './S3dPluginIcon.vue';
 import S3dButton from '../../ui/S3dButton.vue';
 import { useEditor } from '../../keys';
 import { plugins, newerVersion } from '../../../plugins/registry';
@@ -55,8 +53,8 @@ import { t } from '../../../i18n';
 const props = defineProps<{ entry: CatalogEntry }>();
 const editor = useEditor();
 const { busy, installFromUrl, urlUpdates } = usePluginManagerState();
-// the icon of the plugin once it is installed – a catalog's pictures are not shown in the list
-const icon = computed(() => plugins.find((plugin) => plugin.id === props.entry.id)?.icon ?? 'plugin');
+// the plugin's own icon once it is installed, else the one its catalog entry gives
+const installedIcon = computed(() => plugins.find((plugin) => plugin.id === props.entry.id)?.icon);
 const fromOutside = computed(() => props.entry.source === 'community' || props.entry.ownCatalog);
 /** not installed, installed in this version (or newer), or installed in an older one */
 const state = computed(() => {

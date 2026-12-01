@@ -4,10 +4,15 @@ import { loadCatalogs, ownCatalogs } from '../plugins/catalog';
 import { t } from '../i18n';
 
 /** The plugin catalogs: read when the panel opens, again on "Reload"; the user can add and remove own ones. */
+/** what the catalogs list – shared, so the installed plugins can borrow an icon from it */
+const catalog = shallowRef<Awaited<ReturnType<typeof loadCatalogs>>>({ entries: [], failed: [] });
+const loading = ref(false);
+
+/** the icon (SVG address) a catalog gives the plugin `id` */
+export const catalogIcon = (id: string) => catalog.value.entries.find((entry) => entry.id === id && entry.icon)?.icon;
+
 export const usePluginCatalogs = () => {
   const editor = useEditor();
-  const catalog = shallowRef<Awaited<ReturnType<typeof loadCatalogs>>>({ entries: [], failed: [] });
-  const loading = ref(false);
   const refresh = async () => {
     loading.value = true;
     try {

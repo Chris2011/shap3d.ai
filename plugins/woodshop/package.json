@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/woodshop.png"
+    "thumbnail": "docs/woodshop.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

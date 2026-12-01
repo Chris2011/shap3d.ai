@@ -29,7 +29,8 @@
     "minAppVersion": "0.10.0"
   },
   "portal": {
-    "thumbnail": "docs/animation.png"
+    "thumbnail": "docs/animation.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

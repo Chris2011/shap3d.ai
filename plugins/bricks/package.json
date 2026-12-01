@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/bricks.png"
+    "thumbnail": "docs/bricks.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

@@ -32,7 +32,13 @@ const ownPlugins = () =>
     .filter((entry) => entry.isDirectory() && existsSync(join('plugins', entry.name, 'package.json')))
     .map((entry) => {
       const manifest = JSON.parse(readFileSync(join('plugins', entry.name, 'package.json'), 'utf8'));
-      return { folder: entry.name, id: manifest.shap3d?.id, version: manifest.version, thumbnail: manifest.portal?.thumbnail };
+      return {
+        folder: entry.name,
+        id: manifest.shap3d?.id,
+        version: manifest.version,
+        thumbnail: manifest.portal?.thumbnail,
+        icon: manifest.portal?.icon,
+      };
     })
     .filter((plugin) => plugin.id);
 
@@ -123,6 +129,13 @@ const build = async (site, newestFile, repository, previewsFile) => {
       picture = `${id}/thumbnail${extname(thumbnail)}`;
       copyFileSync(join('plugins', folder, thumbnail), join(site, 'plugins', picture));
     }
+    // its icon (an SVG): the app's plugin manager and the portal show it as a mask in their own colour
+    const iconFile = own.find((plugin) => plugin.id === id)?.icon;
+    let icon;
+    if (iconFile && existsSync(join('plugins', folder, iconFile))) {
+      icon = `${id}/icon.svg`;
+      copyFileSync(join('plugins', folder, iconFile), join(site, 'plugins', icon));
+    }
     return {
       id,
       name: manifest.shap3d?.name ?? manifest.name ?? id,
@@ -136,6 +149,7 @@ const build = async (site, newestFile, repository, previewsFile) => {
       url: `${id}/${version}/`,
       latest: `${id}/latest/`,
       ...(picture ? { thumbnail: picture } : {}),
+      ...(icon ? { icon } : {}),
       ...(existsSync(join(site, 'plugins', id, version, 'README.md')) ? { readme: `${id}/${version}/README.md` } : {}),
       // relative links and pictures in the README point into the plugin's folder in the repository
       readmeBase: `https://raw.githubusercontent.com/${repository}/main/plugins/${folder}/`,
@@ -163,6 +177,7 @@ const build = async (site, newestFile, repository, previewsFile) => {
         source: 'community',
         url: base,
         ...(entry.thumbnail ? { thumbnail: new URL(entry.thumbnail, base).href } : {}),
+        ...(entry.icon ? { icon: new URL(entry.icon, base).href } : {}),
         ...((manifest.files ?? []).includes('README.md') ? { readme: base + 'README.md' } : {}),
         readmeBase: base,
       });

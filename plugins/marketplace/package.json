@@ -28,7 +28,8 @@
     "main": "plugin.js"
   },
   "portal": {
-    "thumbnail": "docs/marketplace.png"
+    "thumbnail": "docs/marketplace.png",
+    "icon": "docs/icon.svg"
   },
   "screenshots": [
     {

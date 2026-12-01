@@ -17,12 +17,10 @@ import { usePlannerState } from './state';
 import { injectStyles } from './styles';
 import { createPlannerTool } from './tool';
 import { MESSAGES, t, useRuntime } from './runtime';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const PANEL = 'planner';
-
-/** its icon: in the plugin manager, on its tiles */
-const PLUGIN_ICON =
-  '<path d="M4 20V9l8-5 8 5v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 20v-4.5h6V20M7 15.5v-2h6v2M15.5 20v-6h2.5v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>';
 
 const plugin: S3dPlugin = {
   id: 'roomplanner',

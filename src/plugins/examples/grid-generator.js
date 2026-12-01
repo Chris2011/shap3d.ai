@@ -7,6 +7,7 @@ export default {
   name: 'Würfelraster',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></g>',
   description: 'Erzeugt ein Raster aus Quadern – als Befehl, als Panel und als Skriptbefehl s3d.boxGrid().',
 
   activate(context) {

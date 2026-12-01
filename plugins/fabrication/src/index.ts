@@ -8,11 +8,8 @@ import { drawCuts } from './preview';
 import { MESSAGES, t, useRuntime } from './runtime';
 import { sheetsSvg } from './sheets';
 import { injectStyles } from './styles';
-
-// its icon – docs/icon.svg, also shown by the plugin catalog and portal
-import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
-
-const PLUGIN_ICON = PLUGIN_ICONSvg;
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const fabricationPlugin: S3dPlugin = {
   id: 'fabrication',

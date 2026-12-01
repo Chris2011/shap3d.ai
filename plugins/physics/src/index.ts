@@ -26,10 +26,8 @@ import { MESSAGES, t, useRuntime } from './runtime';
 import { learn, usePhysicsState } from './state';
 import { injectStyles } from './styles';
 import { DEMOS } from './demos';
-
-/** an apple falling past a hinge – the plugin's icon */
-const ICON =
-  '<circle cx="9" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10.5c0-1.5.6-2.6 1.8-3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M17 3v5M15 6l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+// its icon – docs/icon.svg, which the plugin catalog and portal show too
+import ICON from '../docs/icon.svg?raw';
 
 /** the pull tool: a hand pulling on a line */
 const PULL_ICON =
