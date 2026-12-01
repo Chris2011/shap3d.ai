@@ -231,11 +231,21 @@ export class Entities {
     }
     return this.facePoints(face)[0].clone();
   }
+  /** the face's triangles over all its corners – closed against its neighbours, for booleans and exports */
   faceTriangles(face: Face): number[] {
     return triangulate(
       face.outer.map((vertex) => this.positionOf(vertex)),
       face.holes.map((hole) => hole.map((vertex) => this.positionOf(vertex))),
       this.faceNormal(face),
+    );
+  }
+  /** the fewest triangles for showing the face: corners on a straight side left out (indices as in `faceTriangles`) */
+  displayTriangles(face: Face): number[] {
+    return triangulate(
+      face.outer.map((vertex) => this.positionOf(vertex)),
+      face.holes.map((hole) => hole.map((vertex) => this.positionOf(vertex))),
+      this.faceNormal(face),
+      true,
     );
   }
   edgeLength(edge: Edge) {

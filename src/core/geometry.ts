@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { realCorners, refineTriangulation } from './delaunay';
 
 export const EPS = 1e-6;
 export const LEN_EPS = 1e-4; // 0.1 mm merge tolerance (model units = meters)
@@ -174,8 +175,13 @@ export const intersectRayPlane = (origin: V3, dir: V3, planePoint: V3, planeNorm
   return origin.clone().add(dir.clone().multiplyScalar(param));
 };
 
-/** Triangulate a planar polygon with holes. Returns flat index triples into [outer..., hole0..., hole1...]. */
-export const triangulate = (outer: V3[], holes: V3[][], normal?: V3): number[] => {
+/**
+ * Triangulate a planar polygon with holes. Returns flat index triples into [outer..., hole0..., hole1...].
+ * Every corner is used, so the triangles meet their neighbours' without a crack – what booleans and exports need.
+ * `fewest`: corners on a straight side are left out – the fewest triangles, as a face is shown (a long rectangle
+ * with a point in the middle of a side is two triangles, not three).
+ */
+export const triangulate = (outer: V3[], holes: V3[][], normal?: V3, fewest = false): number[] => {
   const planeNormal = normal ?? polygonNormal(outer);
   if (planeNormal.lengthSq() < 0.5) {
     return [];
@@ -184,8 +190,23 @@ export const triangulate = (outer: V3[], holes: V3[][], normal?: V3): number[] =
   const anchor = outer[0];
   const contour = to2D(outer, anchor, basisU, basisV);
   const holes2D = holes.map((hole) => to2D(hole, anchor, basisU, basisV));
+  // the corners triangulated, as indices into [outer..., holes...]
+  const loops = [contour, ...holes2D];
+  const starts = loops.map((_, index) => loops.slice(0, index).reduce((sum, loop) => sum + loop.length, 0));
+  const chosen = loops.map((loop) => (fewest ? realCorners(loop) : loop.map((_, index) => index)));
+  const picked = chosen.map((indices, loop) => indices.map((index) => loops[loop][index]));
   // ShapeUtils expects outer CCW? It handles orientation internally (removes duplicates, fixes winding)
-  const tris = THREE.ShapeUtils.triangulateShape(contour, holes2D);
+  const earcut = THREE.ShapeUtils.triangulateShape(picked[0], picked.slice(1));
+  // ShapeUtils drops a closing point equal to the first – the index lists follow
+  picked.forEach((loop, index) => (chosen[index].length = loop.length));
+  // Earcut's triangles made Delaunay, with the collinear border points it dropped put back (no cracks)
+  const local = refineTriangulation(
+    picked.flat(),
+    earcut,
+    picked.map((loop) => loop.length),
+  );
+  const original = chosen.flatMap((indices, loop) => indices.map((index) => starts[loop] + index));
+  const tris = local.map((triangle) => triangle.map((index) => original[index]));
   const out: number[] = [];
   for (const triangle of tris) {
     out.push(triangle[0], triangle[1], triangle[2]);

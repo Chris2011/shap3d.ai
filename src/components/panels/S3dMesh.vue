@@ -157,7 +157,7 @@ const stats = useModel<MeshStats>(() => {
         continue;
       }
       [...faceEntity.outer, ...faceEntity.holes.flat()].forEach((vertex) => verts.add(vertex));
-      tris += editor.entities.faceTriangles(faceEntity).length / 3;
+      tris += editor.entities.displayTriangles(faceEntity).length / 3;
     }
     for (const entityRef of edges) {
       const edge = editor.entities.edges.get(entityRef.id);

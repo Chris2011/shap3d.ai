@@ -32,7 +32,7 @@ export const meshStats = (ents: Entities, recursive = true): MeshStats => {
     }
   }
   for (const face of ents.faces.values()) {
-    stats.triangles += ents.faceTriangles(face).length / 3;
+    stats.triangles += ents.displayTriangles(face).length / 3;
   }
   if (recursive) {
     for (const instance of ents.instances.values()) {

@@ -897,7 +897,7 @@ export class Viewer {
       if ((face.hidden && !showHidden) || (face.tag && hiddenTags.has(face.tag))) {
         continue;
       }
-      const tri = ents.faceTriangles(face);
+      const tri = ents.displayTriangles(face);
       if (!tri.length) {
         continue;
       }
@@ -1084,9 +1084,11 @@ export class Viewer {
           continue;
         }
         const ids = [...face.outer, ...face.holes.flat()];
-        const triangles = ents.faceTriangles(face);
+        const triangles = ents.displayTriangles(face);
         const border = new Set<string>();
-        const loops = [face.outer, ...face.holes];
+        // the border runs between the corners the triangles use – a point left out on a straight side is passed over
+        const used = new Set(triangles.map((index) => ids[index]));
+        const loops = [face.outer, ...face.holes].map((loop) => loop.filter((vertex) => used.has(vertex)));
         for (const loop of loops) {
           for (let i = 0; i < loop.length; i++) {
             const vertexA = loop[i],
@@ -1636,7 +1638,7 @@ export class Viewer {
       if (!face) {
         return;
       }
-      const tri = ctxEnts.faceTriangles(face);
+      const tri = ctxEnts.displayTriangles(face);
       const pts = [...face.outer, ...face.holes.flat()].map((vertex) => ctxEnts.positionOf(vertex));
       for (const i of tri) {
         const point = pts[i];
