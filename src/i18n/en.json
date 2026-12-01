@@ -148,6 +148,12 @@
       "sectionNumbered": "Section {number}"
     },
     "import": {
+      "where": {
+        "title": "Where should “{name}” go?",
+        "text": "Your model stays as it is either way: a new model opens in a tab of its own, or the file is added to this model as a component – nothing is overwritten.",
+        "new": "New model",
+        "here": "Add to this model"
+      },
       "converterUnreachable": "SketchUp and Blender files need a local converter that is not running here. Save the file as glTF, FBX or OBJ in the other program and open that. (Developers: start the app with “npm run dev”.)",
       "needsLocalServer": "SketchUp and Blender files need a local converter that is not running here. Save the file as glTF, FBX or OBJ in the other program and open that. (Developers: start the app with “npm run dev”.)",
       "conversionFailed": "Conversion failed (HTTP {status})",

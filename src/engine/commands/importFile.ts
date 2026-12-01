@@ -10,6 +10,7 @@ import type { PlaceTool } from '../../tools/place';
 import { pluginImporters, type LoadedScene } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
 import { IMAGE_EXTS, importImage } from './importImage';
+import { openNewTab } from '../modelTabs';
 import { t } from '../../i18n';
 
 /** Import mesh files as a component made of faces (coplanar triangles merged). */
@@ -48,8 +49,13 @@ const loadForeign = async (ext: string, file: File): Promise<LoadedScene> => {
   switch (ext) {
     case 'obj':
       return { object: new OBJLoader().parse(await txt()), upY: true, scale: null };
-    case 'stl':
-      return { object: new THREE.Mesh(new STLLoader().parse(await buf())), upY: false, scale: 1 };
+    case 'stl': {
+      // STL has no unit; 3D printing and SketchUp write millimetres – only a part under a millimetre then is in metres
+      const geometry = new STLLoader().parse(await buf());
+      geometry.computeBoundingBox();
+      const size = geometry.boundingBox!.getSize(new THREE.Vector3());
+      return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
+    }
     case 'glb':
       return { object: (await new GLTFLoader().parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
     case 'gltf':
@@ -65,7 +71,27 @@ const loadForeign = async (ext: string, file: File): Promise<LoadedScene> => {
 export interface ImportOptions {
   onCreated?: (definition: Definition) => void;
   place?: boolean;
+  /** the user opened the file: with work in the model, ask whether it goes into a new model or into this one */
+  ask?: boolean;
 }
+
+/** has the user done something with the model shown – not a fresh start with nothing but the scale figure? */
+const modelHasWork = (editor: Editor) => editor.ui.canUndo || !editor.ui.saved;
+
+/** where a file goes: a new model (a tab of its own, the one shown stays as it is) or this one – null: cancelled */
+const askWhere = async (editor: Editor, name: string) => {
+  if (!modelHasWork(editor)) {
+    return 'here';
+  }
+  const choice = await editor.choose(t('import.where.title', { name }), t('import.where.text'), [
+    { id: 'here', label: t('import.where.here') },
+    { id: 'new', label: t('import.where.new') },
+  ]);
+  if (choice === 'new') {
+    openNewTab(editor, name.replace(/\.[^.]+$/, ''));
+  }
+  return choice;
+};
 
 /**
  * opens a file; what the parsers throw on a broken file ("Invalid typed array length") becomes a sentence.
@@ -89,9 +115,14 @@ export const importFile = async (editor: Editor, file: File, options: ImportOpti
   }
 };
 
-const importFileUnchecked = async (editor: Editor, file: File, { onCreated, place }: ImportOptions) => {
+const importFileUnchecked = async (editor: Editor, file: File, { onCreated, place, ask }: ImportOptions) => {
   const ext = file.name.split('.').pop()!.toLowerCase();
   const pluginImporter = pluginImporters.get(ext);
+  // a 3D file (not a model file, not a picture to trace): asked first where it goes, nothing is overwritten
+  const isGeometry = ext !== 'json' && ext !== 'max' && !IMAGE_EXTS.includes(ext);
+  if (ask && isGeometry && !(await askWhere(editor, file.name))) {
+    return;
+  }
   if (pluginImporter?.import) {
     await pluginImporter.import(file, editor);
     editor.invalidate();
@@ -136,6 +167,8 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
       scale = 0.01;
       unitNote = ` (${t('import.detectedCentimetres')})`;
     }
+  } else if (ext === 'stl' && fixedScale === 0.001) {
+    unitNote = ` (${t('units.millimetres')})`;
   } else if (ext === 'fbx' && Math.abs(fixedScale - 1) > 1e-6) {
     unitNote =
       fixedScale === 0.01

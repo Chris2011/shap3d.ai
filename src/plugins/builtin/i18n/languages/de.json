@@ -148,6 +148,12 @@
       "sectionNumbered": "Schnitt {number}"
     },
     "import": {
+      "where": {
+        "title": "Wohin mit „{name}“?",
+        "text": "Dein Modell bleibt so oder so erhalten: Ein neues Modell öffnet sich in einem eigenen Tab, oder die Datei kommt als Komponente in dieses Modell – überschrieben wird nichts.",
+        "new": "Neues Modell",
+        "here": "In dieses Modell einfügen"
+      },
       "converterUnreachable": "SketchUp- und Blender-Dateien brauchen einen lokalen Konverter, der hier nicht läuft. Speichere die Datei im anderen Programm als glTF, FBX oder OBJ und öffne diese. (Für Entwickler: App mit „npm run dev“ starten.)",
       "needsLocalServer": "SketchUp- und Blender-Dateien brauchen einen lokalen Konverter, der hier nicht läuft. Speichere die Datei im anderen Programm als glTF, FBX oder OBJ und öffne diese. (Für Entwickler: App mit „npm run dev“ starten.)",
       "conversionFailed": "Konvertierung fehlgeschlagen (HTTP {status})",

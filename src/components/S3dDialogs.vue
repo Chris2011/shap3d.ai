@@ -25,6 +25,22 @@
         ><S3dButton :ref="keepFirst" primary @click="answer(true)">{{ t('common.yes') }}</S3dButton>
       </div>
     </template>
+    <!-- a question with a few answers -->
+    <template v-else-if="dialog.kind === 'choose'">
+      <div class="mb-2 text-[0.9375rem] font-semibold">{{ dialog.data.title }}</div>
+      <p class="m-0 text-[0.8125rem] text-ink-2">{{ dialog.data.text }}</p>
+      <div class="mt-3.5 flex flex-wrap justify-end gap-2">
+        <S3dButton @click="dialog.data.resolve(null)">{{ t('common.cancel') }}</S3dButton>
+        <S3dButton
+          v-for="(choice, index) in dialog.data.choices"
+          :key="choice.id"
+          :ref="index === dialog.data.choices.length - 1 ? keepFirst : undefined"
+          :primary="index === dialog.data.choices.length - 1"
+          @click="dialog.data.resolve(choice.id)"
+          >{{ choice.label }}</S3dButton
+        >
+      </div>
+    </template>
     <!-- a few options -->
     <template v-else-if="dialog.kind === 'options'">
       <div class="mb-3 text-[0.9375rem] font-semibold">{{ dialog.data.title }}</div>
@@ -105,7 +121,7 @@ const cancel = () => {
   if (!current) {
     return;
   }
-  if (current.kind === 'prompt' || current.kind === 'options') {
+  if (current.kind === 'prompt' || current.kind === 'options' || current.kind === 'choose') {
     current.data.resolve(null);
   } else if (current.kind === 'confirm') {
     current.data.resolve(false);

@@ -88,6 +88,23 @@ export abstract class EditorTools extends EditorContext {
       };
     });
   }
+  /** Modal question with a few answers as buttons (the last one is the main one); null when cancelled. */
+  choose<T extends string>(title: string, text: string, choices: { id: T; label: string }[]): Promise<T | null> {
+    return new Promise((resolve) => {
+      this.ui.dialog = {
+        kind: 'choose',
+        data: {
+          title,
+          text,
+          choices,
+          resolve: (choice: T | null) => {
+            this.ui.dialog = null;
+            resolve(choice);
+          },
+        },
+      };
+    });
+  }
   /** Modal text prompt rendered by the UI. */
   prompt(title: string, value = '', multiline = false): Promise<string | null> {
     return new Promise((resolve) => {

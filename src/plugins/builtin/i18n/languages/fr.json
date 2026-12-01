@@ -148,6 +148,12 @@
       "sectionNumbered": "Coupe {number}"
     },
     "import": {
+      "where": {
+        "title": "Où placer « {name} » ?",
+        "text": "Votre modèle reste tel quel dans tous les cas : un nouveau modèle s’ouvre dans son propre onglet, ou le fichier est ajouté à ce modèle comme composant – rien n’est écrasé.",
+        "new": "Nouveau modèle",
+        "here": "Ajouter à ce modèle"
+      },
       "converterUnreachable": "Les fichiers SketchUp et Blender nécessitent un convertisseur local qui ne fonctionne pas ici. Enregistrez le fichier en glTF, FBX ou OBJ dans l’autre programme et ouvrez-le. (Développeurs : lancez l’app avec « npm run dev ».)",
       "needsLocalServer": "Les fichiers SketchUp et Blender nécessitent un convertisseur local qui ne fonctionne pas ici. Enregistrez le fichier en glTF, FBX ou OBJ dans l’autre programme et ouvrez-le. (Développeurs : lancez l’app avec « npm run dev ».)",
       "conversionFailed": "Échec de la conversion (HTTP {status})",

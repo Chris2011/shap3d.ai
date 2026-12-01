@@ -105,7 +105,7 @@ export const FILE_COMMANDS: CommandDefinition[] = [
     run: async (editor) => {
       const file = await pickFile([...IMPORT_EXTS, ...IMAGE_EXTS, ...pluginImporters.keys()].map((ext) => '.' + ext).join(','));
       if (file) {
-        await importFile(editor, file).catch((error) => editor.toast(String(error.message ?? error)));
+        await importFile(editor, file, { ask: true }).catch((error) => editor.toast(String(error.message ?? error)));
       }
     },
   },

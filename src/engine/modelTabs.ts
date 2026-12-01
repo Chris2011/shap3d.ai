@@ -55,13 +55,17 @@ const park = (editor: Editor) => {
   };
 };
 
-export const openNewTab = (editor: Editor) => {
+/** a new empty model in a tab of its own – `name` names it (e.g. after a file opened into it) */
+export const openNewTab = (editor: Editor, name?: string) => {
   editor.setTool('select');
   park(editor);
   const tab: ModelTab = { id: nextTabId++, name: '' };
   modelTabs.list.push(tab);
   modelTabs.active = tab.id;
   editor.newModel();
+  if (name) {
+    editor.model.name = name;
+  }
   tab.name = editor.model.name;
 };
 

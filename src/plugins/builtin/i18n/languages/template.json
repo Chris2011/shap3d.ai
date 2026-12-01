@@ -459,6 +459,16 @@
       "sectionNumbered#en": "Section {number}"
     },
     "import": {
+      "where": {
+        "title": "",
+        "title#en": "Where should “{name}” go?",
+        "text": "",
+        "text#en": "Your model stays as it is either way: a new model opens in a tab of its own, or the file is added to this model as a component – nothing is overwritten.",
+        "new": "",
+        "new#en": "New model",
+        "here": "",
+        "here#en": "Add to this model"
+      },
       "converterUnreachable": "",
       "converterUnreachable#en": "SketchUp and Blender files need a local converter that is not running here. Save the file as glTF, FBX or OBJ in the other program and open that. (Developers: start the app with “npm run dev”.)",
       "needsLocalServer": "",

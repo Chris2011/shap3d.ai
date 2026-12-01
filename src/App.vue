@@ -117,7 +117,7 @@ const onDrop = async (event: DragEvent) => {
   if (!file) {
     return;
   }
-  await importFile(editor, file).catch((reason) => editor.toast(String(reason?.message ?? reason)));
+  await importFile(editor, file, { ask: true }).catch((reason) => editor.toast(String(reason?.message ?? reason)));
 };
 
 // tools write their status text when something happens – rewrite it right away when the language changes
