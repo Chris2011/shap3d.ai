@@ -6,9 +6,22 @@
       <span class="truncate px-2 pt-1.5 text-[0.8125rem] font-semibold">{{ entry.name }}</span>
       <span class="px-2 pb-1.5 text-[0.6875rem] text-muted">{{ updated }}</span>
     </button>
+    <!-- on a background of their own: they lie on the preview, whatever its colours -->
     <div class="absolute top-1 right-1 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-      <S3dIconButton icon="plus" :label="t('projects.duplicate')" :icon-size="16" @click="emit('duplicate')" />
-      <S3dIconButton icon="trash" :label="t('projects.remove')" :icon-size="16" @click="emit('remove')" />
+      <S3dIconButton
+        icon="plus"
+        class="size-8 border border-edge bg-surface shadow-sm hover:bg-hover"
+        :label="t('projects.duplicate')"
+        :icon-size="16"
+        @click="emit('duplicate')"
+      />
+      <S3dIconButton
+        icon="trash"
+        class="size-8 border border-edge bg-surface shadow-sm hover:bg-hover"
+        :label="t('projects.remove')"
+        :icon-size="16"
+        @click="emit('remove')"
+      />
     </div>
   </div>
 </template>
