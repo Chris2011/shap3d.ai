@@ -3,13 +3,13 @@ import type { Editor } from './editor';
 import { t } from '../i18n';
 
 /** A model that is not shown right now: its text, undo steps and view. */
-interface ParkedModel {
+export interface ParkedModel {
   text: string;
   history: ReturnType<Editor['takeHistory']>;
   camera: ReturnType<Editor['viewer']['rig']['getState']>;
   saved: boolean;
 }
-interface ModelTab {
+export interface ModelTab {
   id: number;
   name: string;
   /** missing on the tab shown */
@@ -18,7 +18,6 @@ interface ModelTab {
 
 /**
  * Several models open at once. One editor shows one model; the others wait as text, with their own undo steps and view.
- * shortcut: autosave only covers the tab shown; keep the others in storage too if people lose work on reload.
  */
 export const modelTabs = reactive({ list: [] as ModelTab[], active: 0 });
 
@@ -33,6 +32,16 @@ const shownTab = (editor: Editor) => {
     modelTabs.active = tab.id;
   }
   return tab;
+};
+
+/** the tabs for keeping the session: the one shown without its model (that is kept on its own) */
+export const tabsForSession = () => ({ active: modelTabs.active, list: modelTabs.list.map((tab) => ({ ...tab })) });
+
+/** the tabs as the session kept them – the one shown takes the model already loaded */
+export const restoreTabs = (stored: { active: number; list: ModelTab[] }) => {
+  modelTabs.list.splice(0, modelTabs.list.length, ...stored.list);
+  modelTabs.active = stored.active;
+  nextTabId = Math.max(0, ...stored.list.map((tab) => tab.id)) + 1;
 };
 
 const park = (editor: Editor) => {

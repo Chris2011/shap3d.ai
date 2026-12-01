@@ -17,12 +17,13 @@
 
 <script setup lang="ts">
 import { ref, shallowRef, onMounted, onUnmounted, computed } from 'vue';
-import { useResizeObserver, useIntervalFn } from '@vueuse/core';
+import { useResizeObserver } from '@vueuse/core';
 import { useEditor } from './keys';
 import type { PEvt } from '../engine/editor';
 import { addScaleFigure } from '../engine/defaults';
 import { pickRef } from '../tools/select';
-import { autosave } from '../engine/defaults';
+import { keepSession, restoreSession } from '../engine/session';
+import { t } from '../i18n';
 import { toolCursor } from '../engine/cursors';
 
 const emit = defineEmits<{ (event: 'context', position: { x: number; y: number }): void }>();
@@ -103,29 +104,21 @@ const wheel = (event: WheelEvent) => {
   });
 };
 
-onMounted(() => {
+// README screenshots build their own scenes – they neither read nor overwrite the session
+const shotMode = import.meta.env.DEV && new URLSearchParams(location.search).has('shot');
+onMounted(async () => {
   editor.attach(glCanvas.value!, overlayCanvas.value!);
   resize();
-  // restore the last session or start with SketchUp's default scene
-  let restored = false;
-  try {
-    const saved = localStorage.getItem('s3d:autosave');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data?._dirty) {
-        editor.loadJSON(data);
-        restored = true;
-        editor.ui.saved = false;
-        editor.toast('Letztes Modell wiederhergestellt');
-      }
-    }
-  } catch {
-    /* ignore broken autosave */
-  }
-  if (!restored) {
+  // the last session comes back as it was left, or SketchUp's default scene starts
+  if (!shotMode && (await restoreSession(editor))) {
+    editor.toast(t('toast.sessionRestored'));
+  } else {
     addScaleFigure(editor);
     editor.resetHistory();
     editor.ui.saved = true;
+  }
+  if (!shotMode) {
+    keepSession(editor);
   }
 });
 onUnmounted(() => editor.viewer?.dispose());
@@ -138,5 +131,4 @@ const resize = () => {
   editor.viewer.resize(Math.max(1, rect.width), Math.max(1, rect.height));
 };
 useResizeObserver(wrap, resize);
-useIntervalFn(() => autosave(editor), 15000); // autosave every 15 s (and on unload, see App.vue)
 </script>

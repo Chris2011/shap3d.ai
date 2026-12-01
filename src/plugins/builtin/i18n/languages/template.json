@@ -627,6 +627,8 @@
       "importImage#en": "Import picture"
     },
     "toast": {
+      "sessionRestored": "",
+      "sessionRestored#en": "Last session brought back",
       "nothingSelected": "",
       "nothingSelected#en": "Nothing selected",
       "cut": "",

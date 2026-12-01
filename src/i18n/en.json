@@ -236,6 +236,7 @@
       "importImage": "Import picture"
     },
     "toast": {
+      "sessionRestored": "Last session brought back",
       "nothingSelected": "Nothing selected",
       "cut": "Cut",
       "copied": "Copied",

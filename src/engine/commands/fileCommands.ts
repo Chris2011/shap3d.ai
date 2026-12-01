@@ -1,5 +1,6 @@
 // The commands of the File menu.
 import { autosaveOn } from '../defaults';
+import { clearSession } from '../session';
 import { openNewTab } from '../modelTabs';
 import { t } from '../../i18n';
 import type { CommandDefinition } from './types';
@@ -55,7 +56,7 @@ export const FILE_COMMANDS: CommandDefinition[] = [
       autosaveOn.value = !autosaveOn.value;
       if (!autosaveOn.value) {
         // off means nothing comes back after a reload either
-        localStorage.removeItem('s3d:autosave');
+        void clearSession();
       }
     },
     checked: () => autosaveOn.value,

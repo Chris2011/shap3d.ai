@@ -58,6 +58,7 @@ export interface UiState {
   vcbEditing: boolean;
   revision: number; // model revision – panels re-read
   selRev: number; // selection revision
+  historyRev: number; // counts every change of the model's undo steps – what the session keeps
   canUndo: boolean;
   canRedo: boolean;
   undoLabel: string;

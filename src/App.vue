@@ -79,7 +79,6 @@ import S3dWelcomeTour from './components/S3dWelcomeTour.vue';
 import { openTour, tourSeen } from './components/tour';
 import { createEditor, installKeyboard } from './engine/setup';
 import { EDITOR } from './components/keys';
-import { autosave } from './engine/defaults';
 import { importFile } from './engine/commands';
 import { initPlugins, installPluginFromUrl } from './plugins/registry';
 import { showPanel } from './components/panelState';
@@ -121,7 +120,6 @@ const onDrop = async (event: DragEvent) => {
   await importFile(editor, file).catch((reason) => editor.toast(String(reason?.message ?? reason)));
 };
 
-useEventListener(window, 'beforeunload', () => autosave(editor));
 // tools write their status text when something happens – rewrite it right away when the language changes
 watch(language, () => {
   editor.refreshStatus();

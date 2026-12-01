@@ -236,6 +236,7 @@
       "importImage": "استيراد صورة"
     },
     "toast": {
+      "sessionRestored": "تمت استعادة الجلسة الأخيرة",
       "nothingSelected": "لم يُحدَّد شيء",
       "cut": "تم القص",
       "copied": "تم النسخ",

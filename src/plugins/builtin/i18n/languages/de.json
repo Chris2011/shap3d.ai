@@ -236,6 +236,7 @@
       "importImage": "Bild importieren"
     },
     "toast": {
+      "sessionRestored": "Letzte Sitzung wiederhergestellt",
       "nothingSelected": "Nichts ausgewählt",
       "cut": "Ausgeschnitten",
       "copied": "Kopiert",

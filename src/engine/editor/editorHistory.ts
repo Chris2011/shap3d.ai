@@ -168,6 +168,7 @@ export abstract class EditorHistory extends EditorTools {
     this.toast(t('editor.redone', { action: localize(entry.label) }));
   }
   private updateHistoryUi() {
+    this.ui.historyRev++;
     this.ui.canUndo = this.undoStack.length > 0;
     this.ui.canRedo = this.redoStack.length > 0;
     this.ui.undoLabel = this.undoStack[this.undoStack.length - 1]?.label ?? '';
@@ -179,6 +180,10 @@ export abstract class EditorHistory extends EditorTools {
     this.undoStack = [];
     this.redoStack = [];
     return history;
+  }
+  /** the undo steps as they are, without handing them over – for keeping the session */
+  peekHistory() {
+    return { undo: [...this.undoStack], redo: [...this.redoStack] };
   }
   restoreHistory(history: { undo: HistoryEntry[]; redo: HistoryEntry[] }) {
     this.undoStack = history.undo;

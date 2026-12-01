@@ -26,6 +26,7 @@ export abstract class EditorBase {
     vcbEditing: false,
     revision: 0,
     selRev: 0,
+    historyRev: 0,
     canUndo: false,
     canRedo: false,
     undoLabel: '',
