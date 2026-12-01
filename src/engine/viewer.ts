@@ -37,7 +37,8 @@ import { sectionScope, cutsPath } from './sectionScope';
  */
 const NIGHT_SKY = new THREE.Color('#0a1424'),
   NIGHT_GROUND = new THREE.Color('#0d1116');
-const NIGHT_EDGE = '#c3cedb',
+// near white: the lines lie on the night's darker faces and must stand out from them
+const NIGHT_EDGE = '#f0f4f8',
   MOON = new THREE.Color('#b9c8ff');
 const tmpSky = new THREE.Color(),
   tmpGround = new THREE.Color();
@@ -58,6 +59,8 @@ const shapeTree = (geometry: THREE.BufferGeometry) => {
   }
   return tree;
 };
+/** pixels of the profile lines – the outlines drawn around bodies; edges inside are 1 */
+const PROFILE_WIDTH = 1.2;
 /** Edge colours that would vanish on a night background are replaced. */
 const nightEdge = (color: string) => (new THREE.Color(color).getHSL({ h: 0, s: 0, l: 0 }).l < 0.35 ? NIGHT_EDGE : color);
 
@@ -1579,9 +1582,10 @@ export class Viewer {
     const lineGeometry = new LineSegmentsGeometry();
     lineGeometry.setPositions(pos);
     if (!this.profileMat) {
-      this.profileMat = this.lineMat(0x000000, 2.4);
+      this.profileMat = this.lineMat(0x000000, PROFILE_WIDTH);
     }
-    this.profileMat.color.set(style.edgeColor);
+    // the night colour here too: profiles are rebuilt while the view turns, a black frame in between flickered
+    this.profileMat.color.set(theme.night ? nightEdge(style.edgeColor) : style.edgeColor);
     this.profileMat.clippingPlanes = this.clipPlanes;
     this.profileLines = new LineSegments2(lineGeometry, this.profileMat);
     this.profileLines.renderOrder = 2;
@@ -1806,8 +1810,9 @@ export class Viewer {
     void rightDir;
     void upDir;
     // moonlight: same direction, much dimmer
-    shadeUniforms.dark.value = theme.night ? 0.2 : 0.45;
-    shadeUniforms.light.value = theme.night ? 0.52 : 0.8;
+    // at night the faces stay a mid grey – bright enough against the sky, dark enough for the light edges on them
+    shadeUniforms.dark.value = theme.night ? 0.14 : 0.45;
+    shadeUniforms.light.value = theme.night ? 0.4 : 0.8;
     if (this.profileMat && style) {
       this.profileMat.color.set(theme.night ? nightEdge(style.edgeColor) : style.edgeColor);
     }
