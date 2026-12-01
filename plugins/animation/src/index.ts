@@ -65,6 +65,10 @@ const typing = (event: KeyboardEvent) => {
 const JOINT_ICON =
   '<path d="M6 18l3-6 9-6-6 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6" cy="18" r="2.2" fill="currentColor"/>';
 /** a figure with a raised arm */
+/** four parts of a block pulled apart from its middle, with arrows outwards */
+const EXPLODE_ICON =
+  '<rect x="3" y="3" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="15" y="3" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="15" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="15" y="15" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12l-1.6-1.6M12 12l1.6-1.6M12 12l-1.6 1.6M12 12l1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>';
+
 const POSE_ICON =
   '<circle cx="12" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v7M12 15l-3 6M12 15l3 6M12 10l-5 2M12 10l5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
 
@@ -83,6 +87,7 @@ const plugin: S3dPlugin = {
     context.icons.register('animation', ICON);
     context.icons.register('animation-joint', JOINT_ICON);
     context.icons.register('animation-pose', POSE_ICON);
+    context.icons.register('animation-explode', EXPLODE_ICON);
 
     // the formats of the animation, so other plugins can read and write it without this one
     context.data.formats.register({ ...OBJECT_FORMAT, label: 'animation.plugin.name', validate: validObjectAnimation });
@@ -106,8 +111,14 @@ const plugin: S3dPlugin = {
       tile: 'last',
       inMode: true,
     });
-    // the exploded view works outside the animation mode too: no tile, the app adds its command (menu Plugins, palette)
-    context.panels.register({ id: 'explode', label: 'animation.explode.title', icon: 'animation', width: 300, component: S3dAnimExplode });
+    // the exploded view works outside the animation mode too: a tile there, in the animation mode's bar and a command (menu Plugins, palette)
+    context.panels.register({
+      id: 'explode',
+      label: 'animation.explode.title',
+      icon: 'animation-explode',
+      width: 300,
+      component: S3dAnimExplode,
+    });
     // after an edit the parts are shown apart from where they are now; when an undo brought back copies, they go back
     context.onDispose(
       watch(
@@ -137,7 +148,7 @@ const plugin: S3dPlugin = {
       label: 'animation.mode',
       icon: 'animation',
       tools: ['select', POSE_TOOL_ID, JOINT_TOOL_ID, 'move', 'rotate', 'scale', 'line', 'arc2', 'eraser', 'orbit', 'pan', 'zoom', 'tape'],
-      panels: [`animation.${GUIDE_PANEL}`, `animation.${PANEL}`, 'entityinfo', 'outliner'],
+      panels: [`animation.${GUIDE_PANEL}`, `animation.${PANEL}`, 'animation.explode', 'entityinfo', 'outliner'],
       // the first time the guide, then the Animation panel
       enter: () => {
         state.timeline = true;

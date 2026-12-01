@@ -201,7 +201,8 @@ export const createPluginContext = (
             width: panel.width ?? 300,
             flush: panel.flush,
             component,
-            tile: !!panel.tile || !!panel.inMode,
+            // every panel shows as a tile where it belongs – only one opened from the Materials panel has none
+            tile: !panel.inMaterials,
             inMode: !!panel.inMode,
             inMaterials: !!panel.inMaterials,
           },

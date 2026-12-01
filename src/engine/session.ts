@@ -222,7 +222,8 @@ const whenReady = (ready: () => boolean, apply: () => void) => {
       apply();
     }
   });
-  setTimeout(stop, 20000);
+  // plugins load after the page – a slow start may take a while
+  setTimeout(stop, 60000);
 };
 
 /** brings the last session back; false when there is none */

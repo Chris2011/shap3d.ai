@@ -84,7 +84,10 @@ export interface PluginPanel {
   component?: Component;
   /** … or plain DOM: fill `element`, optionally return a clean-up function */
   mount?: (element: HTMLElement) => void | Disposer;
-  /** a tile in the right-hand bar: 'first' (top) or 'last'; without one, a command "Label…" opens the panel */
+  /**
+   * where its tile in the right-hand bar goes: 'first' (top) or 'last' (default). Every panel has a tile; one that
+   * does not name a place also gets a command "Label…" (menu Plugins, palette)
+   */
   tile?: 'first' | 'last';
   /**
    * only inside a mode that lists it (`modes.register({ panels })`): its tile is there, and nowhere else – no tile,

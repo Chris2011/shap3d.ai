@@ -48,6 +48,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- **Plugin panels** all have their tile in the right-hand bar – the exploded view, analysis, decals, sun study, parametric components, windows and doors, the woodshop, photogrammetry, fabrication sections, linework, remote API and the translation editor could only be opened from the menu or the palette before. The menu entry stays.
 - **Polygon view** shows the model's polygons – its edges and corner points – and no longer the lines of the triangles inside each face: a square had a diagonal, a face with a hole long lines out to its corners. The triangles are still there for looking under the hood (_Polygons & points › Triangles of the faces_, off by default).
 - **Command palette**: a switch that only works under another one (_Polygon view: corner points_, the rulers under the axes, the grid's axes and labels) switches that one on too and shows on only while both are on; in the panels they stay greyed out as before.
 - **Command palette**: a click on a switch (polygon view, X-ray, a tag's visibility …) flips it and leaves the palette open, to flip the next one – as Shift+Enter does. Enter and a click on anything else still close it.
