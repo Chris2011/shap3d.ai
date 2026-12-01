@@ -17,6 +17,7 @@
 ### Changed
 
 - The chat panel is split into small parts (header, history, messages, user and AI turns, input) with the picture handling in `usePictureAttachments` and the history grouping as a pure function – it looks and works as before. The set-up wizard (one part per step, its state in `wizard/useAiSetup.ts`) and the model search (search bar, result row, files; `search/useHfSearch.ts`) are split the same way. Settings are kept with `useStorage`, the history and the search wait with `watchDebounced` (VueUse) instead of own timers. Icon buttons now have an accessible name, and the delete and remove buttons sit on the correct side in right-to-left languages.
+- An icon of its own in the plugin manager.
 
 ## [1.3.0] – 2026-10-22 · Shap3D.ai 0.7.0
 

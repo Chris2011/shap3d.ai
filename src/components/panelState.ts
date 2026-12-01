@@ -46,7 +46,7 @@ export const PANEL_INFO = shallowReactive<PanelInfo[]>([
   panelInfo('outliner', 'outliner'),
   panelInfo('history', 'solid'),
   panelInfo('scripts', 'script', 520, true),
-  panelInfo('plugins', 'plugin', 340),
+  panelInfo('plugins', 'plugin', 340, true),
 ]);
 
 /** Adds a panel at runtime (plugins, no tile by default; `first` puts its tile on top); returns a function that removes it again. */

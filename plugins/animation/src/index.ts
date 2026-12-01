@@ -49,9 +49,10 @@ import {
 import { useAnimationState } from './state';
 import { injectStyles } from './styles';
 
-/** a film strip with a diamond – the plugin's icon */
-const ICON =
-  '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M3 15h18M7 5v4M11 5v4M15 5v4M7 15v4M11 15v4M15 15v4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 9.6l2.4 2.4-2.4 2.4-2.4-2.4z" fill="currentColor"/>';
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import ICONSvg from '../docs/icon.svg?raw';
+
+const ICON = ICONSvg;
 
 /** is the user typing into a field (the I key is a letter then)? */
 const typing = (event: KeyboardEvent) => {
@@ -77,6 +78,7 @@ const plugin: S3dPlugin = {
   name: 'animation.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: ICON,
   description: 'animation.plugin.description',
   messages: MESSAGES,
 

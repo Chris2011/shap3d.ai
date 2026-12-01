@@ -9,6 +9,7 @@ Nothing yet.
 ### Changed
 
 - **Photo onto selected faces** leaves what other faces hide from the camera white, instead of giving it the colours of the face in front (tested on a grid of 16 px, so the edge of a hidden part is a little blocky).
+- An icon of its own in the plugin manager.
 
 ## [1.3.0] – 2026-11-29 · Shap3D.ai 0.13.0
 

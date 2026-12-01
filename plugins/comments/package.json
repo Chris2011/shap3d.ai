@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-comments",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Comments for Shap3D.ai: numbered pins in the model with a text and the view they were written in – reply, mark as done, fly to one; saved with the model, the list goes out as Markdown.",
   "license": "Apache-2.0",

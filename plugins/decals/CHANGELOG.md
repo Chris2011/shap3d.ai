@@ -10,3 +10,7 @@ Nothing yet.
 
 - **Decals** (_Plugins › Decals…_): choose a picture, set its width and turn, click a surface – an outline shows where it goes. The picture is projected straight along the surface's facing onto every face of that group it reaches, also round curves, and laid over the faces' colours or pictures; see-through parts stay see-through. Each face gets its own picture, saved with the model. One undo step.
 - `s3d.decal(image, at, towards, { width, turn, name })` and `s3d.decalCanvas(width, height)` for scripts.
+
+### Changed
+
+- An icon of its own in the plugin manager.

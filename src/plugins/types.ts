@@ -37,6 +37,8 @@ export interface S3dPlugin {
   version?: string;
   description?: string;
   author?: string;
+  /** its icon in the plugin manager: SVG markup for a 24×24 view box (drawn in `currentColor`), or the name of an app icon */
+  icon?: string;
   /**
    * The plugin's texts per language, e.g. { en: { "my-plugin": { hello: "Hello" } }, de: { … } } (English is required, it is the fallback) – registered as soon as
    * the plugin is loaded (also while it is switched off, so name and description can be keys), removed when it is uninstalled.

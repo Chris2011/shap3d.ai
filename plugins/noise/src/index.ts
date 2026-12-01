@@ -44,11 +44,16 @@ import { injectStyles } from './styles';
 import { PANEL, openPanel } from './tabs';
 import { DEMOS } from './demos';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<path d="M3 17c2.2-4.5 3.6-6 5-6s2 2.5 3.4 2.5S14 6 16 6s2.6 5 5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="7" cy="5" r="1" fill="currentColor"/><circle cx="11" cy="3.5" r="0.8" fill="currentColor"/><circle cx="20" cy="4" r="0.9" fill="currentColor"/>';
+
 const plugin: S3dPlugin = {
   id: 'noise',
   name: 'noise.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'noise.plugin.description',
   messages: MESSAGES,
 
@@ -74,10 +79,7 @@ const plugin: S3dPlugin = {
     context.materials.registerShader(CELLS_SHADER);
     context.materials.registerShader(FACADE_SHADER);
 
-    context.icons.register(
-      'noise',
-      '<path d="M3 17c2.2-4.5 3.6-6 5-6s2 2.5 3.4 2.5S14 6 16 6s2.6 5 5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="7" cy="5" r="1" fill="currentColor"/><circle cx="11" cy="3.5" r="0.8" fill="currentColor"/><circle cx="20" cy="4" r="0.9" fill="currentColor"/>',
-    );
+    context.icons.register('noise', PLUGIN_ICON);
     context.panels.register({ id: PANEL, label: 'noise.panel.title', icon: 'noise', width: 340, component: S3dNoisePanel, tile: 'last' });
     context.commands.register({
       id: 'open',

@@ -13,3 +13,7 @@ Nothing yet.
   - **Zebra** stripes from what the faces reflect – flowing where faces join smoothly, jumping at kinks; curved surfaces (faces meeting under 30°) shaded smooth.
   - **Curvature**: the angle to the smoothly joining neighbours at each corner, blue to red.
 - `s3d.analysis(mode, options)` for scripts.
+
+### Changed
+
+- An icon of its own in the plugin manager.

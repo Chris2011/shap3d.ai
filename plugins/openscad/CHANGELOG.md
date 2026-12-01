@@ -12,6 +12,7 @@
 - `s3d.scad()` has no limit of 24 calls per run and no more _run it again_ message: plain strings are computed before the script starts, other code when the script reaches it, and the script then runs again by itself.
 
 - The built package's `package.json` keeps every `shap3d` field (its display name `shap3d.name`, `minAppVersion` …) – for the plugin catalog and the app's version check.
+- An icon of its own in the plugin manager.
 
 ## [1.4.1] – 2026-10-25 · Shap3D.ai 0.9.0
 

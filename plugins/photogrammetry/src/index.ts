@@ -13,11 +13,16 @@ import { injectStyles } from './styles';
 
 type Point = [number, number, number];
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3.5l1.8-2.5h6.4L17 8h3.5v11.5h-17z"/><path d="M12 10.3l3.2 1.8v3.6L12 17.5l-3.2-1.8v-3.6z"/><path d="M12 13.9l3.2-1.8M12 13.9l-3.2-1.8M12 13.9v3.6"/></g>';
+
 const photogrammetryPlugin: S3dPlugin = {
   id: 'photogrammetry',
   name: 'photogrammetry.plugin.name',
   version: '1.4.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'photogrammetry.plugin.description',
   messages: MESSAGES,
 

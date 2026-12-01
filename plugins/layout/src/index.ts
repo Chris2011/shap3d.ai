@@ -14,11 +14,16 @@ import { MESSAGES, useRuntime } from './runtime';
 
 const WORKSPACE = 'sheets';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 8h7v6.5h-7zM15.5 8h2M15.5 11h2M12 16.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+
 const plugin: S3dPlugin = {
   id: 'layout',
   name: 'layout.plugin.name',
   version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'layout.plugin.description',
   messages: MESSAGES,
 
@@ -26,10 +31,7 @@ const plugin: S3dPlugin = {
     useRuntime(context);
     context.onDispose(injectStyles());
 
-    context.icons.register(
-      'layout',
-      '<rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 8h7v6.5h-7zM15.5 8h2M15.5 11h2M12 16.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4"/>',
-    );
+    context.icons.register('layout', PLUGIN_ICON);
 
     context.workspaces.register({ id: WORKSPACE, label: 'layout.workspace', icon: 'layout', component: S3dLayoutWorkspace });
 

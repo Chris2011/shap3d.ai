@@ -44,6 +44,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
+- **Plugin manager** like VS Code's extensions: installing and the search stay on top and only the lists scroll – installed, discover, examples – under headings that stay in view and fold. Each plugin is a row with its icon, name, version, one line of description and its switch; a click shows the details, its panels, source and remove. Every plugin of the app and of this repository has an icon of its own; a plugin brings its own with `icon` (SVG or the name of an app icon).
 - Panels, dialogs and the built-in plugins (mesh, tags, outliner, holes, pattern, mirror, 3D text, print check, script editor, terrain, remote, translations, AI wizard) use the shared buttons, text fields, drop-downs, checkboxes and sliders throughout instead of hand-written ones – same look and behaviour, one place to change them.
 
 ### Fixed

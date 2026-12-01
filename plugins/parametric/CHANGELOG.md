@@ -12,3 +12,7 @@ Nothing yet.
 - **Ready ones** to place: shelf, table, fence and stairs.
 - **Show code** opens the build function in the script editor; the code runs only when a value changes, never on opening a model.
 - `s3d.parametric(name, parameters, build, values)` and `s3d.parametricRebuild(instanceId, values, build)` for scripts.
+
+### Changed
+
+- An icon of its own in the plugin manager.

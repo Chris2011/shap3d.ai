@@ -30,3 +30,7 @@
 - The generators live in the library `packages/procgen` (with tests) and are bundled into `plugin.js` – no other plugin is needed at runtime.
 - Eleven screenshots with their demo scripts (`npm run screenshots`).
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

@@ -13,3 +13,7 @@
 - Author, licence and source stay on the imported group; _In this model_ lists them and copies them as text.
 - A picture for the plugin page (`npm run screenshots -- marketplace` in the repository root).
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

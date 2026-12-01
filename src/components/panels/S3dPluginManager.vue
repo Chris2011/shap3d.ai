@@ -1,10 +1,15 @@
 <template>
-  <S3dPluginInstallBar :updatable="updatable" />
-  <S3dTextInput v-model="search" type="search" :placeholder="t('pluginManager.search')" :aria-label="t('pluginManager.search')" />
-  <S3dInstalledPlugins :can-update="canUpdate" />
-  <S3dPluginCatalog />
-  <S3dPluginExamples />
-  <p class="mt-3 text-xs text-ink-2">{{ t('pluginManager.howTo') }} <code>src/plugins/examples/</code>.</p>
+  <!-- installing and the search stay on top – only the lists scroll -->
+  <div class="flex-none border-b border-line px-3.5 pt-2 pb-2.5">
+    <S3dPluginInstallBar :updatable="updatable" />
+    <S3dTextInput v-model="search" type="search" :placeholder="t('pluginManager.search')" :aria-label="t('pluginManager.search')" />
+  </div>
+  <div class="min-h-0 flex-1 overflow-auto">
+    <S3dInstalledPlugins :can-update="canUpdate" />
+    <S3dPluginCatalog />
+    <S3dPluginExamples />
+    <p class="mx-3.5 my-3 text-xs text-ink-2">{{ t('pluginManager.howTo') }} <code>src/plugins/examples/</code>.</p>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -19,7 +24,7 @@ import { plugins } from '../../plugins/registry';
 import { providePluginManagerState } from '../../composables/usePluginManagerState';
 import { t } from '../../i18n';
 
-/** Plugin manager: install, the installed plugins, catalogs to discover more, the example plugins. */
+/** Plugin manager like VS Code's extensions: install and search on top, below the lists that scroll – installed, catalogs to discover more, examples. */
 const { search, busy, folders, checkUrlUpdates } = providePluginManagerState();
 const hasFolder = (id: string) => folders.folderIds.value.has(id) && !!plugins.find((entry) => entry.id === id)?.package;
 /** "Update" only when the folder holds something new – or when it can't be read without asking */

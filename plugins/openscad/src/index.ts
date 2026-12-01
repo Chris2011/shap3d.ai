@@ -10,7 +10,7 @@ import type { S3dPlugin } from '../../../src/plugins/types';
 import { createEngine } from './engine';
 import { registerFiles } from './files';
 import { MESSAGES, useI18n } from './i18n';
-import { registerPanel } from './panel';
+import { registerPanel, OPENSCAD_ICON } from './panel';
 import { registerScripting } from './scripting';
 import { loadSettings } from './settings';
 
@@ -19,6 +19,7 @@ const plugin: S3dPlugin = {
   name: 'openscad.plugin.name',
   version: '1.4.2',
   author: 'Shap3D.ai (OpenSCAD: openscad.org)',
+  icon: OPENSCAD_ICON,
   description: 'openscad.plugin.description',
   messages: MESSAGES,
 

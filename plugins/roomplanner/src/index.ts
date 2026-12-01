@@ -20,11 +20,16 @@ import { MESSAGES, t, useRuntime } from './runtime';
 
 const PANEL = 'planner';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<path d="M4 20V9l8-5 8 5v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 20v-4.5h6V20M7 15.5v-2h6v2M15.5 20v-6h2.5v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>';
+
 const plugin: S3dPlugin = {
   id: 'roomplanner',
   name: 'roomplanner.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'roomplanner.plugin.description',
   messages: MESSAGES,
 
@@ -32,10 +37,7 @@ const plugin: S3dPlugin = {
     useRuntime(context);
     context.onDispose(injectStyles());
 
-    context.icons.register(
-      'roomplanner',
-      '<path d="M4 20V9l8-5 8 5v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 20v-4.5h6V20M7 15.5v-2h6v2M15.5 20v-6h2.5v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
-    );
+    context.icons.register('roomplanner', PLUGIN_ICON);
 
     context.panels.register({
       id: PANEL,

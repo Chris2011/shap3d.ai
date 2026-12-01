@@ -9,11 +9,17 @@ import { MESSAGES, t, useRuntime } from './runtime';
 import { sheetsSvg } from './sheets';
 import { injectStyles } from './styles';
 
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
+
+const PLUGIN_ICON = PLUGIN_ICONSvg;
+
 const fabricationPlugin: S3dPlugin = {
   id: 'fabrication',
   name: 'fabrication.plugin.name',
-  version: '1.0.0',
+  version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'fabrication.plugin.description',
   messages: MESSAGES,
 

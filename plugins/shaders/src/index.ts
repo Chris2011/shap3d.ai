@@ -29,11 +29,16 @@ const resolveMixes = (context: PluginContext) =>
     );
   });
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9.5c3 1.6 5.6-1.8 8.4-.4s3.4 3.6 5.6 2.6M4.8 14.4c2.6.9 4.4-1.2 6.8-.2s3.7 3 6.6 2.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
+
 const plugin: S3dPlugin = {
   id: 'shaders',
   name: 'shaders.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'shaders.plugin.description',
   messages: MESSAGES,
 
@@ -51,10 +56,7 @@ const plugin: S3dPlugin = {
       mixes = resolveMixes(context);
     });
 
-    context.icons.register(
-      'shaders',
-      '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9.5c3 1.6 5.6-1.8 8.4-.4s3.4 3.6 5.6 2.6M4.8 14.4c2.6.9 4.4-1.2 6.8-.2s3.7 3 6.6 2.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-    );
+    context.icons.register('shaders', PLUGIN_ICON);
     context.panels.register({
       id: PANEL,
       label: 'shaders.panel.title',

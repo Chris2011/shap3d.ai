@@ -23,3 +23,7 @@
 - Motion paths of the selected animated groups with a dot at each key, the lines things follow, the cameras and lights drawn in the 3D view.
 - Scripts: `s3d.animate()`, `s3d.animateKeys()`, `s3d.animatePath()`, `s3d.animateLookAt()`, `s3d.animateCamera()`, `s3d.animateShot()`, `s3d.animateSun()`, `s3d.animateLight()`, `s3d.animateMaterial()`, `s3d.animateScene()`, `s3d.animatePlay()`, `s3d.animateRender()`, `s3d.animateBone()`, `s3d.animatePose()`, `s3d.animateClear()`; five demos (a little film, a robot arm, a jointed puppet, a camera flight, colours and fades) as examples in the script editor and for the README screenshots; the data formats `animation.object` and `animation.scene`.
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

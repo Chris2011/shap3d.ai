@@ -9,11 +9,17 @@ import { injectStyles } from './styles';
 
 type Point = [number, number, number];
 
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
+
+const PLUGIN_ICON = PLUGIN_ICONSvg;
+
 const decalsPlugin: S3dPlugin = {
   id: 'decals',
   name: 'decals.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'decals.plugin.description',
   messages: MESSAGES,
 

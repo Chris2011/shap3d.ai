@@ -1,15 +1,11 @@
 <template>
-  <div class="mb-1.5 flex items-start gap-2 border border-line px-2.25 py-1.75">
-    <img
-      v-if="entry.thumbnail"
-      :src="entry.thumbnail"
-      alt=""
-      loading="lazy"
-      class="mt-0.5 h-10 w-16 flex-none rounded-[3px] object-cover"
-    />
+  <div class="flex items-start gap-2.5 border-b border-line px-3 py-2 hover:bg-hover">
+    <span class="flex size-9 flex-none items-center justify-center rounded bg-surface-2 text-navy">
+      <S3dIcon :name="icon" :size="24" />
+    </span>
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-baseline gap-x-1.5">
-        <span class="font-semibold text-navy">{{ entry.name }}</span>
+        <span class="truncate font-semibold text-navy">{{ entry.name }}</span>
         <span class="text-xs text-ink-2">{{ entry.version }}</span>
         <span
           v-if="entry.preview"
@@ -24,8 +20,8 @@
           >{{ entry.ownCatalog ? hostOf(entry.catalog) : t('pluginManager.community') }}</span
         >
       </div>
-      <p class="mt-0.5 text-xs text-ink-2">{{ entry.description }}</p>
-      <p v-if="entry.author || entry.homepage" class="mt-0.5 text-[0.6875rem] text-muted">
+      <p class="truncate text-xs text-ink-2" :title="entry.description">{{ entry.description }}</p>
+      <p v-if="entry.author || entry.homepage" class="truncate text-[0.6875rem] text-muted">
         <template v-if="entry.author">{{ entry.author }}</template>
         <a v-if="entry.homepage" :href="entry.homepage" target="_blank" rel="noopener" class="ms-1.5 s3d-link">{{
           hostOf(entry.homepage)
@@ -46,6 +42,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import S3dIcon from '../../S3dIcon.vue';
 import S3dButton from '../../ui/S3dButton.vue';
 import { useEditor } from '../../keys';
 import { plugins, newerVersion } from '../../../plugins/registry';
@@ -58,6 +55,8 @@ import { t } from '../../../i18n';
 const props = defineProps<{ entry: CatalogEntry }>();
 const editor = useEditor();
 const { busy, installFromUrl, urlUpdates } = usePluginManagerState();
+// the icon of the plugin once it is installed – a catalog's pictures are not shown in the list
+const icon = computed(() => plugins.find((plugin) => plugin.id === props.entry.id)?.icon ?? 'plugin');
 const fromOutside = computed(() => props.entry.source === 'community' || props.entry.ownCatalog);
 /** not installed, installed in this version (or newer), or installed in an older one */
 const state = computed(() => {

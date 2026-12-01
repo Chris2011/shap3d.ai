@@ -9,6 +9,10 @@
 - Import of **DXF** (ASCII, from CAD programs): lines, polylines (with their arcs), circles and arcs become edges in a new group, closed flat outlines faces; each layer becomes a tag. The unit comes from the drawing (`$INSUNITS`), without one it is read as millimetres. Blocks, splines, ellipses, text and hatches are left out and named in the message.
 - Import of **SVG** (logos, lettering, laser templates): every closed shape becomes a flat face on the ground, holes stay open, in its fill colour – ready to push/pull. A drawing in mm, cm or inches keeps its size (from `width` and `viewBox`), plain pixels count as 1/96 inch. Open paths without a closed shape are left out.
 
+### Changed
+
+- An icon of its own in the plugin manager.
+
 ## [1.1.0] – 2026-10-20 · Shap3D.ai 0.6.0
 
 ### Added

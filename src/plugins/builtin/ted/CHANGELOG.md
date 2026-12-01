@@ -12,3 +12,7 @@ Nothing yet.
 - **Explains messages**: when the app reports a problem – a body that is not closed, a length it did not understand, a locked group, a failed save and eight more – a red dot appears on Ted. Clicked, he shows the message again and says what happened and what helps.
 - Never in the way: a small dot when a tool is new to him, no pop-ups. _Take a break_ – away until tomorrow; _View › Ask Ted_ brings him back. His figure bobs gently (not with reduced motion) and turns while he looks something up.
 - All texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

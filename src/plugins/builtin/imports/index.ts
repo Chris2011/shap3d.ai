@@ -35,6 +35,7 @@ const importsPlugin: S3dPlugin = {
   name: 'imports.plugin.name',
   version: '1.2.0',
   author: 'Shap3D.ai',
+  icon: 'import',
   description: 'imports.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

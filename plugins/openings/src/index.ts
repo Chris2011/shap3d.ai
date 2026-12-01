@@ -15,11 +15,16 @@ import { followOpenings } from './follow';
 
 type OpeningCall = Partial<OpeningParams> & { at?: [number, number, number] };
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="1"/><path d="M12 3v18M4.5 11.5h15"/><path d="M9.5 15.5v1.5M14.5 15.5v1.5"/></g>';
+
 const openingsPlugin: S3dPlugin = {
   id: 'openings',
   name: 'openings.plugin.name',
-  version: '1.10.0',
+  version: '1.10.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'openings.plugin.description',
   messages: MESSAGES,
 

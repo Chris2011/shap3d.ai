@@ -20,11 +20,16 @@ const oneGroupSelected = (editor: Editor) => {
   return selection.length === 1 && selection[0].kind === 'instance';
 };
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V4h8.5v16.5M14 9h4.5v11.5M3 20.5h18"/><path d="M8.5 7.5h2.5M8.5 11h2.5M8.5 14.5h2.5"/></g>';
+
 const plugin: S3dPlugin = {
   id: IFC_PLUGIN,
   name: 'ifc.plugin.name',
   version: VERSION,
   author: 'Shap3D.ai (web-ifc: That Open Company)',
+  icon: PLUGIN_ICON,
   description: 'ifc.plugin.description',
   messages: MESSAGES,
 

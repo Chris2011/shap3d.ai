@@ -6,11 +6,17 @@ import { drawOverlay, rebuild, useAnalysisState, type AnalysisMode, type Axis } 
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
+
+const PLUGIN_ICON = PLUGIN_ICONSvg;
+
 const analysisPlugin: S3dPlugin = {
   id: 'analysis',
   name: 'analysis.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'analysis.plugin.description',
   messages: MESSAGES,
 

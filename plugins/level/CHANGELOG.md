@@ -24,3 +24,7 @@
 - Export: the level file (JSON) with id, kind, name, glTF node, position, rotation, scale, size, properties, actions and a camera's view of every object in glTF's space – next to the app's glTF export; copies get ids of their own first.
 - The data format `level.object` (version 1) and the script functions `s3d.levelObject()`, `s3d.levelObjects()` and `s3d.levelFile()`.
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

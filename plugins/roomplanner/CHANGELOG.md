@@ -17,3 +17,7 @@
 - Walls towards the camera turn see-through (30 %) instead of disappearing – or hidden, all or none; commands for the floors and for which walls are shown.
 - Script functions `s3d.room(…)` and `s3d.furniture(…)`.
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

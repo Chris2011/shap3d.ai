@@ -1,25 +1,25 @@
 <template>
-  <template v-if="shown.length">
-    <div class="s3d-caption mt-4 mb-1 text-navy">{{ t('pluginManager.examples') }}</div>
-    <div
-      v-for="example in shown"
-      :key="example.file"
-      class="mb-1.5 flex items-start gap-2 border border-dashed border-line px-2.25 py-1.75"
-    >
-      <div class="flex-1">
-        <div class="font-semibold text-navy">{{ example.name }}</div>
-        <p class="mt-0.5 text-xs text-ink-2">{{ example.description }}</p>
+  <S3dPluginListSection v-if="shown.length" :title="t('pluginManager.examples')" :count="shown.length">
+    <div v-for="example in shown" :key="example.file" class="flex items-start gap-2.5 border-b border-line px-3 py-2 hover:bg-hover">
+      <span class="flex size-9 flex-none items-center justify-center rounded bg-surface-2 text-navy">
+        <S3dIcon name="script" :size="24" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="truncate font-semibold text-navy">{{ example.name }}</div>
+        <p class="truncate text-xs text-ink-2" :title="example.description">{{ example.description }}</p>
       </div>
-      <S3dButton small :disabled="busy" @click="install(example.code)">
+      <S3dButton small class="flex-none" :disabled="busy" @click="install(example.code)">
         {{ example.installed ? t('pluginManager.update') : t('pluginManager.install') }}
       </S3dButton>
     </div>
-  </template>
+  </S3dPluginListSection>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import S3dIcon from '../../S3dIcon.vue';
 import S3dButton from '../../ui/S3dButton.vue';
+import S3dPluginListSection from './S3dPluginListSection.vue';
 import { plugins, pluginSource, EXAMPLE_PLUGINS } from '../../../plugins/registry';
 import { usePluginManagerState } from '../../../composables/usePluginManagerState';
 import { t } from '../../../i18n';

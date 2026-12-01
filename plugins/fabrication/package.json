@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-fabrication",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Sections for fabrication for Shap3D.ai: the selected body cut into numbered plates at a fixed spacing, laid out on the laser bed and saved as SVG (red: cut, blue: engrave).",
   "license": "Apache-2.0",

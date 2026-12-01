@@ -2,7 +2,7 @@
 
 A plugin is a plain JavaScript **ES module** whose default export describes the plugin and has an `activate(context)` function. No build step and no server are needed. You load the `.js` file in the **Plugins** panel (_Plugin-Datei laden…_); it is stored in your browser and started again with every app start. Everything a plugin registers through `context` is removed automatically when it is switched off or removed.
 
-![The plugin manager with the built-in plugins (AI assistant, terrain sandbox, import formats) and the OpenSCAD package](../screenshots/plugins.png)
+![The plugin manager: install and search on top, below the installed plugins as a list with icons and switches](../screenshots/plugins.png)
 
 > Plugins run with full access to the app (like a browser extension). Only install plugins whose source you trust – the plugin manager can download the source of every installed plugin.
 
@@ -13,6 +13,8 @@ export default {
   name: 'Hallo Welt',
   version: '1.0.0',
   description: 'Shows how a plugin works.',
+  // its icon in the plugin manager: SVG for a 24×24 view box in currentColor, or an app icon such as 'sparkle'
+  icon: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>',
 
   activate(context) {
     // a command – appears in the Plugins menu and in the command palette

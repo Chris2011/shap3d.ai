@@ -23,6 +23,7 @@ const aiPlugin: S3dPlugin = {
   name: 'ai.plugin.name',
   version: '1.4.0',
   author: 'Shap3D.ai',
+  icon: 'sparkle',
   description: 'ai.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

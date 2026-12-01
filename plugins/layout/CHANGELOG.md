@@ -16,6 +16,11 @@
 
 - The German texts say "du", like the rest of the app.
 
+
+### Changed
+
+- An icon of its own in the plugin manager.
+
 ## [1.0.0] – 2026-10-25 · Shap3D.ai (unreleased)
 
 ### Added

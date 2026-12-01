@@ -28,6 +28,7 @@ const i18nPlugin: S3dPlugin = {
   name: 'i18n.plugin.name',
   version: '1.0.4',
   author: 'Shap3D.ai',
+  icon: LANGUAGE_ICON,
   description: 'i18n.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

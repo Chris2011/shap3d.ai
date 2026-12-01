@@ -17,11 +17,16 @@ import type { JointSettings } from './joinery';
 import type { DrillSettings } from './drilling';
 import type { ScriptApi } from '../../../src/scripting/api';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h18v7H3z"/><path d="M9 8.5l1.6 3.5L9 15.5M15 8.5l-1.6 3.5 1.6 3.5"/><path d="M5.5 11h1M17.5 13h1"/></g>';
+
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.6.0',
+  version: '1.6.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'woodshop.plugin.description',
   messages: MESSAGES,
 

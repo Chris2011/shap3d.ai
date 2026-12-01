@@ -35,8 +35,9 @@ class TextTool extends Tool {
 const text3dPlugin: S3dPlugin = {
   id: 'text3d',
   name: 'text3d.plugin.name',
-  version: '1.1.0',
+  version: '1.1.1',
   author: 'Shap3D.ai',
+  icon: 'text3d',
   description: 'text3d.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

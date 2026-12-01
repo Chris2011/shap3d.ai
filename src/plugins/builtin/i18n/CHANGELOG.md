@@ -12,6 +12,7 @@
 ### Changed
 
 - The translation editor is split into parts (toolbar, new language, progress, filters, areas, text row, footer); filtering, placeholders and the area counts are pure functions in `translationRows.ts`, the live preview is `useLanguagePreview`. It looks and works as before. The language menu uses the menu items of the app. Saving waits with `useDebounceFn` (VueUse); switching the plugin off still writes a waiting change first.
+- An icon of its own in the plugin manager.
 
 ## [1.0.3] – 2026-10-25 · Shap3D.ai 0.10.0
 

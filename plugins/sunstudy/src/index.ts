@@ -6,11 +6,16 @@ import { MESSAGES, useRuntime } from './runtime';
 import { drawResult, modelChanged, studyNow } from './study';
 import { injectStyles } from './styles';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.6M9 13.9v1.6M2.5 9h1.6M13.9 9h1.6M4.4 4.4l1.1 1.1M12.5 12.5l1.1 1.1M4.4 13.6l1.1-1.1M12.5 5.5l1.1-1.1"/><path d="M12.5 20.5h8v-7z"/></g>';
+
 const sunStudyPlugin: S3dPlugin = {
   id: 'sunstudy',
   name: 'sunstudy.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'sunstudy.plugin.description',
   messages: MESSAGES,
 

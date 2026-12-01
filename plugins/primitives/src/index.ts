@@ -9,11 +9,16 @@ import { SHAPE_KINDS, defaultsOf, shapeCode, type Point, type ShapeKind } from '
 import { injectStyles } from './styles';
 import { createPlaceTool } from './tool';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="3.5"/><path d="M16.5 3.5l4 7h-8z"/><rect x="4" y="14" width="7" height="6.5" rx=".5"/><path d="M14 15.5a3 1.2 0 1 0 6 0a3 1.2 0 1 0-6 0v4a3 1.2 0 0 0 6 0v-4"/></g>';
+
 const primitivesPlugin: S3dPlugin = {
   id: 'primitives',
   name: 'primitives.plugin.name',
-  version: '1.0.0',
+  version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'primitives.plugin.description',
   messages: MESSAGES,
 

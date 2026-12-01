@@ -24,6 +24,7 @@ const remotePlugin: S3dPlugin = {
   name: 'remote.plugin.name',
   version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: REMOTE_ICON,
   description: 'remote.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

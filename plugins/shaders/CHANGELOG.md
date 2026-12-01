@@ -14,3 +14,7 @@
 - glTF/GLB export: the app bakes the shader materials into pictures, so the patterns come along (OBJ and STL keep the colour).
 - Script function `s3d.shaderMaterial(preset)`; the shaders also work with `s3d.material(…, { shader, params })`.
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

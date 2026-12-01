@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.10.1] – Shap3D.ai 0.14.0 (unreleased)
+
+### Changed
+
+- An icon of its own in the plugin manager.
+
 ## [1.10.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Added

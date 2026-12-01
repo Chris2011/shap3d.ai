@@ -44,6 +44,7 @@ const plugin: S3dPlugin = {
   name: 'physics.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: ICON,
   description: 'physics.plugin.description',
   messages: MESSAGES,
 

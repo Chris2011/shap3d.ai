@@ -42,6 +42,7 @@ const terrainPlugin: S3dPlugin = {
   name: 'terrain.plugin.name',
   version: '1.2.0',
   author: 'Shap3D.ai',
+  icon: 'terrain',
   description: 'terrain.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

@@ -15,8 +15,9 @@ import arabic from './i18n/ar.json';
 const renderPlugin: S3dPlugin = {
   id: 'render',
   name: 'render.plugin.name',
-  version: '1.0.0',
+  version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: 'camera',
   description: 'render.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

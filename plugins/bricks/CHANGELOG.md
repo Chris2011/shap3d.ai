@@ -14,3 +14,7 @@
 - A parts list with counts per part and colour, CSV download and export.
 - Scripts: `s3d.brick(part, { at, rotation, level, color })` for bricks, finished models and library parts (loaded before the run), `s3d.brickWall({ from, length, rows, along, color, openings })` for walls with shifted joints and door or window frames, completion for parts and colours, and three examples in the script editor (a brick house, the finished models, parts and sets online).
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

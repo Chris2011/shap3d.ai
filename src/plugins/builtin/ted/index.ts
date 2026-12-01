@@ -12,11 +12,16 @@ import arabic from './i18n/ar.json';
  * about using the app from what he knows (and hands over to the AI assistant), and never pops up on his own – a small
  * dot on his figure at most. "Ted, take a break" sends him away until tomorrow; switching the plugin off for good.
  */
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/><path d="M11 5.2c.4-1.5 1.5-2.2 2.4-1.6"/></g><path d="M13.2 13.4l5.6-3.2v2c-.9 1.4-2.2 1.7-3 1.3l-.7.4c-.3 1.3-1.1 1.8-1.9 1.7z" fill="currentColor"/>';
+
 const tedPlugin: S3dPlugin = {
   id: 'ted',
   name: 'ted.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'ted.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

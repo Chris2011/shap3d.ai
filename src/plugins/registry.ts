@@ -4,6 +4,7 @@ import { useStorage } from '@vueuse/core';
 import type { Editor } from '../engine/editor';
 import { createPluginContext } from './context';
 import type { Disposer, S3dPlugin } from './types';
+import { registerIcon } from '../components/iconRegistry';
 import { t, addMessages } from '../i18n';
 import { saveAssets, loadAssets, deleteAssets, clearPluginFiles, deleteFolderHandle, type PluginAssets } from './assetStore';
 import gridExample from './examples/grid-generator.js?raw';
@@ -111,6 +112,8 @@ export interface PluginEntry {
   package?: PackageInfo;
   /** part of the app – can be switched off, not removed */
   builtin?: boolean;
+  /** the name of its icon for S3dIcon (see `S3dPlugin.icon`) */
+  icon?: string;
 }
 
 /** installed plugins (source code kept in the browser, never sent anywhere) */
@@ -163,9 +166,22 @@ const dropMessages = (id: string) => {
   pluginMessages.delete(id);
 };
 
+/** the plugin's icon as a name S3dIcon knows: its own SVG is registered as `plugin:<id>` */
+const iconOf = (plugin: S3dPlugin) => {
+  if (!plugin.icon) {
+    return undefined;
+  }
+  if (!plugin.icon.includes('<')) {
+    return plugin.icon;
+  }
+  registerIcon(`plugin:${plugin.id}`, plugin.icon);
+  return `plugin:${plugin.id}`;
+};
+
 const describe = (plugin: S3dPlugin, enabled: boolean, packageInfo?: PackageInfo, builtin = false): PluginEntry => {
   registerMessages(plugin);
   return {
+    icon: iconOf(plugin),
     id: plugin.id,
     name: plugin.name,
     version: plugin.version ?? packageInfo?.version ?? '',

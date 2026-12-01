@@ -19,11 +19,17 @@ import { createBuildTool, TOOL_ID } from './tool';
 const PANEL = 'designer';
 const MODE = 'designer';
 
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
+
+const PLUGIN_ICON = PLUGIN_ICONSvg;
+
 const plugin: S3dPlugin = {
   id: 'bricks',
   name: 'bricks.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'bricks.plugin.description',
   messages: MESSAGES,
 
@@ -31,10 +37,7 @@ const plugin: S3dPlugin = {
     useRuntime(context);
     context.onDispose(injectStyles());
 
-    context.icons.register(
-      'bricks',
-      '<path d="M3 12h18v8H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 12V9.5h4V12M14 12V9.5h4V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
-    );
+    context.icons.register('bricks', PLUGIN_ICON);
 
     context.panels.register({ id: PANEL, label: 'bricks.panel', icon: 'bricks', width: 320, component: S3dBricks, inMode: true });
     context.tools.register({

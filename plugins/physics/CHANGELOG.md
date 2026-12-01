@@ -28,3 +28,7 @@
 - The **physics guide** (in the mode, from the Physics panel's link or the command _Physics guide_): eight steps that tick themselves off – a practice scene, bodies, start, pause/step/reset, pulling, a hinge, a motor, keeping the places – and the demos in the script editor.
 - Feedback: _Step_ pauses and goes 0.1 s further, Reset/Step/Keep explain themselves as tooltips, the pull tool says when there is no dynamic body under the pointer, the joint tool says what it set.
 - Texts in English, German, French, Spanish and Arabic.
+
+### Changed
+
+- An icon of its own in the plugin manager.

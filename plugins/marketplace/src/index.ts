@@ -10,21 +10,23 @@ import { injectStyles } from './styles';
 
 const PANEL = 'browser';
 
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
+
 const plugin: S3dPlugin = {
   id: 'marketplace',
   name: 'marketplace.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'marketplace.plugin.description',
   messages: MESSAGES,
 
   activate(context) {
     useRuntime(context);
     context.onDispose(injectStyles());
-    context.icons.register(
-      'marketplace',
-      '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
-    );
+    context.icons.register('marketplace', PLUGIN_ICON);
     context.panels.register({
       id: PANEL,
       label: 'marketplace.panel.title',

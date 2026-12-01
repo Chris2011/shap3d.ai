@@ -12,11 +12,17 @@ import { createPinTool } from './tool';
 
 type CommentCall = { at?: [number, number, number]; view?: CameraView; resolved?: boolean; replies?: string[] };
 
+// its icon – docs/icon.svg, also shown by the plugin catalog and portal
+import PLUGIN_ICONSvg from '../docs/icon.svg?raw';
+
+const PLUGIN_ICON = PLUGIN_ICONSvg;
+
 const commentsPlugin: S3dPlugin = {
   id: 'comments',
   name: 'comments.plugin.name',
-  version: '1.0.0',
+  version: '1.0.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'comments.plugin.description',
   messages: MESSAGES,
 

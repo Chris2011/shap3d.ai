@@ -11,11 +11,16 @@ import arabic from './i18n/ar.json';
  * Built-in plugin: walls, straight stairs and spiral stairs from drawn lines. Draw a line (or a chain, or a face's
  * outline), select it, choose the part and its sizes – the part stays editable in the panel while it is selected.
  */
+/** its icon: in the plugin manager, on its tiles */
+const PLUGIN_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5L9.5 6l5 8.5L20 4.5"/></g><g fill="currentColor"><circle cx="4" cy="18.5" r="1.6"/><circle cx="9.5" cy="6" r="1.6"/><circle cx="14.5" cy="14.5" r="1.6"/><circle cx="20" cy="4.5" r="1.6"/></g>';
+
 const lineworkPlugin: S3dPlugin = {
   id: 'linework',
   name: 'linework.plugin.name',
-  version: '1.1.0',
+  version: '1.1.1',
   author: 'Shap3D.ai',
+  icon: PLUGIN_ICON,
   description: 'linework.plugin.description',
   messages: { de: german.messages, en: english.messages, fr: french.messages, es: spanish.messages, ar: arabic.messages },
 

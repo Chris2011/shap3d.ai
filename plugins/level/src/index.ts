@@ -45,6 +45,7 @@ const plugin: S3dPlugin = {
   name: 'level.plugin.name',
   version: '1.0.0',
   author: 'Shap3D.ai',
+  icon: ICON,
   description: 'level.plugin.description',
   messages: MESSAGES,
 
