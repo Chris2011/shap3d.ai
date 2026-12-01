@@ -20,7 +20,8 @@
       "figureHint": "Ted M. – klicken für Hilfe",
       "newTool": "Etwas Neues zu erklären",
       "command": {
-        "ask": "Ted fragen"
+        "ask": "Ted fragen",
+        "whatsNew": "Was ist neu? (Ted)"
       },
       "faq": {
         "move": {
@@ -96,6 +97,12 @@
         "linesToRectangle": "Rechtecke Linie für Linie? Das Rechteck-Werkzeug (R) zieht eins mit zwei Klicks – die Größe tippst du wie „3m;4m“.",
         "copyOneByOne": "Eine Kopie nach der anderen? Nach der ersten Kopie (Verschieben mit Strg) „5x“ tippen für fünf weitere im selben Abstand, oder „/5“, um die Strecke zu teilen.",
         "orbitTool": "Immer wieder Orbit nehmen? Mit gedrückter mittlerer Maustaste drehst du die Ansicht in jedem Werkzeug, mit Umschalt verschiebst du sie – ohne Werkzeugwechsel."
+      },
+      "news": {
+        "title": "Neu in {version}",
+        "dot": "Was seit dem letzten Update neu ist",
+        "more": "und {count} weitere",
+        "fixes": "Behobene Fehler: {count}"
       }
     }
   }

@@ -20,7 +20,8 @@
       "figureHint": "Ted M. – cliquer pour de l’aide",
       "newTool": "Quelque chose de nouveau à expliquer",
       "command": {
-        "ask": "Demander à Ted"
+        "ask": "Demander à Ted",
+        "whatsNew": "Quoi de neuf ? (Ted)"
       },
       "faq": {
         "move": {
@@ -96,6 +97,12 @@
         "linesToRectangle": "Des rectangles ligne par ligne ? L’outil Rectangle (R) en trace un en deux clics – tapez sa taille comme « 3m;4m ».",
         "copyOneByOne": "Une copie après l’autre ? Après la première copie (Déplacer avec Ctrl), tapez « 5x » pour cinq de plus au même écart, ou « /5 » pour diviser la distance.",
         "orbitTool": "Toujours reprendre Orbite ? Maintenez le bouton du milieu de la souris pour tourner la vue dans chaque outil, avec Maj pour la déplacer – sans changer d’outil."
+      },
+      "news": {
+        "title": "Nouveau dans {version}",
+        "dot": "Ce qui est nouveau depuis la dernière mise à jour",
+        "more": "et {count} de plus",
+        "fixes": "Corrections : {count}"
       }
     }
   }

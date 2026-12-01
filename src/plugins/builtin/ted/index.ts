@@ -1,6 +1,6 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
-import { bringTedBack, loadTed, noticeEvent, tedState } from './state';
+import { bringTedBack, checkNews, loadTed, noticeEvent, showNews, tedState } from './state';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -48,6 +48,18 @@ const tedPlugin: S3dPlugin = {
         tedState.open = true;
       },
     });
+    context.commands.register({
+      id: 'whatsNew',
+      label: 'ted.command.whatsNew',
+      group: 'view',
+      keywords: 'news changelog update neu neuigkeiten',
+      run: async () => {
+        await showNews();
+        bringTedBack();
+        tedState.open = true;
+      },
+    });
+    void checkNews();
     context.onDispose(() => {
       tedState.open = false;
     });

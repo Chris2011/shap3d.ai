@@ -20,7 +20,8 @@
       "figureHint": "Ted M. – haz clic para ayuda",
       "newTool": "Algo nuevo que explicar",
       "command": {
-        "ask": "Preguntar a Ted"
+        "ask": "Preguntar a Ted",
+        "whatsNew": "¿Qué hay de nuevo? (Ted)"
       },
       "faq": {
         "move": {
@@ -96,6 +97,12 @@
         "linesToRectangle": "¿Rectángulos línea a línea? La herramienta Rectángulo (R) traza uno con dos clics; escribe su tamaño como «3m;4m».",
         "copyOneByOne": "¿Una copia tras otra? Tras la primera copia (Mover con Ctrl) escribe «5x» para cinco más con la misma separación, o «/5» para dividir la distancia.",
         "orbitTool": "¿Tomas Órbita una y otra vez? Mantén pulsado el botón central del ratón para girar la vista en cualquier herramienta, con Mayús para desplazarla, sin cambiar de herramienta."
+      },
+      "news": {
+        "title": "Novedades de {version}",
+        "dot": "Lo nuevo desde la última actualización",
+        "more": "y {count} más",
+        "fixes": "Errores corregidos: {count}"
       }
     }
   }

@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import type { PluginContext } from '../../types';
 import { tipFor, WINDOW, type TedEvent, type TipId } from './tips';
+import { compareVersions, newsSince, type VersionNews } from './news';
 
 /**
  * Ted's state: whether his bubble is open, until when he takes a break (he stays away until then), and the tools he has
@@ -13,6 +14,8 @@ export const tedState = reactive({
   explained: [] as string[],
   tip: null as TipId | null,
   tipsGiven: [] as string[],
+  /** what is new since the version last seen – shown as a dot until "Got it" */
+  news: null as VersionNews[] | null,
 });
 
 /** what happened lately – only kept in memory */
@@ -26,6 +29,34 @@ export const loadTed = (context: PluginContext) => {
   tedState.pausedUntil = Number(storage.get('pausedUntil', 0)) || 0;
   tedState.explained = (storage.get('explained', []) as string[]).filter((id) => typeof id === 'string');
   tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
+};
+
+/** the CHANGELOG, loaded only when there is news – it is too big to always come along */
+const changelog = async () => (await import('../../../../CHANGELOG.md?raw')).default;
+
+/**
+ * After an update: the news since the version last seen. The very first start only remembers the version – someone
+ * new to the app needs no list of changes.
+ */
+export const checkNews = async () => {
+  const seen = String(storage?.get('seenVersion', '') ?? '');
+  if (!seen) {
+    storage?.set('seenVersion', __APP_VERSION__);
+  } else if (compareVersions(seen, __APP_VERSION__) < 0) {
+    const news = newsSince(await changelog(), seen, __APP_VERSION__);
+    tedState.news = news.length ? news : null;
+  }
+};
+
+/** "What's new?" asked: the news of the version running */
+export const showNews = async () => {
+  tedState.news = newsSince(await changelog(), '0', __APP_VERSION__).slice(0, 1);
+};
+
+/** "Got it": the news go until the next update */
+export const newsSeen = () => {
+  tedState.news = null;
+  storage?.set('seenVersion', __APP_VERSION__);
 };
 
 /** Ted notices a step or a tool – a tip that fits waits as a dot on his figure */

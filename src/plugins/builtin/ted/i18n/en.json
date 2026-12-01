@@ -20,7 +20,8 @@
       "figureHint": "Ted M. – click for help",
       "newTool": "Something new to explain",
       "command": {
-        "ask": "Ask Ted"
+        "ask": "Ask Ted",
+        "whatsNew": "What's new? (Ted)"
       },
       "faq": {
         "move": {
@@ -96,6 +97,12 @@
         "linesToRectangle": "Drawing rectangles line by line? The Rectangle tool (R) makes one in two clicks – type its size like “3m;4m”.",
         "copyOneByOne": "Copying one after the other? After the first copy (Move with Ctrl) type “5x” for five more at the same spacing, or “/5” to divide the distance.",
         "orbitTool": "Taking Orbit again and again? Hold the middle mouse button to turn the view in every tool, with Shift to pan – no tool change needed."
+      },
+      "news": {
+        "title": "New in {version}",
+        "dot": "What's new since the last update",
+        "more": "and {count} more",
+        "fixes": "Fixes: {count}"
       }
     }
   }

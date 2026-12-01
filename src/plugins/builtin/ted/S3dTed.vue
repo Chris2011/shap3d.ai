@@ -20,6 +20,23 @@
         <S3dButton small class="self-start" @click="lastError = null">{{ t('ted.gotIt') }}</S3dButton>
       </div>
 
+      <!-- what is new since the last update -->
+      <div v-if="tedState.news" class="flex flex-col gap-1 rounded border border-blue/40 bg-sel p-2" role="status">
+        <template v-for="version in tedState.news" :key="version.version">
+          <span class="font-semibold">{{ t('ted.news.title', { version: version.version }) }}</span>
+          <ul class="m-0 flex list-none flex-col gap-1 p-0">
+            <li v-for="item in version.items.slice(0, NEWS_SHOWN)" :key="item.title">
+              <b>{{ item.title }}</b
+              ><span v-if="item.text" class="text-ink-2"> – {{ item.text }}</span>
+            </li>
+          </ul>
+          <span v-if="version.items.length > NEWS_SHOWN || version.fixes" class="text-ink-2">
+            {{ newsMore(version) }}
+          </span>
+        </template>
+        <S3dButton small class="self-start" @click="newsSeen">{{ t('ted.gotIt') }}</S3dButton>
+      </div>
+
       <!-- a tip for the way the model is built, once -->
       <div v-if="tedState.tip" class="flex flex-col gap-1 rounded border border-ok/40 bg-ok-bg p-2" role="status">
         <span class="font-semibold">{{ t('ted.tipTitle') }}</span>
@@ -119,10 +136,10 @@
         <ellipse cx="38.5" cy="52.5" rx="2.6" ry="2.2" fill="#d9a37f" />
       </svg>
       <span
-        v-if="newError || (!tedState.open && (tedState.tip || newTool))"
+        v-if="newError || (!tedState.open && (tedState.tip || tedState.news || newTool))"
         class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full"
-        :class="newError ? 'bg-danger' : tedState.tip ? 'bg-ok' : 'bg-[#f59f00]'"
-        :title="newError ? t('ted.newError') : tedState.tip ? t('ted.newTip') : t('ted.newTool')"
+        :class="newError ? 'bg-danger' : tedState.tip ? 'bg-ok' : tedState.news ? 'bg-blue' : 'bg-[#f59f00]'"
+        :title="newError ? t('ted.newError') : tedState.tip ? t('ted.newTip') : tedState.news ? t('ted.news.dot') : t('ted.newTool')"
       />
     </button>
   </div>
@@ -140,7 +157,8 @@ import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import { dismissTip, isTedAway, markExplained, markTipGiven, pauseTed, tedState } from './state';
+import { dismissTip, isTedAway, markExplained, markTipGiven, newsSeen, pauseTed, tedState } from './state';
+import type { VersionNews } from './news';
 import { TIPS } from './tips';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
@@ -244,6 +262,16 @@ watch(
     }
   },
 );
+
+/** news per version: the first few, then how many more and the fixes */
+const NEWS_SHOWN = 6;
+const newsMore = (version: VersionNews) =>
+  [
+    version.items.length > NEWS_SHOWN ? t('ted.news.more', { count: version.items.length - NEWS_SHOWN }) : '',
+    version.fixes ? t('ted.news.fixes', { count: version.fixes }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 const AI_PANEL = 'ai.chat';
 const aiThere = computed(() => PANEL_INFO.some((panel) => panel.id === AI_PANEL));
