@@ -76,6 +76,43 @@
         </div>
       </div>
 
+      <!-- a lesson under way: its steps, each ticked off as soon as the model shows it -->
+      <div v-if="lesson" class="flex flex-col gap-1 rounded border border-blue/40 bg-sel p-2" role="status">
+        <span class="font-semibold">{{ t(`ted.lesson.${lesson.id}.name`) }}</span>
+        <ol class="m-0 flex list-none flex-col gap-1 p-0">
+          <li
+            v-for="(step, index) in lesson.steps"
+            :key="step.id"
+            class="flex gap-1.5"
+            :class="{ 'text-ink-2': tedState.lessonDone[index], 'font-semibold': index === progress.current }"
+          >
+            <span class="w-4 shrink-0" aria-hidden="true">{{ tedState.lessonDone[index] ? '✓' : `${index + 1}.` }}</span>
+            <span>{{ t(`ted.lesson.${lesson.id}.${step.id}`) }}</span>
+          </li>
+        </ol>
+        <p v-if="progress.finished" class="m-0 font-semibold">{{ t('ted.lessons.finished') }}</p>
+        <div class="flex gap-2">
+          <S3dButton v-if="!progress.finished" small @click="editor.setTool(lesson.steps[progress.current].tool)">
+            {{ t('ted.useTool') }}
+          </S3dButton>
+          <S3dButton small @click="endLesson">{{ t(progress.finished ? 'ted.lessons.close' : 'ted.lessons.stop') }}</S3dButton>
+        </div>
+      </div>
+      <!-- the lessons to pick from -->
+      <div v-else-if="tedState.lessonList" class="flex flex-col gap-1 rounded bg-panel-2 p-2">
+        <span class="font-semibold">{{ t('ted.lessons.title') }}</span>
+        <p class="m-0">{{ t('ted.lessons.pick') }}</p>
+        <S3dButton
+          v-for="each in LESSONS"
+          :key="each.id"
+          small
+          class="self-start"
+          @click="startLesson(editor, each.id, t(`ted.lesson.${each.id}.name`))"
+        >
+          {{ t(`ted.lesson.${each.id}.name`) }}<span v-if="tedState.lessonsFinished.includes(each.id)"> ✓</span>
+        </S3dButton>
+      </div>
+
       <!-- the tool in hand -->
       <div v-if="coach" class="flex flex-col gap-1">
         <div class="font-semibold">
@@ -107,6 +144,9 @@
       <p v-else-if="question.trim()" class="m-0 text-ink-2">{{ t('ted.unknown') }}</p>
       <div class="flex flex-wrap gap-2">
         <S3dButton @click="runCheck">{{ t('ted.check.run') }}</S3dButton>
+        <S3dButton v-if="!lesson" :aria-pressed="tedState.lessonList" @click="tedState.lessonList = !tedState.lessonList">
+          {{ t('ted.lessons.title') }}
+        </S3dButton>
         <S3dButton v-if="aiThere" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
       </div>
       <!-- the 3D figure costs graphics power; the drawing costs nothing -->
@@ -205,7 +245,19 @@ import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import { dismissTip, isTedAway, markExplained, markTipGiven, newsSeen, pauseTed, setFigure3d, tedState } from './state';
+import {
+  dismissTip,
+  endLesson,
+  isTedAway,
+  markExplained,
+  markTipGiven,
+  newsSeen,
+  pauseTed,
+  setFigure3d,
+  startLesson,
+  tedState,
+} from './state';
+import { LESSONS } from './lessons';
 import type { VersionNews } from './news';
 import { checkModel, type Finding } from './modelCheck';
 import { TIPS } from './tips';
@@ -315,6 +367,13 @@ watch(
   },
 );
 
+/** the lesson under way and how far the model is */
+const lesson = computed(() => LESSONS.find((each) => each.id === tedState.lesson) ?? null);
+const progress = computed(() => {
+  const done = tedState.lessonDone;
+  return { current: done.indexOf(false), finished: done.length > 0 && done.every(Boolean) };
+});
+
 /** a question he has no answer to (once typing has paused): brows up, head tilted */
 const puzzled = computed(() => !!asked.value.trim() && !searchHelp(asked.value, entries.value).length);
 
@@ -327,7 +386,7 @@ const talk = () => {
   talkTimer = setTimeout(() => (talking.value = false), 1800);
 };
 watch(
-  () => [tedState.open, asked.value, tedState.findings, tedState.tip, tedState.news] as const,
+  () => [tedState.open, asked.value, tedState.findings, tedState.tip, tedState.news, tedState.lessonDone.filter(Boolean).length] as const,
   ([open]) => {
     if (open) {
       talk();

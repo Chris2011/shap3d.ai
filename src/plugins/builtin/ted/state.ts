@@ -3,6 +3,9 @@ import type { PluginContext } from '../../types';
 import { tipFor, WINDOW, type TedEvent, type TipId } from './tips';
 import { compareVersions, newsSince, type VersionNews } from './news';
 import type { Finding } from './modelCheck';
+import type { Editor } from '../../../engine/editor';
+import { openNewTab } from '../../../engine/modelTabs';
+import { LESSONS, lessonProgress, modelFacts } from './lessons';
 
 /**
  * Ted's state: whether his bubble is open, until when he takes a break (he stays away until then), and the tools he has
@@ -23,6 +26,13 @@ export const tedState = reactive({
   figure3d: true,
   /** switched off in View › Show Ted – away until switched on again */
   hidden: false,
+  /** the lesson under way (its id) and which of its steps the model shows done */
+  lesson: null as string | null,
+  lessonDone: [] as boolean[],
+  /** the lessons finished once – kept, they get a tick */
+  lessonsFinished: [] as string[],
+  /** the list of lessons to pick from, shown in his bubble */
+  lessonList: false,
 });
 
 /** what happened lately – only kept in memory */
@@ -38,6 +48,7 @@ export const loadTed = (context: PluginContext) => {
   tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
   tedState.figure3d = storage.get<boolean>('figure3d', true);
   tedState.hidden = storage.get<boolean>('hidden', false);
+  tedState.lessonsFinished = (storage.get('lessonsFinished', []) as string[]).filter((id) => typeof id === 'string');
 };
 
 /** 3D figure or drawing – kept for next time */
@@ -126,4 +137,30 @@ export const markExplained = (tool: string) => {
     tedState.explained.push(tool);
     storage?.set('explained', [...tedState.explained]);
   }
+};
+
+/** checks the lesson under way against the model – after every step taken or undone */
+export const checkLesson = (editor: Editor) => {
+  const lesson = LESSONS.find((each) => each.id === tedState.lesson);
+  if (!lesson) {
+    return;
+  }
+  const progress = lessonProgress(lesson, modelFacts(editor.model.root));
+  tedState.lessonDone = progress.done;
+  if (progress.finished && !tedState.lessonsFinished.includes(lesson.id)) {
+    tedState.lessonsFinished.push(lesson.id);
+    storage?.set('lessonsFinished', [...tedState.lessonsFinished]);
+  }
+};
+
+/** a lesson starts in a model tab of its own, empty, so nothing already drawn counts */
+export const startLesson = (editor: Editor, id: string, name: string) => {
+  openNewTab(editor, name);
+  Object.assign(tedState, { lesson: id, lessonList: false });
+  checkLesson(editor);
+};
+
+export const endLesson = () => {
+  tedState.lesson = null;
+  tedState.lessonDone = [];
 };

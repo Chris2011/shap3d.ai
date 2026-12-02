@@ -23,7 +23,8 @@
         "ask": "Preguntar a Ted",
         "whatsNew": "¿Qué hay de nuevo? (Ted)",
         "checkModel": "Revisar el modelo (Ted)",
-        "show": "Mostrar a Ted"
+        "show": "Mostrar a Ted",
+        "lessons": "Ejercicios (Ted)"
       },
       "faq": {
         "move": {
@@ -118,7 +119,34 @@
         "purge": "Quitarlos"
       },
       "figure3d": "Figura 3D",
-      "figure3dHint": "Ted como figura 3D animada: necesita más potencia gráfica que el dibujo"
+      "figure3dHint": "Ted como figura 3D animada: necesita más potencia gráfica que el dibujo",
+      "lessons": {
+        "title": "Ejercicios",
+        "pick": "Elige un pequeño proyecto. Empieza en una pestaña nueva y vacía, y marco cada paso en cuanto el modelo lo muestra.",
+        "finished": "¡Hecho – muy bien!",
+        "stop": "Cancelar",
+        "close": "Terminar"
+      },
+      "lesson": {
+        "box": {
+          "name": "Una caja",
+          "rectangle": "Dibuja un rectángulo en el suelo.",
+          "pushpull": "Súbelo a un cuerpo con Empujar/Tirar.",
+          "group": "Selecciónalo todo (triple clic) y haz un grupo (clic derecho › Crear grupo)."
+        },
+        "keyFob": {
+          "name": "Un llavero",
+          "circle": "Dibuja un círculo de unos 4 cm.",
+          "pushpull": "Súbelo 5 mm.",
+          "hole": "Dibuja un círculo pequeño arriba cerca del borde y empújalo hasta atravesarlo – es el agujero para la anilla."
+        },
+        "shelf": {
+          "name": "Una estantería",
+          "board": "Dibuja una tabla: un rectángulo, luego súbelo 2 cm.",
+          "component": "Conviértela en componente (clic derecho › Crear componente).",
+          "copies": "Copia la tabla con Mover y Ctrl hasta tener cuatro – dos laterales y dos baldas."
+        }
+      }
     }
   }
 }

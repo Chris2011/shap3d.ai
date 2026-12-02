@@ -23,7 +23,8 @@
         "ask": "Ask Ted",
         "whatsNew": "What's new? (Ted)",
         "checkModel": "Check the model (Ted)",
-        "show": "Show Ted"
+        "show": "Show Ted",
+        "lessons": "Lessons (Ted)"
       },
       "faq": {
         "move": {
@@ -118,7 +119,34 @@
         "purge": "Remove them"
       },
       "figure3d": "3D figure",
-      "figure3dHint": "Ted as a moving 3D figure – needs more graphics power than the drawing"
+      "figure3dHint": "Ted as a moving 3D figure – needs more graphics power than the drawing",
+      "lessons": {
+        "title": "Lessons",
+        "pick": "Pick a small project. It starts in a new, empty tab, and I tick off each step as soon as the model shows it.",
+        "finished": "Done – well done!",
+        "stop": "Stop",
+        "close": "Finish"
+      },
+      "lesson": {
+        "box": {
+          "name": "A box",
+          "rectangle": "Draw a rectangle on the ground.",
+          "pushpull": "Pull it up into a body with Push/Pull.",
+          "group": "Select all of it (triple-click) and make a group (right-click › Make group)."
+        },
+        "keyFob": {
+          "name": "A key fob",
+          "circle": "Draw a circle, about 4 cm across.",
+          "pushpull": "Pull it up 5 mm.",
+          "hole": "Draw a small circle on top near the edge and push it right through – that is the hole for the ring."
+        },
+        "shelf": {
+          "name": "A shelf",
+          "board": "Draw a board: a rectangle, then pull it up 2 cm.",
+          "component": "Make it a component (right-click › Make component).",
+          "copies": "Copy the board with Move and Ctrl until there are four – two sides and two shelves."
+        }
+      }
     }
   }
 }

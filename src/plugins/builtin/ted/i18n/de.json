@@ -23,7 +23,8 @@
         "ask": "Ted fragen",
         "whatsNew": "Was ist neu? (Ted)",
         "checkModel": "Modell prüfen (Ted)",
-        "show": "Ted anzeigen"
+        "show": "Ted anzeigen",
+        "lessons": "Lernaufgaben (Ted)"
       },
       "faq": {
         "move": {
@@ -118,7 +119,34 @@
         "purge": "Entfernen"
       },
       "figure3d": "3D-Figur",
-      "figure3dHint": "Ted als bewegte 3D-Figur – braucht mehr Grafikleistung als die Zeichnung"
+      "figure3dHint": "Ted als bewegte 3D-Figur – braucht mehr Grafikleistung als die Zeichnung",
+      "lessons": {
+        "title": "Lernaufgaben",
+        "pick": "Such dir ein kleines Projekt aus. Es startet in einem neuen, leeren Tab, und ich hake jeden Schritt ab, sobald das Modell ihn zeigt.",
+        "finished": "Geschafft – gut gemacht!",
+        "stop": "Abbrechen",
+        "close": "Fertig"
+      },
+      "lesson": {
+        "box": {
+          "name": "Eine Kiste",
+          "rectangle": "Zeichne ein Rechteck auf den Boden.",
+          "pushpull": "Zieh es mit Drücken/Ziehen zu einem Körper hoch.",
+          "group": "Wähle alles aus (dreimal klicken) und mach eine Gruppe daraus (Rechtsklick › Gruppe erstellen)."
+        },
+        "keyFob": {
+          "name": "Ein Schlüsselanhänger",
+          "circle": "Zeichne einen Kreis, etwa 4 cm groß.",
+          "pushpull": "Zieh ihn 5 mm hoch.",
+          "hole": "Zeichne oben einen kleinen Kreis nahe am Rand und drück ihn ganz durch – das wird das Loch für den Ring."
+        },
+        "shelf": {
+          "name": "Ein Regal",
+          "board": "Zeichne ein Brett: ein Rechteck, dann 2 cm hochziehen.",
+          "component": "Mach daraus eine Komponente (Rechtsklick › Komponente erstellen).",
+          "copies": "Kopiere das Brett mit Verschieben und Strg, bis es vier sind – zwei Seiten und zwei Böden."
+        }
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
-import { bringTedBack, checkNews, isTedAway, loadTed, noticeEvent, setTedShown, showNews, tedState } from './state';
+import { bringTedBack, checkLesson, checkNews, isTedAway, loadTed, noticeEvent, setTedShown, showNews, tedState } from './state';
 import { checkModel } from './modelCheck';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
@@ -31,7 +31,10 @@ const tedPlugin: S3dPlugin = {
     context.ui.addWindow(S3dTed);
     // what he notices for his tips: steps taken and undone, and the tools taken
     const editor = context.editor;
-    const onHistory = (kind: 'step' | 'undo' | 'redo', label: string) => noticeEvent({ kind, name: label });
+    const onHistory = (kind: 'step' | 'undo' | 'redo', label: string) => {
+      noticeEvent({ kind, name: label });
+      checkLesson(editor);
+    };
     const onTool = () => noticeEvent({ kind: 'tool', name: editor.ui.tool });
     editor.historyListeners.push(onHistory);
     editor.onToolChange.push(onTool);
@@ -77,6 +80,16 @@ const tedPlugin: S3dPlugin = {
         tedState.findings = checkModel(context.editor);
         bringTedBack();
         tedState.open = true;
+      },
+    });
+    context.commands.register({
+      id: 'lessons',
+      label: 'ted.command.lessons',
+      group: 'view',
+      keywords: 'learn lesson tutorial project challenge lernen aufgabe übung',
+      run: () => {
+        bringTedBack();
+        Object.assign(tedState, { open: true, lessonList: true });
       },
     });
     void checkNews();

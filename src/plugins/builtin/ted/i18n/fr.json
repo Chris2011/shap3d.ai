@@ -23,7 +23,8 @@
         "ask": "Demander à Ted",
         "whatsNew": "Quoi de neuf ? (Ted)",
         "checkModel": "Vérifier le modèle (Ted)",
-        "show": "Afficher Ted"
+        "show": "Afficher Ted",
+        "lessons": "Exercices (Ted)"
       },
       "faq": {
         "move": {
@@ -118,7 +119,34 @@
         "purge": "Les supprimer"
       },
       "figure3d": "Personnage 3D",
-      "figure3dHint": "Ted en personnage 3D animé – demande plus de puissance graphique que le dessin"
+      "figure3dHint": "Ted en personnage 3D animé – demande plus de puissance graphique que le dessin",
+      "lessons": {
+        "title": "Exercices",
+        "pick": "Choisis un petit projet. Il démarre dans un nouvel onglet vide, et je coche chaque étape dès que le modèle la montre.",
+        "finished": "Réussi – bravo !",
+        "stop": "Arrêter",
+        "close": "Terminer"
+      },
+      "lesson": {
+        "box": {
+          "name": "Une caisse",
+          "rectangle": "Dessine un rectangle au sol.",
+          "pushpull": "Tire-le en volume avec Pousser/Tirer.",
+          "group": "Sélectionne tout (triple clic) et fais-en un groupe (clic droit › Créer un groupe)."
+        },
+        "keyFob": {
+          "name": "Un porte-clés",
+          "circle": "Dessine un cercle d’environ 4 cm.",
+          "pushpull": "Tire-le de 5 mm vers le haut.",
+          "hole": "Dessine un petit cercle en haut près du bord et pousse-le jusqu’au bout – c’est le trou pour l’anneau."
+        },
+        "shelf": {
+          "name": "Une étagère",
+          "board": "Dessine une planche : un rectangle, puis tire-le de 2 cm.",
+          "component": "Fais-en un composant (clic droit › Créer un composant).",
+          "copies": "Copie la planche avec Déplacer et Ctrl jusqu’à en avoir quatre – deux côtés et deux tablettes."
+        }
+      }
     }
   }
 }
