@@ -213,6 +213,17 @@
           "dotted": "Punteada",
           "dashDot": "Trazo y punto"
         },
+        "lineText": "Texto en la línea",
+        "lineTextNone": "ninguno",
+        "lineTexts": {
+          "G": "G – gas",
+          "W": "W – agua",
+          "A": "A – aguas residuales",
+          "E": "E – electricidad",
+          "H": "H – calefacción",
+          "×": "× – valla",
+          "○": "○ – límite"
+        },
         "patterns": {
           "none": "Ninguna",
           "solid": "Color",

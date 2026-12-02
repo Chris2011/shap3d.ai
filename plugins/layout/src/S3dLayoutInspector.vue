@@ -271,6 +271,24 @@
               <option v-for="dash in DASH_NAMES" :key="dash" :value="dash">{{ t(`layout.style.dashes.${dash}`) }}</option>
             </select>
           </label>
+          <!-- a letter or sign in the line: pick a usual one or type your own -->
+          <label v-if="takesLineText" class="s3d-lo-field">
+            <span>{{ t('layout.style.lineText') }}</span>
+            <input
+              class="s3d-input"
+              list="s3d-lo-line-texts"
+              :maxlength="MAX_LINE_TEXT"
+              :placeholder="t('layout.style.lineTextNone')"
+              :value="element.style?.lineText ?? ''"
+              @change="updateStyle({ lineText: value($event).trim() || undefined })"
+              @keydown.stop
+            />
+            <datalist id="s3d-lo-line-texts">
+              <option v-for="sign in LINE_TEXTS.filter(Boolean)" :key="sign" :value="sign">
+                {{ t(`layout.style.lineTexts.${sign}`) }}
+              </option>
+            </datalist>
+          </label>
         </template>
         <template v-if="closed">
           <label class="s3d-lo-field">
@@ -434,6 +452,7 @@ import {
 } from './edit';
 import { explodeRect } from './geometry';
 import { DASH_NAMES, PATTERN_NAMES, viewportUnder } from './render';
+import { LINE_TEXTS, MAX_LINE_TEXT } from './lineTypes';
 import { pluginContext, t } from './runtime';
 
 /** The properties of the selection – or of the sheet when nothing is selected. */
@@ -470,6 +489,10 @@ const styled = computed(
   () => !!element.value && element.value.type !== 'viewport' && element.value.type !== 'image' && element.value.type !== 'group',
 );
 const hasLine = computed(() => !!element.value && LINE_TYPES.includes(element.value.type));
+/** text in the line: lines, polylines and open arcs */
+const takesLineText = computed(
+  () => !!element.value && (['line', 'path'].includes(element.value.type) || (element.value.type === 'arc' && !element.value.pie)),
+);
 const closed = computed(
   () =>
     !!element.value &&

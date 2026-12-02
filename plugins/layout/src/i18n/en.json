@@ -213,6 +213,17 @@
           "dotted": "Dotted",
           "dashDot": "Dash-dot"
         },
+        "lineText": "Text in the line",
+        "lineTextNone": "none",
+        "lineTexts": {
+          "G": "G – gas",
+          "W": "W – water",
+          "A": "A – waste water",
+          "E": "E – electricity",
+          "H": "H – heating",
+          "×": "× – fence",
+          "○": "○ – boundary"
+        },
         "patterns": {
           "none": "None",
           "solid": "Solid colour",

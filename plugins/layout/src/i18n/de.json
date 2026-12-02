@@ -213,6 +213,17 @@
           "dotted": "Gepunktet",
           "dashDot": "Strichpunkt"
         },
+        "lineText": "Text in der Linie",
+        "lineTextNone": "keiner",
+        "lineTexts": {
+          "G": "G – Gas",
+          "W": "W – Wasser",
+          "A": "A – Abwasser",
+          "E": "E – Strom",
+          "H": "H – Heizung",
+          "×": "× – Zaun",
+          "○": "○ – Grenze"
+        },
         "patterns": {
           "none": "Keine",
           "solid": "Farbe",

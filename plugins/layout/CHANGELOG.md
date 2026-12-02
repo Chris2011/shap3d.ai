@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Line types with text** (_Text in the line_ in the properties of lines, polylines and arcs): a letter or sign repeated in the line, as plans mark pipes and fences – G for gas, W water, A waste water, E electricity, H heating, × fence, ○ boundary, or up to four characters of your own. The line is cut into dashes and the text sits upright in each gap, in the export and the print too.
 - **Parts list** (tool _Parts list_, in the menu of _Viewport_): a table of the model's groups and components – position, quantity, name, material and size – counting equal parts in one row. It is live: the rows come from the model whenever the sheet is drawn, also in the SVG export and the print. The width can be pulled, the letter height set in the properties. Demo `docs/demo-parts.js` with the picture `docs/layout-parts.png`.
 - First steps on the empty workspace (a sheet, a viewport, text and printing) and a hint on an empty sheet.
 - _From scenes_ says why it is greyed out while the model has no scenes.

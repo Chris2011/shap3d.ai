@@ -27,6 +27,7 @@ import { symbolById, symbolMarkup } from './symbols';
 import { sectionCutPath, withSection } from './section';
 import { partsSvg } from './partsList';
 import { currentParts } from './partsModel';
+import { arcPoints, lineTextLayout, pointAlong, polylineLength, type Point2 } from './lineTypes';
 
 /**
  * Pages as SVG (millimetres): the editor shows this markup, the SVG export saves it and printing puts one per
@@ -254,12 +255,12 @@ export const DASH_NAMES: Dash[] = ['solid', 'dashed', 'dotted', 'dashDot'];
 const patternDefs = () => `<defs>${Object.values(PATTERNS).join('')}</defs>`;
 
 /** stroke attributes of a style */
-const strokeAttributes = (style: ShapeStyle | undefined) => {
+const strokeAttributes = (style: ShapeStyle | undefined, dashArray?: string) => {
   const width = style?.width ?? LINE_WIDTH;
   if (width <= 0) {
     return 'stroke="none"';
   }
-  const dash = DASHES[style?.dash ?? 'solid'](width);
+  const dash = dashArray ?? DASHES[style?.dash ?? 'solid'](width);
   return `stroke="${escapeXml(style?.stroke ?? '#000')}" stroke-width="${mm(width)}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`;
 };
 
@@ -267,7 +268,14 @@ const strokeAttributes = (style: ShapeStyle | undefined) => {
  * A shape (`tag` with its geometry `attributes`) in its style: with a hatch, the fill colour lies under the
  * pattern; closed shapes in the editor get a transparent fill so a click inside selects them.
  */
-const styledShape = (tag: string, attributes: string, style: ShapeStyle | undefined, closed: boolean, interactive: boolean) => {
+const styledShape = (
+  tag: string,
+  attributes: string,
+  style: ShapeStyle | undefined,
+  closed: boolean,
+  interactive: boolean,
+  dashArray?: string,
+) => {
   const pattern = closed ? (style?.pattern ?? (style?.fill ? 'solid' : 'none')) : 'none';
   const color = style?.fill ?? '#ffffff';
   const parts: string[] = [];
@@ -275,16 +283,41 @@ const styledShape = (tag: string, attributes: string, style: ShapeStyle | undefi
     if (style?.fill) {
       parts.push(`<${tag} ${attributes} fill="${escapeXml(color)}" stroke="none"/>`);
     }
-    parts.push(`<${tag} ${attributes} fill="url(#s3d-lo-${pattern})" ${strokeAttributes(style)}/>`);
+    parts.push(`<${tag} ${attributes} fill="url(#s3d-lo-${pattern})" ${strokeAttributes(style, dashArray)}/>`);
   } else {
     const fill = pattern === 'solid' ? escapeXml(color) : closed && interactive ? 'rgba(0,0,0,0)' : 'none';
     // thin open lines get a wide invisible stroke underneath, easy to click
     if (!closed && interactive) {
       parts.push(`<${tag} ${attributes} fill="none" stroke="transparent" stroke-width="3"/>`);
     }
-    parts.push(`<${tag} ${attributes} fill="${fill}" ${strokeAttributes(style)}/>`);
+    parts.push(`<${tag} ${attributes} fill="${fill}" ${strokeAttributes(style, dashArray)}/>`);
   }
   return parts.join('');
+};
+
+/**
+ * A line, polyline or arc in its style – with a line text, cut into dashes with the text upright in each gap. `points`
+ * follow the shape, for placing the texts.
+ */
+const lineShape = (
+  tag: string,
+  attributes: string,
+  points: Point2[],
+  style: ShapeStyle | undefined,
+  closed: boolean,
+  interactive: boolean,
+) => {
+  const layout = style?.lineText ? lineTextLayout(polylineLength(points), style.width ?? LINE_WIDTH, style.lineText) : null;
+  if (!layout) {
+    return styledShape(tag, attributes, style, closed, interactive);
+  }
+  const color = escapeXml(style?.stroke ?? '#000');
+  const text = escapeXml(style!.lineText!.trim());
+  const texts = layout.offsets.map((offset) => {
+    const { x, y, angle } = pointAlong(points, offset);
+    return `<text x="${mm(x)}" y="${mm(y)}" font-size="${mm(layout.size)}" fill="${color}" text-anchor="middle" dominant-baseline="central" transform="rotate(${mm(angle)} ${mm(x)} ${mm(y)})">${text}</text>`;
+  });
+  return styledShape(tag, attributes, style, closed, interactive, `${mm(layout.dash)} ${mm(layout.gap)}`) + texts.join('');
 };
 
 // ------------------------------------------------------------ symbols
@@ -423,9 +456,26 @@ const elementMarkup = (
     case 'label':
       return labelSvg(element, interactive);
     case 'line':
-      return styledShape('path', `d="M${mm(element.x1)} ${mm(element.y1)}L${mm(element.x2)} ${mm(element.y2)}"`, style, false, interactive);
+      return lineShape(
+        'path',
+        `d="M${mm(element.x1)} ${mm(element.y1)}L${mm(element.x2)} ${mm(element.y2)}"`,
+        [
+          [element.x1, element.y1],
+          [element.x2, element.y2],
+        ],
+        style,
+        false,
+        interactive,
+      );
     case 'path':
-      return styledShape(element.closed ? 'polygon' : 'polyline', pointsAttribute(element.points), style, element.closed, interactive);
+      return lineShape(
+        element.closed ? 'polygon' : 'polyline',
+        pointsAttribute(element.points),
+        element.closed ? [...element.points, element.points[0]] : element.points,
+        style,
+        element.closed,
+        interactive,
+      );
     case 'rect': {
       const [tag, attributes] = rectShape(element);
       return styledShape(tag, attributes, style, true, interactive);
@@ -446,7 +496,7 @@ const elementMarkup = (
       const path = arcPath(element);
       return element.pie
         ? styledShape('path', `d="${path}L${mm(element.cx)} ${mm(element.cy)}Z"`, style, true, interactive)
-        : styledShape('path', `d="${path}"`, style, false, interactive);
+        : lineShape('path', `d="${path}"`, arcPoints(element), style, false, interactive);
     }
     case 'dimension':
       return dimensionSvg(document, page, element);

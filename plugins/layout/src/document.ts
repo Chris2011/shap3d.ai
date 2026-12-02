@@ -24,6 +24,8 @@ export interface ShapeStyle {
   dash?: Dash;
   fill?: string;
   pattern?: Pattern;
+  /** a letter or sign repeated in the line (lines, polylines, arcs), e.g. "G" for gas: —G—G— */
+  lineText?: string;
 }
 
 /** what every element has */
