@@ -9,7 +9,7 @@
         "3mf": "3MF (impresión 3D)",
         "amf": "AMF (impresión 3D)",
         "svg": "SVG (logotipos, rótulos, plantillas láser)",
-        "dxf": "DXF (dibujos CAD: líneas, polilíneas, círculos, arcos)"
+        "dxf": "DXF (dibujos CAD: líneas, polilíneas, círculos, arcos, bloques)"
       },
       "errors": {
         "collada": "No se pudo leer el archivo Collada.",
@@ -41,6 +41,7 @@
       },
       "dxfDone": "{name}: {count} aristas, {layers} capas como etiquetas.",
       "dxfNoUnit": "El dibujo no indica unidad – leído en milímetros.",
+      "dxfBlocks": "{count} bloques como componentes.",
       "undo": {
         "dxf": "Importar DXF"
       }

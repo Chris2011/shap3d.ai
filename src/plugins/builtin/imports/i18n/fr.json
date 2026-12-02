@@ -9,7 +9,7 @@
         "3mf": "3MF (impression 3D)",
         "amf": "AMF (impression 3D)",
         "svg": "SVG (logos, lettrages, gabarits laser)",
-        "dxf": "DXF (dessins CAO : lignes, polylignes, cercles, arcs)"
+        "dxf": "DXF (dessins CAO : lignes, polylignes, cercles, arcs, blocs)"
       },
       "errors": {
         "collada": "Le fichier Collada n’a pas pu être lu.",
@@ -41,6 +41,7 @@
       },
       "dxfDone": "{name} : {count} arêtes, {layers} calques en balises.",
       "dxfNoUnit": "Le dessin n’indique pas d’unité – lu en millimètres.",
+      "dxfBlocks": "{count} blocs en composants.",
       "undo": {
         "dxf": "Importer un DXF"
       }

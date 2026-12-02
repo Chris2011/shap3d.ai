@@ -9,7 +9,7 @@
         "3mf": "3MF (3D-Druck)",
         "amf": "AMF (3D-Druck)",
         "svg": "SVG (Logos, Schriftzüge, Laser-Vorlagen)",
-        "dxf": "DXF (CAD-Zeichnungen: Linien, Polylinien, Kreise, Bögen)"
+        "dxf": "DXF (CAD-Zeichnungen: Linien, Polylinien, Kreise, Bögen, Blöcke)"
       },
       "errors": {
         "collada": "Die Collada-Datei konnte nicht gelesen werden.",
@@ -41,6 +41,7 @@
       },
       "dxfDone": "{name}: {count} Kanten, {layers} Layer als Tags.",
       "dxfNoUnit": "Die Zeichnung nennt keine Einheit – als Millimeter gelesen.",
+      "dxfBlocks": "{count} Blöcke als Komponenten.",
       "undo": {
         "dxf": "DXF importieren"
       }

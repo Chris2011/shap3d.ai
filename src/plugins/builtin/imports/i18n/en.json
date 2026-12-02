@@ -9,7 +9,7 @@
         "3mf": "3MF (3D printing)",
         "amf": "AMF (3D printing)",
         "svg": "SVG (logos, lettering, laser templates)",
-        "dxf": "DXF (CAD drawings: lines, polylines, circles, arcs)"
+        "dxf": "DXF (CAD drawings: lines, polylines, circles, arcs, blocks)"
       },
       "errors": {
         "collada": "The Collada file could not be read.",
@@ -41,6 +41,7 @@
       },
       "dxfDone": "{name}: {count} edges, {layers} layers as tags.",
       "dxfNoUnit": "The drawing names no unit – read as millimetres.",
+      "dxfBlocks": "{count} blocks as components.",
       "undo": {
         "dxf": "Import DXF"
       }

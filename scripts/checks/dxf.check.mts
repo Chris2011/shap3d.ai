@@ -102,4 +102,66 @@ assert.ok(Math.min(...flat.map((point) => point[1])) > -0.11 && Math.min(...flat
 // no unit given: null; not a DXF file: an error
 assert.equal(parseDxf(dxf([...section('ENTITIES', []), [0, 'EOF']])).unit, null);
 assert.throws(() => parseDxf('hello\nworld\n'));
+// blocks: a chair drawn from its base point (10,10), placed twice – the second time turned by 90° and twice as big; a
+// table block that holds the chair; an empty block is dropped
+const withBlocks = parseDxf(
+  dxf([
+    ...section('BLOCKS', [
+      [0, 'BLOCK'],
+      [2, 'Chair'],
+      [10, 10],
+      [20, 10],
+      [30, 0],
+      [0, 'LINE'],
+      [8, '0'],
+      [10, 10],
+      [20, 10],
+      [11, 11],
+      [21, 10],
+      [0, 'ENDBLK'],
+      [0, 'BLOCK'],
+      [2, 'Table'],
+      [10, 0],
+      [20, 0],
+      [0, 'INSERT'],
+      [8, 'Furniture'],
+      [2, 'Chair'],
+      [10, 2],
+      [20, 0],
+      [0, 'ENDBLK'],
+      [0, 'BLOCK'],
+      [2, '*Paper_Space'],
+      [0, 'ENDBLK'],
+    ]),
+    ...section('ENTITIES', [
+      [0, 'INSERT'],
+      [8, 'Furniture'],
+      [2, 'Chair'],
+      [10, 5],
+      [20, 0],
+      [0, 'INSERT'],
+      [8, 'Furniture'],
+      [2, 'Chair'],
+      [10, 0],
+      [20, 5],
+      [41, 2],
+      [42, 2],
+      [50, 90],
+      [0, 'INSERT'],
+      [2, 'Table'],
+      [0, 'INSERT'],
+      [2, 'Nowhere'],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+assert.deepEqual(Object.keys(withBlocks.blocks), ['Chair', 'Table']);
+assert.deepEqual(withBlocks.blocks.Chair.base, [10, 10, 0]);
+assert.deepEqual(withBlocks.blocks.Chair.segments, [{ start: [10, 10, 0], end: [11, 10, 0], layer: '0' }]);
+assert.deepEqual(withBlocks.blocks.Table.inserts[0], { block: 'Chair', at: [2, 0, 0], scale: [1, 1, 1], rotation: 0, layer: 'Furniture' });
+assert.equal(withBlocks.inserts.length, 3);
+assert.deepEqual(withBlocks.inserts[1], { block: 'Chair', at: [0, 5, 0], scale: [2, 2, 1], rotation: 90, layer: 'Furniture' });
+assert.deepEqual(withBlocks.skipped, { INSERT: 1 });
+assert.equal(withBlocks.segments.length, 0);
+
 console.log('dxf ok');
