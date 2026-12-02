@@ -181,6 +181,9 @@
       "unreadable": "« {name} » n’a pas pu être lu – il est peut-être endommagé ou ne correspond pas à son extension.",
       "skpNeedsSdk": "Les fichiers SketchUp ne peuvent pas être ouverts directement ici. Dans SketchUp, exportez le modèle en DAE ou glTF et ouvrez ce fichier. (Développeurs : il faut le SDK SketchUp dans tools/sketchup-sdk.)",
       "imageUnreadable": "L’image {name} n’a pas pu être lue.",
+      "pdfPage": "Le PDF a {pages} pages – laquelle importer ?",
+      "pdfNoPage": "« {value} » n’est pas une page de ce PDF (1–{pages}).",
+      "pdfUnreadable": "Le PDF {name} n’a pas pu être lu.",
       "imageName": "Image",
       "imageDone": "{name} : une image {width} × {height} – mettez-la à sa vraie taille avec l’outil Échelle."
     },

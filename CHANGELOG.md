@@ -9,7 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                            |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| [0.15.0](#0150--unreleased) | –          | Hatch patterns on section cuts, huge GLB files come in whole and coarser, and plugins can follow the undo steps |
+| [0.15.0](#0150--unreleased) | –          | Hatch patterns on section cuts, PDF pages as pictures, huge GLB files come in whole and coarser, and plugins can follow the undo steps |
 | [0.14.0](#0140--2026-12-01) | 2026-12-01 | Ted M., a companion who explains the tool in hand and answers questions      |
 | [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions, a history of the procedures, shells, holes and a 3D printing check, and snapping that holds at the rim for edges, axes and lines too |
 | [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups                        |
@@ -40,6 +40,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **PDF pages as reference pictures** (_File › Import_ or dropped): a page of a PDF – a floor plan, a sketch, a data sheet – comes in like a picture, at the size of its paper (an A4 page 210 × 297 mm), to trace and scale. A PDF of several pages asks which one. pdf.js (new dependency `pdfjs-dist`) is loaded only when a PDF is opened.
 - **Hatch patterns on section cuts** (_Styles › Fill section cuts › Pattern_): plain, diagonal lines, cross-hatch, concrete, insulation and earth, with the size of one tile as a length. The pattern holds still on the cut while the view turns and runs on from one body to the next; saved with the model.
 - **Plugins can follow the undo steps**: `editor.historyListeners` is told of every step taken, undone or redone, with its label.
 

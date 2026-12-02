@@ -4,7 +4,7 @@
 
 ### Added
 
-- German, French, Spanish and Arabic texts for the hatch patterns of section cuts (_Styles_) and for big imported meshes made coarser.
+- German, French, Spanish and Arabic texts for the hatch patterns of section cuts (_Styles_), for big imported meshes made coarser and for importing PDF pages.
 
 ## [1.0.4] – 2026-11-28
 
