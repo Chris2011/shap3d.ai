@@ -10,3 +10,5 @@
 *.zst binary
 *.skp binary
 *.blend binary
+*.fbx binary
+*.glb binary
