@@ -1,6 +1,6 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
-import { bringTedBack, checkNews, loadTed, noticeEvent, showNews, tedState } from './state';
+import { bringTedBack, checkNews, isTedAway, loadTed, noticeEvent, setTedShown, showNews, tedState } from './state';
 import { checkModel } from './modelCheck';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
@@ -48,6 +48,14 @@ const tedPlugin: S3dPlugin = {
         bringTedBack();
         tedState.open = true;
       },
+    });
+    context.commands.register({
+      id: 'show',
+      label: 'ted.command.show',
+      group: 'view',
+      keywords: 'ted show hide companion avatar einblenden ausblenden',
+      checked: () => !isTedAway(),
+      run: () => (isTedAway() ? bringTedBack() : setTedShown(false)),
     });
     context.commands.register({
       id: 'whatsNew',

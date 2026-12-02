@@ -22,7 +22,8 @@
       "command": {
         "ask": "Ted fragen",
         "whatsNew": "Was ist neu? (Ted)",
-        "checkModel": "Modell prüfen (Ted)"
+        "checkModel": "Modell prüfen (Ted)",
+        "show": "Ted anzeigen"
       },
       "faq": {
         "move": {

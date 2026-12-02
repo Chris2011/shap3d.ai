@@ -5,22 +5,25 @@
       class="s3d-panel absolute bottom-full mb-2 flex max-h-[60vh] w-[19rem] flex-col gap-2 overflow-auto p-3 text-[0.8125rem] shadow-[0_4px_18px_rgba(0,0,0,.18)]"
       role="dialog"
       :aria-label="t('ted.name')"
+      @keydown.esc="tedState.open = false"
     >
-      <header class="flex items-center gap-2">
-        <!-- Ted bigger, down to his chest -->
+      <header class="flex items-start gap-2">
+        <!-- Ted bigger: head and shoulders -->
         <S3dTedFigure
           v-if="tedState.figure3d"
-          class="-my-1 -ms-1 rounded bg-panel-2"
-          :thinking="thinking"
+          class="-my-1 -ms-1 shrink-0 rounded bg-panel-2"
           :talking="talking"
           :puzzled="puzzled"
-          :width="110"
-          :height="128"
+          :width="112"
+          :height="96"
           framing="bust"
         />
-        <span class="flex-1 self-start pt-1 font-bold text-navy">{{ t('ted.name') }}</span>
-        <S3dButton small :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
-        <S3dCloseButton size="sm" :title="t('ted.close')" @click="tedState.open = false" />
+        <!-- his name, pause and close in one line at the top right -->
+        <div class="flex min-w-0 flex-1 items-center gap-1.5">
+          <span class="flex-1 truncate font-bold whitespace-nowrap text-navy">{{ t('ted.name') }}</span>
+          <S3dButton small class="shrink-0" :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
+          <S3dCloseButton size="sm" class="shrink-0" :title="t('ted.close')" @click="tedState.open = false" />
+        </div>
       </header>
 
       <!-- the message that just came up -->
@@ -86,7 +89,14 @@
       <p v-else class="m-0">{{ t('ted.hello') }}</p>
 
       <!-- ask -->
-      <S3dTextInput v-model="question" type="search" :placeholder="t('ted.ask')" :aria-label="t('ted.ask')" @keydown.stop />
+      <S3dTextInput
+        v-model="question"
+        type="search"
+        :placeholder="t('ted.ask')"
+        :aria-label="t('ted.ask')"
+        @keydown.esc="tedState.open = false"
+        @keydown.stop
+      />
       <ul v-if="answers.length" class="m-0 flex list-none flex-col gap-2 p-0">
         <li v-for="answer in answers" :key="answer.id" class="flex flex-col gap-1 rounded bg-panel-2 p-2">
           <span class="font-semibold">{{ answer.title }}</span>
@@ -116,13 +126,12 @@
       <S3dTedFigure
         :key="String(tedState.figure3d)"
         :use3d="tedState.figure3d"
-        :thinking="thinking"
         :talking="talking"
         :puzzled="puzzled"
         :alert="!!dot && !newError"
         :shake="newError"
       >
-        <svg width="120" height="137" viewBox="0 0 56 64" aria-hidden="true">
+        <svg width="166" height="190" viewBox="0 0 56 64" aria-hidden="true">
           <defs>
             <radialGradient id="s3d-ted-skin" cx="0.38" cy="0.35" r="0.75">
               <stop offset="0" stop-color="#f6d2b4" />
@@ -184,6 +193,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { refDebounced, useEventListener } from '@vueuse/core';
 import { useEditor } from '../../../components/keys';
 import S3dButton from '../../../components/ui/S3dButton.vue';
 import S3dCheckbox from '../../../components/ui/S3dCheckbox.vue';
@@ -204,7 +214,6 @@ import S3dTedFigure from './S3dTedFigure.vue';
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
 const editor = useEditor();
 const question = ref('');
-const thinking = ref(false);
 
 // he is away while paused; checked again when the bubble or the tool changes
 const away = computed(() => {
@@ -243,15 +252,18 @@ const entries = computed<HelpEntry[]>(() => [
     .map((info) => ({ id: `tool.${info.id}`, title: info.name, text: t(`instructor.${info.id}.desc`), tool: info.id })),
 ]);
 const answers = computed(() => searchHelp(question.value, entries.value));
-// a short turn while he looks something up
-watch(question, () => {
-  thinking.value = true;
-  setTimeout(() => (thinking.value = false), 400);
-});
+/** the question once typing has paused – he reacts to that, not to every key */
+const asked = refDebounced(question, 700);
 
 const toggle = () => {
   tedState.open = !tedState.open;
 };
+// Esc closes his bubble wherever the focus is (inside it, the question field hands Esc on itself)
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && tedState.open) {
+    tedState.open = false;
+  }
+});
 // what the bubble shows counts as explained
 watch(
   () => [tedState.open, editor.ui.tool] as const,
@@ -303,10 +315,10 @@ watch(
   },
 );
 
-/** a question he has no answer to: he shrugs */
-const puzzled = computed(() => !!question.value.trim() && !answers.value.length);
+/** a question he has no answer to (once typing has paused): brows up, head tilted */
+const puzzled = computed(() => !!asked.value.trim() && !searchHelp(asked.value, entries.value).length);
 
-/** he moves his lips for a moment when his bubble opens and when it shows answers */
+/** he talks for a moment when his bubble opens, when a question has been typed and when it shows something new */
 const talking = ref(false);
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
 const talk = () => {
@@ -315,7 +327,7 @@ const talk = () => {
   talkTimer = setTimeout(() => (talking.value = false), 1800);
 };
 watch(
-  () => [tedState.open, answers.value.length, tedState.findings, tedState.tip, tedState.news] as const,
+  () => [tedState.open, asked.value, tedState.findings, tedState.tip, tedState.news] as const,
   ([open]) => {
     if (open) {
       talk();

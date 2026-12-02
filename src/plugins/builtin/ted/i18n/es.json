@@ -22,7 +22,8 @@
       "command": {
         "ask": "Preguntar a Ted",
         "whatsNew": "¿Qué hay de nuevo? (Ted)",
-        "checkModel": "Revisar el modelo (Ted)"
+        "checkModel": "Revisar el modelo (Ted)",
+        "show": "Mostrar a Ted"
       },
       "faq": {
         "move": {

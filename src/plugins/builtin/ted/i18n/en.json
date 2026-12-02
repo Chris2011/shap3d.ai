@@ -22,7 +22,8 @@
       "command": {
         "ask": "Ask Ted",
         "whatsNew": "What's new? (Ted)",
-        "checkModel": "Check the model (Ted)"
+        "checkModel": "Check the model (Ted)",
+        "show": "Show Ted"
       },
       "faq": {
         "move": {

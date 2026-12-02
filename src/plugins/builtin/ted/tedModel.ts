@@ -6,27 +6,31 @@ import TED_MODEL_URL from './ted.fbx?url';
 
 /**
  * Ted's model is one mesh with its face painted on – no eyes, mouth or arms of their own. So it gets a skeleton:
- * - body, and shoulders that can shrug;
- * - the head with its joint at the neck, the whole head rigid above the chin;
- * - a jaw, so the lower lip can part from the upper one, and brows that can rise;
- * and two eyelids in skin colour over the painted eyes, which close to blink.
+ * - the body, which stays still;
+ * - two joints in the neck – one low, above the collar, and the head's own below the chin – so the neck bends softly
+ *   and the whole head stays rigid;
+ * - a jaw, so the mouth opens, and brows that can rise;
+ * and two eyelids in skin colour over the painted eyes, which close to blink, and the inside of the mouth – the mesh is
+ * closed between the lips, so a dark opening lies over them and grows as the jaw opens.
  *
  * Measured in the frame where his face looks along +z (the file has him looking along +x): eyes, brows, lips and chin by
  * casting rays at the rendered face.
  */
 
-/** the head's turn at rest – the model faces straight ahead */
-export const HEAD_REST = 0;
-
-/** the neck bends from the top of the collar (y ≈ -0.07) to the bottom of the chin (y ≈ -0.016) */
-const NECK = new THREE.Vector3(0.012, -0.045, 0.02);
-const NECK_FROM = -0.07;
+/** the neck from the top of the collar (y ≈ -0.07) to the bottom of the chin (y ≈ -0.016): its lower joint, the head's */
+const NECK = new THREE.Vector3(0.012, -0.075, 0.0);
+const HEAD = new THREE.Vector3(0.012, -0.03, 0.02);
+const NECK_FROM = -0.09;
+const NECK_MIDDLE = -0.05;
 const NECK_TO = -0.018;
-/** the jaw turns below the ears; it carries the face below the mouth line (between the lips: upper 0.069, lower 0.051) */
-const JAW = new THREE.Vector3(0.012, 0.12, 0.02);
+/**
+ * the jaw hinges far back below the ears, so it swings the chin down; it carries the face below the mouth line (between
+ * the lips: upper 0.069, lower 0.051)
+ */
+const JAW = new THREE.Vector3(0.012, 0.1, -0.05);
 const MOUTH_LINE = 0.061;
 /** the front of the face – the jaw and the brows only move what lies this far forward */
-const FACE_FRONT = [0.13, 0.17] as const;
+const FACE_FRONT = [0.1, 0.15] as const;
 /** the brows: the forehead just above the eyes */
 const BROWS = new THREE.Vector3(0.012, 0.22, 0.2);
 const BROWS_FROM = 0.2;
@@ -35,9 +39,9 @@ const BROWS_TO = 0.25;
 const EYES = [new THREE.Vector3(-0.049, 0.191, 0.21), new THREE.Vector3(0.07, 0.191, 0.211)];
 const EYE_SIZE = { width: 0.04, height: 0.022 };
 const LID_COLOUR = '#a8785e';
-/** the body's middle and the shoulder line (x, z) – the shoulders are what lies far out along it, below the collar */
-const BODY_MIDDLE = new THREE.Vector2(0.015, 0.02);
-const SHOULDER_LINE = new THREE.Vector2(1, 0);
+/** the middle of the mouth (on the surface between the lips) and how wide it opens */
+const MOUTH = new THREE.Vector3(0.012, 0.048, 0.236);
+const MOUTH_WIDTH = 0.07;
 /** the picture is drawn this big at most – the file has 4096 px, far more than a figure in a corner needs */
 const TEXTURE_SIZE = 1024;
 
@@ -68,12 +72,12 @@ const rig = (source: THREE.Mesh) => {
   const position = geometry.getAttribute('position');
   const skinIndex = new Uint16Array(position.count * 4);
   const skinWeight = new Float32Array(position.count * 4);
-  const flat = new THREE.Vector2();
   for (let vertex = 0; vertex < position.count; vertex++) {
-    const x = position.getX(vertex),
-      y = position.getY(vertex),
+    const y = position.getY(vertex),
       front = position.getZ(vertex);
-    const head = THREE.MathUtils.smoothstep(y, NECK_FROM, NECK_TO);
+    // what follows the lower neck joint, and of that what follows the head
+    const neck = THREE.MathUtils.smoothstep(y, NECK_FROM, NECK_MIDDLE);
+    const head = THREE.MathUtils.smoothstep(y, NECK_MIDDLE, NECK_TO);
     const faceFront = THREE.MathUtils.smoothstep(front, ...FACE_FRONT);
     const jaw = head * (1 - THREE.MathUtils.smoothstep(y, MOUTH_LINE - 0.005, MOUTH_LINE + 0.003)) * faceFront;
     const brows =
@@ -81,16 +85,9 @@ const rig = (source: THREE.Mesh) => {
       faceFront *
       THREE.MathUtils.smoothstep(y, BROWS_FROM, BROWS_FROM + 0.012) *
       (1 - THREE.MathUtils.smoothstep(y, BROWS_TO - 0.02, BROWS_TO));
-    // the shoulders: far out along the shoulder line, below the collar
-    const along = Math.abs(flat.set(x, front).sub(BODY_MIDDLE).dot(SHOULDER_LINE));
-    const shoulders =
-      (1 - head) *
-      THREE.MathUtils.smoothstep(along, 0.12, 0.22) *
-      THREE.MathUtils.smoothstep(y, -0.32, -0.2) *
-      (1 - THREE.MathUtils.smoothstep(y, -0.1, -0.06));
-    // four bones at most per corner: jaw and shoulders never meet
-    skinIndex.set([0, 1, jaw > 0 ? 2 : 4, 3], vertex * 4);
-    skinWeight.set([1 - head - shoulders, head - jaw - brows, jaw > 0 ? jaw : shoulders, brows], vertex * 4);
+    // four bones at most per corner: jaw and brows never meet
+    skinIndex.set([0, 1, 2, jaw > 0 ? 3 : 4], vertex * 4);
+    skinWeight.set([1 - neck, neck - head, head - jaw - brows, jaw > 0 ? jaw : brows], vertex * 4);
   }
   geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
@@ -107,10 +104,10 @@ const rig = (source: THREE.Mesh) => {
     return made;
   };
   const body = bone('body', new THREE.Vector3());
-  const head = bone('head', NECK, body);
+  const neck = bone('neck', NECK, body);
+  const head = bone('head', HEAD, neck);
   const jaw = bone('jaw', JAW, head);
   const brows = bone('brows', BROWS, head);
-  const shoulders = bone('shoulders', new THREE.Vector3(BODY_MIDDLE.x, -0.15, BODY_MIDDLE.y), body);
   // the lids: shown only while he blinks – they hang from the head
   const lidMaterial = new THREE.MeshStandardMaterial({ color: LID_COLOUR, roughness: 0.75 });
   EYES.forEach((eye, index) => {
@@ -119,18 +116,28 @@ const rig = (source: THREE.Mesh) => {
     lid.scale.set(EYE_SIZE.width, EYE_SIZE.height, 1);
     lid.position
       .copy(eye)
-      .sub(NECK)
+      .sub(HEAD)
       .add(new THREE.Vector3(0, 0, 0.005));
     lid.visible = false;
     head.add(lid);
   });
+  // the inside of the mouth: open as far as `scale.y` says (0: shut, hidden)
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#2a1414' }));
+  mouth.name = 'mouth';
+  mouth.scale.set(MOUTH_WIDTH, 0.001, 1);
+  mouth.position
+    .copy(MOUTH)
+    .sub(HEAD)
+    .add(new THREE.Vector3(0, 0, 0.004));
+  mouth.visible = false;
+  head.add(mouth);
   // lit like the rest of the app's figures (the file brings a Phong material)
   const map = ((Array.isArray(source.material) ? source.material[0] : source.material) as THREE.MeshPhongMaterial).map;
   smaller(map);
   const material = new THREE.MeshStandardMaterial({ map, roughness: 0.8 });
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.add(body);
-  mesh.bind(new THREE.Skeleton([body, head, jaw, brows, shoulders]));
+  mesh.bind(new THREE.Skeleton([body, neck, head, jaw, brows]));
   return mesh;
 };
 
@@ -151,15 +158,13 @@ export const loadTedModel = async () => {
   loading.catch(() => (loading = null));
   const model = cloneSkinned(await loading) as THREE.SkinnedMesh;
   const part = <T extends THREE.Object3D>(name: string) => model.getObjectByName(name) as T;
-  const head = part<THREE.Bone>('head');
-  head.rotation.y = HEAD_REST;
   return {
     model,
-    body: part<THREE.Bone>('body'),
-    head,
+    neck: part<THREE.Bone>('neck'),
+    head: part<THREE.Bone>('head'),
     jaw: part<THREE.Bone>('jaw'),
     brows: part<THREE.Bone>('brows'),
-    shoulders: part<THREE.Bone>('shoulders'),
     lids: [part<THREE.Mesh>('lid0'), part<THREE.Mesh>('lid1')],
+    mouth: part<THREE.Mesh>('mouth'),
   };
 };

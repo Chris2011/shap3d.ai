@@ -21,6 +21,8 @@ export const tedState = reactive({
   findings: null as Finding[] | null,
   /** Ted as a 3D figure (WebGL, drawn 30 times a second) or as a drawing that needs nothing */
   figure3d: true,
+  /** switched off in View › Show Ted – away until switched on again */
+  hidden: false,
 });
 
 /** what happened lately – only kept in memory */
@@ -35,6 +37,7 @@ export const loadTed = (context: PluginContext) => {
   tedState.explained = (storage.get('explained', []) as string[]).filter((id) => typeof id === 'string');
   tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
   tedState.figure3d = storage.get<boolean>('figure3d', true);
+  tedState.hidden = storage.get<boolean>('hidden', false);
 };
 
 /** 3D figure or drawing – kept for next time */
@@ -100,12 +103,22 @@ export const pauseTed = () => {
   storage?.set('pausedUntil', tedState.pausedUntil);
 };
 
+/** shown or hidden for good (until switched on again) – also ends a break */
+export const setTedShown = (shown: boolean) => {
+  tedState.hidden = !shown;
+  storage?.set('hidden', !shown);
+  if (!shown) {
+    tedState.open = false;
+  }
+};
+
 export const bringTedBack = () => {
   tedState.pausedUntil = 0;
   storage?.set('pausedUntil', 0);
+  setTedShown(true);
 };
 
-export const isTedAway = () => Date.now() < tedState.pausedUntil;
+export const isTedAway = () => tedState.hidden || Date.now() < tedState.pausedUntil;
 
 /** the tool counts as explained once Ted's bubble showed it */
 export const markExplained = (tool: string) => {

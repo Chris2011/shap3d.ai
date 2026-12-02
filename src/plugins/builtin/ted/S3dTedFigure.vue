@@ -14,20 +14,19 @@
 <script setup lang="ts">
 import * as THREE from 'three';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { HEAD_REST, loadTedModel } from './tedModel';
+import { loadTedModel } from './tedModel';
 
 /**
- * Ted in 3D: his model in a small view of its own, facing you. He breathes and sways, blinks, looks around and nods to
- * himself; he moves his lips and brows while he talks (`talking`), turns and tilts his head while he looks something
- * up (`thinking`), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and shrugs with
- * raised brows when he does not know (`puzzled`).
+ * Ted in 3D: his model in a small view of its own, facing you. His body stays still; his head moves on two neck joints:
+ * he blinks and now and then looks calmly aside; he moves his mouth, a brow and his head a little while he talks
+ * (`talking`), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
+ * his head tilted when he does not know (`puzzled`).
  * With reduced motion he stands still. Drawn at most 30 times a second; `use3d` off shows the drawing (the slot) and
  * takes no graphics at all. `framing`: all of him (the corner) or down to the chest (his bubble).
  */
 const props = withDefaults(
   defineProps<{
     use3d?: boolean;
-    thinking?: boolean;
     alert?: boolean;
     shake?: boolean;
     puzzled?: boolean;
@@ -36,7 +35,7 @@ const props = withDefaults(
     height?: number;
     framing?: 'full' | 'bust';
   }>(),
-  { use3d: true, thinking: false, alert: false, shake: false, puzzled: false, talking: false, width: 120, height: 220, framing: 'full' },
+  { use3d: true, alert: false, shake: false, puzzled: false, talking: false, width: 180, height: 190, framing: 'full' },
 );
 
 const canvas = ref<HTMLCanvasElement>();
@@ -50,24 +49,21 @@ let lastDrawn = 0;
 let parts: Awaited<ReturnType<typeof loadTedModel>> | null = null;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, props.width / props.height, 0.05, 10);
-/** straight from the front, close: chest up (the corner) or head and shoulders (his bubble) – set once he is loaded */
-const frame3d = (model: THREE.Object3D, head: THREE.Object3D) => {
+/**
+ * straight from the front, close, everything in view across and up: chest to hair (the corner) or head and shoulders
+ * (his bubble) – set once he is loaded
+ */
+const frame3d = (model: THREE.Object3D) => {
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
-  // the head bone sits at the neck; the face is above it
-  const face = head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.17, 0));
-  if (props.framing === 'full') {
-    // from the chest to the top of his hair
-    const bottom = box.min.y + 0.15,
-      top = box.max.y + 0.02;
-    const middle = (bottom + top) / 2;
-    const distance = (top - bottom) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.set(face.x, middle, distance + box.max.z);
-    camera.lookAt(face.x, middle, 0);
-  } else {
-    camera.position.set(face.x, face.y - 0.08, 1.9);
-    camera.lookAt(face.x, face.y - 0.08, 0);
-  }
+  const bottom = props.framing === 'full' ? box.min.y + 0.15 : box.max.y - 0.62,
+    top = box.max.y + 0.02;
+  const middle = new THREE.Vector3((box.min.x + box.max.x) / 2, (bottom + top) / 2, 0);
+  const across = (box.max.x - box.min.x) / 2 + 0.02;
+  const half = THREE.MathUtils.degToRad(camera.fov / 2);
+  const distance = Math.max((top - bottom) / 2 / Math.tan(half), across / (Math.tan(half) * camera.aspect));
+  camera.position.set(middle.x, middle.y, distance + box.max.z);
+  camera.lookAt(middle);
 };
 const key = new THREE.DirectionalLight(0xffffff, 1.6);
 key.position.set(-1, 1.5, 2);
@@ -77,7 +73,7 @@ scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x50555e, 0.6));
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** when each gesture started (seconds), -1 when it is not running */
-const since = { thinking: -1, alert: -1, shake: -1, puzzled: -1 };
+const since = { alert: -1, shake: -1, puzzled: -1 };
 let nextBlink = 2;
 
 /** 0 → 1 → 0 over `length` seconds from `start`; -1 when not running */
@@ -86,50 +82,53 @@ const pulse = (start: number, seconds: number, length: number) => {
   return start < 0 || progress >= 1 ? -1 : Math.sin(progress * Math.PI);
 };
 
-const pose = (seconds: number) => {
-  const { body, head, jaw, brows, shoulders, lids } = parts!;
-  // breathing and a sway of the whole body
-  body.rotation.set(0, Math.sin(seconds * 0.8) * 0.08, Math.sin(seconds * 0.55) * 0.02);
-  body.scale.set(1 + Math.sin(seconds * 1.8) * 0.006, 1 + Math.sin(seconds * 1.8) * 0.012, 1);
-  // the head looks around – quick turns to a side and back – and nods to itself now and then
-  const look = Math.sin(seconds * 0.9) * Math.max(0, Math.sin(seconds * 0.35)) ** 0.5;
-  const muse = Math.max(0, Math.sin(seconds * 1.7)) ** 6 * Math.max(0, Math.sin(seconds * 0.23));
-  head.rotation.set(Math.sin(seconds * 0.9) * 0.05 + muse * 0.14, HEAD_REST + look * 0.4, Math.sin(seconds * 1.1) * 0.05);
-  brows.position.y = brows.userData.restY;
-  shoulders.position.y = shoulders.userData.restY;
+/** the head's turn, shared by the two neck joints – the lower one takes a third */
+const turnHead = (neck: THREE.Bone, head: THREE.Bone, x: number, y: number, z: number) => {
+  neck.rotation.set(x * 0.35, y * 0.35, z * 0.35);
+  head.rotation.set(x * 0.65, y * 0.65, z * 0.65);
+};
 
-  const thinking = pulse(since.thinking, seconds, 0.6);
-  if (thinking >= 0) {
-    head.rotation.y += thinking * 0.4;
-    head.rotation.z += thinking * 0.14;
-    head.rotation.x -= thinking * 0.12;
-    brows.position.y += thinking * 0.004;
-  }
+const pose = (seconds: number) => {
+  const { neck, head, jaw, brows, lids, mouth } = parts!;
+  // at rest he faces you and only now and then looks calmly aside; the body stays still
+  const look = Math.sin(seconds * 0.35) * Math.max(0, Math.sin(seconds * 0.13)) ** 2;
+  let x = Math.sin(seconds * 0.4) * 0.02,
+    y = look * 0.2,
+    z = Math.sin(seconds * 0.5) * 0.02;
+  brows.position.y = brows.userData.restY;
+
   // two quick nods
   if (pulse(since.alert, seconds, 0.7) >= 0) {
-    head.rotation.x += Math.abs(Math.sin(((seconds - since.alert) / 0.7) * Math.PI * 2)) * 0.25;
+    x += Math.abs(Math.sin(((seconds - since.alert) / 0.7) * Math.PI * 2)) * 0.28;
   }
   // three shakes, dying away
   const shake = pulse(since.shake, seconds, 0.9);
   if (shake >= 0) {
-    head.rotation.y += Math.sin(((seconds - since.shake) / 0.9) * Math.PI * 6) * 0.35 * shake;
+    y += Math.sin(((seconds - since.shake) / 0.9) * Math.PI * 6) * 0.4 * shake;
   }
-  // "no idea": a shrug, the brows up, the head tilted
+  // "no idea": brows up, the head tilted
   const puzzled = pulse(since.puzzled, seconds, 1.4);
   if (puzzled >= 0) {
-    shoulders.position.y += puzzled * 0.022;
-    brows.position.y += puzzled * 0.006;
-    head.rotation.z -= puzzled * 0.18;
+    brows.position.y += puzzled * 0.008;
+    z -= puzzled * 0.22;
+    x -= puzzled * 0.06;
   }
-
-  // lips and brows while he talks: syllables, now and then a raised brow
+  // talking: the mouth opens and closes in syllables, a raised brow now and then, the head moving along
   if (props.talking) {
-    jaw.rotation.x = (0.5 + 0.5 * Math.sin(seconds * 17)) * (0.6 + 0.4 * Math.sin(seconds * 5.3)) * 0.075;
-    brows.position.y += Math.max(0, Math.sin(seconds * 2.3)) ** 3 * 0.004;
-    head.rotation.x += Math.sin(seconds * 3.1) * 0.04;
+    // 0 … 1 per syllable; the jaw drops the chin a little, the opening shows between the lips
+    const open = Math.abs(Math.sin(seconds * 9)) * (0.6 + 0.4 * Math.sin(seconds * 3.7));
+    jaw.rotation.x = open * 0.05;
+    mouth.visible = open > 0.08;
+    mouth.scale.y = 0.004 + open * 0.022;
+    mouth.scale.x = 0.07 * (1 - open * 0.25);
+    brows.position.y += Math.max(0, Math.sin(seconds * 2.3)) ** 3 * 0.005;
+    x += Math.sin(seconds * 2.2) * 0.025;
+    y += Math.sin(seconds * 1.3) * 0.04;
   } else {
     jaw.rotation.x = 0;
+    mouth.visible = false;
   }
+  turnHead(neck, head, x, y, z);
 
   // a blink every 1.5–4.5 seconds, about 0.12 s long
   if (seconds > nextBlink + 0.12) {
@@ -157,7 +156,7 @@ const draw = (time: number) => {
   renderer.render(scene, camera);
 };
 
-for (const gesture of ['thinking', 'alert', 'shake', 'puzzled'] as const) {
+for (const gesture of ['alert', 'shake', 'puzzled'] as const) {
   watch(
     () => props[gesture],
     (on) => {
@@ -191,8 +190,7 @@ onMounted(async () => {
     parts = await loadTedModel();
     scene.add(parts.model);
     parts.brows.userData.restY = parts.brows.position.y;
-    parts.shoulders.userData.restY = parts.shoulders.position.y;
-    frame3d(parts.model, parts.head);
+    frame3d(parts.model);
   } catch (error) {
     console.warn('Ted: model not loaded', error); // i18n-ignore – developer message
     return;
