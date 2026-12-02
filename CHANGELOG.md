@@ -9,7 +9,8 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                            |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| [0.14.0](#0140--unreleased)  | –          | Ted M., a companion who explains the tool in hand and answers questions      |
+| [0.15.0](#0150--unreleased) | –          | Huge GLB files come in whole and coarser, and plugins can follow the undo steps |
+| [0.14.0](#0140--2026-12-01) | 2026-12-01 | Ted M., a companion who explains the tool in hand and answers questions      |
 | [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions, a history of the procedures, shells, holes and a 3D printing check, and snapping that holds at the rim for edges, axes and lines too |
 | [0.12.0](#0120--2026-11-27) | 2026-11-27 | Variables: named values as #name in every typed length, followed by editable groups                        |
 | [0.11.0](#0110--2026-11-26) | 2026-11-26 | Exact solids with manifold-3d, holes, drawing axes, gumball, sections by tag and textures on import        |
@@ -35,13 +36,22 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
-## [0.14.0] – Unreleased
+## [0.15.0] – Unreleased
 
 ### Added
 
-- **Ted M.** (new built-in plugin) _(Ted M. 1.0.0)_: a companion in the bottom left corner of the 3D view – an architect in jacket and tie, a roll of plans under his arm. He speaks only when clicked; a small dot on his figure says that he can explain a tool not seen with him yet, nothing ever pops up. His bubble explains the tool in hand (what it does, its key, its steps), answers questions about using the app from what he knows – the tools and a dozen common questions, found by their words, umlauts and accents folded – and takes you to a tool or hands over to the AI assistant. When the app reports a problem – a body that is not closed, a length it did not understand, a locked group – a red dot appears on him, and clicked he says what happened and what helps. _Take a break_ sends him away until tomorrow; _View › Ask Ted_ brings him back, and the plugin manager switches him off for good.
-- **The session comes back after a reload**: the model – saved or not –, its undo and redo steps, the other model tabs with theirs, the view, the open group, the selection, the panel shown, the polygon view and a plugin's mode (physics, animation …). Written a moment after each change and when the page is hidden, no longer only every 15 seconds; kept in the browser's IndexedDB, as undo steps do not fit into its other storage. _File › Autosave (in the browser)_ off keeps nothing. The autosave of earlier versions is taken over once.
+- **Plugins can follow the undo steps**: `editor.historyListeners` is told of every step taken, undone or redone, with its label.
 
+### Fixed
+
+- **GLB and glTF files compressed with meshoptimizer** (`EXT_meshopt_compression` – from Tripo, gltfpack and others) open; before they failed. A mesh over the import limit of 200,000 triangles – a generated model of 4.7 million, a scan – comes in whole and made coarser (meshoptimizer, in a worker), no longer cut off at the limit; the message says how many triangles the file had.
+
+## [0.14.0] – 2026-12-01
+
+### Added
+
+- **Ted M.** (new built-in plugin) _(Ted M. 1.0.0)_: a companion in the bottom left corner of the 3D view – a cube with sunglasses. He speaks only when clicked; a small dot on his figure says that he can explain a tool not seen with him yet, nothing ever pops up. His bubble explains the tool in hand (what it does, its key, its steps), answers questions about using the app from what he knows – the tools and a dozen common questions, found by their words, umlauts and accents folded – and takes you to a tool or hands over to the AI assistant. When the app reports a problem – a body that is not closed, a length it did not understand, a locked group – a red dot appears on him, and clicked he says what happened and what helps. _Take a break_ sends him away until tomorrow; _View › Ask Ted_ brings him back, and the plugin manager switches him off for good.
+- **The session comes back after a reload**: the model – saved or not –, its undo and redo steps, the other model tabs with theirs, the view, the open group, the selection, the panel shown, the polygon view and a plugin's mode (physics, animation …). Written a moment after each change and when the page is hidden, no longer only every 15 seconds; kept in the browser's IndexedDB, as undo steps do not fit into its other storage. _File › Autosave (in the browser)_ off keeps nothing. The autosave of earlier versions is taken over once.
 - **Opening a model asks too** (_File › Open_ / Ctrl+O, a dropped `.shap3d.json`, a click in _Projects_): one already open in a tab is shown there; otherwise, with work in the model shown, it opens **in this tab** instead of it or in a **new tab**, which keeps the model shown as it is.
 - **Importing asks where the file goes** (dropped or _File › Import_) once there is work in the model: a **new model** in a tab of its own, named after the file – or **added to this model** as a component. Nothing is overwritten either way; scripts and plugins import without asking.
 
@@ -52,7 +62,6 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
-- **GLB and glTF files compressed with meshoptimizer** (`EXT_meshopt_compression` – from Tripo, gltfpack and others) open; before they failed. A mesh over the import limit of 200,000 triangles – a generated model of 4.7 million, a scan – comes in whole and made coarser (meshoptimizer, in a worker), no longer cut off at the limit; the message says how many triangles the file had.
 - **“Editing: …”** of an open group or component sits below the model tabs when several models are open – it covered them.
 - **Copy and remove on a project card** sit on a background of their own with a border, so they show on any preview.
 - **STL** files come in at their real size: STL has no unit, and 3D printing and SketchUp write millimetres – they were read as metres, a 4 m model came in 4 km big. A part under a millimetre is still read as metres.
@@ -75,8 +84,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Shell** (_Edit › Shell…_, like Onshape's): a closed group made hollow with walls of the thickness typed – select the group for a body closed all round, or open it and select the faces that stay open (the walls keep their full height there). It stays editable as a procedure: the wall thickness in Entity Info, the step in the History panel. Every face is moved in by the thickness and the corners go where the moved planes meet, so concave corners work too; manifold-3d takes the inside away. Walls too thick for the body say so.
 - **Hole tool** (expanded toolset, like Onshape's Hole): a click on a face of a closed group drills a hole straight into it – the group becomes a subtract procedure (a group with holes already is one and takes the next hole), so each hole can still be moved by opening it. Typed in the measurements box: a diameter or a metric thread (M3 … M20 drills its tap drill), a depth or _through_, a 90° countersink `s12` or a counterbore `b11x6` – e.g. `8;20`, `M6;15`, `5;through;s10`. A new diameter or thread starts without a head. Each hole is one undo step and named after its size ("Thread M6 × 15 mm"). Its sizes stay editable in _Entity Info_ of the group: pick a hole, then thread or diameter, depth or through, countersink or counterbore with their sizes – a through hole goes as deep as the body is thick where it sits.
 - **3D printing check** (_Entity Info_ of a selected group or component, _Check for 3D printing_): open edges (holes in the skin), edges with three or more faces, faces turned round (against their neighbours, or a whole body inside out) and overhangs – faces facing down steeper than the angle set (45° from the vertical by default) that do not lie on the build plate, with their area. _Show_ opens the group with those edges or faces selected; _Turn round_ turns the faces that face inwards back out (front and back colours with them, one undo step) and checks again. It checks the group's own faces where they lie in the model; groups inside it are left out.
-- **Pictures as references** (_File › Import_ or drag and drop: PNG, JPEG, WebP, GIF, BMP): a picture comes in as a component – one flat face on the ground, 1 m wide in the picture's proportions, the picture its material on both sides – to trace a floor plan or a photo. Scale it to its real size with the Scale tool; the picture grows with it.
-
+- **Pictures as references** (_File › Import_ or drag and drop: PNG, JPEG, WebP, GIF, BMP): a picture comes in as a component – one flat face on the ground, 1 m wide in the picture's proportions, the picture its material on both sides – to trace a floor plan or a photo. Scale it to its real size with the Scale tool; the picture grows with it
 - **Plugins open the app's panels**: `panels.open(id)` takes an app panel's id too (`"mesh"`, `"materials"`) when the plugin has no panel of that id.
 
 ### Fixed
