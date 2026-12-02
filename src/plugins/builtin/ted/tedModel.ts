@@ -65,6 +65,37 @@ const smaller = (texture: THREE.Texture | null) => {
   texture.needsUpdate = true;
 };
 
+/**
+ * the wool hat over his hair: its rim just above the brows (y 0.29), its cap reaching past the quiff in front (to z 0.28)
+ * and the hair's top (0.5) – measured from the mesh
+ */
+const HAT = { rim: new THREE.Vector3(0.0, 0.29, 0.035), size: new THREE.Vector3(0.212, 0.24, 0.25) };
+const HAT_COLOURS = { wool: '#b3263a', cuff: '#f2efe9' };
+
+/** a wool hat for winter, hung from the head: a cap, a turned-up cuff and a bobble – hidden until asked for */
+const woolHat = () => {
+  const hat = new THREE.Group();
+  hat.name = 'hat';
+  // single strands of hair reach through any cap: it is drawn after him and over him – it is round, so it cannot cover
+  // itself, and nothing of him lies above the rim
+  const wool = new THREE.MeshStandardMaterial({ color: HAT_COLOURS.wool, roughness: 1, depthTest: false });
+  const cuff = new THREE.MeshStandardMaterial({ color: HAT_COLOURS.cuff, roughness: 1 });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), wool);
+  cap.scale.copy(HAT.size);
+  cap.renderOrder = 1;
+  // the torus lies in x/y; turned flat, its y becomes the depth
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 10, 48), cuff);
+  rim.rotation.x = Math.PI / 2;
+  rim.scale.set(HAT.size.x + 0.008, HAT.size.z + 0.008, 0.3);
+  const bobble = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), cuff);
+  bobble.position.y = HAT.size.y + 0.04;
+  rim.renderOrder = bobble.renderOrder = 2;
+  hat.add(cap, rim, bobble);
+  hat.position.copy(HAT.rim).sub(HEAD);
+  hat.visible = false;
+  return hat;
+};
+
 const rig = (source: THREE.Mesh) => {
   source.updateWorldMatrix(true, false);
   const geometry = source.geometry.clone().applyMatrix4(source.matrixWorld);
@@ -131,6 +162,7 @@ const rig = (source: THREE.Mesh) => {
     .add(new THREE.Vector3(0, 0, 0.004));
   mouth.visible = false;
   head.add(mouth);
+  head.add(woolHat());
   // lit like the rest of the app's figures (the file brings a Phong material)
   const map = ((Array.isArray(source.material) ? source.material[0] : source.material) as THREE.MeshPhongMaterial).map;
   smaller(map);
@@ -166,5 +198,6 @@ export const loadTedModel = async () => {
     brows: part<THREE.Bone>('brows'),
     lids: [part<THREE.Mesh>('lid0'), part<THREE.Mesh>('lid1')],
     mouth: part<THREE.Mesh>('mouth'),
+    hat: part<THREE.Group>('hat'),
   };
 };

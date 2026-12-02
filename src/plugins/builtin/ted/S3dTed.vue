@@ -14,6 +14,9 @@
           class="-my-1 -ms-1 shrink-0 rounded bg-panel-2"
           :talking="talking"
           :puzzled="puzzled"
+          :happy="happy"
+          :yawn="yawning"
+          :hat="winter"
           :width="112"
           :height="96"
           framing="bust"
@@ -168,6 +171,9 @@
         :use3d="tedState.figure3d"
         :talking="talking"
         :puzzled="puzzled"
+        :happy="happy"
+        :yawn="yawning"
+        :hat="winter"
         :alert="!!dot && !newError"
         :shake="newError"
       >
@@ -215,7 +221,15 @@
           <ellipse cx="32" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
           <circle cx="24.4" cy="22.1" r="0.35" fill="#fff" />
           <circle cx="32.4" cy="22.1" r="0.35" fill="#fff" />
-          <path d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
+          <ellipse v-if="yawning" cx="28" cy="29" rx="2.2" ry="2.6" fill="#5a2a22" />
+          <path v-else-if="happy" d="M23.4 27.6 Q28 33 32.6 27.6 Z" fill="#5a2a22" />
+          <path v-else d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
+          <!-- a wool hat in winter -->
+          <g v-if="winter">
+            <path d="M17 17 Q17 4 28 3.6 Q39 4 39 17 Z" fill="#b3263a" />
+            <rect x="16" y="14.5" width="24" height="4" rx="2" fill="#f2efe9" />
+            <circle cx="28" cy="3.4" r="2.4" fill="#f2efe9" />
+          </g>
           <!-- a roll of plans under his arm -->
           <g transform="rotate(-24 41 50)">
             <rect x="30" y="47" width="22" height="6" rx="1" fill="url(#s3d-ted-roll)" />
@@ -232,8 +246,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { refDebounced, useEventListener } from '@vueuse/core';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { refDebounced, useEventListener, useIdle } from '@vueuse/core';
 import { useEditor } from '../../../components/keys';
 import S3dButton from '../../../components/ui/S3dButton.vue';
 import S3dCheckbox from '../../../components/ui/S3dCheckbox.vue';
@@ -376,6 +390,32 @@ const progress = computed(() => {
 
 /** a question he has no answer to (once typing has paused): brows up, head tilted */
 const puzzled = computed(() => !!asked.value.trim() && !searchHelp(asked.value, entries.value).length);
+
+/** his moods: glad when the model is saved, yawning after a long pause, a wool hat in winter */
+const happy = ref(false);
+const yawning = ref(false);
+const winter = [11, 0, 1].includes(new Date().getMonth());
+/** a gesture on for a moment – the figure starts it when it switches on */
+const moment = (gesture: typeof happy, milliseconds: number) => {
+  gesture.value = true;
+  setTimeout(() => (gesture.value = false), milliseconds);
+};
+// saved, not loaded: a model just opened has no undo steps
+watch(
+  () => editor.ui.saved,
+  (saved) => saved && editor.ui.canUndo && moment(happy, 1500),
+);
+/** five minutes without mouse or keys: he yawns, and again now and then until you are back */
+const { idle } = useIdle(5 * 60_000);
+let yawnTimer: ReturnType<typeof setInterval> | undefined;
+watch(idle, (asleep) => {
+  clearInterval(yawnTimer);
+  if (asleep) {
+    moment(yawning, 3200);
+    yawnTimer = setInterval(() => moment(yawning, 3200), 45_000);
+  }
+});
+onBeforeUnmount(() => clearInterval(yawnTimer));
 
 /** he talks for a moment when his bubble opens, when a question has been typed and when it shows something new */
 const talking = ref(false);

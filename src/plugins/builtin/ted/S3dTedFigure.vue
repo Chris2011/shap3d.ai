@@ -20,7 +20,8 @@ import { loadTedModel } from './tedModel';
  * Ted in 3D: his model in a small view of its own, facing you. His body stays still; his head moves on two neck joints:
  * he blinks and now and then looks calmly aside; he moves his mouth, a brow and his head a little while he talks
  * (`talking`), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
- * his head tilted when he does not know (`puzzled`).
+ * his head tilted when he does not know (`puzzled`), lifts his brows and nods, smiling, when the model is saved
+ * (`happy`), yawns (`yawn`) and wears a wool hat in winter (`hat`).
  * With reduced motion he stands still. Drawn at most 30 times a second; `use3d` off shows the drawing (the slot) and
  * takes no graphics at all. `framing`: all of him (the corner) or down to the chest (his bubble).
  */
@@ -30,12 +31,27 @@ const props = withDefaults(
     alert?: boolean;
     shake?: boolean;
     puzzled?: boolean;
+    happy?: boolean;
+    yawn?: boolean;
+    hat?: boolean;
     talking?: boolean;
     width?: number;
     height?: number;
     framing?: 'full' | 'bust';
   }>(),
-  { use3d: true, alert: false, shake: false, puzzled: false, talking: false, width: 180, height: 190, framing: 'full' },
+  {
+    use3d: true,
+    alert: false,
+    shake: false,
+    puzzled: false,
+    happy: false,
+    yawn: false,
+    hat: false,
+    talking: false,
+    width: 180,
+    height: 190,
+    framing: 'full',
+  },
 );
 
 const canvas = ref<HTMLCanvasElement>();
@@ -53,11 +69,15 @@ const camera = new THREE.PerspectiveCamera(28, props.width / props.height, 0.05,
  * straight from the front, close, everything in view across and up: chest to hair (the corner) or head and shoulders
  * (his bubble) – set once he is loaded
  */
-const frame3d = (model: THREE.Object3D) => {
+const frame3d = (model: THREE.Object3D, hat: THREE.Object3D) => {
   model.updateMatrixWorld(true);
+  // measured without the hat – it only raises the top when he wears it
+  const head = hat.parent!;
+  head.remove(hat);
   const box = new THREE.Box3().setFromObject(model);
+  head.add(hat);
   const bottom = props.framing === 'full' ? box.min.y + 0.15 : box.max.y - 0.62,
-    top = box.max.y + 0.02;
+    top = Math.max(box.max.y, props.hat ? new THREE.Box3().setFromObject(hat).max.y : -Infinity) + 0.02;
   const middle = new THREE.Vector3((box.min.x + box.max.x) / 2, (bottom + top) / 2, 0);
   const across = (box.max.x - box.min.x) / 2 + 0.02;
   const half = THREE.MathUtils.degToRad(camera.fov / 2);
@@ -73,7 +93,7 @@ scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x50555e, 0.6));
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** when each gesture started (seconds), -1 when it is not running */
-const since = { alert: -1, shake: -1, puzzled: -1 };
+const since = { alert: -1, shake: -1, puzzled: -1, happy: -1, yawn: -1 };
 let nextBlink = 2;
 
 /** 0 → 1 → 0 over `length` seconds from `start`; -1 when not running */
@@ -113,28 +133,47 @@ const pose = (seconds: number) => {
     z -= puzzled * 0.22;
     x -= puzzled * 0.06;
   }
+  // the mouth: how far it opens (0 … 1) and how wide; the jaw drops the chin, the opening shows between the lips
+  let open = 0,
+    wide = 1,
+    eyesShut = false;
   // talking: the mouth opens and closes in syllables, a raised brow now and then, the head moving along
   if (props.talking) {
-    // 0 … 1 per syllable; the jaw drops the chin a little, the opening shows between the lips
-    const open = Math.abs(Math.sin(seconds * 9)) * (0.6 + 0.4 * Math.sin(seconds * 3.7));
-    jaw.rotation.x = open * 0.05;
-    mouth.visible = open > 0.08;
-    mouth.scale.y = 0.004 + open * 0.022;
-    mouth.scale.x = 0.07 * (1 - open * 0.25);
+    open = Math.abs(Math.sin(seconds * 9)) * (0.6 + 0.4 * Math.sin(seconds * 3.7));
+    wide = 1 - open * 0.25;
     brows.position.y += Math.max(0, Math.sin(seconds * 2.3)) ** 3 * 0.005;
     x += Math.sin(seconds * 2.2) * 0.025;
     y += Math.sin(seconds * 1.3) * 0.04;
-  } else {
-    jaw.rotation.x = 0;
-    mouth.visible = false;
   }
+  // saved: brows up, two small nods and a broad, open smile
+  const happy = pulse(since.happy, seconds, 1.2);
+  if (happy >= 0) {
+    brows.position.y += happy * 0.006;
+    x += Math.abs(Math.sin(((seconds - since.happy) / 1.2) * Math.PI * 2)) * 0.12;
+    open = Math.max(open, happy * 0.35);
+    wide = 1.25;
+  }
+  // a yawn: the head goes back, the eyes close, the mouth opens wide and round
+  const yawn = pulse(since.yawn, seconds, 3);
+  if (yawn >= 0) {
+    const deep = Math.min(1, yawn * 1.4);
+    open = Math.max(open, deep * 2.2);
+    wide = 1 - deep * 0.3;
+    x -= deep * 0.18;
+    brows.position.y += deep * 0.004;
+    eyesShut = deep > 0.6;
+  }
+  jaw.rotation.x = Math.min(open, 1.5) * 0.05;
+  mouth.visible = open > 0.08;
+  mouth.scale.y = 0.004 + open * 0.022;
+  mouth.scale.x = 0.07 * wide;
   turnHead(neck, head, x, y, z);
 
   // a blink every 1.5–4.5 seconds, about 0.12 s long
   if (seconds > nextBlink + 0.12) {
     nextBlink = seconds + 1.5 + (((Math.sin(seconds * 12.9898) * 43758.5453) % 1) + 1) * 1.5;
   }
-  const closed = seconds >= nextBlink && seconds <= nextBlink + 0.12;
+  const closed = eyesShut || (seconds >= nextBlink && seconds <= nextBlink + 0.12);
   for (const lid of lids) {
     lid.visible = closed;
   }
@@ -144,6 +183,7 @@ const draw = (time: number) => {
   if (stopped || !renderer) {
     return;
   }
+  parts!.hat.visible = props.hat;
   if (!still) {
     frame = requestAnimationFrame(draw);
     // 30 frames a second are plenty for a figure in a corner
@@ -156,7 +196,7 @@ const draw = (time: number) => {
   renderer.render(scene, camera);
 };
 
-for (const gesture of ['alert', 'shake', 'puzzled'] as const) {
+for (const gesture of ['alert', 'shake', 'puzzled', 'happy', 'yawn'] as const) {
   watch(
     () => props[gesture],
     (on) => {
@@ -190,7 +230,7 @@ onMounted(async () => {
     parts = await loadTedModel();
     scene.add(parts.model);
     parts.brows.userData.restY = parts.brows.position.y;
-    frame3d(parts.model);
+    frame3d(parts.model, parts.hat);
   } catch (error) {
     console.warn('Ted: model not loaded', error); // i18n-ignore – developer message
     return;
