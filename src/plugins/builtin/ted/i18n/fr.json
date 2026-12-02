@@ -115,7 +115,9 @@
         "unused": "{count} groupes ou composants ne sont plus placés nulle part.",
         "show": "Montre-moi",
         "purge": "Les supprimer"
-      }
+      },
+      "figure3d": "Personnage 3D",
+      "figure3dHint": "Ted en personnage 3D animé – demande plus de puissance graphique que le dessin"
     }
   }
 }

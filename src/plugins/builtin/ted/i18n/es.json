@@ -115,7 +115,9 @@
         "unused": "{count} grupos o componentes ya no están colocados en ninguna parte.",
         "show": "Muéstramelo",
         "purge": "Quitarlos"
-      }
+      },
+      "figure3d": "Figura 3D",
+      "figure3dHint": "Ted como figura 3D animada: necesita más potencia gráfica que el dibujo"
     }
   }
 }

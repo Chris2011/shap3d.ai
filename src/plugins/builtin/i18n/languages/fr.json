@@ -175,6 +175,7 @@
       "groups": "{count} groupe | {count} groupes",
       "materials": "{count} matériau | {count} matériaux",
       "skipped": "{count} triangle au-delà de la limite ignoré | {count} triangles au-delà de la limite ignorés",
+      "simplified": "simplifié à partir de {count} triangle | simplifié à partir de {count} triangles",
       "part": "partie",
       "morePlugin": "Le plugin Formats d’import (Plugins) ajoute FBX, Collada, 3DS et plus.",
       "unreadable": "« {name} » n’a pas pu être lu – il est peut-être endommagé ou ne correspond pas à son extension.",

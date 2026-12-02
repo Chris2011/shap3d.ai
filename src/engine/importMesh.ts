@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { importedImage, type ImportedImage } from './importTexture';
+import { simplifyToLimit } from './meshSimplify';
 
 /**
  * Turns a loaded three.js scene (Collada, glTF, OBJ, STL) into our entities: one group per named node,
@@ -16,6 +17,8 @@ export interface ImportResult {
   groups: number;
   materials: number;
   skipped: number;
+  /** the triangles the file had when it was made coarser to fit the limit – 0 when it was not */
+  simplifiedFrom: number;
   /** puts the materials and groups into the model (inside its undo step); returns what holds them */
   build: () => Entities;
 }
@@ -80,6 +83,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       meshes.push(object as THREE.Mesh);
     }
   });
+  const simplifiedFrom = await simplifyToLimit(meshes, MAX_TRIANGLES);
 
   // one group per node that owns geometry (SketchUp/Collada: a node per group or component)
   const owner = (mesh: THREE.Mesh) => (mesh.name ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh);
@@ -224,6 +228,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     },
     materials: newMaterials.length,
     skipped,
+    simplifiedFrom,
     build,
   };
 };

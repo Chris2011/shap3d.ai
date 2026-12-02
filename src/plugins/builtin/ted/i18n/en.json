@@ -115,7 +115,9 @@
         "unused": "{count} groups or components are not placed anywhere any more.",
         "show": "Show me",
         "purge": "Remove them"
-      }
+      },
+      "figure3d": "3D figure",
+      "figure3dHint": "Ted as a moving 3D figure – needs more graphics power than the drawing"
     }
   }
 }

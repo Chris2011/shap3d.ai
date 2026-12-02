@@ -175,6 +175,7 @@
       "groups": "{count} Gruppe | {count} Gruppen",
       "materials": "{count} Material | {count} Materialien",
       "skipped": "{count} Dreieck über dem Limit ausgelassen | {count} Dreiecke über dem Limit ausgelassen",
+      "simplified": "vergröbert aus {count} Dreieck | vergröbert aus {count} Dreiecken",
       "part": "Teil",
       "morePlugin": "Das Plugin „Importformate“ (Plugins) ergänzt FBX, Collada, 3DS und mehr.",
       "unreadable": "„{name}“ ließ sich nicht lesen – sie ist vielleicht beschädigt oder nicht das, was ihre Endung sagt.",

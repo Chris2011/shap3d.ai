@@ -19,6 +19,8 @@ export const tedState = reactive({
   news: null as VersionNews[] | null,
   /** what the model check found – null until asked */
   findings: null as Finding[] | null,
+  /** Ted as a 3D figure (WebGL, drawn 30 times a second) or as a drawing that needs nothing */
+  figure3d: true,
 });
 
 /** what happened lately – only kept in memory */
@@ -32,6 +34,13 @@ export const loadTed = (context: PluginContext) => {
   tedState.pausedUntil = Number(storage.get('pausedUntil', 0)) || 0;
   tedState.explained = (storage.get('explained', []) as string[]).filter((id) => typeof id === 'string');
   tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
+  tedState.figure3d = storage.get<boolean>('figure3d', true);
+};
+
+/** 3D figure or drawing – kept for next time */
+export const setFigure3d = (on: boolean) => {
+  tedState.figure3d = on;
+  storage?.set('figure3d', on);
 };
 
 /** the CHANGELOG, loaded only when there is news – it is too big to always come along */

@@ -115,7 +115,9 @@
         "unused": "{count} Gruppen oder Komponenten sind nirgends mehr platziert.",
         "show": "Zeig’s mir",
         "purge": "Entfernen"
-      }
+      },
+      "figure3d": "3D-Figur",
+      "figure3dHint": "Ted als bewegte 3D-Figur – braucht mehr Grafikleistung als die Zeichnung"
     }
   }
 }

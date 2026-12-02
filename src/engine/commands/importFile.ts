@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities } from '../importMesh';
 import type { Editor } from '../editor';
 import type { Definition } from '../../core/model';
@@ -39,6 +40,9 @@ const convertLocally = async (ext: 'skp', file: File): Promise<ArrayBuffer> => {
   return response.arrayBuffer();
 };
 
+/** glTF loader that also reads meshoptimizer-compressed files (EXT_meshopt_compression – Tripo, gltfpack …) */
+const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
 /**
  * Loads a foreign 3D file into a three.js scene.
  * upY: the scene comes Y-up and must be turned to our Z-up; scale: known unit factor to metres (null = guess).
@@ -57,13 +61,13 @@ const loadForeign = async (ext: string, file: File): Promise<LoadedScene> => {
       return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
     }
     case 'glb':
-      return { object: (await new GLTFLoader().parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
+      return { object: (await gltfLoader().parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
     case 'gltf':
-      return { object: (await new GLTFLoader().parseAsync(await txt(), '')).scene, upY: true, scale: 1 };
+      return { object: (await gltfLoader().parseAsync(await txt(), '')).scene, upY: true, scale: 1 };
     // SketchUp files are converted to glTF by the local converter (tools/convertBridge.ts + SketchUp SDK)
     // (tools/skp/skp2glb.py writes Z-up in metres, like SketchUp itself)
     case 'skp':
-      return { object: (await new GLTFLoader().parseAsync(await convertLocally('skp', file), '')).scene, upY: false, scale: 1 };
+      return { object: (await gltfLoader().parseAsync(await convertLocally('skp', file), '')).scene, upY: false, scale: 1 };
   }
   throw new Error(t('import.unsupported', { ext }) + (pluginImporters.has('fbx') ? '' : ` ${t('import.morePlugin')}`));
 };
@@ -220,6 +224,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   }
   if (info.materials) {
     counts.push(t('import.materials', { count: info.materials }));
+  }
+  if (info.simplifiedFrom) {
+    counts.push(t('import.simplified', { count: info.simplifiedFrom }));
   }
   editor.toast(
     `${file.name}${unitNote}: ${counts.join(', ')}` + (info.skipped ? ` – ${t('import.skipped', { count: info.skipped })}` : ''),

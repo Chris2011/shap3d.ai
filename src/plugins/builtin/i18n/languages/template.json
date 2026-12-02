@@ -507,6 +507,8 @@
       "materials#en": "{count} material | {count} materials",
       "skipped": "",
       "skipped#en": "{count} triangle over the limit skipped | {count} triangles over the limit skipped",
+      "simplified": "",
+      "simplified#en": "made coarser from {count} triangle | made coarser from {count} triangles",
       "part": "",
       "part#en": "part",
       "morePlugin": "",

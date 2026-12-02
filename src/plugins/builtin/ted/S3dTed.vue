@@ -7,7 +7,18 @@
       :aria-label="t('ted.name')"
     >
       <header class="flex items-center gap-2">
-        <span class="flex-1 font-bold text-navy">{{ t('ted.name') }}</span>
+        <!-- Ted bigger, down to his chest -->
+        <S3dTedFigure
+          v-if="tedState.figure3d"
+          class="-my-1 -ms-1 rounded bg-panel-2"
+          :thinking="thinking"
+          :talking="talking"
+          :puzzled="puzzled"
+          :width="110"
+          :height="128"
+          framing="bust"
+        />
+        <span class="flex-1 self-start pt-1 font-bold text-navy">{{ t('ted.name') }}</span>
         <S3dButton small :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
         <S3dCloseButton size="sm" :title="t('ted.close')" @click="tedState.open = false" />
       </header>
@@ -88,77 +99,85 @@
         <S3dButton @click="runCheck">{{ t('ted.check.run') }}</S3dButton>
         <S3dButton v-if="aiThere" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
       </div>
+      <!-- the 3D figure costs graphics power; the drawing costs nothing -->
+      <S3dCheckbox :model-value="tedState.figure3d" :title="t('ted.figure3dHint')" @update:model-value="setFigure3d">
+        {{ t('ted.figure3d') }}
+      </S3dCheckbox>
     </section>
 
     <button
       class="s3d-ted-figure relative block border-0 bg-transparent p-0"
-      :class="{ 's3d-ted-thinking': thinking }"
       :title="t('ted.figureHint')"
       :aria-label="t('ted.figureHint')"
       :aria-expanded="tedState.open"
       @click="toggle"
     >
-      <!-- Ted: an architect – jacket, tie, a roll of plans under his arm; shaded so he looks round -->
-      <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true">
-        <defs>
-          <radialGradient id="s3d-ted-skin" cx="0.38" cy="0.35" r="0.75">
-            <stop offset="0" stop-color="#f6d2b4" />
-            <stop offset="1" stop-color="#d9a37f" />
-          </radialGradient>
-          <linearGradient id="s3d-ted-jacket" x1="0" x2="1">
-            <stop offset="0" stop-color="#4a5a73" />
-            <stop offset="0.55" stop-color="#36445a" />
-            <stop offset="1" stop-color="#232d3d" />
-          </linearGradient>
-          <linearGradient id="s3d-ted-roll" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stop-color="#8fb8ff" />
-            <stop offset="1" stop-color="#3f74d6" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="28" cy="61" rx="17" ry="2.6" fill="rgba(0,0,0,.2)" />
-        <!-- jacket and shoulders -->
-        <path d="M9 60 Q9 43 19 39 L28 37 L37 39 Q47 43 47 60 Z" fill="url(#s3d-ted-jacket)" />
-        <!-- shirt and tie -->
-        <path d="M22 38.5 L28 50 L34 38.5 Z" fill="#f4f6f8" />
-        <path d="M27 40 L29 40 L30 47 L28 51 L26 47 Z" fill="#9c2b3a" />
-        <path d="M22 38.5 L26 44 L24 45.5 Z M34 38.5 L30 44 L32 45.5 Z" fill="#2a3547" />
-        <!-- neck -->
-        <path d="M24.5 33 L31.5 33 L31 38.5 L25 38.5 Z" fill="#d49c78" />
-        <!-- ears and head -->
-        <ellipse cx="17.6" cy="23.5" rx="2.2" ry="3.2" fill="#dca783" />
-        <ellipse cx="38.4" cy="23.5" rx="2.2" ry="3.2" fill="#d49c78" />
-        <ellipse cx="28" cy="22" rx="10.5" ry="12" fill="url(#s3d-ted-skin)" />
-        <!-- hair, swept to one side -->
-        <path d="M17.4 20 Q16.5 9 27 8.6 Q37.8 8.4 38.8 19 Q36 13.5 30 14.6 Q24 12.8 19.8 16.2 Q18.4 17.6 17.4 20 Z" fill="#5a3a22" />
-        <path d="M21 14.8 Q26 11 33 12.2" stroke="#7a5233" stroke-width="1" fill="none" stroke-linecap="round" />
-        <!-- brows, eyes, smile -->
-        <path
-          d="M21.6 19.4 Q24 18.2 26 19.2 M30 19.2 Q32 18.2 34.4 19.4"
-          stroke="#4a2f1c"
-          stroke-width="1.1"
-          fill="none"
-          stroke-linecap="round"
-        />
-        <ellipse cx="24" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
-        <ellipse cx="32" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
-        <circle cx="24.4" cy="22.1" r="0.35" fill="#fff" />
-        <circle cx="32.4" cy="22.1" r="0.35" fill="#fff" />
-        <path d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
-        <!-- a roll of plans under his arm -->
-        <g transform="rotate(-24 41 50)">
-          <rect x="30" y="47" width="22" height="6" rx="1" fill="url(#s3d-ted-roll)" />
-          <ellipse cx="52" cy="50" rx="1.6" ry="3" fill="#cfe0ff" />
-          <ellipse cx="52" cy="50" rx="0.6" ry="1.2" fill="#3f74d6" />
-        </g>
-        <!-- the hand holding it -->
-        <ellipse cx="38.5" cy="52.5" rx="2.6" ry="2.2" fill="#d9a37f" />
-      </svg>
-      <span
-        v-if="newError || (!tedState.open && (tedState.tip || tedState.news || newTool))"
-        class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full"
-        :class="newError ? 'bg-danger' : tedState.tip ? 'bg-ok' : tedState.news ? 'bg-blue' : 'bg-[#f59f00]'"
-        :title="newError ? t('ted.newError') : tedState.tip ? t('ted.newTip') : tedState.news ? t('ted.news.dot') : t('ted.newTool')"
-      />
+      <!-- Ted in 3D (tedModel.ts); while he loads and without WebGL, this drawing of him -->
+      <S3dTedFigure
+        :key="String(tedState.figure3d)"
+        :use3d="tedState.figure3d"
+        :thinking="thinking"
+        :talking="talking"
+        :puzzled="puzzled"
+        :alert="!!dot && !newError"
+        :shake="newError"
+      >
+        <svg width="120" height="137" viewBox="0 0 56 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="s3d-ted-skin" cx="0.38" cy="0.35" r="0.75">
+              <stop offset="0" stop-color="#f6d2b4" />
+              <stop offset="1" stop-color="#d9a37f" />
+            </radialGradient>
+            <linearGradient id="s3d-ted-jacket" x1="0" x2="1">
+              <stop offset="0" stop-color="#4a5a73" />
+              <stop offset="0.55" stop-color="#36445a" />
+              <stop offset="1" stop-color="#232d3d" />
+            </linearGradient>
+            <linearGradient id="s3d-ted-roll" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#8fb8ff" />
+              <stop offset="1" stop-color="#3f74d6" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="28" cy="61" rx="17" ry="2.6" fill="rgba(0,0,0,.2)" />
+          <!-- jacket and shoulders -->
+          <path d="M9 60 Q9 43 19 39 L28 37 L37 39 Q47 43 47 60 Z" fill="url(#s3d-ted-jacket)" />
+          <!-- shirt and tie -->
+          <path d="M22 38.5 L28 50 L34 38.5 Z" fill="#f4f6f8" />
+          <path d="M27 40 L29 40 L30 47 L28 51 L26 47 Z" fill="#9c2b3a" />
+          <path d="M22 38.5 L26 44 L24 45.5 Z M34 38.5 L30 44 L32 45.5 Z" fill="#2a3547" />
+          <!-- neck -->
+          <path d="M24.5 33 L31.5 33 L31 38.5 L25 38.5 Z" fill="#d49c78" />
+          <!-- ears and head -->
+          <ellipse cx="17.6" cy="23.5" rx="2.2" ry="3.2" fill="#dca783" />
+          <ellipse cx="38.4" cy="23.5" rx="2.2" ry="3.2" fill="#d49c78" />
+          <ellipse cx="28" cy="22" rx="10.5" ry="12" fill="url(#s3d-ted-skin)" />
+          <!-- hair, swept to one side -->
+          <path d="M17.4 20 Q16.5 9 27 8.6 Q37.8 8.4 38.8 19 Q36 13.5 30 14.6 Q24 12.8 19.8 16.2 Q18.4 17.6 17.4 20 Z" fill="#5a3a22" />
+          <path d="M21 14.8 Q26 11 33 12.2" stroke="#7a5233" stroke-width="1" fill="none" stroke-linecap="round" />
+          <!-- brows, eyes, smile -->
+          <path
+            d="M21.6 19.4 Q24 18.2 26 19.2 M30 19.2 Q32 18.2 34.4 19.4"
+            stroke="#4a2f1c"
+            stroke-width="1.1"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <ellipse cx="24" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
+          <ellipse cx="32" cy="22.6" rx="1.15" ry="1.4" fill="#2b2b2b" />
+          <circle cx="24.4" cy="22.1" r="0.35" fill="#fff" />
+          <circle cx="32.4" cy="22.1" r="0.35" fill="#fff" />
+          <path d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
+          <!-- a roll of plans under his arm -->
+          <g transform="rotate(-24 41 50)">
+            <rect x="30" y="47" width="22" height="6" rx="1" fill="url(#s3d-ted-roll)" />
+            <ellipse cx="52" cy="50" rx="1.6" ry="3" fill="#cfe0ff" />
+            <ellipse cx="52" cy="50" rx="0.6" ry="1.2" fill="#3f74d6" />
+          </g>
+          <!-- the hand holding it -->
+          <ellipse cx="38.5" cy="52.5" rx="2.6" ry="2.2" fill="#d9a37f" />
+        </svg>
+      </S3dTedFigure>
+      <span v-if="dot" class="absolute end-0 top-1 h-2.5 w-2.5 rounded-full" :class="dot.color" :title="dot.title" />
     </button>
   </div>
 </template>
@@ -167,6 +186,7 @@
 import { computed, ref, watch } from 'vue';
 import { useEditor } from '../../../components/keys';
 import S3dButton from '../../../components/ui/S3dButton.vue';
+import S3dCheckbox from '../../../components/ui/S3dCheckbox.vue';
 import S3dCloseButton from '../../../components/ui/S3dCloseButton.vue';
 import S3dTextInput from '../../../components/ui/S3dTextInput.vue';
 import { PANEL_INFO, showPanel } from '../../../components/panelState';
@@ -175,10 +195,11 @@ import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import { dismissTip, isTedAway, markExplained, markTipGiven, newsSeen, pauseTed, tedState } from './state';
+import { dismissTip, isTedAway, markExplained, markTipGiven, newsSeen, pauseTed, setFigure3d, tedState } from './state';
 import type { VersionNews } from './news';
 import { checkModel, type Finding } from './modelCheck';
 import { TIPS } from './tips';
+import S3dTedFigure from './S3dTedFigure.vue';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
 const editor = useEditor();
@@ -282,6 +303,43 @@ watch(
   },
 );
 
+/** a question he has no answer to: he shrugs */
+const puzzled = computed(() => !!question.value.trim() && !answers.value.length);
+
+/** he moves his lips for a moment when his bubble opens and when it shows answers */
+const talking = ref(false);
+let talkTimer: ReturnType<typeof setTimeout> | undefined;
+const talk = () => {
+  talking.value = true;
+  clearTimeout(talkTimer);
+  talkTimer = setTimeout(() => (talking.value = false), 1800);
+};
+watch(
+  () => [tedState.open, answers.value.length, tedState.findings, tedState.tip, tedState.news] as const,
+  ([open]) => {
+    if (open) {
+      talk();
+    }
+  },
+);
+
+/** the dot on his figure: a message to explain, a tip, news, a tool new to him – in that order; he nods when it comes */
+const dot = computed(() => {
+  if (newError.value) {
+    return { color: 'bg-danger', title: t('ted.newError') };
+  }
+  if (tedState.open) {
+    return null;
+  }
+  if (tedState.tip) {
+    return { color: 'bg-ok', title: t('ted.newTip') };
+  }
+  if (tedState.news) {
+    return { color: 'bg-blue', title: t('ted.news.dot') };
+  }
+  return newTool.value ? { color: 'bg-[#f59f00]', title: t('ted.newTool') } : null;
+});
+
 /** news per version: the first few, then how many more and the fixes */
 const NEWS_SHOWN = 6;
 const newsMore = (version: VersionNews) =>
@@ -314,14 +372,14 @@ const askAi = () => {
 <style scoped>
 .s3d-ted-figure {
   cursor: pointer;
+}
+/* the drawing bobs; the 3D figure moves by itself */
+.s3d-ted-figure svg {
   animation: s3d-ted-bob 3.2s ease-in-out infinite;
 }
 .s3d-ted-figure:focus-visible {
   outline: 2px solid var(--s3d-accent, #1c7ed6);
   border-radius: 0.5rem;
-}
-.s3d-ted-thinking svg {
-  animation: s3d-ted-think 0.4s ease-in-out;
 }
 @keyframes s3d-ted-bob {
   0%,
@@ -332,14 +390,8 @@ const askAi = () => {
     transform: translateY(-3px);
   }
 }
-@keyframes s3d-ted-think {
-  50% {
-    transform: rotate(-8deg) scale(1.04);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .s3d-ted-figure,
-  .s3d-ted-thinking svg {
+  .s3d-ted-figure svg {
     animation: none;
   }
 }

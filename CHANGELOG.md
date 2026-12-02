@@ -52,6 +52,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- **GLB and glTF files compressed with meshoptimizer** (`EXT_meshopt_compression` – from Tripo, gltfpack and others) open; before they failed. A mesh over the import limit of 200,000 triangles – a generated model of 4.7 million, a scan – comes in whole and made coarser (meshoptimizer, in a worker), no longer cut off at the limit; the message says how many triangles the file had.
 - **“Editing: …”** of an open group or component sits below the model tabs when several models are open – it covered them.
 - **Copy and remove on a project card** sit on a background of their own with a border, so they show on any preview.
 - **STL** files come in at their real size: STL has no unit, and 3D printing and SketchUp write millimetres – they were read as metres, a 4 m model came in 4 km big. A part under a millimetre is still read as metres.
