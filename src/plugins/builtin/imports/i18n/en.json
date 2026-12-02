@@ -35,6 +35,7 @@
       "export": {
         "usdz": "USDZ (Apple AR, Pixar USD)",
         "svg": "View as SVG",
+        "dxf": "DXF (CAD, the lines in millimetres)",
         "size": "Width",
         "current": "Like the 3D view",
         "thick": "Outlines thicker"

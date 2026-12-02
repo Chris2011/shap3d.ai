@@ -1,6 +1,7 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
 import { bulgePoints, parseDxf } from '../../src/plugins/builtin/imports/dxfParse.ts';
+import { dxfText, layerName } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
 const dxf = (pairs: (string | number)[][]) => pairs.flat().join('\n') + '\n';
@@ -163,5 +164,21 @@ assert.equal(withBlocks.inserts.length, 3);
 assert.deepEqual(withBlocks.inserts[1], { block: 'Chair', at: [0, 5, 0], scale: [2, 2, 1], rotation: 90, layer: 'Furniture' });
 assert.deepEqual(withBlocks.skipped, { INSERT: 1 });
 assert.equal(withBlocks.segments.length, 0);
+
+// writing: what is written reads back the same, in mm; layer names CAD programs refuse are made safe
+const written = parseDxf(
+  dxfText([
+    { start: [0, 0, 0], end: [1000, 0, 0], layer: 'Walls' },
+    { start: [0, 0, 0], end: [0, 0, 2500.5], layer: '0' },
+  ]),
+);
+assert.equal(written.unit, 0.001);
+assert.deepEqual(written.segments, [
+  { start: [0, 0, 0], end: [1000, 0, 0], layer: 'Walls' },
+  { start: [0, 0, 0], end: [0, 0, 2500.5], layer: '0' },
+]);
+assert.equal(layerName('a/b:c'), 'a_b_c');
+assert.equal(layerName('Untagged'), '0');
+assert.equal(layerName(undefined), '0');
 
 console.log('dxf ok');
