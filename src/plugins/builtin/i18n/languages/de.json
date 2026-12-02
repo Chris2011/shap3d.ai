@@ -921,6 +921,16 @@
       "environmentIntensity": "Helligkeit",
       "environmentTooBig": "Die Datei ist größer als 32 MB.",
       "sectionFill": "Schnittflächen füllen",
+      "sectionHatch": "Muster",
+      "sectionHatchSize": "Mustergröße",
+      "hatch": {
+        "solid": "Einfarbig",
+        "diagonal": "Schräge Linien",
+        "cross": "Kreuzschraffur",
+        "concrete": "Beton",
+        "insulation": "Dämmung",
+        "earth": "Erdreich"
+      },
       "backEdges": "Rückkanten gestrichelt (K)"
     },
     "instructor": {

@@ -921,6 +921,16 @@
       "environmentIntensity": "Brillo",
       "environmentTooBig": "El archivo supera los 32 MB.",
       "sectionFill": "Rellenar secciones",
+      "sectionHatch": "Patrón",
+      "sectionHatchSize": "Tamaño del patrón",
+      "hatch": {
+        "solid": "Liso",
+        "diagonal": "Líneas oblicuas",
+        "cross": "Rayado cruzado",
+        "concrete": "Hormigón",
+        "insulation": "Aislamiento",
+        "earth": "Tierra"
+      },
       "backEdges": "Aristas posteriores discontinuas (K)"
     },
     "instructor": {

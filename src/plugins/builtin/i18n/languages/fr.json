@@ -921,6 +921,16 @@
       "environmentIntensity": "Luminosité",
       "environmentTooBig": "Le fichier dépasse 32 Mo.",
       "sectionFill": "Remplir les coupes",
+      "sectionHatch": "Motif",
+      "sectionHatchSize": "Taille du motif",
+      "hatch": {
+        "solid": "Uni",
+        "diagonal": "Lignes obliques",
+        "cross": "Hachures croisées",
+        "concrete": "Béton",
+        "insulation": "Isolation",
+        "earth": "Terre"
+      },
       "backEdges": "Arêtes arrière en pointillés (K)"
     },
     "instructor": {

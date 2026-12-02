@@ -921,6 +921,16 @@
       "environmentIntensity": "Brightness",
       "environmentTooBig": "The file is larger than 32 MB.",
       "sectionFill": "Fill section cuts",
+      "sectionHatch": "Pattern",
+      "sectionHatchSize": "Pattern size",
+      "hatch": {
+        "solid": "Plain",
+        "diagonal": "Diagonal lines",
+        "cross": "Cross-hatch",
+        "concrete": "Concrete",
+        "insulation": "Insulation",
+        "earth": "Earth"
+      },
       "backEdges": "Back edges dashed (K)"
     },
     "instructor": {

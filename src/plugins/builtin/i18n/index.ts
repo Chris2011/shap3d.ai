@@ -26,7 +26,7 @@ const LANGUAGE_ICON =
 const i18nPlugin: S3dPlugin = {
   id: 'i18n',
   name: 'i18n.plugin.name',
-  version: '1.0.4',
+  version: '1.0.5',
   author: 'Shap3D.ai',
   icon: LANGUAGE_ICON,
   description: 'i18n.plugin.description',

@@ -30,6 +30,7 @@ import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
 import { drawingAxesMatrix } from './drawingAxes';
 import { sectionScope, cutsPath } from './sectionScope';
+import { hatchOf, hatchTexture } from './hatches';
 
 /**
  * Night scene: the model's sky/ground colours are pushed towards a night sky, faces get moonlight and
@@ -1882,6 +1883,7 @@ export class Viewer {
     const box = this.model.bounds();
     const size = box.isEmpty() ? 100 : box.getBoundingSphere(new THREE.Sphere()).radius * 4;
     const capGeometry = new THREE.PlaneGeometry(size, size);
+    const hatch = hatchTexture(hatchOf(this.model.settings.sectionHatch));
     for (const plane of this.cutPlanes) {
       this.renderer.clearStencil();
       const others = this.clipPlanes.filter((other) => other !== plane);
@@ -1894,7 +1896,8 @@ export class Viewer {
       }
       this.scene.overrideMaterial = savedOverride;
       const capMaterial = new THREE.MeshBasicMaterial({
-        color: theme.night ? 0x59616b : 0x8a9199,
+        color: theme.night ? 0x59616b : hatch ? 0xb4bac0 : 0x8a9199,
+        map: hatch,
         side: THREE.DoubleSide,
         stencilWrite: true,
         stencilRef: 0,
@@ -1906,6 +1909,16 @@ export class Viewer {
       const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
       cap.position.copy(plane.projectPoint(center, new THREE.Vector3()));
       cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), plane.normal);
+      if (hatch) {
+        // the pattern holds still on the plane: its tiles start where the model's origin lies on it, not at the cap's corner
+        const tile = Math.max(this.model.settings.sectionHatchSize, 0.001);
+        const fromOrigin = cap.position
+          .clone()
+          .sub(plane.projectPoint(new THREE.Vector3(), new THREE.Vector3()))
+          .applyQuaternion(cap.quaternion.clone().invert());
+        hatch.repeat.set(size / tile, size / tile);
+        hatch.offset.set((fromOrigin.x - size / 2) / tile, (fromOrigin.y - size / 2) / tile);
+      }
       cap.layers.set(layer);
       cap.updateMatrixWorld(true);
       this.renderer.render(cap, cam);

@@ -921,6 +921,16 @@
       "environmentIntensity": "السطوع",
       "environmentTooBig": "الملف أكبر من 32 ميغابايت.",
       "sectionFill": "ملء المقاطع",
+      "sectionHatch": "النقش",
+      "sectionHatchSize": "حجم النقش",
+      "hatch": {
+        "solid": "لون واحد",
+        "diagonal": "خطوط مائلة",
+        "cross": "تهشير متقاطع",
+        "concrete": "خرسانة",
+        "insulation": "عزل",
+        "earth": "تربة"
+      },
       "backEdges": "الحواف الخلفية متقطعة (K)"
     },
     "instructor": {

@@ -163,6 +163,9 @@ export interface ModelSettings {
   environmentIntensity: number;
   /** closed things cut by a section plane show a surface instead of a hole */
   sectionFill: boolean;
+  /** the pattern on filled cuts (engine/hatches.ts) and how wide one tile of it is (m) */
+  sectionHatch: string;
+  sectionHatchSize: number;
   hiddenGeometry: boolean;
   /** tabs for the scenes above the viewport */
   sceneTabs: boolean;
@@ -245,6 +248,8 @@ export class Model implements DefinitionRegistry {
     environmentBackground: true,
     environmentIntensity: 1,
     sectionFill: true,
+    sectionHatch: 'solid',
+    sectionHatchSize: 0.1,
     hiddenGeometry: false,
     sceneTabs: true,
     style: { ...DEFAULT_STYLE },
