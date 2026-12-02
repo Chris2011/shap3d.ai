@@ -21,7 +21,8 @@
       "newTool": "Something new to explain",
       "command": {
         "ask": "Ask Ted",
-        "whatsNew": "What's new? (Ted)"
+        "whatsNew": "What's new? (Ted)",
+        "checkModel": "Check the model (Ted)"
       },
       "faq": {
         "move": {
@@ -103,6 +104,17 @@
         "dot": "What's new since the last update",
         "more": "and {count} more",
         "fixes": "Fixes: {count}"
+      },
+      "check": {
+        "run": "Check the model",
+        "title": "Model check",
+        "clean": "All clean: every body is closed, no loose lines, no unused components.",
+        "notClosed": "“{name}” is not quite closed – {open} edges without a face on one side. A 3D print or Solid Tools need it closed.",
+        "flipped": "“{name}”: {count} faces are turned inside out. Turn them round (right-click › Reverse faces).",
+        "looseEdges": "{count} loose lines lie around here, not part of any face.",
+        "unused": "{count} groups or components are not placed anywhere any more.",
+        "show": "Show me",
+        "purge": "Remove them"
       }
     }
   }

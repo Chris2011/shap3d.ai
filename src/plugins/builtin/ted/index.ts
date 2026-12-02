@@ -1,6 +1,7 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
 import { bringTedBack, checkNews, loadTed, noticeEvent, showNews, tedState } from './state';
+import { checkModel } from './modelCheck';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -55,6 +56,17 @@ const tedPlugin: S3dPlugin = {
       keywords: 'news changelog update neu neuigkeiten',
       run: async () => {
         await showNews();
+        bringTedBack();
+        tedState.open = true;
+      },
+    });
+    context.commands.register({
+      id: 'checkModel',
+      label: 'ted.command.checkModel',
+      group: 'view',
+      keywords: 'check model problems print holes open edges purge prüfen',
+      run: () => {
+        tedState.findings = checkModel(context.editor);
         bringTedBack();
         tedState.open = true;
       },

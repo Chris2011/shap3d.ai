@@ -20,6 +20,21 @@
         <S3dButton small class="self-start" @click="lastError = null">{{ t('ted.gotIt') }}</S3dButton>
       </div>
 
+      <!-- the model check, when asked -->
+      <div v-if="tedState.findings" class="flex flex-col gap-1 rounded bg-panel-2 p-2" role="status">
+        <span class="font-semibold">{{ t('ted.check.title') }}</span>
+        <p v-if="!tedState.findings.length" class="m-0">{{ t('ted.check.clean') }}</p>
+        <ul v-else class="m-0 flex list-none flex-col gap-1.5 p-0">
+          <li v-for="(finding, index) in tedState.findings" :key="index" class="flex flex-col gap-1">
+            <span>{{ t(finding.key, finding.params) }}</span>
+            <S3dButton v-if="finding.action" small class="self-start" @click="act(finding)">
+              {{ t(finding.action.kind === 'purge' ? 'ted.check.purge' : 'ted.check.show') }}
+            </S3dButton>
+          </li>
+        </ul>
+        <S3dButton small class="self-start" @click="tedState.findings = null">{{ t('ted.gotIt') }}</S3dButton>
+      </div>
+
       <!-- what is new since the last update -->
       <div v-if="tedState.news" class="flex flex-col gap-1 rounded border border-blue/40 bg-sel p-2" role="status">
         <template v-for="version in tedState.news" :key="version.version">
@@ -69,7 +84,10 @@
         </li>
       </ul>
       <p v-else-if="question.trim()" class="m-0 text-ink-2">{{ t('ted.unknown') }}</p>
-      <S3dButton v-if="aiThere" class="self-start" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
+      <div class="flex flex-wrap gap-2">
+        <S3dButton @click="runCheck">{{ t('ted.check.run') }}</S3dButton>
+        <S3dButton v-if="aiThere" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
+      </div>
     </section>
 
     <button
@@ -159,6 +177,7 @@ import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
 import { dismissTip, isTedAway, markExplained, markTipGiven, newsSeen, pauseTed, tedState } from './state';
 import type { VersionNews } from './news';
+import { checkModel, type Finding } from './modelCheck';
 import { TIPS } from './tips';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
@@ -272,6 +291,17 @@ const newsMore = (version: VersionNews) =>
   ]
     .filter(Boolean)
     .join(' · ');
+
+/** the model check: asked again after each fix, so the list shows what is left */
+const runCheck = () => {
+  tedState.findings = checkModel(editor);
+};
+const act = (finding: Finding) => {
+  finding.action!.run();
+  if (finding.action!.kind === 'purge') {
+    runCheck();
+  }
+};
 
 const AI_PANEL = 'ai.chat';
 const aiThere = computed(() => PANEL_INFO.some((panel) => panel.id === AI_PANEL));

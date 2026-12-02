@@ -21,7 +21,8 @@
       "newTool": "Algo nuevo que explicar",
       "command": {
         "ask": "Preguntar a Ted",
-        "whatsNew": "¿Qué hay de nuevo? (Ted)"
+        "whatsNew": "¿Qué hay de nuevo? (Ted)",
+        "checkModel": "Revisar el modelo (Ted)"
       },
       "faq": {
         "move": {
@@ -103,6 +104,17 @@
         "dot": "Lo nuevo desde la última actualización",
         "more": "y {count} más",
         "fixes": "Errores corregidos: {count}"
+      },
+      "check": {
+        "run": "Revisar el modelo",
+        "title": "Revisión del modelo",
+        "clean": "Todo limpio: cada sólido está cerrado, no hay líneas sueltas ni componentes sin usar.",
+        "notClosed": "«{name}» no está del todo cerrado: {open} aristas sin cara en un lado. La impresión 3D o las herramientas de sólidos necesitan que esté cerrado.",
+        "flipped": "«{name}»: {count} caras están del revés. Dales la vuelta (clic derecho › Invertir caras).",
+        "looseEdges": "Hay {count} líneas sueltas por aquí que no forman parte de ninguna cara.",
+        "unused": "{count} grupos o componentes ya no están colocados en ninguna parte.",
+        "show": "Muéstramelo",
+        "purge": "Quitarlos"
       }
     }
   }

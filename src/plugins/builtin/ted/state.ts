@@ -2,6 +2,7 @@ import { reactive } from 'vue';
 import type { PluginContext } from '../../types';
 import { tipFor, WINDOW, type TedEvent, type TipId } from './tips';
 import { compareVersions, newsSince, type VersionNews } from './news';
+import type { Finding } from './modelCheck';
 
 /**
  * Ted's state: whether his bubble is open, until when he takes a break (he stays away until then), and the tools he has
@@ -16,6 +17,8 @@ export const tedState = reactive({
   tipsGiven: [] as string[],
   /** what is new since the version last seen – shown as a dot until "Got it" */
   news: null as VersionNews[] | null,
+  /** what the model check found – null until asked */
+  findings: null as Finding[] | null,
 });
 
 /** what happened lately – only kept in memory */

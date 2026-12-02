@@ -21,7 +21,8 @@
       "newTool": "Quelque chose de nouveau à expliquer",
       "command": {
         "ask": "Demander à Ted",
-        "whatsNew": "Quoi de neuf ? (Ted)"
+        "whatsNew": "Quoi de neuf ? (Ted)",
+        "checkModel": "Vérifier le modèle (Ted)"
       },
       "faq": {
         "move": {
@@ -103,6 +104,17 @@
         "dot": "Ce qui est nouveau depuis la dernière mise à jour",
         "more": "et {count} de plus",
         "fixes": "Corrections : {count}"
+      },
+      "check": {
+        "run": "Vérifier le modèle",
+        "title": "Vérification du modèle",
+        "clean": "Tout est propre : chaque solide est fermé, aucune ligne isolée, aucun composant inutilisé.",
+        "notClosed": "« {name} » n’est pas tout à fait fermé – {open} arêtes sans face d’un côté. L’impression 3D ou les outils de solides demandent qu’il soit fermé.",
+        "flipped": "« {name} » : {count} faces sont à l’envers. Retournez-les (clic droit › Inverser les faces).",
+        "looseEdges": "{count} lignes isolées traînent ici, sans appartenir à une face.",
+        "unused": "{count} groupes ou composants ne sont plus placés nulle part.",
+        "show": "Montre-moi",
+        "purge": "Les supprimer"
       }
     }
   }

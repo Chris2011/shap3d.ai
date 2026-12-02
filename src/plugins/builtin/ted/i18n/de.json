@@ -21,7 +21,8 @@
       "newTool": "Etwas Neues zu erklären",
       "command": {
         "ask": "Ted fragen",
-        "whatsNew": "Was ist neu? (Ted)"
+        "whatsNew": "Was ist neu? (Ted)",
+        "checkModel": "Modell prüfen (Ted)"
       },
       "faq": {
         "move": {
@@ -103,6 +104,17 @@
         "dot": "Was seit dem letzten Update neu ist",
         "more": "und {count} weitere",
         "fixes": "Behobene Fehler: {count}"
+      },
+      "check": {
+        "run": "Modell prüfen",
+        "title": "Modell-Check",
+        "clean": "Alles sauber: Jeder Körper ist geschlossen, keine losen Linien, keine unbenutzten Komponenten.",
+        "notClosed": "„{name}“ ist nicht ganz geschlossen – {open} Kanten ohne Fläche auf einer Seite. Für den 3D-Druck oder die Volumenkörper-Werkzeuge muss er geschlossen sein.",
+        "flipped": "„{name}“: {count} Flächen sind verkehrt herum. Dreh sie um (Rechtsklick › Flächen umkehren).",
+        "looseEdges": "{count} lose Linien liegen hier herum, die zu keiner Fläche gehören.",
+        "unused": "{count} Gruppen oder Komponenten sind nirgends mehr platziert.",
+        "show": "Zeig’s mir",
+        "purge": "Entfernen"
       }
     }
   }
