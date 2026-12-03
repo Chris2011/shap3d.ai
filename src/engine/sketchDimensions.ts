@@ -74,13 +74,30 @@ const shownDimensions = (
       .multiplyScalar(editor.viewer.worldPerPixel(centreWorld) * OFFSET_PX);
     return { start: at(a), end: at(b), offset, round: roundAt.has(line[0]) };
   });
-  const dimensions = sketch.constraints.flatMap((constraint, index): ShownDimension[] =>
-    constraint.kind === 'length' ? [{ constraint: index, ...sides[constraint.line] }] : [],
-  );
+  const outlineMiddle = centreOf(outline);
+  const dimensions = sketch.constraints.flatMap((constraint, index): ShownDimension[] => {
+    if (constraint.kind === 'length') {
+      return [{ constraint: index, ...sides[constraint.line] }];
+    }
+    if ((constraint.kind !== 'distanceX' && constraint.kind !== 'distanceY') || Math.abs(constraint.value) < 1e-9) {
+      return [];
+    }
+    // from the first point straight along x (or y) to level with the second, set off outwards past the side lengths
+    const [a, b] = constraint.points.map((point) => sketch.points[point]);
+    const alongX = constraint.kind === 'distanceX';
+    const end = alongX ? [b[0], a[1]] : [a[0], b[1]];
+    const away = alongX ? [0, Math.sign(a[1] - outlineMiddle[1]) || -1] : [Math.sign(a[0] - outlineMiddle[0]) || -1, 0];
+    const start = at(a);
+    const offset = at([a[0] + away[0], a[1] + away[1]])
+      .sub(start)
+      .normalize()
+      .multiplyScalar(editor.viewer.worldPerPixel(start) * OFFSET_PX * 2);
+    return [{ constraint: index, start, end: at(end), offset }];
+  });
   return { instance, sides, dimensions };
 };
 
-/** the lengths beside their sides, and each side's number just inside it – the number the panel calls it by */
+/** the lengths beside their sides, the holes' distances further out, and each side's number just inside it */
 export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
   const shown = shownDimensions(editor);
   for (const { start, end, offset } of shown?.dimensions ?? []) {
@@ -96,7 +113,7 @@ export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
   });
 };
 
-/** the dimension whose length is under a screen point */
+/** the dimension (a length or a hole's distance) whose number is under a screen point */
 const dimensionAt = (editor: Editor, x: number, y: number) => {
   const shown = shownDimensions(editor);
   const context = editor.viewer.overlay.context;
@@ -120,13 +137,21 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
   }
   void (async () => {
     const { instance, dimension } = hit;
-    const text = await editor.prompt(t('procedures.sketchLengthPrompt'), editor.fmt(dimension.start.distanceTo(dimension.end)));
-    const value = text == null ? null : parseLength(text, editor.model.settings.units);
-    if (value == null || value <= 0) {
+    const definition = instance.definition;
+    const sketch = JSON.parse(String(definition.procedure!.params.sketch)) as Sketch;
+    const constraint = sketch.constraints[dimension.constraint];
+    const isLength = constraint.kind === 'length';
+    const text = await editor.prompt(
+      t(isLength ? 'procedures.sketchLengthPrompt' : 'procedures.sketchDistancePrompt'),
+      editor.fmt(dimension.start.distanceTo(dimension.end)),
+    );
+    const typed = text == null ? null : parseLength(text, editor.model.settings.units);
+    if (typed == null || typed < 0 || (isLength && typed === 0)) {
       return;
     }
-    const definition = instance.definition;
-    const solved = withLength(JSON.parse(String(definition.procedure!.params.sketch)) as Sketch, dimension.constraint, value);
+    // a distance keeps its direction: the hole stays on the side of the corner it lies on
+    const value = !isLength && 'value' in constraint && constraint.value < 0 ? -typed : typed;
+    const solved = withLength(sketch, dimension.constraint, value);
     if (!solved) {
       editor.toast(t('procedures.errors.sketchImpossible'));
       return;

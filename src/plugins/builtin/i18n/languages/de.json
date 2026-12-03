@@ -1916,6 +1916,7 @@
       "sketchSide": "Seite {number}",
       "sketchHeight": "Hochgezogen um",
       "sketchLengthPrompt": "Neue Länge dieser Seite",
+      "sketchDistancePrompt": "Neuer Abstand",
       "sketchRemove": "Diese Bedingung entfernen",
       "sketchAddKind": "Neue Bedingung",
       "sketchSideOf": "An Seite",
@@ -1935,7 +1936,9 @@
         "parallel": "Seiten {a} und {b} parallel",
         "perpendicular": "Seiten {a} und {b} rechtwinklig",
         "equal": "Seiten {a} und {b} gleich lang",
-        "fixed": "Punkt {a} fest"
+        "fixed": "Punkt {a} fest",
+        "distanceX": "Loch {hole} waagrecht von Ecke 1",
+        "distanceY": "Loch {hole} senkrecht von Ecke 1"
       },
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"

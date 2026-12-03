@@ -1916,6 +1916,7 @@
       "sketchSide": "Lado {number}",
       "sketchHeight": "Extruida",
       "sketchLengthPrompt": "Nueva longitud de este lado",
+      "sketchDistancePrompt": "Nueva distancia",
       "sketchRemove": "Quitar esta condición",
       "sketchAddKind": "Nueva condición",
       "sketchSideOf": "En el lado",
@@ -1935,7 +1936,9 @@
         "parallel": "Lados {a} y {b} paralelos",
         "perpendicular": "Lados {a} y {b} perpendiculares",
         "equal": "Lados {a} y {b} igual de largos",
-        "fixed": "Punto {a} fijo"
+        "fixed": "Punto {a} fijo",
+        "distanceX": "Agujero {hole} en horizontal desde la esquina 1",
+        "distanceY": "Agujero {hole} en vertical desde la esquina 1"
       },
       "openFaces": "Caras abiertas",
       "thicknessPrompt": "Grosor de pared del vaciado"

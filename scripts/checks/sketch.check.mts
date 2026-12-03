@@ -140,4 +140,20 @@ const hole = withLength(
 )!;
 assert.ok(Math.abs(sideLength(hole, 4) - 0.6) < 1e-6 && Math.abs(sideLength(hole, 0) - 4) < 1e-6, 'the hole changes, the plate not');
 
+// the square hole's place: its corner 0.5 m right of and above the plate's – moved to 1 m right, it keeps its size
+const placeX = plate.constraints.findIndex((constraint) => constraint.kind === 'distanceX');
+assert.ok(placeX >= 0 && plate.constraints.some((constraint) => constraint.kind === 'distanceY'), 'the hole has its place');
+assert.equal((plate.constraints[placeX] as { value: number }).value, 0.5);
+const moved = withLength(plate, placeX, 1)!;
+assert.ok(
+  near(moved.points.slice(4, 8), [
+    [1, 0.5],
+    [2, 0.5],
+    [2, 1.5],
+    [1, 1.5],
+  ]),
+  JSON.stringify(moved.points.slice(4, 8)),
+);
+assert.ok(near(moved.points.slice(0, 4), plate.points.slice(0, 4)), 'the plate stays');
+
 console.log('sketch ok');

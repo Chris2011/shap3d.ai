@@ -1898,6 +1898,7 @@
       "sketchSide": "Side {number}",
       "sketchHeight": "Pulled up by",
       "sketchLengthPrompt": "New length of this side",
+      "sketchDistancePrompt": "New distance",
       "sketchRemove": "Take this condition away",
       "sketchAddKind": "New condition",
       "sketchSideOf": "On side",
@@ -1917,7 +1918,9 @@
         "parallel": "Sides {a} and {b} parallel",
         "perpendicular": "Sides {a} and {b} at right angles",
         "equal": "Sides {a} and {b} equally long",
-        "fixed": "Point {a} fixed"
+        "fixed": "Point {a} fixed",
+        "distanceX": "Hole {hole} across from corner 1",
+        "distanceY": "Hole {hole} up from corner 1"
       },
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"

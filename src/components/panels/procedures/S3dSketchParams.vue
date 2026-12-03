@@ -71,12 +71,19 @@ const items = computed(() =>
     if (constraint.kind === 'length') {
       return { index, label: t('procedures.sketchSide', { number: constraint.line + 1 }), length: constraint.value };
     }
+    if (constraint.kind === 'distanceX' || constraint.kind === 'distanceY') {
+      // a hole's place, named by the hole: "Hole 1 across", "Hole 1 up"
+      const hole = (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1])) + 1;
+      return { index, label: t(`procedures.sketchConditions.${constraint.kind}`, { hole }), length: Math.abs(constraint.value) };
+    }
     const params =
       constraint.kind === 'fixed'
         ? { a: constraint.point + 1 }
         : 'lines' in constraint
           ? { a: constraint.lines[0] + 1, b: constraint.lines[1] + 1 }
-          : { a: constraint.line + 1 };
+          : 'line' in constraint
+            ? { a: constraint.line + 1 }
+            : {};
     return { index, label: t(`procedures.sketchConditions.${constraint.kind}`, params), length: undefined };
   }),
 );
@@ -85,12 +92,14 @@ const items = computed(() =>
 const setSide = (index: number, event: Event) => {
   const old = (sketch.value.constraints[index] as { value: number }).value;
   const value = parseLength(valueOf(event).trim(), editor.model.settings.units);
-  const solved = value != null && value > 0 ? withLength(sketch.value, index, value) : null;
+  // a distance keeps its direction: the hole stays on the side of the corner it lies on
+  const signed = value != null && old < 0 ? -value : value;
+  const solved = value != null && value > 0 ? withLength(sketch.value, index, signed!) : null;
   if (!solved) {
     if (value != null && value > 0) {
       editor.toast(t('procedures.errors.sketchImpossible'));
     }
-    (event.target as HTMLInputElement).value = editor.fmt(old);
+    (event.target as HTMLInputElement).value = editor.fmt(Math.abs(old));
     return;
   }
   save(solved);

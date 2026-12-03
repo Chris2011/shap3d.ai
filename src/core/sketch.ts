@@ -11,7 +11,9 @@ export type SketchConstraint =
   | { kind: 'horizontal' | 'vertical'; line: number }
   | { kind: 'length'; line: number; value: number }
   | { kind: 'perpendicular' | 'parallel' | 'equal'; lines: [number, number] }
-  | { kind: 'fixed'; point: number; at: Point2 };
+  | { kind: 'fixed'; point: number; at: Point2 }
+  /** how far the second point lies from the first along x or y (signed) – e.g. a hole's corner from the outline's */
+  | { kind: 'distanceX' | 'distanceY'; points: [number, number]; value: number };
 
 export interface Sketch {
   points: Point2[];
@@ -42,6 +44,11 @@ const residuals = (sketch: Sketch, points: Point2[]): number[] =>
         return [direction(points, sketch.lines[constraint.line])[0]];
       case 'length':
         return [lengthOf(direction(points, sketch.lines[constraint.line])) - constraint.value];
+      case 'distanceX':
+      case 'distanceY': {
+        const axis = constraint.kind === 'distanceX' ? 0 : 1;
+        return [points[constraint.points[1]][axis] - points[constraint.points[0]][axis] - constraint.value];
+      }
       case 'fixed':
         return [points[constraint.point][0] - constraint.at[0], points[constraint.point][1] - constraint.at[1]];
       default: {
@@ -161,12 +168,15 @@ export const solveSketch = (sketch: Sketch): { points: Point2[]; solved: boolean
  * A sketch of a closed outline (and the holes in it) as it is drawn: sides that are horizontal or vertical stay so,
  * corners at right angles stay square, every side gets its length – but only as many conditions as are independent, so
  * changing one length never fights another (a rectangle gets two lengths, not four). The first point stays where it is;
- * a hole keeps its shape and stays where it is drawn. Round loops (ROUND_CORNERS) get no conditions of their own.
+ * a hole keeps its shape and gets its place – its first corner from the outline's first along x and y. Round loops
+ * (ROUND_CORNERS) get no conditions of their own and stay where they are drawn.
  */
 export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sketch => {
   const sketch: Sketch = { points: [], lines: [], constraints: [], ...(holes.length ? { holes: [] } : {}) };
   const candidates: SketchConstraint[] = [{ kind: 'fixed', point: 0, at: [outline[0][0], outline[0][1]] }];
   const lengths: SketchConstraint[] = [];
+  /** where each hole lies: its first corner measured from the outline's first along x and y */
+  const places: SketchConstraint[] = [];
   for (const [index, loop] of [outline, ...holes].entries()) {
     const first = sketch.points.length;
     const corners = loop.map((_, at) => first + at);
@@ -196,11 +206,19 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
       }
     });
     sides.forEach((side, at) => lengths.push({ kind: 'length', line: firstLine + at, value: lengthOf(side) }));
+    if (index > 0) {
+      for (const [kind, axis] of [
+        ['distanceX', 0],
+        ['distanceY', 1],
+      ] as const) {
+        places.push({ kind, points: [0, first], value: loop[0][axis] - outline[0][axis] });
+      }
+    }
   }
   // the lengths last, so the shape's own conditions come first and a length is only added where it is still needed
   const values = flat(sketch.points);
   let rank = 0;
-  for (const candidate of [...candidates, ...lengths]) {
+  for (const candidate of [...candidates, ...lengths, ...places]) {
     const trial = { ...sketch, constraints: [...sketch.constraints, candidate] };
     const next = independentCount(jacobian(trial, values).rows);
     if (next > rank) {
@@ -211,11 +229,11 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
   return sketch;
 };
 
-/** the sketch with one length changed and solved again – null when it cannot be */
+/** the sketch with one length or distance changed and solved again – null when it cannot be */
 export const withLength = (sketch: Sketch, constraint: number, value: number): Sketch | null => {
   const changed: Sketch = {
     ...sketch,
-    constraints: sketch.constraints.map((each, index) => (index === constraint && each.kind === 'length' ? { ...each, value } : each)),
+    constraints: sketch.constraints.map((each, index) => (index === constraint && 'value' in each ? { ...each, value } : each)),
   };
   const { points, solved } = solveSketch(changed);
   return solved ? { ...changed, points } : null;

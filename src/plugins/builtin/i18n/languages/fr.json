@@ -1916,6 +1916,7 @@
       "sketchSide": "Côté {number}",
       "sketchHeight": "Extrudée de",
       "sketchLengthPrompt": "Nouvelle longueur de ce côté",
+      "sketchDistancePrompt": "Nouvelle distance",
       "sketchRemove": "Retirer cette condition",
       "sketchAddKind": "Nouvelle condition",
       "sketchSideOf": "Sur le côté",
@@ -1935,7 +1936,9 @@
         "parallel": "Côtés {a} et {b} parallèles",
         "perpendicular": "Côtés {a} et {b} perpendiculaires",
         "equal": "Côtés {a} et {b} de même longueur",
-        "fixed": "Point {a} fixe"
+        "fixed": "Point {a} fixe",
+        "distanceX": "Trou {hole} horizontalement depuis le coin 1",
+        "distanceY": "Trou {hole} verticalement depuis le coin 1"
       },
       "openFaces": "Faces ouvertes",
       "thicknessPrompt": "Épaisseur de paroi de la coque"

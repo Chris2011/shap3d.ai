@@ -1916,6 +1916,7 @@
       "sketchSide": "الضلع {number}",
       "sketchHeight": "مسحوب بمقدار",
       "sketchLengthPrompt": "الطول الجديد لهذا الضلع",
+      "sketchDistancePrompt": "المسافة الجديدة",
       "sketchRemove": "إزالة هذا الشرط",
       "sketchAddKind": "شرط جديد",
       "sketchSideOf": "على الضلع",
@@ -1935,7 +1936,9 @@
         "parallel": "الضلعان {a} و{b} متوازيان",
         "perpendicular": "الضلعان {a} و{b} متعامدان",
         "equal": "الضلعان {a} و{b} متساويان طولاً",
-        "fixed": "النقطة {a} ثابتة"
+        "fixed": "النقطة {a} ثابتة",
+        "distanceX": "الثقب {hole} أفقيًا من الزاوية 1",
+        "distanceY": "الثقب {hole} رأسيًا من الزاوية 1"
       },
       "openFaces": "الأوجه المفتوحة",
       "thicknessPrompt": "سماكة جدار التجويف"

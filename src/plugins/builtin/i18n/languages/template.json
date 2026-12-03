@@ -3609,6 +3609,8 @@
       "sketchHeight#en": "Pulled up by",
       "sketchLengthPrompt": "",
       "sketchLengthPrompt#en": "New length of this side",
+      "sketchDistancePrompt": "",
+      "sketchDistancePrompt#en": "New distance",
       "sketchRemove": "",
       "sketchRemove#en": "Take this condition away",
       "sketchAddKind": "",
@@ -3645,7 +3647,11 @@
         "equal": "",
         "equal#en": "Sides {a} and {b} equally long",
         "fixed": "",
-        "fixed#en": "Point {a} fixed"
+        "fixed#en": "Point {a} fixed",
+        "distanceX": "",
+        "distanceX#en": "Hole {hole} across from corner 1",
+        "distanceY": "",
+        "distanceY#en": "Hole {hole} up from corner 1"
       },
       "openFaces": "",
       "openFaces#en": "Open faces",
