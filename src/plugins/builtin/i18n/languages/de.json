@@ -290,7 +290,6 @@
       "selectGroups": "Erst Gruppen oder Komponenten wählen.",
       "selectShell": "Eine geschlossene Gruppe zum Aushöhlen wählen – oder sie öffnen und die Flächen wählen, die offen bleiben.",
       "sketchSelectFace": "Wähle eine ebene Fläche zum Bemaßen.",
-      "sketchHoles": "Eine Fläche mit Löchern lässt sich noch nicht bemaßen.",
       "sketchAlone": "Nur eine einzelne Fläche lässt sich bemaßen – keine eines Körpers."
     },
     "confirm": {

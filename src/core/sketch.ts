@@ -18,7 +18,12 @@ export interface Sketch {
   /** a line between two points (their indices) */
   lines: [number, number][];
   constraints: SketchConstraint[];
+  /** loops of points that are holes in the face (the rest is its outline) */
+  holes?: number[][];
 }
+
+/** loops with this many corners or more are round (a circle's): kept as they are drawn, not dimensioned side by side */
+export const ROUND_CORNERS = 12;
 
 /** how far a condition may be off and still hold (m) */
 const TOLERANCE = 1e-9;
@@ -153,37 +158,49 @@ export const solveSketch = (sketch: Sketch): { points: Point2[]; solved: boolean
 };
 
 /**
- * A sketch of a closed outline as it is drawn: its sides that are horizontal or vertical stay so, corners at right
- * angles stay square, every side gets its length – but only as many conditions as are independent, so changing one
- * length never fights another (a rectangle gets two lengths, not four). The first point stays where it is.
+ * A sketch of a closed outline (and the holes in it) as it is drawn: sides that are horizontal or vertical stay so,
+ * corners at right angles stay square, every side gets its length – but only as many conditions as are independent, so
+ * changing one length never fights another (a rectangle gets two lengths, not four). The first point stays where it is;
+ * a hole keeps its shape and stays where it is drawn. Round loops (ROUND_CORNERS) get no conditions of their own.
  */
-export const sketchOfOutline = (outline: Point2[]): Sketch => {
-  const count = outline.length;
-  const sketch: Sketch = {
-    points: outline.map(([x, y]) => [x, y]),
-    lines: outline.map((_, index) => [index, (index + 1) % count]),
-    constraints: [],
-  };
+export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sketch => {
+  const sketch: Sketch = { points: [], lines: [], constraints: [], ...(holes.length ? { holes: [] } : {}) };
   const candidates: SketchConstraint[] = [{ kind: 'fixed', point: 0, at: [outline[0][0], outline[0][1]] }];
-  const sides = sketch.lines.map((line) => direction(sketch.points, line));
-  sides.forEach(([x, y], line) => {
-    const length = Math.hypot(x, y);
-    if (Math.abs(y) < 1e-6 * length) {
-      candidates.push({ kind: 'horizontal', line });
-    } else if (Math.abs(x) < 1e-6 * length) {
-      candidates.push({ kind: 'vertical', line });
+  const lengths: SketchConstraint[] = [];
+  for (const [index, loop] of [outline, ...holes].entries()) {
+    const first = sketch.points.length;
+    const corners = loop.map((_, at) => first + at);
+    sketch.points.push(...loop.map(([x, y]): Point2 => [x, y]));
+    const lines = corners.map((point, at): [number, number] => [point, corners[(at + 1) % corners.length]]);
+    const firstLine = sketch.lines.length;
+    sketch.lines.push(...lines);
+    if (index > 0) {
+      sketch.holes!.push(corners);
     }
-  });
-  sides.forEach((side, line) => {
-    const next = sides[(line + 1) % count];
-    if (Math.abs(side[0] * next[0] + side[1] * next[1]) < 1e-6 * lengthOf(side) * lengthOf(next)) {
-      candidates.push({ kind: 'perpendicular', lines: [line, (line + 1) % count] });
+    if (loop.length >= ROUND_CORNERS) {
+      continue;
     }
-  });
-  sides.forEach((side, line) => candidates.push({ kind: 'length', line, value: lengthOf(side) }));
+    const sides = lines.map((line) => direction(sketch.points, line));
+    sides.forEach(([x, y], at) => {
+      const length = Math.hypot(x, y);
+      if (Math.abs(y) < 1e-6 * length) {
+        candidates.push({ kind: 'horizontal', line: firstLine + at });
+      } else if (Math.abs(x) < 1e-6 * length) {
+        candidates.push({ kind: 'vertical', line: firstLine + at });
+      }
+    });
+    sides.forEach((side, at) => {
+      const next = sides[(at + 1) % sides.length];
+      if (Math.abs(side[0] * next[0] + side[1] * next[1]) < 1e-6 * lengthOf(side) * lengthOf(next)) {
+        candidates.push({ kind: 'perpendicular', lines: [firstLine + at, firstLine + ((at + 1) % sides.length)] });
+      }
+    });
+    sides.forEach((side, at) => lengths.push({ kind: 'length', line: firstLine + at, value: lengthOf(side) }));
+  }
+  // the lengths last, so the shape's own conditions come first and a length is only added where it is still needed
   const values = flat(sketch.points);
   let rank = 0;
-  for (const candidate of candidates) {
+  for (const candidate of [...candidates, ...lengths]) {
     const trial = { ...sketch, constraints: [...sketch.constraints, candidate] };
     const next = independentCount(jacobian(trial, values).rows);
     if (next > rank) {

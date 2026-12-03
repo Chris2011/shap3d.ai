@@ -96,4 +96,48 @@ const height = withConstraint(freer, { kind: 'length', line: 0, value: 2.5 });
 assert.equal(typeof height, 'object');
 assert.ok(Math.abs(sideLength(height as Sketch, 0) - 2.5) < 1e-6);
 
+// a plate 4 × 2 with a square hole and a round one: the hole keeps its shape and place when the plate gets wider
+const round: Point2[] = Array.from({ length: 24 }, (_, index) => [
+  3 + 0.3 * Math.cos((index * Math.PI) / 12),
+  1 + 0.3 * Math.sin((index * Math.PI) / 12),
+]);
+const plate = sketchOfOutline(
+  [
+    [0, 0],
+    [4, 0],
+    [4, 2],
+    [0, 2],
+  ],
+  [
+    [
+      [0.5, 0.5],
+      [1.5, 0.5],
+      [1.5, 1.5],
+      [0.5, 1.5],
+    ],
+    round,
+  ],
+);
+assert.equal(plate.holes!.length, 2);
+assert.equal(plate.lines.length, 4 + 4 + 24);
+const plateLengths = plate.constraints.filter((constraint) => constraint.kind === 'length');
+assert.deepEqual(
+  plateLengths.map((constraint) => (constraint as { line: number }).line),
+  [0, 1, 4, 5],
+  'two for the plate, two for the square hole, none for the round one',
+);
+const widerPlate = withLength(
+  plate,
+  plate.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 0),
+  5,
+)!;
+assert.ok(near(widerPlate.points.slice(4, 8), plate.points.slice(4, 8)), 'the square hole stays');
+assert.ok(near(widerPlate.points.slice(8), round), 'the round hole stays');
+const hole = withLength(
+  plate,
+  plate.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 4),
+  0.6,
+)!;
+assert.ok(Math.abs(sideLength(hole, 4) - 0.6) < 1e-6 && Math.abs(sideLength(hole, 0) - 4) < 1e-6, 'the hole changes, the plate not');
+
 console.log('sketch ok');

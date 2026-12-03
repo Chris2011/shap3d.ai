@@ -28,6 +28,15 @@ export const buildSketch = (definition: Definition, fresh: { entities: Entities 
   for (const [a, b] of sketch.lines) {
     entities.addLine(at(sketch.points[a]), at(sketch.points[b]), { detectFaces: true });
   }
+  // a loop drawn inside the face fills itself in: those fillings are the holes, they go
+  const key = ([x, y]: number[]) => `${x.toFixed(6)},${y.toFixed(6)}`;
+  const holes = (sketch.holes ?? []).map((loop) => new Set(loop.map((point) => key(sketch.points[point]))));
+  for (const face of [...entities.faces.values()]) {
+    const corners = face.outer.map((vertex) => key(entities.positionOf(vertex).toArray()));
+    if (holes.some((hole) => hole.size === corners.length && corners.every((corner) => hole.has(corner)))) {
+      entities.removeFace(face.id);
+    }
+  }
   if (!entities.faces.size) {
     return 'procedures.errors.empty';
   }
@@ -59,21 +68,19 @@ export const facePlane = (entities: Entities, faceId: number) => {
   const origin = entities.positionOf(face.outer[0]).clone();
   const matrix = new THREE.Matrix4().makeBasis(across, up, normal).setPosition(origin);
   const toPlane = matrix.clone().invert();
-  const outline = face.outer.map((vertex) => {
-    const point = entities.positionOf(vertex).clone().applyMatrix4(toPlane);
-    return [point.x, point.y] as [number, number];
-  });
-  return { matrix, outline };
+  const inPlane = (loop: number[]) =>
+    loop.map((vertex) => {
+      const point = entities.positionOf(vertex).clone().applyMatrix4(toPlane);
+      return [point.x, point.y] as [number, number];
+    });
+  return { matrix, outline: inPlane(face.outer), holes: face.holes.map(inPlane) };
 };
 
-/** why the face cannot become a sketch (the key of the message), null when it can */
+/** why the face cannot become a sketch – its edges, holes included, must border nothing else – (the key of the message), null when it can */
 export const sketchProblem = (entities: Entities, faceId: number) => {
   const face = entities.faces.get(faceId);
   if (!face) {
     return 'toast.sketchSelectFace';
-  }
-  if (face.holes.length) {
-    return 'toast.sketchHoles';
   }
   return entities.faceEdges(face).some((edge) => entities.facesOfEdge(edge.id).length > 1) ? 'toast.sketchAlone' : null;
 };
@@ -94,11 +101,11 @@ export const createSketchProcedure = (
   }
   const face = entities.faces.get(faceId)!;
   const edges = entities.faceEdges(face);
-  const { matrix, outline } = facePlane(entities, faceId);
+  const { matrix, outline, holes } = facePlane(entities, faceId);
   const definition = model.newDefinition(name, false);
   definition.procedure = {
     kind: 'sketch',
-    params: { sketch: JSON.stringify(sketchOfOutline(outline)), height: 0, ...(face.material ? { material: face.material } : {}) },
+    params: { sketch: JSON.stringify(sketchOfOutline(outline, holes)), height: 0, ...(face.material ? { material: face.material } : {}) },
   };
   const fresh = { entities: new Entities() };
   const error = buildSketch(definition, fresh);

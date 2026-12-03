@@ -290,7 +290,6 @@
       "selectGroups": "Select groups or components first.",
       "selectShell": "Select a closed group to shell – or open it and select the faces that stay open.",
       "sketchSelectFace": "Select one flat face to dimension.",
-      "sketchHoles": "A face with holes cannot be dimensioned yet.",
       "sketchAlone": "Only a face standing alone can be dimensioned – not one of a body."
     },
     "confirm": {

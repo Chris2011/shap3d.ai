@@ -290,7 +290,6 @@
       "selectGroups": "Selecciona primero grupos o componentes.",
       "selectShell": "Selecciona un grupo cerrado para vaciar – o ábrelo y selecciona las caras que quedan abiertas.",
       "sketchSelectFace": "Selecciona una cara plana para acotar.",
-      "sketchHoles": "Una cara con agujeros aún no se puede acotar.",
       "sketchAlone": "Solo se puede acotar una cara suelta, no la de un cuerpo."
     },
     "confirm": {

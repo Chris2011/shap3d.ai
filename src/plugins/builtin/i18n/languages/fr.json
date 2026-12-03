@@ -290,7 +290,6 @@
       "selectGroups": "Sélectionnez d’abord des groupes ou des composants.",
       "selectShell": "Sélectionnez un groupe fermé à évider – ou ouvrez-le et sélectionnez les faces qui restent ouvertes.",
       "sketchSelectFace": "Sélectionnez une face plane à coter.",
-      "sketchHoles": "Une face trouée ne peut pas encore être cotée.",
       "sketchAlone": "Seule une face isolée peut être cotée – pas celle d’un volume."
     },
     "confirm": {

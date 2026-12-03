@@ -4,7 +4,7 @@ import type { Editor } from './editor';
 import type { Overlay } from './overlay';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { rebuildProcedure } from '../core/procedures';
-import { withLength, type Sketch } from '../core/sketch';
+import { ROUND_CORNERS, withLength, type Sketch } from '../core/sketch';
 import type { Instance } from '../core/model';
 import { parseLength } from '../core/units';
 import { t } from '../i18n';
@@ -35,7 +35,7 @@ const selectedSketch = (editor: Editor): Instance | null => {
 /** each length of the selected sketch: its side in the model's coordinates, set off outwards from the outline */
 const shownDimensions = (
   editor: Editor,
-): { instance: Instance; sides: Omit<ShownDimension, 'constraint'>[]; dimensions: ShownDimension[] } | null => {
+): { instance: Instance; sides: (Omit<ShownDimension, 'constraint'> & { round: boolean })[]; dimensions: ShownDimension[] } | null => {
   const instance = selectedSketch(editor);
   if (!instance) {
     return null;
@@ -43,14 +43,25 @@ const shownDimensions = (
   const sketch = JSON.parse(String(instance.definition.procedure!.params.sketch)) as Sketch;
   const world = editor.contextMatrix.multiply(instance.matrix);
   const at = ([x, y]: number[]) => new THREE.Vector3(x, y, 0).applyMatrix4(world);
-  const middle = sketch.points.reduce(
-    ([x, y], point) => [x + point[0] / sketch.points.length, y + point[1] / sketch.points.length],
-    [0, 0],
-  );
+  // the middle of each loop – the outline's, each hole's – to tell its outside
+  const centreOf = (points: number[]) =>
+    points.reduce(([x, y], point) => [x + sketch.points[point][0] / points.length, y + sketch.points[point][1] / points.length], [0, 0]);
+  const inHoles = new Set((sketch.holes ?? []).flat());
+  const outline = sketch.points.map((_, point) => point).filter((point) => !inHoles.has(point));
+  const middleOf = new Map<number, number[]>();
+  const roundAt = new Set<number>();
+  for (const loop of [outline, ...(sketch.holes ?? [])]) {
+    const centre = centreOf(loop);
+    loop.forEach((point) => middleOf.set(point, centre));
+    if (loop.length >= ROUND_CORNERS) {
+      loop.forEach((point) => roundAt.add(point));
+    }
+  }
   // every side in the model's coordinates, with the way out of the outline across it
   const sides = sketch.lines.map((line) => {
     const [a, b] = line.map((point) => sketch.points[point]);
-    // across the side, away from the middle of the outline
+    const middle = middleOf.get(line[0])!;
+    // across the side, away from the middle of its loop (into the material for a hole)
     let across = [a[1] - b[1], b[0] - a[0]];
     const centre = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     if (across[0] * (centre[0] - middle[0]) + across[1] * (centre[1] - middle[1]) < 0) {
@@ -61,7 +72,7 @@ const shownDimensions = (
       .sub(centreWorld)
       .normalize()
       .multiplyScalar(editor.viewer.worldPerPixel(centreWorld) * OFFSET_PX);
-    return { start: at(a), end: at(b), offset };
+    return { start: at(a), end: at(b), offset, round: roundAt.has(line[0]) };
   });
   const dimensions = sketch.constraints.flatMap((constraint, index): ShownDimension[] =>
     constraint.kind === 'length' ? [{ constraint: index, ...sides[constraint.line] }] : [],
@@ -75,7 +86,11 @@ export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
   for (const { start, end, offset } of shown?.dimensions ?? []) {
     editor.drawDimension(overlay, start, end, offset, true);
   }
-  shown?.sides.forEach(({ start, end, offset }, index) => {
+  shown?.sides.forEach(({ start, end, offset, round }, index) => {
+    // a round loop's many short sides are not numbered one by one
+    if (round) {
+      return;
+    }
     const inside = start.clone().add(end).multiplyScalar(0.5).addScaledVector(offset, -0.55);
     overlay.text(inside, String(index + 1), { color: '#1d4ed8', background: '#e7efffe6', font: SIDE_FONT });
   });

@@ -729,8 +729,6 @@
       "selectShell#en": "Select a closed group to shell – or open it and select the faces that stay open.",
       "sketchSelectFace": "",
       "sketchSelectFace#en": "Select one flat face to dimension.",
-      "sketchHoles": "",
-      "sketchHoles#en": "A face with holes cannot be dimensioned yet.",
       "sketchAlone": "",
       "sketchAlone#en": "Only a face standing alone can be dimensioned – not one of a body."
     },
