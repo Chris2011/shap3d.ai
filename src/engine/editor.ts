@@ -9,6 +9,7 @@ import type { Overlay } from './overlay';
 import { Viewer } from './viewer';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { EditorView } from './editor/editorView';
+import { drawSketchDimensions } from './sketchDimensions';
 
 export { MAIN_TOOLS, Tool, type DialogOption, type PEvt, type UiState } from './editor/tool';
 
@@ -104,6 +105,8 @@ export class Editor extends EditorView {
       }
       overlay.text(anchor, this.labelText(label), { color, background: '#ffffffd9', align: 'left', offsetX: 4, font: ANNOTATION_FONT });
     }
+    // the lengths of a selected sketch, to click and change
+    drawSketchDimensions(this, overlay);
     // section planes
     if (this.model.settings.sectionPlanes) {
       for (const section of this.model.sections) {

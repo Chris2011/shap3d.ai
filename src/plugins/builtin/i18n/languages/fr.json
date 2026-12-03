@@ -1913,6 +1913,7 @@
       "thickness": "Épaisseur de paroi",
       "sketchSide": "Côté {number}",
       "sketchHeight": "Extrudée de",
+      "sketchLengthPrompt": "Nouvelle longueur de ce côté",
       "openFaces": "Faces ouvertes",
       "thicknessPrompt": "Épaisseur de paroi de la coque"
     },

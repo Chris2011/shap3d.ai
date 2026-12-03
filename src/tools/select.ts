@@ -5,6 +5,7 @@ import type { EdgeRec } from '../engine/viewer';
 import { SMOOTH_MIN_COS, type EntityRef, type Entities } from '../core/model';
 import { t } from '../i18n';
 import { Gumball } from './modify/gumball';
+import { clickSketchDimension } from '../engine/sketchDimensions';
 
 /** soft edges are not drawn, so they cannot be clicked either – unless hidden geometry is shown */
 export const visibleEdge = (editor: Editor) => (record: EdgeRec) =>
@@ -283,6 +284,10 @@ export class SelectTool extends Tool {
     this.lastClick = now;
     const selectMode = this.mode(this.down ?? pointer);
     this.down = null;
+    // a length of the selected sketch: asked for anew, the selection stays
+    if (clickSketchDimension(editor, pointer.x, pointer.y)) {
+      return;
+    }
     const annotation = editor.pickAnnotation(pointer.x, pointer.y);
     editor.selectAnnotation(annotation);
     if (annotation !== null) {

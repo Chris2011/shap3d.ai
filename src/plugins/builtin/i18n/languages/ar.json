@@ -1913,6 +1913,7 @@
       "thickness": "سماكة الجدار",
       "sketchSide": "الضلع {number}",
       "sketchHeight": "مسحوب بمقدار",
+      "sketchLengthPrompt": "الطول الجديد لهذا الضلع",
       "openFaces": "الأوجه المفتوحة",
       "thicknessPrompt": "سماكة جدار التجويف"
     },

@@ -1913,6 +1913,7 @@
       "thickness": "Grosor de pared",
       "sketchSide": "Lado {number}",
       "sketchHeight": "Extruida",
+      "sketchLengthPrompt": "Nueva longitud de este lado",
       "openFaces": "Caras abiertas",
       "thicknessPrompt": "Grosor de pared del vaciado"
     },

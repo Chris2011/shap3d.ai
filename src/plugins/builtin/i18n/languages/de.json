@@ -1913,6 +1913,7 @@
       "thickness": "Wandstärke",
       "sketchSide": "Seite {number}",
       "sketchHeight": "Hochgezogen um",
+      "sketchLengthPrompt": "Neue Länge dieser Seite",
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"
     },

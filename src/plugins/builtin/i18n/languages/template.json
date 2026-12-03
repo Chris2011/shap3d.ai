@@ -3603,6 +3603,8 @@
       "sketchSide#en": "Side {number}",
       "sketchHeight": "",
       "sketchHeight#en": "Pulled up by",
+      "sketchLengthPrompt": "",
+      "sketchLengthPrompt#en": "New length of this side",
       "openFaces": "",
       "openFaces#en": "Open faces",
       "thicknessPrompt": "",

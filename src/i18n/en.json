@@ -1895,6 +1895,7 @@
       "thickness": "Wall thickness",
       "sketchSide": "Side {number}",
       "sketchHeight": "Pulled up by",
+      "sketchLengthPrompt": "New length of this side",
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"
     },
