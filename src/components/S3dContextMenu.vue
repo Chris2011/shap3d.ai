@@ -26,6 +26,7 @@ import { useEditor } from './keys';
 import { runCommand } from '../engine/commands';
 import { showPanel } from './panelState';
 import { CONTEXT_MENU_ENTRIES } from '../plugins/uiExtensions';
+import { hasInputs } from '../core/model';
 import { CODE_FORMATS, codeFromSelection } from '../scripting/codeExport';
 import { useScripts } from '../composables/useScripts';
 import { t, localize, shortcutLabel } from '../i18n';
@@ -80,9 +81,10 @@ const items = computed<It[]>(() => {
       out.push(
         { label: t('contextMenu.editGroup'), cmd: 'editGroup' },
         { label: t('commands.explode'), cmd: 'explode' },
-        ...(selection.some(
-          (entityRef) => entityRef.kind === 'instance' && editor.entities.instances.get(entityRef.id)?.definition.procedure,
-        )
+        ...(selection.some((entityRef) => {
+          const procedure = entityRef.kind === 'instance' ? editor.entities.instances.get(entityRef.id)?.definition.procedure : undefined;
+          return !!procedure && hasInputs(procedure);
+        })
           ? [{ label: t('commands.explodeToInputs'), cmd: 'explodeToInputs' }]
           : []),
         { label: t('commands.makeUnique'), cmd: 'makeUnique' },
@@ -96,6 +98,7 @@ const items = computed<It[]>(() => {
     if (has('face')) {
       out.push(
         { sep: true },
+        { label: t('commands.dimensionFace'), cmd: 'dimensionFace' },
         { label: t('commands.reverseFaces'), cmd: 'reverseFaces' },
         { label: t('commands.orientFaces'), cmd: 'orientFaces' },
         { label: t('contextMenu.intersect'), cmd: 'intersect' },

@@ -135,7 +135,8 @@
       "patternProcedure": "Réseau (reste modifiable)",
       "toggleDrawLabels": "Dimensions pendant le dessin",
       "saveVersion": "Enregistrer une version…",
-      "shell": "Coque…"
+      "shell": "Coque…",
+      "dimensionFace": "Coter la face"
     },
     "names": {
       "model": "Modèle",
@@ -143,6 +144,7 @@
       "group": "Groupe",
       "solid": "Solide",
       "untitled": "Sans titre",
+      "sketch": "Esquisse",
       "section": "Coupe",
       "defaultMaterial": "Par défaut",
       "sectionNumbered": "Coupe {number}"
@@ -286,7 +288,10 @@
       "snapPointNeedsGroup": "Les points d’ancrage appartiennent à un groupe ou un composant. Cliquez sur l’un d’eux.",
       "invalidLength": "Longueur invalide : {value}",
       "selectGroups": "Sélectionnez d’abord des groupes ou des composants.",
-      "selectShell": "Sélectionnez un groupe fermé à évider – ou ouvrez-le et sélectionnez les faces qui restent ouvertes."
+      "selectShell": "Sélectionnez un groupe fermé à évider – ou ouvrez-le et sélectionnez les faces qui restent ouvertes.",
+      "sketchSelectFace": "Sélectionnez une face plane à coter.",
+      "sketchHoles": "Une face trouée ne peut pas encore être cotée.",
+      "sketchAlone": "Seule une face isolée peut être cotée – pas celle d’un volume."
     },
     "confirm": {
       "discardChanges": "Abandonner les modifications non enregistrées ?",
@@ -1856,7 +1861,8 @@
         "edges": "Reste modifiable : arêtes arrondies",
         "mirror": "Reste modifiable : symétrie",
         "pattern": "Reste modifiable : réseau",
-        "shell": "Reste modifiable : coque"
+        "shell": "Reste modifiable : coque",
+        "sketch": "Reste modifiable : esquisse cotée"
       },
       "operation": "Opération",
       "distribute": "Répartir",
@@ -1888,6 +1894,7 @@
         "missingInput": "Une entrée de la procédure manque – le dernier résultat reste.",
         "notSolid": "Une entrée de la procédure n’est plus un solide – le dernier résultat reste.",
         "empty": "La procédure n’a pas de résultat avec ces entrées – le dernier résultat reste.",
+        "sketchImpossible": "Cette longueur ne convient pas aux autres côtés.",
         "noPath": "Le chemin de la procédure n’est pas une seule ligne d’arêtes – le dernier résultat reste.",
         "followMe": "Le profil n’a pas pu suivre ce chemin – le dernier résultat reste.",
         "tooMany": "Cela ferait plus de 2000 copies – le dernier résultat reste.",
@@ -1904,6 +1911,8 @@
       "patternAngle": "Angle",
       "patternCenter": "Centre",
       "thickness": "Épaisseur de paroi",
+      "sketchSide": "Côté {number}",
+      "sketchHeight": "Extrudée de",
       "openFaces": "Faces ouvertes",
       "thicknessPrompt": "Épaisseur de paroi de la coque"
     },
@@ -1977,7 +1986,8 @@
         "edges": "Arêtes arrondies",
         "mirror": "Symétrie",
         "pattern": "Réseau",
-        "shell": "Coque"
+        "shell": "Coque",
+        "sketch": "Esquisse"
       }
     },
     "holes": {

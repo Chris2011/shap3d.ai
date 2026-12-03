@@ -438,7 +438,9 @@
       "saveVersion": "",
       "saveVersion#en": "Save version…",
       "shell": "",
-      "shell#en": "Shell…"
+      "shell#en": "Shell…",
+      "dimensionFace": "",
+      "dimensionFace#en": "Dimension the face"
     },
     "names": {
       "model": "",
@@ -451,6 +453,8 @@
       "solid#en": "Solid",
       "untitled": "",
       "untitled#en": "Untitled",
+      "sketch": "",
+      "sketch#en": "Sketch",
       "section": "",
       "section#en": "Section",
       "defaultMaterial": "",
@@ -722,7 +726,13 @@
       "selectGroups": "",
       "selectGroups#en": "Select groups or components first.",
       "selectShell": "",
-      "selectShell#en": "Select a closed group to shell – or open it and select the faces that stay open."
+      "selectShell#en": "Select a closed group to shell – or open it and select the faces that stay open.",
+      "sketchSelectFace": "",
+      "sketchSelectFace#en": "Select one flat face to dimension.",
+      "sketchHoles": "",
+      "sketchHoles#en": "A face with holes cannot be dimensioned yet.",
+      "sketchAlone": "",
+      "sketchAlone#en": "Only a face standing alone can be dimensioned – not one of a body."
     },
     "confirm": {
       "discardChanges": "",
@@ -3495,7 +3505,9 @@
         "pattern": "",
         "pattern#en": "Stays editable: pattern",
         "shell": "",
-        "shell#en": "Stays editable: shell"
+        "shell#en": "Stays editable: shell",
+        "sketch": "",
+        "sketch#en": "Stays editable: dimensioned sketch"
       },
       "operation": "",
       "operation#en": "Operation",
@@ -3554,6 +3566,8 @@
         "notSolid#en": "One of the parts it is made from is no longer a closed body – the last result stays.",
         "empty": "",
         "empty#en": "With these parts there is no result – the last result stays.",
+        "sketchImpossible": "",
+        "sketchImpossible#en": "That length does not fit the other sides.",
         "noPath": "",
         "noPath#en": "The path is not a single line of edges – the last result stays.",
         "followMe": "",
@@ -3585,6 +3599,10 @@
       "patternCenter#en": "Centre",
       "thickness": "",
       "thickness#en": "Wall thickness",
+      "sketchSide": "",
+      "sketchSide#en": "Side {number}",
+      "sketchHeight": "",
+      "sketchHeight#en": "Pulled up by",
       "openFaces": "",
       "openFaces#en": "Open faces",
       "thicknessPrompt": "",
@@ -3717,7 +3735,9 @@
         "pattern": "",
         "pattern#en": "Pattern",
         "shell": "",
-        "shell#en": "Shell"
+        "shell#en": "Shell",
+        "sketch": "",
+        "sketch#en": "Sketch"
       }
     },
     "holes": {

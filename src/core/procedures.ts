@@ -14,6 +14,7 @@ import { treatEdges, type EdgeSpec, type EdgeTreatment } from './roundEdges';
 import { buildMirror, mirrorPlaneAt } from './mirrorProcedure';
 import { buildPattern, patternDefaults } from './patternProcedure';
 import { buildShell, type OpenFaceSpec } from './shellProcedure';
+import { buildSketch } from './sketchProcedure';
 
 /**
  * Procedures: non-destructive modelling. A procedural group keeps what it was made from – its inputs, as child groups
@@ -353,7 +354,9 @@ export const rebuildProcedure = (definition: Definition, defs: ProcedureModel): 
                 ? buildPattern(definition, fresh)
                 : procedure.kind === 'shell'
                   ? buildShell(definition, fresh)
-                  : buildCopyAlong(definition, fresh);
+                  : procedure.kind === 'sketch'
+                    ? buildSketch(definition, fresh)
+                    : buildCopyAlong(definition, fresh);
   } catch (failure) {
     console.error(failure);
     error = 'procedures.errors.failed';

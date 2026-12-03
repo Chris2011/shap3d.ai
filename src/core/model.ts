@@ -79,7 +79,7 @@ export const isProcedureInput = (instance: Instance) => !!instance.procedureRole
 
 /** how a procedural group was made; its result is built again from its inputs (see core/procedures.ts) */
 export interface ProcedureData {
-  kind: 'solid' | 'followme' | 'copyalong' | 'edges' | 'mirror' | 'pattern' | 'shell';
+  kind: 'solid' | 'followme' | 'copyalong' | 'edges' | 'mirror' | 'pattern' | 'shell' | 'sketch';
   params: Record<string, string | number | boolean>;
   /** of the inputs when the result was last built */
   hash?: number;
@@ -88,6 +88,9 @@ export interface ProcedureData {
   /** rolled back (the History panel): the group shows its inputs instead of its result, as while it is open */
   suppressed?: boolean;
 }
+
+/** a procedure made from groups inside it – a sketch is made from its parameters alone, open it shows its result */
+export const hasInputs = (procedure: ProcedureData) => procedure.kind !== 'sketch';
 
 /** what a copy of an instance takes over from it besides its definition and place */
 export const copyInstanceDetails = (source: Instance, copy: Instance) => {

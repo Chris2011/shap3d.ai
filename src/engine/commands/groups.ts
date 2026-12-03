@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createSourcesProcedure, createSolidProcedure, dropInputs, explodeToInputs } from '../../core/procedures';
 import { isSolid } from '../../core/solids';
 import type { Editor } from '../editor';
-import type { EntityRef } from '../../core/model';
+import { hasInputs, type EntityRef } from '../../core/model';
 import { t } from '../../i18n';
 
 /**
@@ -100,7 +100,7 @@ export const explodeSelectedToInputs = (editor: Editor) => {
   const procedures = editor
     .selected()
     .map((entityRef) => (entityRef.kind === 'instance' ? editor.entities.instances.get(entityRef.id) : undefined))
-    .filter((instance) => !!instance?.definition.procedure);
+    .filter((instance) => !!instance?.definition.procedure && hasInputs(instance.definition.procedure));
   if (!procedures.length) {
     return;
   }

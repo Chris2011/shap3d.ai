@@ -135,7 +135,8 @@
       "patternProcedure": "Pattern (stays editable)",
       "toggleDrawLabels": "Sizes while drawing",
       "saveVersion": "Save version…",
-      "shell": "Shell…"
+      "shell": "Shell…",
+      "dimensionFace": "Dimension the face"
     },
     "names": {
       "model": "Model",
@@ -143,6 +144,7 @@
       "group": "Group",
       "solid": "Solid",
       "untitled": "Untitled",
+      "sketch": "Sketch",
       "section": "Section",
       "defaultMaterial": "Default",
       "sectionNumbered": "Section {number}"
@@ -286,7 +288,10 @@
       "snapPointNeedsGroup": "Snap points belong to a group or component. Click on one.",
       "invalidLength": "Invalid length: {value}",
       "selectGroups": "Select groups or components first.",
-      "selectShell": "Select a closed group to shell – or open it and select the faces that stay open."
+      "selectShell": "Select a closed group to shell – or open it and select the faces that stay open.",
+      "sketchSelectFace": "Select one flat face to dimension.",
+      "sketchHoles": "A face with holes cannot be dimensioned yet.",
+      "sketchAlone": "Only a face standing alone can be dimensioned – not one of a body."
     },
     "confirm": {
       "discardChanges": "Discard unsaved changes?",
@@ -1838,7 +1843,8 @@
         "edges": "Stays editable: rounded edges",
         "mirror": "Stays editable: mirror",
         "pattern": "Stays editable: pattern",
-        "shell": "Stays editable: shell"
+        "shell": "Stays editable: shell",
+        "sketch": "Stays editable: dimensioned sketch"
       },
       "operation": "Operation",
       "distribute": "Distribute",
@@ -1870,6 +1876,7 @@
         "missingInput": "One of the parts it is made from is missing – the last result stays.",
         "notSolid": "One of the parts it is made from is no longer a closed body – the last result stays.",
         "empty": "With these parts there is no result – the last result stays.",
+        "sketchImpossible": "That length does not fit the other sides.",
         "noPath": "The path is not a single line of edges – the last result stays.",
         "followMe": "The profile could not follow this path – the last result stays.",
         "tooMany": "That would be more than 2000 copies – the last result stays.",
@@ -1886,6 +1893,8 @@
       "patternAngle": "Angle",
       "patternCenter": "Centre",
       "thickness": "Wall thickness",
+      "sketchSide": "Side {number}",
+      "sketchHeight": "Pulled up by",
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"
     },
@@ -1959,7 +1968,8 @@
         "edges": "Rounded edges",
         "mirror": "Mirror",
         "pattern": "Pattern",
-        "shell": "Shell"
+        "shell": "Shell",
+        "sketch": "Sketch"
       }
     },
     "holes": {

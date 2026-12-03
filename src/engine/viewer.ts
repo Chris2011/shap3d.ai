@@ -4,7 +4,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
-import { SMOOTH_MIN_COS, Entities, isProcedureInput, type Instance, type EntityRef } from '../core/model';
+import { SMOOTH_MIN_COS, Entities, hasInputs, isProcedureInput, type Instance, type EntityRef } from '../core/model';
 import type { Model } from '../core/document';
 import { CameraRig } from './camera';
 import { Overlay } from './overlay';
@@ -535,7 +535,7 @@ export class Viewer {
       const firstProfile = this.profiles.length;
       // a procedure that is open – or rolled back in the History panel – shows its inputs instead of its result
       const procedureHere = path[path.length - 1]?.definition.procedure;
-      const openProcedure = !!procedureHere && (openEntities.has(ents) || !!procedureHere.suppressed);
+      const openProcedure = !!procedureHere && hasInputs(procedureHere) && (openEntities.has(ents) || !!procedureHere.suppressed);
       const grp = this.buildEntities(openProcedure ? noGeometry : ents, context, inheritMat, faded, hiddenTags, showHidden, faceMe);
       const built = {
         group: grp,

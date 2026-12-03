@@ -135,7 +135,8 @@
       "patternProcedure": "Patrón (sigue editable)",
       "toggleDrawLabels": "Medidas al dibujar",
       "saveVersion": "Guardar versión…",
-      "shell": "Vaciar…"
+      "shell": "Vaciar…",
+      "dimensionFace": "Acotar la cara"
     },
     "names": {
       "model": "Modelo",
@@ -143,6 +144,7 @@
       "group": "Grupo",
       "solid": "Sólido",
       "untitled": "Sin título",
+      "sketch": "Boceto",
       "section": "Sección",
       "defaultMaterial": "Predeterminado",
       "sectionNumbered": "Sección {number}"
@@ -286,7 +288,10 @@
       "snapPointNeedsGroup": "Los puntos de anclaje pertenecen a un grupo o componente. Haz clic en uno.",
       "invalidLength": "Longitud no válida: {value}",
       "selectGroups": "Selecciona primero grupos o componentes.",
-      "selectShell": "Selecciona un grupo cerrado para vaciar – o ábrelo y selecciona las caras que quedan abiertas."
+      "selectShell": "Selecciona un grupo cerrado para vaciar – o ábrelo y selecciona las caras que quedan abiertas.",
+      "sketchSelectFace": "Selecciona una cara plana para acotar.",
+      "sketchHoles": "Una cara con agujeros aún no se puede acotar.",
+      "sketchAlone": "Solo se puede acotar una cara suelta, no la de un cuerpo."
     },
     "confirm": {
       "discardChanges": "¿Descartar los cambios no guardados?",
@@ -1856,7 +1861,8 @@
         "edges": "Sigue editable: aristas redondeadas",
         "mirror": "Sigue editable: simetría",
         "pattern": "Sigue editable: patrón",
-        "shell": "Sigue editable: vaciado"
+        "shell": "Sigue editable: vaciado",
+        "sketch": "Sigue editable: boceto acotado"
       },
       "operation": "Operación",
       "distribute": "Repartir",
@@ -1888,6 +1894,7 @@
         "missingInput": "Falta una entrada del procedimiento: se mantiene el último resultado.",
         "notSolid": "Una entrada del procedimiento ya no es un sólido: se mantiene el último resultado.",
         "empty": "El procedimiento no da resultado con estas entradas: se mantiene el último resultado.",
+        "sketchImpossible": "Esa longitud no encaja con los otros lados.",
         "noPath": "El recorrido del procedimiento no es una sola línea de aristas: se mantiene el último resultado.",
         "followMe": "El perfil no pudo seguir este recorrido: se mantiene el último resultado.",
         "tooMany": "Serían más de 2000 copias: se mantiene el último resultado.",
@@ -1904,6 +1911,8 @@
       "patternAngle": "Ángulo",
       "patternCenter": "Centro",
       "thickness": "Grosor de pared",
+      "sketchSide": "Lado {number}",
+      "sketchHeight": "Extruida",
       "openFaces": "Caras abiertas",
       "thicknessPrompt": "Grosor de pared del vaciado"
     },
@@ -1977,7 +1986,8 @@
         "edges": "Aristas redondeadas",
         "mirror": "Simetría",
         "pattern": "Patrón",
-        "shell": "Vaciar"
+        "shell": "Vaciar",
+        "sketch": "Boceto"
       }
     },
     "holes": {

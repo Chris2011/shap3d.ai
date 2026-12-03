@@ -135,7 +135,8 @@
       "patternProcedure": "Muster (bleibt bearbeitbar)",
       "toggleDrawLabels": "Maße beim Zeichnen",
       "saveVersion": "Version speichern…",
-      "shell": "Aushöhlen…"
+      "shell": "Aushöhlen…",
+      "dimensionFace": "Fläche bemaßen"
     },
     "names": {
       "model": "Modell",
@@ -143,6 +144,7 @@
       "group": "Gruppe",
       "solid": "Volumenkörper",
       "untitled": "Unbenannt",
+      "sketch": "Skizze",
       "section": "Schnitt",
       "defaultMaterial": "Standard",
       "sectionNumbered": "Schnitt {number}"
@@ -286,7 +288,10 @@
       "snapPointNeedsGroup": "Andockpunkte gehören zu einer Gruppe oder Komponente. Klicke auf eine.",
       "invalidLength": "Ungültige Länge: {value}",
       "selectGroups": "Erst Gruppen oder Komponenten wählen.",
-      "selectShell": "Eine geschlossene Gruppe zum Aushöhlen wählen – oder sie öffnen und die Flächen wählen, die offen bleiben."
+      "selectShell": "Eine geschlossene Gruppe zum Aushöhlen wählen – oder sie öffnen und die Flächen wählen, die offen bleiben.",
+      "sketchSelectFace": "Wähle eine ebene Fläche zum Bemaßen.",
+      "sketchHoles": "Eine Fläche mit Löchern lässt sich noch nicht bemaßen.",
+      "sketchAlone": "Nur eine einzelne Fläche lässt sich bemaßen – keine eines Körpers."
     },
     "confirm": {
       "discardChanges": "Ungespeicherte Änderungen verwerfen?",
@@ -1856,7 +1861,8 @@
         "edges": "Bleibt bearbeitbar: Kanten abgerundet",
         "mirror": "Bleibt bearbeitbar: Spiegeln",
         "pattern": "Bleibt bearbeitbar: Muster",
-        "shell": "Bleibt bearbeitbar: Schale"
+        "shell": "Bleibt bearbeitbar: Schale",
+        "sketch": "Bleibt änderbar: bemaßte Skizze"
       },
       "operation": "Operation",
       "distribute": "Verteilen",
@@ -1888,6 +1894,7 @@
         "missingInput": "Ein Teil, aus dem es besteht, fehlt – das letzte Ergebnis bleibt.",
         "notSolid": "Ein Teil, aus dem es besteht, ist kein geschlossener Körper mehr – das letzte Ergebnis bleibt.",
         "empty": "Mit diesen Teilen gibt es kein Ergebnis – das letzte Ergebnis bleibt.",
+        "sketchImpossible": "Diese Länge passt nicht zu den anderen Seiten.",
         "noPath": "Der Pfad ist keine einzelne Linie aus Kanten – das letzte Ergebnis bleibt.",
         "followMe": "Das Profil konnte diesem Pfad nicht folgen – das letzte Ergebnis bleibt.",
         "tooMany": "Das wären mehr als 2000 Kopien – das letzte Ergebnis bleibt.",
@@ -1904,6 +1911,8 @@
       "patternAngle": "Winkel",
       "patternCenter": "Mittelpunkt",
       "thickness": "Wandstärke",
+      "sketchSide": "Seite {number}",
+      "sketchHeight": "Hochgezogen um",
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"
     },
@@ -1977,7 +1986,8 @@
         "edges": "Kanten abrunden",
         "mirror": "Spiegeln",
         "pattern": "Muster",
-        "shell": "Aushöhlen"
+        "shell": "Aushöhlen",
+        "sketch": "Skizze"
       }
     },
     "holes": {

@@ -66,14 +66,15 @@
     <S3dHoleParams v-if="procedure.kind === 'solid' && procedure.params.operation === 'subtract'" />
     <S3dMirrorParams v-if="procedure.kind === 'mirror'" />
     <S3dPatternParams v-if="procedure.kind === 'pattern'" />
+    <S3dSketchParams v-if="procedure.kind === 'sketch'" />
 
-    <div class="s3d-row">
+    <div v-if="hasInputs(procedure)" class="s3d-row">
       <span class="s3d-label">{{ t('procedures.inputs') }}</span>
       <span class="min-w-0 truncate" :title="inputNames">{{ inputNames }}</span>
     </div>
     <p v-if="procedure.error" class="my-1 text-red-600" role="alert">{{ t(procedure.error) }}</p>
-    <p class="my-1 text-ink-2">{{ t('procedures.editHint') }}</p>
-    <div class="mt-1.5 flex flex-wrap gap-1.5">
+    <p v-if="hasInputs(procedure)" class="my-1 text-ink-2">{{ t('procedures.editHint') }}</p>
+    <div v-if="hasInputs(procedure)" class="mt-1.5 flex flex-wrap gap-1.5">
       <S3dButton @click="runCommand(editor, 'editGroup')">{{ t('procedures.editInputs') }}</S3dButton>
       <S3dButton @click="runCommand(editor, 'explodeToInputs')">{{ t('commands.explodeToInputs') }}</S3dButton>
     </div>
@@ -85,11 +86,12 @@ import { computed } from 'vue';
 import S3dHoleParams from './procedures/S3dHoleParams.vue';
 import S3dMirrorParams from './procedures/S3dMirrorParams.vue';
 import S3dPatternParams from './procedures/S3dPatternParams.vue';
+import S3dSketchParams from './procedures/S3dSketchParams.vue';
 import S3dButton from '../ui/S3dButton.vue';
 import S3dCheckbox from '../ui/S3dCheckbox.vue';
 import S3dSelect from '../ui/S3dSelect.vue';
 import S3dTextInput from '../ui/S3dTextInput.vue';
-import { isProcedureInput } from '../../core/model';
+import { hasInputs, isProcedureInput } from '../../core/model';
 import { PROCEDURE_SOLID_OPS } from '../../core/procedures';
 import { runCommand } from '../../engine/commands';
 import { useProcedureParams } from '../../composables/useProcedureParams';
