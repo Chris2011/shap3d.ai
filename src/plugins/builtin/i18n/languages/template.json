@@ -3611,6 +3611,8 @@
       "sketchLengthPrompt#en": "New length of this side",
       "sketchDistancePrompt": "",
       "sketchDistancePrompt#en": "New distance",
+      "sketchDiameterPrompt": "",
+      "sketchDiameterPrompt#en": "New diameter",
       "sketchRemove": "",
       "sketchRemove#en": "Take this condition away",
       "sketchAddKind": "",
@@ -3651,7 +3653,11 @@
         "distanceX": "",
         "distanceX#en": "Hole {hole} across from corner 1",
         "distanceY": "",
-        "distanceY#en": "Hole {hole} up from corner 1"
+        "distanceY#en": "Hole {hole} up from corner 1",
+        "circle": "",
+        "circle#en": "Hole {hole} diameter",
+        "circleOutline": "",
+        "circleOutline#en": "Diameter"
       },
       "openFaces": "",
       "openFaces#en": "Open faces",

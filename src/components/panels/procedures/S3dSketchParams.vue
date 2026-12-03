@@ -67,14 +67,23 @@ const sideLength = (line: number) => {
 
 /** each condition in words: "Side 2", "Side 1 horizontal", "Sides 1 and 3 parallel", "Point 1 fixed" */
 const items = computed(() =>
-  sketch.value.constraints.map((constraint, index) => {
+  sketch.value.constraints.flatMap((constraint, index): { index: number; label: string; length?: number }[] => {
+    // the conditions that keep a circle round belong to its diameter, not listed one by one
+    if ('quiet' in constraint && constraint.quiet) {
+      return [];
+    }
+    if (constraint.kind === 'circle') {
+      const hole = (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[0])) + 1;
+      const label = hole ? t('procedures.sketchConditions.circle', { hole }) : t('procedures.sketchConditions.circleOutline');
+      return [{ index, label, length: constraint.value * 2 }];
+    }
     if (constraint.kind === 'length') {
-      return { index, label: t('procedures.sketchSide', { number: constraint.line + 1 }), length: constraint.value };
+      return [{ index, label: t('procedures.sketchSide', { number: constraint.line + 1 }), length: constraint.value }];
     }
     if (constraint.kind === 'distanceX' || constraint.kind === 'distanceY') {
       // a hole's place, named by the hole: "Hole 1 across", "Hole 1 up"
       const hole = (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1])) + 1;
-      return { index, label: t(`procedures.sketchConditions.${constraint.kind}`, { hole }), length: Math.abs(constraint.value) };
+      return [{ index, label: t(`procedures.sketchConditions.${constraint.kind}`, { hole }), length: Math.abs(constraint.value) }];
     }
     const params =
       constraint.kind === 'fixed'
@@ -84,7 +93,7 @@ const items = computed(() =>
           : 'line' in constraint
             ? { a: constraint.line + 1 }
             : {};
-    return { index, label: t(`procedures.sketchConditions.${constraint.kind}`, params), length: undefined };
+    return [{ index, label: t(`procedures.sketchConditions.${constraint.kind}`, params), length: undefined }];
   }),
 );
 
@@ -92,14 +101,15 @@ const items = computed(() =>
 const setSide = (index: number, event: Event) => {
   const old = (sketch.value.constraints[index] as { value: number }).value;
   const value = parseLength(valueOf(event).trim(), editor.model.settings.units);
-  // a distance keeps its direction: the hole stays on the side of the corner it lies on
-  const signed = value != null && old < 0 ? -value : value;
+  // a distance keeps its direction (the hole stays on the side of the corner it lies on); a circle takes half: its radius
+  const circle = sketch.value.constraints[index].kind === 'circle';
+  const signed = value == null ? value : circle ? value / 2 : old < 0 ? -value : value;
   const solved = value != null && value > 0 ? withLength(sketch.value, index, signed!) : null;
   if (!solved) {
     if (value != null && value > 0) {
       editor.toast(t('procedures.errors.sketchImpossible'));
     }
-    (event.target as HTMLInputElement).value = editor.fmt(Math.abs(old));
+    (event.target as HTMLInputElement).value = editor.fmt(Math.abs(old) * (circle ? 2 : 1));
     return;
   }
   save(solved);

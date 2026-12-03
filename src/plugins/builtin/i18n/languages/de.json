@@ -1917,6 +1917,7 @@
       "sketchHeight": "Hochgezogen um",
       "sketchLengthPrompt": "Neue Länge dieser Seite",
       "sketchDistancePrompt": "Neuer Abstand",
+      "sketchDiameterPrompt": "Neuer Durchmesser",
       "sketchRemove": "Diese Bedingung entfernen",
       "sketchAddKind": "Neue Bedingung",
       "sketchSideOf": "An Seite",
@@ -1938,7 +1939,9 @@
         "equal": "Seiten {a} und {b} gleich lang",
         "fixed": "Punkt {a} fest",
         "distanceX": "Loch {hole} waagrecht von Ecke 1",
-        "distanceY": "Loch {hole} senkrecht von Ecke 1"
+        "distanceY": "Loch {hole} senkrecht von Ecke 1",
+        "circle": "Loch {hole} Durchmesser",
+        "circleOutline": "Durchmesser"
       },
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"

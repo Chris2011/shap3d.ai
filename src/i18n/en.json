@@ -1899,6 +1899,7 @@
       "sketchHeight": "Pulled up by",
       "sketchLengthPrompt": "New length of this side",
       "sketchDistancePrompt": "New distance",
+      "sketchDiameterPrompt": "New diameter",
       "sketchRemove": "Take this condition away",
       "sketchAddKind": "New condition",
       "sketchSideOf": "On side",
@@ -1920,7 +1921,9 @@
         "equal": "Sides {a} and {b} equally long",
         "fixed": "Point {a} fixed",
         "distanceX": "Hole {hole} across from corner 1",
-        "distanceY": "Hole {hole} up from corner 1"
+        "distanceY": "Hole {hole} up from corner 1",
+        "circle": "Hole {hole} diameter",
+        "circleOutline": "Diameter"
       },
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"

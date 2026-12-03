@@ -132,7 +132,7 @@ const widerPlate = withLength(
   5,
 )!;
 assert.ok(near(widerPlate.points.slice(4, 8), plate.points.slice(4, 8)), 'the square hole stays');
-assert.ok(near(widerPlate.points.slice(8), round), 'the round hole stays');
+assert.ok(near(widerPlate.points.slice(8, 32), round), 'the round hole stays');
 const hole = withLength(
   plate,
   plate.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 4),
@@ -155,5 +155,25 @@ assert.ok(
   JSON.stringify(moved.points.slice(4, 8)),
 );
 assert.ok(near(moved.points.slice(0, 4), plate.points.slice(0, 4)), 'the plate stays');
+
+// the round hole is a circle about its centre (the point after its corners): its diameter and its place change it
+const circle = plate.constraints.findIndex((constraint) => constraint.kind === 'circle');
+assert.ok(circle >= 0, 'the round hole is a circle');
+assert.ok(Math.abs((plate.constraints[circle] as { value: number }).value - 0.3) < 1e-9);
+const centrePlace = plate.constraints.findIndex((constraint) => constraint.kind === 'distanceX' && constraint.points[1] === 32);
+assert.ok(centrePlace >= 0, 'the round hole has its place: its centre');
+const biggerHole = withLength(plate, circle, 0.45)!;
+assert.ok(
+  biggerHole.points.slice(8, 32).every(([x, y]) => Math.abs(Math.hypot(x - 3, y - 1) - 0.45) < 1e-6),
+  'every corner on the bigger circle, the centre where it was',
+);
+const shifted = withLength(plate, centrePlace, 2.5)!;
+assert.ok(
+  near(
+    shifted.points.slice(8, 32),
+    round.map(([x, y]) => [x - 0.5, y] as Point2),
+  ),
+  'moved whole, still round',
+);
 
 console.log('sketch ok');

@@ -47,7 +47,8 @@ const shownDimensions = (
   const centreOf = (points: number[]) =>
     points.reduce(([x, y], point) => [x + sketch.points[point][0] / points.length, y + sketch.points[point][1] / points.length], [0, 0]);
   const inHoles = new Set((sketch.holes ?? []).flat());
-  const outline = sketch.points.map((_, point) => point).filter((point) => !inHoles.has(point));
+  // the outline's corners: on a line and not in a hole (a circle's centre is on none)
+  const outline = [...new Set(sketch.lines.flat())].filter((point) => !inHoles.has(point));
   const middleOf = new Map<number, number[]>();
   const roundAt = new Set<number>();
   for (const loop of [outline, ...(sketch.holes ?? [])]) {
@@ -76,6 +77,11 @@ const shownDimensions = (
   });
   const outlineMiddle = centreOf(outline);
   const dimensions = sketch.constraints.flatMap((constraint, index): ShownDimension[] => {
+    if (constraint.kind === 'circle') {
+      // the diameter, straight across through the centre
+      const [x, y] = sketch.points[constraint.centre];
+      return [{ constraint: index, start: at([x - constraint.value, y]), end: at([x + constraint.value, y]), offset: new THREE.Vector3() }];
+    }
     if (constraint.kind === 'length') {
       return [{ constraint: index, ...sides[constraint.line] }];
     }
@@ -140,9 +146,15 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
     const definition = instance.definition;
     const sketch = JSON.parse(String(definition.procedure!.params.sketch)) as Sketch;
     const constraint = sketch.constraints[dimension.constraint];
-    const isLength = constraint.kind === 'length';
+    const isLength = constraint.kind === 'length' || constraint.kind === 'circle';
     const text = await editor.prompt(
-      t(isLength ? 'procedures.sketchLengthPrompt' : 'procedures.sketchDistancePrompt'),
+      t(
+        constraint.kind === 'circle'
+          ? 'procedures.sketchDiameterPrompt'
+          : isLength
+            ? 'procedures.sketchLengthPrompt'
+            : 'procedures.sketchDistancePrompt',
+      ),
       editor.fmt(dimension.start.distanceTo(dimension.end)),
     );
     const typed = text == null ? null : parseLength(text, editor.model.settings.units);
@@ -150,7 +162,8 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
       return;
     }
     // a distance keeps its direction: the hole stays on the side of the corner it lies on
-    const value = !isLength && 'value' in constraint && constraint.value < 0 ? -typed : typed;
+    // a circle is held by its radius, shown and typed as its diameter
+    const value = constraint.kind === 'circle' ? typed / 2 : !isLength && 'value' in constraint && constraint.value < 0 ? -typed : typed;
     const solved = withLength(sketch, dimension.constraint, value);
     if (!solved) {
       editor.toast(t('procedures.errors.sketchImpossible'));

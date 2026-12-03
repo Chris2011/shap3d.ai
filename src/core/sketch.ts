@@ -10,10 +10,13 @@ export type Point2 = [number, number];
 export type SketchConstraint =
   | { kind: 'horizontal' | 'vertical'; line: number }
   | { kind: 'length'; line: number; value: number }
-  | { kind: 'perpendicular' | 'parallel' | 'equal'; lines: [number, number] }
+  /** quiet: set by the sketch itself to keep a circle round – not listed one by one */
+  | { kind: 'perpendicular' | 'parallel' | 'equal'; lines: [number, number]; quiet?: boolean }
   | { kind: 'fixed'; point: number; at: Point2 }
   /** how far the second point lies from the first along x or y (signed) – e.g. a hole's corner from the outline's */
-  | { kind: 'distanceX' | 'distanceY'; points: [number, number]; value: number };
+  | { kind: 'distanceX' | 'distanceY'; points: [number, number]; value: number }
+  /** the points lie on a circle of radius `value` about the point `centre` (a point on no line) */
+  | { kind: 'circle'; centre: number; points: number[]; value: number };
 
 export interface Sketch {
   points: Point2[];
@@ -24,7 +27,7 @@ export interface Sketch {
   holes?: number[][];
 }
 
-/** loops with this many corners or more are round (a circle's): kept as they are drawn, not dimensioned side by side */
+/** loops with this many corners or more are round (a circle's): held as a circle, not dimensioned side by side */
 export const ROUND_CORNERS = 12;
 
 /** how far a condition may be off and still hold (m) */
@@ -48,6 +51,10 @@ const residuals = (sketch: Sketch, points: Point2[]): number[] =>
       case 'distanceY': {
         const axis = constraint.kind === 'distanceX' ? 0 : 1;
         return [points[constraint.points[1]][axis] - points[constraint.points[0]][axis] - constraint.value];
+      }
+      case 'circle': {
+        const [x, y] = points[constraint.centre];
+        return constraint.points.map((point) => Math.hypot(points[point][0] - x, points[point][1] - y) - constraint.value);
       }
       case 'fixed':
         return [points[constraint.point][0] - constraint.at[0], points[constraint.point][1] - constraint.at[1]];
@@ -168,8 +175,8 @@ export const solveSketch = (sketch: Sketch): { points: Point2[]; solved: boolean
  * A sketch of a closed outline (and the holes in it) as it is drawn: sides that are horizontal or vertical stay so,
  * corners at right angles stay square, every side gets its length – but only as many conditions as are independent, so
  * changing one length never fights another (a rectangle gets two lengths, not four). The first point stays where it is;
- * a hole keeps its shape and gets its place – its first corner from the outline's first along x and y. Round loops
- * (ROUND_CORNERS) get no conditions of their own and stay where they are drawn.
+ * a hole keeps its shape and gets its place – its first corner from the outline's first along x and y. A round loop
+ * (ROUND_CORNERS) becomes a circle about a centre point of its own, with its radius – a hole's place is its centre's.
  */
 export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sketch => {
   const sketch: Sketch = { points: [], lines: [], constraints: [], ...(holes.length ? { holes: [] } : {}) };
@@ -188,6 +195,17 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
       sketch.holes!.push(corners);
     }
     if (loop.length >= ROUND_CORNERS) {
+      // round: its corners on a circle about a centre of its own, the sides equally long – a diameter and a place
+      const centre = sketch.points.length;
+      const middle: Point2 = [loop.reduce((sum, [x]) => sum + x, 0) / loop.length, loop.reduce((sum, [, y]) => sum + y, 0) / loop.length];
+      sketch.points.push(middle);
+      const radius = loop.reduce((sum, [x, y]) => sum + Math.hypot(x - middle[0], y - middle[1]), 0) / loop.length;
+      candidates.push({ kind: 'circle', centre, points: corners, value: radius });
+      lines.slice(1).forEach((_, at) => candidates.push({ kind: 'equal', lines: [firstLine + at, firstLine + at + 1], quiet: true }));
+      if (index > 0) {
+        places.push({ kind: 'distanceX', points: [0, centre], value: middle[0] - outline[0][0] });
+        places.push({ kind: 'distanceY', points: [0, centre], value: middle[1] - outline[0][1] });
+      }
       continue;
     }
     const sides = lines.map((line) => direction(sketch.points, line));
