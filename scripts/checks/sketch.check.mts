@@ -1,6 +1,14 @@
 // Self-check of the sketch solver – run with: node scripts/checks/sketch.check.mts
 import assert from 'node:assert/strict';
-import { sketchOfOutline, solveSketch, withLength, type Point2 } from '../../src/core/sketch.ts';
+import {
+  sketchOfOutline,
+  solveSketch,
+  withConstraint,
+  withLength,
+  withoutConstraint,
+  type Point2,
+  type Sketch,
+} from '../../src/core/sketch.ts';
 
 const near = (actual: Point2[], expected: Point2[]) =>
   actual.every(([x, y], index) => Math.abs(x - expected[index][0]) < 1e-6 && Math.abs(y - expected[index][1]) < 1e-6);
@@ -68,5 +76,24 @@ assert.ok(
 // what cannot be: a triangle side longer than the other two together
 const third = triangle.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 2);
 assert.equal(withLength(triangle, third, 100), null);
+
+// conditions set by hand: the triangle's second side gives up its length and is made as long as the first
+const second = triangle.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 1);
+const equal = withConstraint(withoutConstraint(triangle, second), { kind: 'equal', lines: [0, 1] }) as Sketch;
+assert.equal(typeof equal, 'object');
+const sideLength = (sketch: Sketch, line: number) => {
+  const [a, b] = sketch.lines[line].map((point) => sketch.points[point]);
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+};
+assert.ok(Math.abs(sideLength(equal, 0) - sideLength(equal, 1)) < 1e-6);
+// what already holds is refused as redundant (the rectangle's opposite sides are parallel by its right angles)
+assert.equal(withConstraint(rectangle, { kind: 'parallel', lines: [0, 2] }), 'redundant');
+// what cannot hold with the rest: the third side given back a length longer than the other two together
+assert.equal(withConstraint(withoutConstraint(triangle, third), { kind: 'length', line: 2, value: 100 }), 'conflict');
+// a length taken away and set again elsewhere: the rectangle's height given instead of its width
+const freer = withoutConstraint(rectangle, width);
+const height = withConstraint(freer, { kind: 'length', line: 0, value: 2.5 });
+assert.equal(typeof height, 'object');
+assert.ok(Math.abs(sideLength(height as Sketch, 0) - 2.5) < 1e-6);
 
 console.log('sketch ok');

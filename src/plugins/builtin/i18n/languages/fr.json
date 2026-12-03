@@ -1895,6 +1895,9 @@
         "notSolid": "Une entrée de la procédure n’est plus un solide – le dernier résultat reste.",
         "empty": "La procédure n’a pas de résultat avec ces entrées – le dernier résultat reste.",
         "sketchImpossible": "Cette longueur ne convient pas aux autres côtés.",
+        "sketchRedundant": "Cela découle déjà des autres conditions.",
+        "sketchConflict": "Cela ne peut pas tenir avec les autres conditions.",
+        "sketchSameSide": "Choisissez deux côtés différents.",
         "noPath": "Le chemin de la procédure n’est pas une seule ligne d’arêtes – le dernier résultat reste.",
         "followMe": "Le profil n’a pas pu suivre ce chemin – le dernier résultat reste.",
         "tooMany": "Cela ferait plus de 2000 copies – le dernier résultat reste.",
@@ -1914,6 +1917,27 @@
       "sketchSide": "Côté {number}",
       "sketchHeight": "Extrudée de",
       "sketchLengthPrompt": "Nouvelle longueur de ce côté",
+      "sketchRemove": "Retirer cette condition",
+      "sketchAddKind": "Nouvelle condition",
+      "sketchSideOf": "Sur le côté",
+      "sketchSides": "Côtés",
+      "sketchAdd": "Ajouter",
+      "sketchKinds": {
+        "length": "Longueur",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "parallel": "Parallèles",
+        "perpendicular": "Perpendiculaires",
+        "equal": "De même longueur"
+      },
+      "sketchConditions": {
+        "horizontal": "Côté {a} horizontal",
+        "vertical": "Côté {a} vertical",
+        "parallel": "Côtés {a} et {b} parallèles",
+        "perpendicular": "Côtés {a} et {b} perpendiculaires",
+        "equal": "Côtés {a} et {b} de même longueur",
+        "fixed": "Point {a} fixe"
+      },
       "openFaces": "Faces ouvertes",
       "thicknessPrompt": "Épaisseur de paroi de la coque"
     },

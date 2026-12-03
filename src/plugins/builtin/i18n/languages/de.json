@@ -1895,6 +1895,9 @@
         "notSolid": "Ein Teil, aus dem es besteht, ist kein geschlossener Körper mehr – das letzte Ergebnis bleibt.",
         "empty": "Mit diesen Teilen gibt es kein Ergebnis – das letzte Ergebnis bleibt.",
         "sketchImpossible": "Diese Länge passt nicht zu den anderen Seiten.",
+        "sketchRedundant": "Das ergibt sich schon aus den anderen Bedingungen.",
+        "sketchConflict": "Das passt nicht zu den anderen Bedingungen.",
+        "sketchSameSide": "Wähle zwei verschiedene Seiten.",
         "noPath": "Der Pfad ist keine einzelne Linie aus Kanten – das letzte Ergebnis bleibt.",
         "followMe": "Das Profil konnte diesem Pfad nicht folgen – das letzte Ergebnis bleibt.",
         "tooMany": "Das wären mehr als 2000 Kopien – das letzte Ergebnis bleibt.",
@@ -1914,6 +1917,27 @@
       "sketchSide": "Seite {number}",
       "sketchHeight": "Hochgezogen um",
       "sketchLengthPrompt": "Neue Länge dieser Seite",
+      "sketchRemove": "Diese Bedingung entfernen",
+      "sketchAddKind": "Neue Bedingung",
+      "sketchSideOf": "An Seite",
+      "sketchSides": "Seiten",
+      "sketchAdd": "Hinzufügen",
+      "sketchKinds": {
+        "length": "Länge",
+        "horizontal": "Waagrecht",
+        "vertical": "Senkrecht",
+        "parallel": "Parallel",
+        "perpendicular": "Rechtwinklig",
+        "equal": "Gleich lang"
+      },
+      "sketchConditions": {
+        "horizontal": "Seite {a} waagrecht",
+        "vertical": "Seite {a} senkrecht",
+        "parallel": "Seiten {a} und {b} parallel",
+        "perpendicular": "Seiten {a} und {b} rechtwinklig",
+        "equal": "Seiten {a} und {b} gleich lang",
+        "fixed": "Punkt {a} fest"
+      },
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"
     },

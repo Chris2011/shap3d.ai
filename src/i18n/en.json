@@ -1877,6 +1877,9 @@
         "notSolid": "One of the parts it is made from is no longer a closed body – the last result stays.",
         "empty": "With these parts there is no result – the last result stays.",
         "sketchImpossible": "That length does not fit the other sides.",
+        "sketchRedundant": "That follows already from the other conditions.",
+        "sketchConflict": "That cannot hold together with the other conditions.",
+        "sketchSameSide": "Choose two different sides.",
         "noPath": "The path is not a single line of edges – the last result stays.",
         "followMe": "The profile could not follow this path – the last result stays.",
         "tooMany": "That would be more than 2000 copies – the last result stays.",
@@ -1896,6 +1899,27 @@
       "sketchSide": "Side {number}",
       "sketchHeight": "Pulled up by",
       "sketchLengthPrompt": "New length of this side",
+      "sketchRemove": "Take this condition away",
+      "sketchAddKind": "New condition",
+      "sketchSideOf": "On side",
+      "sketchSides": "Sides",
+      "sketchAdd": "Add",
+      "sketchKinds": {
+        "length": "Length",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "parallel": "Parallel",
+        "perpendicular": "At right angles",
+        "equal": "Equally long"
+      },
+      "sketchConditions": {
+        "horizontal": "Side {a} horizontal",
+        "vertical": "Side {a} vertical",
+        "parallel": "Sides {a} and {b} parallel",
+        "perpendicular": "Sides {a} and {b} at right angles",
+        "equal": "Sides {a} and {b} equally long",
+        "fixed": "Point {a} fixed"
+      },
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"
     },

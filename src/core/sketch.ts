@@ -203,3 +203,24 @@ export const withLength = (sketch: Sketch, constraint: number, value: number): S
   const { points, solved } = solveSketch(changed);
   return solved ? { ...changed, points } : null;
 };
+
+/**
+ * The sketch with one more condition, solved – or why not: `redundant` when it already follows from the others (it
+ * would only fight them later), `conflict` when it cannot hold together with them.
+ */
+export const withConstraint = (sketch: Sketch, constraint: SketchConstraint): Sketch | 'redundant' | 'conflict' => {
+  const values = flat(sketch.points);
+  const before = independentCount(jacobian(sketch, values).rows);
+  const added: Sketch = { ...sketch, constraints: [...sketch.constraints, constraint] };
+  if (independentCount(jacobian(added, values).rows) <= before) {
+    return 'redundant';
+  }
+  const { points, solved } = solveSketch(added);
+  return solved ? { ...added, points } : 'conflict';
+};
+
+/** the sketch without one condition – nothing moves, the points are only freer */
+export const withoutConstraint = (sketch: Sketch, constraint: number): Sketch => ({
+  ...sketch,
+  constraints: sketch.constraints.filter((_, index) => index !== constraint),
+});

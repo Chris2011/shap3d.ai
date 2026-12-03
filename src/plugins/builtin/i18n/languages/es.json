@@ -1895,6 +1895,9 @@
         "notSolid": "Una entrada del procedimiento ya no es un sólido: se mantiene el último resultado.",
         "empty": "El procedimiento no da resultado con estas entradas: se mantiene el último resultado.",
         "sketchImpossible": "Esa longitud no encaja con los otros lados.",
+        "sketchRedundant": "Eso ya se deduce de las otras condiciones.",
+        "sketchConflict": "Eso no puede cumplirse con las otras condiciones.",
+        "sketchSameSide": "Elige dos lados distintos.",
         "noPath": "El recorrido del procedimiento no es una sola línea de aristas: se mantiene el último resultado.",
         "followMe": "El perfil no pudo seguir este recorrido: se mantiene el último resultado.",
         "tooMany": "Serían más de 2000 copias: se mantiene el último resultado.",
@@ -1914,6 +1917,27 @@
       "sketchSide": "Lado {number}",
       "sketchHeight": "Extruida",
       "sketchLengthPrompt": "Nueva longitud de este lado",
+      "sketchRemove": "Quitar esta condición",
+      "sketchAddKind": "Nueva condición",
+      "sketchSideOf": "En el lado",
+      "sketchSides": "Lados",
+      "sketchAdd": "Añadir",
+      "sketchKinds": {
+        "length": "Longitud",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "parallel": "Paralelos",
+        "perpendicular": "Perpendiculares",
+        "equal": "Igual de largos"
+      },
+      "sketchConditions": {
+        "horizontal": "Lado {a} horizontal",
+        "vertical": "Lado {a} vertical",
+        "parallel": "Lados {a} y {b} paralelos",
+        "perpendicular": "Lados {a} y {b} perpendiculares",
+        "equal": "Lados {a} y {b} igual de largos",
+        "fixed": "Punto {a} fijo"
+      },
       "openFaces": "Caras abiertas",
       "thicknessPrompt": "Grosor de pared del vaciado"
     },

@@ -1,14 +1,38 @@
 <template>
-  <!-- the sketch's lengths, side by side as the outline runs; changing one keeps the others and every square corner -->
-  <div v-for="length in lengths" :key="length.index" class="s3d-row">
-    <span class="s3d-label">{{ t('procedures.sketchSide', { number: length.line + 1 }) }}</span>
+  <!-- the sketch's conditions as the outline runs: lengths to change, the others to read; each can go -->
+  <div v-for="item in items" :key="item.index" class="s3d-row">
+    <span class="s3d-label">{{ item.label }}</span>
     <S3dTextInput
-      :model-value="editor.fmt(length.value)"
-      :aria-label="t('procedures.sketchSide', { number: length.line + 1 })"
-      @change="setSide(length.index, $event)"
+      v-if="item.length !== undefined"
+      :model-value="editor.fmt(item.length)"
+      :aria-label="item.label"
+      @change="setSide(item.index, $event)"
       @keydown.stop
     />
+    <span v-else class="flex-1" />
+    <S3dButton small :title="t('procedures.sketchRemove')" :aria-label="t('procedures.sketchRemove')" @click="remove(item.index)">
+      ✕
+    </S3dButton>
   </div>
+
+  <!-- a new condition: what, and on which side(s) – the numbers stand inside the sides in the view -->
+  <div class="s3d-row">
+    <span class="s3d-label">{{ t('procedures.sketchAddKind') }}</span>
+    <S3dSelect v-model="kind" class="min-w-0 flex-1" :aria-label="t('procedures.sketchAddKind')">
+      <option v-for="each in KINDS" :key="each" :value="each">{{ t(`procedures.sketchKinds.${each}`) }}</option>
+    </S3dSelect>
+  </div>
+  <div class="s3d-row">
+    <span class="s3d-label">{{ t(paired ? 'procedures.sketchSides' : 'procedures.sketchSideOf') }}</span>
+    <S3dSelect v-model="first" class="w-14 shrink-0" :aria-label="t('procedures.sketchSide', { number: '' })">
+      <option v-for="(_, line) in sketch.lines" :key="line" :value="String(line)">{{ line + 1 }}</option>
+    </S3dSelect>
+    <S3dSelect v-if="paired" v-model="second" class="w-14 shrink-0" :aria-label="t('procedures.sketchSide', { number: '' })">
+      <option v-for="(_, line) in sketch.lines" :key="line" :value="String(line)">{{ line + 1 }}</option>
+    </S3dSelect>
+    <S3dButton small @click="add">{{ t('procedures.sketchAdd') }}</S3dButton>
+  </div>
+
   <div class="s3d-row">
     <span class="s3d-label">{{ t('procedures.sketchHeight') }}</span>
     <S3dTextInput
@@ -21,26 +45,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import S3dButton from '../../ui/S3dButton.vue';
+import S3dSelect from '../../ui/S3dSelect.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { parseLength } from '../../../core/units';
-import { withLength, type Sketch } from '../../../core/sketch';
+import { withConstraint, withLength, withoutConstraint, type Sketch, type SketchConstraint } from '../../../core/sketch';
 import { useProcedureParams } from '../../../composables/useProcedureParams';
 import { valueOf } from '../../../utils/inputEvent';
 import { t } from '../../../i18n';
 
-/** A dimensioned sketch: a field for each length it holds, and how far its face is pulled up. */
+/** A dimensioned sketch: its conditions – lengths to change, any to take away, new ones to set – and its height. */
 const { editor, procedure, setParams, setLength, lengthText } = useProcedureParams();
 const sketch = computed(() => JSON.parse(String(procedure.value!.params.sketch)) as Sketch);
-const lengths = computed(() =>
-  sketch.value.constraints.flatMap((constraint, index) =>
-    constraint.kind === 'length' ? [{ index, line: constraint.line, value: constraint.value }] : [],
-  ),
+const save = (next: Sketch) => setParams({ sketch: JSON.stringify(next) });
+
+const sideLength = (line: number) => {
+  const [a, b] = sketch.value.lines[line].map((point) => sketch.value.points[point]);
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+};
+
+/** each condition in words: "Side 2", "Side 1 horizontal", "Sides 1 and 3 parallel", "Point 1 fixed" */
+const items = computed(() =>
+  sketch.value.constraints.map((constraint, index) => {
+    if (constraint.kind === 'length') {
+      return { index, label: t('procedures.sketchSide', { number: constraint.line + 1 }), length: constraint.value };
+    }
+    const params =
+      constraint.kind === 'fixed'
+        ? { a: constraint.point + 1 }
+        : 'lines' in constraint
+          ? { a: constraint.lines[0] + 1, b: constraint.lines[1] + 1 }
+          : { a: constraint.line + 1 };
+    return { index, label: t(`procedures.sketchConditions.${constraint.kind}`, params), length: undefined };
+  }),
 );
 
 /** a new length: the sketch solved again – back to the old value when it cannot be (a side longer than the others allow) */
 const setSide = (index: number, event: Event) => {
-  const old = lengths.value.find((length) => length.index === index)!.value;
+  const old = (sketch.value.constraints[index] as { value: number }).value;
   const value = parseLength(valueOf(event).trim(), editor.model.settings.units);
   const solved = value != null && value > 0 ? withLength(sketch.value, index, value) : null;
   if (!solved) {
@@ -50,6 +93,35 @@ const setSide = (index: number, event: Event) => {
     (event.target as HTMLInputElement).value = editor.fmt(old);
     return;
   }
-  setParams({ sketch: JSON.stringify(solved) });
+  save(solved);
+};
+
+const remove = (index: number) => save(withoutConstraint(sketch.value, index));
+
+const KINDS = ['length', 'horizontal', 'vertical', 'parallel', 'perpendicular', 'equal'] as const;
+const kind = ref<(typeof KINDS)[number]>('length');
+const first = ref('0');
+const second = ref('1');
+const paired = computed(() => kind.value === 'parallel' || kind.value === 'perpendicular' || kind.value === 'equal');
+
+/** the condition chosen, on the sides chosen – refused with a word when it follows already or cannot hold */
+const add = () => {
+  const [a, b] = [Number(first.value), Number(second.value)];
+  if (paired.value && a === b) {
+    editor.toast(t('procedures.errors.sketchSameSide'));
+    return;
+  }
+  const constraint: SketchConstraint =
+    kind.value === 'length'
+      ? { kind: 'length', line: a, value: sideLength(a) }
+      : kind.value === 'horizontal' || kind.value === 'vertical'
+        ? { kind: kind.value, line: a }
+        : { kind: kind.value, lines: [a, b] };
+  const result = withConstraint(sketch.value, constraint);
+  if (typeof result === 'string') {
+    editor.toast(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));
+    return;
+  }
+  save(result);
 };
 </script>
