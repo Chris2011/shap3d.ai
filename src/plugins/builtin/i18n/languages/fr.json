@@ -1923,13 +1923,19 @@
       "sketchSideOf": "Sur le côté",
       "sketchSides": "Côtés",
       "sketchAdd": "Ajouter",
+      "sketchLoopOf": "Sur",
+      "sketchHole": "Trou {number}",
+      "sketchOutline": "Contour",
       "sketchKinds": {
         "length": "Longueur",
         "horizontal": "Horizontal",
         "vertical": "Vertical",
         "parallel": "Parallèles",
         "perpendicular": "Perpendiculaires",
-        "equal": "De même longueur"
+        "equal": "De même longueur",
+        "distanceX": "Trou horizontalement",
+        "distanceY": "Trou verticalement",
+        "circle": "Diamètre"
       },
       "sketchConditions": {
         "horizontal": "Côté {a} horizontal",

@@ -1923,13 +1923,19 @@
       "sketchSideOf": "An Seite",
       "sketchSides": "Seiten",
       "sketchAdd": "Hinzufügen",
+      "sketchLoopOf": "An",
+      "sketchHole": "Loch {number}",
+      "sketchOutline": "Umriss",
       "sketchKinds": {
         "length": "Länge",
         "horizontal": "Waagrecht",
         "vertical": "Senkrecht",
         "parallel": "Parallel",
         "perpendicular": "Rechtwinklig",
-        "equal": "Gleich lang"
+        "equal": "Gleich lang",
+        "distanceX": "Loch waagrecht",
+        "distanceY": "Loch senkrecht",
+        "circle": "Durchmesser"
       },
       "sketchConditions": {
         "horizontal": "Seite {a} waagrecht",

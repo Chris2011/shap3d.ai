@@ -1923,13 +1923,19 @@
       "sketchSideOf": "على الضلع",
       "sketchSides": "الضلعان",
       "sketchAdd": "إضافة",
+      "sketchLoopOf": "على",
+      "sketchHole": "الثقب {number}",
+      "sketchOutline": "المحيط",
       "sketchKinds": {
         "length": "طول",
         "horizontal": "أفقي",
         "vertical": "رأسي",
         "parallel": "متوازيان",
         "perpendicular": "متعامدان",
-        "equal": "متساويان طولاً"
+        "equal": "متساويان طولاً",
+        "distanceX": "الثقب أفقيًا",
+        "distanceY": "الثقب رأسيًا",
+        "circle": "القطر"
       },
       "sketchConditions": {
         "horizontal": "الضلع {a} أفقي",

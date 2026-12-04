@@ -4,7 +4,7 @@ import type { Editor } from './editor';
 import type { Overlay } from './overlay';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { rebuildProcedure } from '../core/procedures';
-import { ROUND_CORNERS, withLength, type Sketch } from '../core/sketch';
+import { loopsOf, ROUND_CORNERS, withLength, type Sketch } from '../core/sketch';
 import type { Instance } from '../core/model';
 import { parseLength } from '../core/units';
 import { t } from '../i18n';
@@ -46,12 +46,11 @@ const shownDimensions = (
   // the middle of each loop – the outline's, each hole's – to tell its outside
   const centreOf = (points: number[]) =>
     points.reduce(([x, y], point) => [x + sketch.points[point][0] / points.length, y + sketch.points[point][1] / points.length], [0, 0]);
-  const inHoles = new Set((sketch.holes ?? []).flat());
-  // the outline's corners: on a line and not in a hole (a circle's centre is on none)
-  const outline = [...new Set(sketch.lines.flat())].filter((point) => !inHoles.has(point));
+  const loops = loopsOf(sketch);
+  const outline = loops[0];
   const middleOf = new Map<number, number[]>();
   const roundAt = new Set<number>();
-  for (const loop of [outline, ...(sketch.holes ?? [])]) {
+  for (const loop of loops) {
     const centre = centreOf(loop);
     loop.forEach((point) => middleOf.set(point, centre));
     if (loop.length >= ROUND_CORNERS) {

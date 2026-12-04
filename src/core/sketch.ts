@@ -272,6 +272,33 @@ export const withConstraint = (sketch: Sketch, constraint: SketchConstraint): Sk
   return solved ? { ...added, points } : 'conflict';
 };
 
+/** the sketch's loops as point lists: the outline's corners first (on a line, in no hole), then each hole's */
+export const loopsOf = (sketch: Sketch): number[][] => {
+  const inHoles = new Set((sketch.holes ?? []).flat());
+  return [[...new Set(sketch.lines.flat())].filter((point) => !inHoles.has(point)), ...(sketch.holes ?? [])];
+};
+
+/** a round loop's centre – the point right after its corners (see sketchOfOutline) – or null for a loop with corners */
+export const centreOf = (loop: number[]) => (loop.length >= ROUND_CORNERS ? loop[loop.length - 1] + 1 : null);
+
+/**
+ * A loop's place or diameter as a new condition, at what it is now: its centre (a corner loop: its first corner) from
+ * corner 1 along x or y, or a round loop's radius. Loop 0 is the outline, 1 the first hole.
+ */
+export const loopConstraint = (sketch: Sketch, kind: 'distanceX' | 'distanceY' | 'circle', loop: number): SketchConstraint => {
+  const corners = loopsOf(sketch)[loop];
+  const centre = centreOf(corners);
+  const anchor = centre ?? corners[0];
+  if (kind === 'circle') {
+    const [x, y] = sketch.points[anchor];
+    const radius =
+      corners.reduce((sum, point) => sum + Math.hypot(sketch.points[point][0] - x, sketch.points[point][1] - y), 0) / corners.length;
+    return { kind, centre: anchor, points: corners, value: radius };
+  }
+  const axis = kind === 'distanceX' ? 0 : 1;
+  return { kind, points: [0, anchor], value: sketch.points[anchor][axis] - sketch.points[0][axis] };
+};
+
 /** the sketch without one condition – nothing moves, the points are only freer */
 export const withoutConstraint = (sketch: Sketch, constraint: number): Sketch => ({
   ...sketch,

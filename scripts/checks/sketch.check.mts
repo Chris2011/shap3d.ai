@@ -1,6 +1,8 @@
 // Self-check of the sketch solver – run with: node scripts/checks/sketch.check.mts
 import assert from 'node:assert/strict';
 import {
+  loopConstraint,
+  loopsOf,
   sketchOfOutline,
   solveSketch,
   withConstraint,
@@ -174,6 +176,22 @@ assert.ok(
     round.map(([x, y]) => [x - 0.5, y] as Point2),
   ),
   'moved whole, still round',
+);
+
+// taken away and given back from the form: the round hole's diameter and the square hole's place, at what they are
+const noCircle = withoutConstraint(plate, circle);
+const circleAgain = loopConstraint(noCircle, 'circle', 2);
+assert.equal(circleAgain.kind, 'circle');
+assert.ok(Math.abs((circleAgain as { value: number }).value - 0.3) < 1e-9 && (circleAgain as { centre: number }).centre === 32);
+assert.equal(typeof withConstraint(noCircle, circleAgain), 'object');
+const noPlace = withoutConstraint(plate, placeX);
+const placeAgain = loopConstraint(noPlace, 'distanceX', 1);
+assert.deepEqual(placeAgain, { kind: 'distanceX', points: [0, 4], value: 0.5 });
+assert.equal(typeof withConstraint(noPlace, placeAgain), 'object');
+assert.equal(withConstraint(plate, loopConstraint(plate, 'distanceX', 1)), 'redundant', 'a place set twice');
+assert.deepEqual(
+  loopsOf(plate).map((loop) => loop.length),
+  [4, 4, 24],
 );
 
 console.log('sketch ok');

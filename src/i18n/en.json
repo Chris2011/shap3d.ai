@@ -1905,13 +1905,19 @@
       "sketchSideOf": "On side",
       "sketchSides": "Sides",
       "sketchAdd": "Add",
+      "sketchLoopOf": "On",
+      "sketchHole": "Hole {number}",
+      "sketchOutline": "Outline",
       "sketchKinds": {
         "length": "Length",
         "horizontal": "Horizontal",
         "vertical": "Vertical",
         "parallel": "Parallel",
         "perpendicular": "At right angles",
-        "equal": "Equally long"
+        "equal": "Equally long",
+        "distanceX": "Hole across",
+        "distanceY": "Hole up",
+        "circle": "Diameter"
       },
       "sketchConditions": {
         "horizontal": "Side {a} horizontal",

@@ -3623,6 +3623,12 @@
       "sketchSides#en": "Sides",
       "sketchAdd": "",
       "sketchAdd#en": "Add",
+      "sketchLoopOf": "",
+      "sketchLoopOf#en": "On",
+      "sketchHole": "",
+      "sketchHole#en": "Hole {number}",
+      "sketchOutline": "",
+      "sketchOutline#en": "Outline",
       "sketchKinds": {
         "length": "",
         "length#en": "Length",
@@ -3635,7 +3641,13 @@
         "perpendicular": "",
         "perpendicular#en": "At right angles",
         "equal": "",
-        "equal#en": "Equally long"
+        "equal#en": "Equally long",
+        "distanceX": "",
+        "distanceX#en": "Hole across",
+        "distanceY": "",
+        "distanceY#en": "Hole up",
+        "circle": "",
+        "circle#en": "Diameter"
       },
       "sketchConditions": {
         "horizontal": "",

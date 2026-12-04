@@ -1923,13 +1923,19 @@
       "sketchSideOf": "En el lado",
       "sketchSides": "Lados",
       "sketchAdd": "Añadir",
+      "sketchLoopOf": "En",
+      "sketchHole": "Agujero {number}",
+      "sketchOutline": "Contorno",
       "sketchKinds": {
         "length": "Longitud",
         "horizontal": "Horizontal",
         "vertical": "Vertical",
         "parallel": "Paralelos",
         "perpendicular": "Perpendiculares",
-        "equal": "Igual de largos"
+        "equal": "Igual de largos",
+        "distanceX": "Agujero en horizontal",
+        "distanceY": "Agujero en vertical",
+        "circle": "Diámetro"
       },
       "sketchConditions": {
         "horizontal": "Lado {a} horizontal",

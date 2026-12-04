@@ -19,10 +19,17 @@
   <div class="s3d-row">
     <span class="s3d-label">{{ t('procedures.sketchAddKind') }}</span>
     <S3dSelect v-model="kind" class="min-w-0 flex-1" :aria-label="t('procedures.sketchAddKind')">
-      <option v-for="each in KINDS" :key="each" :value="each">{{ t(`procedures.sketchKinds.${each}`) }}</option>
+      <option v-for="each in kinds" :key="each" :value="each">{{ t(`procedures.sketchKinds.${each}`) }}</option>
     </S3dSelect>
   </div>
-  <div class="s3d-row">
+  <div v-if="ofLoop" class="s3d-row">
+    <span class="s3d-label">{{ t('procedures.sketchLoopOf') }}</span>
+    <S3dSelect v-model="loop" class="min-w-0 flex-1" :aria-label="t('procedures.sketchLoopOf')">
+      <option v-for="each in loopChoices" :key="each.value" :value="String(each.value)">{{ each.label }}</option>
+    </S3dSelect>
+    <S3dButton small @click="add">{{ t('procedures.sketchAdd') }}</S3dButton>
+  </div>
+  <div v-else class="s3d-row">
     <span class="s3d-label">{{ t(paired ? 'procedures.sketchSides' : 'procedures.sketchSideOf') }}</span>
     <S3dSelect v-model="first" class="w-14 shrink-0" :aria-label="t('procedures.sketchSide', { number: '' })">
       <option v-for="(_, line) in sketch.lines" :key="line" :value="String(line)">{{ line + 1 }}</option>
@@ -45,12 +52,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import S3dButton from '../../ui/S3dButton.vue';
 import S3dSelect from '../../ui/S3dSelect.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { parseLength } from '../../../core/units';
-import { withConstraint, withLength, withoutConstraint, type Sketch, type SketchConstraint } from '../../../core/sketch';
+import {
+  centreOf,
+  loopConstraint,
+  loopsOf,
+  withConstraint,
+  withLength,
+  withoutConstraint,
+  type Sketch,
+  type SketchConstraint,
+} from '../../../core/sketch';
 import { useProcedureParams } from '../../../composables/useProcedureParams';
 import { valueOf } from '../../../utils/inputEvent';
 import { t } from '../../../i18n';
@@ -82,7 +98,8 @@ const items = computed(() =>
     }
     if (constraint.kind === 'distanceX' || constraint.kind === 'distanceY') {
       // a hole's place, named by the hole: "Hole 1 across", "Hole 1 up"
-      const hole = (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1])) + 1;
+      const hole =
+        (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1]) || centreOf(loop) === constraint.points[1]) + 1;
       return [{ index, label: t(`procedures.sketchConditions.${constraint.kind}`, { hole }), length: Math.abs(constraint.value) }];
     }
     const params =
@@ -117,13 +134,41 @@ const setSide = (index: number, event: Event) => {
 
 const remove = (index: number) => save(withoutConstraint(sketch.value, index));
 
-const KINDS = ['length', 'horizontal', 'vertical', 'parallel', 'perpendicular', 'equal'] as const;
-const kind = ref<(typeof KINDS)[number]>('length');
+/** the loops a hole's place or a diameter can be set on: every hole for a place, every round loop for a diameter */
+const loopsFor = (wanted: 'place' | 'circle') =>
+  loopsOf(sketch.value).flatMap((corners, index) =>
+    (wanted === 'place' ? index > 0 : centreOf(corners) !== null)
+      ? [{ value: index, label: index ? t('procedures.sketchHole', { number: index }) : t('procedures.sketchOutline') }]
+      : [],
+  );
+type Kind = Exclude<SketchConstraint['kind'], 'fixed'>;
+const kinds = computed<Kind[]>(() => [
+  'length',
+  'horizontal',
+  'vertical',
+  'parallel',
+  'perpendicular',
+  'equal',
+  ...(loopsFor('place').length ? (['distanceX', 'distanceY'] as const) : []),
+  ...(loopsFor('circle').length ? (['circle'] as const) : []),
+]);
+const kind = ref<Kind>('length');
 const first = ref('0');
 const second = ref('1');
+const loop = ref('');
 const paired = computed(() => kind.value === 'parallel' || kind.value === 'perpendicular' || kind.value === 'equal');
+const ofLoop = computed(() => kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle');
+const loopChoices = computed(() => loopsFor(kind.value === 'circle' ? 'circle' : 'place'));
+// the first loop that fits whenever the kind changes
+watch(
+  loopChoices,
+  (choices) => (loop.value = choices.some(({ value }) => String(value) === loop.value) ? loop.value : String(choices[0]?.value ?? '')),
+  {
+    immediate: true,
+  },
+);
 
-/** the condition chosen, on the sides chosen – refused with a word when it follows already or cannot hold */
+/** the condition chosen, on the sides (or the loop) chosen – refused with a word when it follows already or cannot hold */
 const add = () => {
   const [a, b] = [Number(first.value), Number(second.value)];
   if (paired.value && a === b) {
@@ -131,11 +176,13 @@ const add = () => {
     return;
   }
   const constraint: SketchConstraint =
-    kind.value === 'length'
-      ? { kind: 'length', line: a, value: sideLength(a) }
-      : kind.value === 'horizontal' || kind.value === 'vertical'
-        ? { kind: kind.value, line: a }
-        : { kind: kind.value, lines: [a, b] };
+    kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle'
+      ? loopConstraint(sketch.value, kind.value, Number(loop.value))
+      : kind.value === 'length'
+        ? { kind: 'length', line: a, value: sideLength(a) }
+        : kind.value === 'horizontal' || kind.value === 'vertical'
+          ? { kind: kind.value, line: a }
+          : { kind: kind.value, lines: [a, b] };
   const result = withConstraint(sketch.value, constraint);
   if (typeof result === 'string') {
     editor.toast(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));
