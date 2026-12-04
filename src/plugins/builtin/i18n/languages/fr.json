@@ -1919,6 +1919,7 @@
       "sketchLengthPrompt": "Nouvelle longueur de ce côté",
       "sketchDistancePrompt": "Nouvelle distance",
       "sketchDiameterPrompt": "Nouveau diamètre",
+      "sketchRadiusPrompt": "Nouveau rayon",
       "sketchRemove": "Retirer cette condition",
       "sketchAddKind": "Nouvelle condition",
       "sketchSideOf": "Sur le côté",
@@ -1950,7 +1951,9 @@
         "distanceX": "Trou {hole} horizontalement depuis le coin {corner}",
         "distanceY": "Trou {hole} verticalement depuis le coin {corner}",
         "circle": "Trou {hole} diamètre",
-        "circleOutline": "Diamètre"
+        "circleOutline": "Diamètre",
+        "arc": "Arc {arc} rayon",
+        "tangent": "Arc {arc} tangent au côté {a}"
       },
       "openFaces": "Faces ouvertes",
       "thicknessPrompt": "Épaisseur de paroi de la coque"

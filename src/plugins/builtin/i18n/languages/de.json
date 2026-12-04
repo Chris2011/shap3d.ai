@@ -1919,6 +1919,7 @@
       "sketchLengthPrompt": "Neue Länge dieser Seite",
       "sketchDistancePrompt": "Neuer Abstand",
       "sketchDiameterPrompt": "Neuer Durchmesser",
+      "sketchRadiusPrompt": "Neuer Radius",
       "sketchRemove": "Diese Bedingung entfernen",
       "sketchAddKind": "Neue Bedingung",
       "sketchSideOf": "An Seite",
@@ -1950,7 +1951,9 @@
         "distanceX": "Loch {hole} waagrecht von Ecke {corner}",
         "distanceY": "Loch {hole} senkrecht von Ecke {corner}",
         "circle": "Loch {hole} Durchmesser",
-        "circleOutline": "Durchmesser"
+        "circleOutline": "Durchmesser",
+        "arc": "Bogen {arc} Radius",
+        "tangent": "Bogen {arc} tangential an Seite {a}"
       },
       "openFaces": "Offene Flächen",
       "thicknessPrompt": "Wandstärke der Schale"

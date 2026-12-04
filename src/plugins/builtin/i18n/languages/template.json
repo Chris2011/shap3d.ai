@@ -3615,6 +3615,8 @@
       "sketchDistancePrompt#en": "New distance",
       "sketchDiameterPrompt": "",
       "sketchDiameterPrompt#en": "New diameter",
+      "sketchRadiusPrompt": "",
+      "sketchRadiusPrompt#en": "New radius",
       "sketchRemove": "",
       "sketchRemove#en": "Take this condition away",
       "sketchAddKind": "",
@@ -3675,7 +3677,11 @@
         "circle": "",
         "circle#en": "Hole {hole} diameter",
         "circleOutline": "",
-        "circleOutline#en": "Diameter"
+        "circleOutline#en": "Diameter",
+        "arc": "",
+        "arc#en": "Arc {arc} radius",
+        "tangent": "",
+        "tangent#en": "Arc {arc} tangent to side {a}"
       },
       "openFaces": "",
       "openFaces#en": "Open faces",

@@ -66,6 +66,7 @@ import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { parseLength } from '../../../core/units';
 import {
   centreOf,
+  isArc,
   loopConstraint,
   loopsOf,
   withConstraint,
@@ -88,12 +89,30 @@ const sideLength = (line: number) => {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 };
 
+/** the centres of the arcs, in order: an arc's number */
+const arcCentres = computed(() =>
+  [
+    ...new Set(
+      sketch.value.constraints.flatMap((constraint) =>
+        constraint.kind === 'tangent' || (constraint.kind === 'circle' && isArc(sketch.value, constraint)) ? [constraint.centre] : [],
+      ),
+    ),
+  ].sort((a, b) => a - b),
+);
+
 /** each condition in words: "Side 2", "Side 1 horizontal", "Sides 1 and 3 parallel", "Point 1 fixed" */
 const items = computed(() =>
   sketch.value.constraints.flatMap((constraint, index): { index: number; label: string; length?: number }[] => {
     // the conditions that keep a circle round belong to its diameter, not listed one by one
     if ('quiet' in constraint && constraint.quiet) {
       return [];
+    }
+    // an arc by its number (in the order of their centres): its radius, the sides it is tangent to
+    if (constraint.kind === 'tangent' || (constraint.kind === 'circle' && isArc(sketch.value, constraint))) {
+      const arc = arcCentres.value.indexOf(constraint.centre) + 1;
+      return constraint.kind === 'tangent'
+        ? [{ index, label: t('procedures.sketchConditions.tangent', { arc, a: constraint.line + 1 }), length: undefined }]
+        : [{ index, label: t('procedures.sketchConditions.arc', { arc }), length: constraint.value }];
     }
     if (constraint.kind === 'circle') {
       const hole = (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[0])) + 1;
@@ -106,7 +125,9 @@ const items = computed(() =>
     if (constraint.kind === 'distanceX' || constraint.kind === 'distanceY') {
       // a hole's place, named by the hole: "Hole 1 across", "Hole 1 up"
       const hole =
-        (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1]) || centreOf(loop) === constraint.points[1]) + 1;
+        (sketch.value.holes ?? []).findIndex(
+          (loop) => loop.includes(constraint.points[1]) || centreOf(sketch.value, loop) === constraint.points[1],
+        ) + 1;
       return [
         {
           index,
@@ -135,7 +156,7 @@ const setSide = (index: number, event: Event) => {
   const old = (sketch.value.constraints[index] as { value: number }).value;
   const value = parseLength(valueOf(event).trim(), editor.model.settings.units);
   // a distance keeps its direction (the hole stays on the side of the corner it lies on); a circle takes half: its radius
-  const circle = sketch.value.constraints[index].kind === 'circle';
+  const circle = sketch.value.constraints[index].kind === 'circle' && !isArc(sketch.value, sketch.value.constraints[index]);
   const signed = value == null ? value : circle ? value / 2 : old < 0 ? -value : value;
   const solved = value != null && value > 0 ? withLength(sketch.value, index, signed!) : null;
   if (!solved) {
@@ -153,11 +174,11 @@ const remove = (index: number) => save(withoutConstraint(sketch.value, index));
 /** the loops a hole's place or a diameter can be set on: every hole for a place, every round loop for a diameter */
 const loopsFor = (wanted: 'place' | 'circle') =>
   loopsOf(sketch.value).flatMap((corners, index) =>
-    (wanted === 'place' ? index > 0 : centreOf(corners) !== null)
+    (wanted === 'place' ? index > 0 : centreOf(sketch.value, corners) !== null)
       ? [{ value: index, label: index ? t('procedures.sketchHole', { number: index }) : t('procedures.sketchOutline') }]
       : [],
   );
-type Kind = Exclude<SketchConstraint['kind'], 'fixed'>;
+type Kind = Exclude<SketchConstraint['kind'], 'fixed' | 'tangent'>;
 const kinds = computed<Kind[]>(() => [
   'length',
   'horizontal',

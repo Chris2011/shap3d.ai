@@ -1919,6 +1919,7 @@
       "sketchLengthPrompt": "الطول الجديد لهذا الضلع",
       "sketchDistancePrompt": "المسافة الجديدة",
       "sketchDiameterPrompt": "القطر الجديد",
+      "sketchRadiusPrompt": "نصف قطر جديد",
       "sketchRemove": "إزالة هذا الشرط",
       "sketchAddKind": "شرط جديد",
       "sketchSideOf": "على الضلع",
@@ -1950,7 +1951,9 @@
         "distanceX": "الثقب {hole} أفقيًا من الزاوية {corner}",
         "distanceY": "الثقب {hole} رأسيًا من الزاوية {corner}",
         "circle": "قطر الثقب {hole}",
-        "circleOutline": "القطر"
+        "circleOutline": "القطر",
+        "arc": "نصف قطر القوس {arc}",
+        "tangent": "القوس {arc} مماس للضلع {a}"
       },
       "openFaces": "الأوجه المفتوحة",
       "thicknessPrompt": "سماكة جدار التجويف"

@@ -1,6 +1,8 @@
 // Self-check of the sketch solver – run with: node scripts/checks/sketch.check.mts
 import assert from 'node:assert/strict';
 import {
+  arcsOf,
+  isArc,
   loopConstraint,
   loopsOf,
   sketchOfOutline,
@@ -208,3 +210,45 @@ assert.deepEqual(
 );
 
 console.log('sketch ok');
+
+// a rectangle 4 × 2 with every corner rounded (r = 0.5, 6 sides each): four arcs with their radius, the straight sides
+// tangent to them – a bigger radius keeps the arcs round and the sides tangent
+const rounded: Point2[] = [];
+for (const [cx, cy, from] of [
+  [3.5, 0.5, -90],
+  [3.5, 1.5, 0],
+  [0.5, 1.5, 90],
+  [0.5, 0.5, 180],
+]) {
+  for (let step = 0; step <= 6; step++) {
+    const angle = ((from + 15 * step) * Math.PI) / 180;
+    rounded.push([cx + 0.5 * Math.cos(angle), cy + 0.5 * Math.sin(angle)]);
+  }
+}
+assert.deepEqual(
+  arcsOf(rounded).map((run) => run.length),
+  [6, 6, 6, 6],
+);
+assert.deepEqual(arcsOf(rectangle.points), [], 'a rectangle has no arcs');
+const roundedSketch = sketchOfOutline(rounded);
+const arcs = roundedSketch.constraints.filter((constraint) => constraint.kind === 'circle');
+assert.equal(arcs.length, 4);
+assert.ok(arcs.every((arc) => isArc(roundedSketch, arc) && Math.abs((arc as { value: number }).value - 0.5) < 1e-9));
+assert.equal(roundedSketch.constraints.filter((constraint) => constraint.kind === 'tangent').length, 8);
+const firstArc = roundedSketch.constraints.findIndex((constraint) => constraint.kind === 'circle');
+const roomier = withLength(roundedSketch, firstArc, 0.8)!;
+assert.ok(roomier, 'a bigger radius fits');
+const arc = roomier.constraints[firstArc] as { centre: number; points: number[] };
+assert.ok(
+  arc.points.every(
+    (point) =>
+      Math.abs(
+        Math.hypot(roomier.points[point][0] - roomier.points[arc.centre][0], roomier.points[point][1] - roomier.points[arc.centre][1]) -
+          0.8,
+      ) < 1e-6,
+  ),
+  'the arc on its bigger circle',
+);
+assert.ok(solveSketch(roomier).solved, 'every condition holds, the tangents too');
+
+console.log('arcs ok');

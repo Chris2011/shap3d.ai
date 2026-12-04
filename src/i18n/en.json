@@ -1901,6 +1901,7 @@
       "sketchLengthPrompt": "New length of this side",
       "sketchDistancePrompt": "New distance",
       "sketchDiameterPrompt": "New diameter",
+      "sketchRadiusPrompt": "New radius",
       "sketchRemove": "Take this condition away",
       "sketchAddKind": "New condition",
       "sketchSideOf": "On side",
@@ -1932,7 +1933,9 @@
         "distanceX": "Hole {hole} across from corner {corner}",
         "distanceY": "Hole {hole} up from corner {corner}",
         "circle": "Hole {hole} diameter",
-        "circleOutline": "Diameter"
+        "circleOutline": "Diameter",
+        "arc": "Arc {arc} radius",
+        "tangent": "Arc {arc} tangent to side {a}"
       },
       "openFaces": "Open faces",
       "thicknessPrompt": "Wall thickness of the shell"

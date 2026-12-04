@@ -16,7 +16,9 @@ export type SketchConstraint =
   /** how far the second point lies from the first along x or y (signed) – e.g. a hole's corner from the outline's */
   | { kind: 'distanceX' | 'distanceY'; points: [number, number]; value: number }
   /** the points lie on a circle of radius `value` about the point `centre` (a point on no line) */
-  | { kind: 'circle'; centre: number; points: number[]; value: number };
+  | { kind: 'circle'; centre: number; points: number[]; value: number }
+  /** the line touches the circle about `centre` at its end `point`: at right angles to the radius there */
+  | { kind: 'tangent'; line: number; centre: number; point: number };
 
 export interface Sketch {
   points: Point2[];
@@ -55,6 +57,13 @@ const residuals = (sketch: Sketch, points: Point2[]): number[] =>
       case 'circle': {
         const [x, y] = points[constraint.centre];
         return constraint.points.map((point) => Math.hypot(points[point][0] - x, points[point][1] - y) - constraint.value);
+      }
+      case 'tangent': {
+        const along = direction(points, sketch.lines[constraint.line]);
+        const [x, y] = points[constraint.centre];
+        const radius: Point2 = [points[constraint.point][0] - x, points[constraint.point][1] - y];
+        // as the cosine of the angle between line and radius, so the size does not count
+        return [(along[0] * radius[0] + along[1] * radius[1]) / Math.max(lengthOf(along) * lengthOf(radius), 1e-12)];
       }
       case 'fixed':
         return [points[constraint.point][0] - constraint.at[0], points[constraint.point][1] - constraint.at[1]];
@@ -171,12 +180,61 @@ export const solveSketch = (sketch: Sketch): { points: Point2[]; solved: boolean
   return { points, solved: residuals(sketch, points).every((value) => Math.abs(value) < 1e-6) };
 };
 
+/** the centre of the circle through three points */
+const circumcentre = ([ax, ay]: Point2, [bx, by]: Point2, [cx, cy]: Point2): Point2 => {
+  const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+  const [a2, b2, c2] = [ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy];
+  return [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d];
+};
+
+/**
+ * The arcs drawn into a loop: runs of 3 sides or more, as long as each other, each turning from the one before by the
+ * same small angle (up to 45°) – as the sides' indices in order (round the end of the loop too). A loop that is one
+ * such run all round comes back as one run of all its sides.
+ */
+export const arcsOf = (loop: Point2[]): number[][] => {
+  const count = loop.length;
+  const side = (index: number): Point2 => {
+    const [a, b] = [loop[index % count], loop[(index + 1) % count]];
+    return [b[0] - a[0], b[1] - a[1]];
+  };
+  /** the turn at corner `index`: from the side before it to the side after */
+  const turn = (index: number) => {
+    const [before, after] = [side(index + count - 1), side(index)];
+    return Math.atan2(before[0] * after[1] - before[1] * after[0], before[0] * after[0] + before[1] * after[1]);
+  };
+  const joins = (index: number) => {
+    const [before, after] = [lengthOf(side(index + count - 1)), lengthOf(side(index))];
+    const angle = Math.abs(turn(index));
+    return Math.abs(before - after) <= 1e-3 * before && angle > 1e-4 && angle <= Math.PI / 4;
+  };
+  const same = (one: number, two: number) => Math.abs(turn(one) - turn(two)) <= 1e-3;
+  const corners = Array.from({ length: count }, (_, index) => index);
+  const start = corners.find((index) => !joins(index));
+  if (start === undefined) {
+    return corners.every((index) => same(index, 0)) ? [corners] : [];
+  }
+  const runs: number[][] = [[start]];
+  for (let step = 1; step < count; step++) {
+    const index = (start + step) % count;
+    const run = runs[runs.length - 1];
+    if (joins(index) && (run.length < 2 || same(index, (index + count - 1) % count))) {
+      run.push(index);
+    } else {
+      runs.push([index]);
+    }
+  }
+  return runs.filter((run) => run.length >= 3);
+};
+
 /**
  * A sketch of a closed outline (and the holes in it) as it is drawn: sides that are horizontal or vertical stay so,
  * corners at right angles stay square, every side gets its length – but only as many conditions as are independent, so
  * changing one length never fights another (a rectangle gets two lengths, not four). The first point stays where it is;
  * a hole keeps its shape and gets its place – its first corner from the outline's first along x and y. A round loop
  * (ROUND_CORNERS) becomes a circle about a centre point of its own, with its radius – a hole's place is its centre's.
+ * An arc in a loop (arcsOf) becomes part of a circle the same way, with its radius, and stays tangent to the straight
+ * sides that ran into it tangent.
  */
 export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sketch => {
   const sketch: Sketch = { points: [], lines: [], constraints: [], ...(holes.length ? { holes: [] } : {}) };
@@ -194,7 +252,8 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
     if (index > 0) {
       sketch.holes!.push(corners);
     }
-    if (loop.length >= ROUND_CORNERS) {
+    const arcs = arcsOf(loop);
+    if (loop.length >= ROUND_CORNERS && arcs.length === 1 && arcs[0].length === loop.length) {
       // round: its corners on a circle about a centre of its own, the sides equally long – a diameter and a place
       const centre = sketch.points.length;
       const middle: Point2 = [loop.reduce((sum, [x]) => sum + x, 0) / loop.length, loop.reduce((sum, [, y]) => sum + y, 0) / loop.length];
@@ -209,8 +268,35 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
       continue;
     }
     const sides = lines.map((line) => direction(sketch.points, line));
+    const arcSides = new Set(arcs.flat());
+    for (const run of arcs) {
+      // its corners: where each of its sides starts, and where the last ends
+      const ends = [...run, (run[run.length - 1] + 1) % loop.length];
+      const middle = circumcentre(loop[ends[0]], loop[ends[1]], loop[ends[2]]);
+      const centre = sketch.points.length;
+      sketch.points.push(middle);
+      const radius = lengthOf([loop[ends[0]][0] - middle[0], loop[ends[0]][1] - middle[1]]);
+      candidates.push({ kind: 'circle', centre, points: ends.map((at) => corners[at]), value: radius });
+      run.slice(1).forEach((line, at) => candidates.push({ kind: 'equal', lines: [firstLine + run[at], firstLine + line], quiet: true }));
+      // a straight side running into the arc at a tangent stays so
+      const before = (run[0] + loop.length - 1) % loop.length;
+      const after = ends[ends.length - 1];
+      for (const [line, corner] of [
+        [before, ends[0]],
+        [after, after],
+      ]) {
+        const radial: Point2 = [loop[corner][0] - middle[0], loop[corner][1] - middle[1]];
+        const along = sides[line];
+        if (!arcSides.has(line) && Math.abs(along[0] * radial[0] + along[1] * radial[1]) < 1e-3 * lengthOf(along) * lengthOf(radial)) {
+          candidates.push({ kind: 'tangent', line: firstLine + line, centre, point: corners[corner] });
+        }
+      }
+    }
     sides.forEach(([x, y], at) => {
       const length = Math.hypot(x, y);
+      if (arcSides.has(at)) {
+        return;
+      }
       if (Math.abs(y) < 1e-6 * length) {
         candidates.push({ kind: 'horizontal', line: firstLine + at });
       } else if (Math.abs(x) < 1e-6 * length) {
@@ -219,11 +305,14 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
     });
     sides.forEach((side, at) => {
       const next = sides[(at + 1) % sides.length];
+      if (arcSides.has(at) || arcSides.has((at + 1) % sides.length)) {
+        return;
+      }
       if (Math.abs(side[0] * next[0] + side[1] * next[1]) < 1e-6 * lengthOf(side) * lengthOf(next)) {
         candidates.push({ kind: 'perpendicular', lines: [firstLine + at, firstLine + ((at + 1) % sides.length)] });
       }
     });
-    sides.forEach((side, at) => lengths.push({ kind: 'length', line: firstLine + at, value: lengthOf(side) }));
+    sides.forEach((side, at) => !arcSides.has(at) && lengths.push({ kind: 'length', line: firstLine + at, value: lengthOf(side) }));
     if (index > 0) {
       for (const [kind, axis] of [
         ['distanceX', 0],
@@ -278,8 +367,24 @@ export const loopsOf = (sketch: Sketch): number[][] => {
   return [[...new Set(sketch.lines.flat())].filter((point) => !inHoles.has(point)), ...(sketch.holes ?? [])];
 };
 
-/** a round loop's centre – the point right after its corners (see sketchOfOutline) – or null for a loop with corners */
-export const centreOf = (loop: number[]) => (loop.length >= ROUND_CORNERS ? loop[loop.length - 1] + 1 : null);
+/**
+ * A round loop's centre – the point right after its corners (see sketchOfOutline), on no line, as far from each of them
+ * – or null for a loop with corners.
+ */
+export const centreOf = (sketch: Sketch, loop: number[]) => {
+  const centre = loop[loop.length - 1] + 1;
+  const at = sketch.points[centre];
+  if (loop.length < ROUND_CORNERS || !at || sketch.lines.some((line) => line.includes(centre))) {
+    return null;
+  }
+  const radii = loop.map((point) => Math.hypot(sketch.points[point][0] - at[0], sketch.points[point][1] - at[1]));
+  return Math.max(...radii) - Math.min(...radii) <= 1e-3 * Math.max(...radii) ? centre : null;
+};
+
+/** an arc's circle – a part of a loop, not all of it round (its radius is shown, not its diameter) */
+export const isArc = (sketch: Sketch, constraint: SketchConstraint) =>
+  constraint.kind === 'circle' &&
+  !loopsOf(sketch).some((loop) => loop.length === constraint.points.length && loop.includes(constraint.points[0]));
 
 /**
  * A loop's place or diameter as a new condition, at what it is now: its centre (a corner loop: its first corner) from
@@ -288,7 +393,7 @@ export const centreOf = (loop: number[]) => (loop.length >= ROUND_CORNERS ? loop
  */
 export const loopConstraint = (sketch: Sketch, kind: 'distanceX' | 'distanceY' | 'circle', loop: number, from = 0): SketchConstraint => {
   const corners = loopsOf(sketch)[loop];
-  const centre = centreOf(corners);
+  const centre = centreOf(sketch, corners);
   const anchor = centre ?? corners[0];
   if (kind === 'circle') {
     const [x, y] = sketch.points[anchor];

@@ -1919,6 +1919,7 @@
       "sketchLengthPrompt": "Nueva longitud de este lado",
       "sketchDistancePrompt": "Nueva distancia",
       "sketchDiameterPrompt": "Nuevo diámetro",
+      "sketchRadiusPrompt": "Nuevo radio",
       "sketchRemove": "Quitar esta condición",
       "sketchAddKind": "Nueva condición",
       "sketchSideOf": "En el lado",
@@ -1950,7 +1951,9 @@
         "distanceX": "Agujero {hole} en horizontal desde la esquina {corner}",
         "distanceY": "Agujero {hole} en vertical desde la esquina {corner}",
         "circle": "Agujero {hole} diámetro",
-        "circleOutline": "Diámetro"
+        "circleOutline": "Diámetro",
+        "arc": "Arco {arc} radio",
+        "tangent": "Arco {arc} tangente al lado {a}"
       },
       "openFaces": "Caras abiertas",
       "thicknessPrompt": "Grosor de pared del vaciado"

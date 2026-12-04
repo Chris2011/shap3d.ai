@@ -4,7 +4,7 @@ import type { Editor } from './editor';
 import type { Overlay } from './overlay';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { rebuildProcedure } from '../core/procedures';
-import { loopsOf, ROUND_CORNERS, withConstraint, withLength, type Sketch, type SketchConstraint } from '../core/sketch';
+import { isArc, loopsOf, withConstraint, withLength, type Sketch, type SketchConstraint } from '../core/sketch';
 import type { Instance } from '../core/model';
 import { parseLength } from '../core/units';
 import { t } from '../i18n';
@@ -57,16 +57,16 @@ const shownDimensions = (
   const loops = loopsOf(sketch);
   const outline = loops[0];
   const middleOf = new Map<number, number[]>();
-  const roundAt = new Set<number>();
   for (const loop of loops) {
     const centre = centreOf(loop);
     loop.forEach((point) => middleOf.set(point, centre));
-    if (loop.length >= ROUND_CORNERS) {
-      loop.forEach((point) => roundAt.add(point));
-    }
   }
+  // the short sides of a circle or an arc: kept equally long by the sketch itself
+  const roundLines = new Set(
+    sketch.constraints.flatMap((constraint) => ('quiet' in constraint && constraint.quiet ? constraint.lines : [])),
+  );
   // every side in the model's coordinates, with the way out of the outline across it
-  const sides = sketch.lines.map((line) => {
+  const sides = sketch.lines.map((line, index) => {
     const [a, b] = line.map((point) => sketch.points[point]);
     const middle = middleOf.get(line[0])!;
     // across the side, away from the middle of its loop (into the material for a hole)
@@ -80,10 +80,15 @@ const shownDimensions = (
       .sub(centreWorld)
       .normalize()
       .multiplyScalar(editor.viewer.worldPerPixel(centreWorld) * OFFSET_PX);
-    return { start: at(a), end: at(b), offset, round: roundAt.has(line[0]) };
+    return { start: at(a), end: at(b), offset, round: roundLines.has(index) };
   });
   const outlineMiddle = centreOf(outline);
   const dimensions = sketch.constraints.flatMap((constraint, index): ShownDimension[] => {
+    if (constraint.kind === 'circle' && isArc(sketch, constraint)) {
+      // an arc's radius: from the centre to the middle of the arc
+      const middle = sketch.points[constraint.points[Math.floor(constraint.points.length / 2)]];
+      return [{ constraint: index, start: at(sketch.points[constraint.centre]), end: at(middle), offset: new THREE.Vector3() }];
+    }
     if (constraint.kind === 'circle') {
       // the diameter, straight across through the centre
       const [x, y] = sketch.points[constraint.centre];
@@ -252,13 +257,16 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
     const sketch = JSON.parse(String(definition.procedure!.params.sketch)) as Sketch;
     const constraint = sketch.constraints[dimension.constraint];
     const isLength = constraint.kind === 'length' || constraint.kind === 'circle';
+    const arc = isArc(sketch, constraint);
     const text = await editor.prompt(
       t(
-        constraint.kind === 'circle'
-          ? 'procedures.sketchDiameterPrompt'
-          : isLength
-            ? 'procedures.sketchLengthPrompt'
-            : 'procedures.sketchDistancePrompt',
+        arc
+          ? 'procedures.sketchRadiusPrompt'
+          : constraint.kind === 'circle'
+            ? 'procedures.sketchDiameterPrompt'
+            : isLength
+              ? 'procedures.sketchLengthPrompt'
+              : 'procedures.sketchDistancePrompt',
       ),
       editor.fmt(dimension.start.distanceTo(dimension.end)),
     );
@@ -268,7 +276,8 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
     }
     // a distance keeps its direction: the hole stays on the side of the corner it lies on
     // a circle is held by its radius, shown and typed as its diameter
-    const value = constraint.kind === 'circle' ? typed / 2 : !isLength && 'value' in constraint && constraint.value < 0 ? -typed : typed;
+    const value =
+      constraint.kind === 'circle' && !arc ? typed / 2 : !isLength && 'value' in constraint && constraint.value < 0 ? -typed : typed;
     const solved = withLength(sketch, dimension.constraint, value);
     if (!solved) {
       editor.toast(t('procedures.errors.sketchImpossible'));
