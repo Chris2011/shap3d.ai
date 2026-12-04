@@ -93,6 +93,14 @@ const items = computed<It[]>(() => {
       );
     }
     if (has('instance')) {
+      if (
+        selection.some(
+          (entityRef) =>
+            entityRef.kind === 'instance' && editor.entities.instances.get(entityRef.id)?.definition.procedure?.kind === 'sketch',
+        )
+      ) {
+        out.push({ label: t('commands.editSketch'), cmd: 'editSketch' });
+      }
       out.push(
         { label: t('contextMenu.editGroup'), cmd: 'editGroup' },
         { label: t('commands.explode'), cmd: 'explode' },

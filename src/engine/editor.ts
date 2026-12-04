@@ -10,6 +10,7 @@ import { Viewer } from './viewer';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { EditorView } from './editor/editorView';
 import { drawSketchDimensions } from './sketchDimensions';
+import { finishSketchEdit } from './commands/sketch';
 
 export { MAIN_TOOLS, Tool, type DialogOption, type PEvt, type UiState } from './editor/tool';
 
@@ -35,6 +36,13 @@ export class Editor extends EditorView {
     this.viewer.onFrame = () => this.frame();
     this.setTool('select');
     this.dirty = true;
+  }
+
+  /** a sketch being edited is dimensioned anew as its group is left – still inside, so undo goes back into it */
+  override exitContext(all = false) {
+    const leaving = all ? [...this.activePath].reverse() : this.activePath.slice(-1);
+    leaving.forEach((instance) => finishSketchEdit(this, instance));
+    super.exitContext(all);
   }
 
   // ------------------------------------------------------------ overlay

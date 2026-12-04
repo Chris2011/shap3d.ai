@@ -10,6 +10,8 @@ export interface SketchParams {
   /** how far the face is pulled up along the group's z (m); 0 = flat */
   height: number;
   material?: string;
+  /** being drawn anew in its open group: built flat, so its lines can be drawn and taken away */
+  editing: boolean;
 }
 
 export const sketchParamsOf = (definition: Definition): SketchParams => {
@@ -18,11 +20,12 @@ export const sketchParamsOf = (definition: Definition): SketchParams => {
     sketch: JSON.parse(String(params.sketch)) as Sketch,
     height: Number(params.height ?? 0),
     material: params.material === undefined ? undefined : String(params.material),
+    editing: !!params.editing,
   };
 };
 
 export const buildSketch = (definition: Definition, fresh: { entities: Entities }): string | null => {
-  const { sketch, height, material } = sketchParamsOf(definition);
+  const { sketch, height, material, editing } = sketchParamsOf(definition);
   const entities = new Entities();
   const at = ([x, y]: [number, number]) => new THREE.Vector3(x, y, 0);
   for (const [a, b] of sketch.lines) {
@@ -43,7 +46,7 @@ export const buildSketch = (definition: Definition, fresh: { entities: Entities 
   for (const face of entities.faces.values()) {
     face.material = material;
   }
-  if (Math.abs(height) > 1e-9) {
+  if (Math.abs(height) > 1e-9 && !editing) {
     for (const face of [...entities.faces.values()]) {
       // up along the group's z, whichever way the face was made
       entities.pushPull(face.id, entities.faceNormal(face).z >= 0 ? height : -height);

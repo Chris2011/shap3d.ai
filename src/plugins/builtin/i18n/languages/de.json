@@ -136,7 +136,8 @@
       "toggleDrawLabels": "Maße beim Zeichnen",
       "saveVersion": "Version speichern…",
       "shell": "Aushöhlen…",
-      "dimensionFace": "Fläche bemaßen"
+      "dimensionFace": "Fläche bemaßen",
+      "editSketch": "Skizze bearbeiten"
     },
     "names": {
       "model": "Modell",
@@ -290,7 +291,8 @@
       "selectGroups": "Erst Gruppen oder Komponenten wählen.",
       "selectShell": "Eine geschlossene Gruppe zum Aushöhlen wählen – oder sie öffnen und die Flächen wählen, die offen bleiben.",
       "sketchSelectFace": "Wähle eine ebene Fläche zum Bemaßen.",
-      "sketchAlone": "Nur eine einzelne Fläche lässt sich bemaßen – keine eines Körpers."
+      "sketchAlone": "Nur eine einzelne Fläche lässt sich bemaßen – keine eines Körpers.",
+      "sketchOneFace": "Die Skizze muss beim Schließen eine einzige Fläche sein – sie bleibt, wie sie war."
     },
     "confirm": {
       "discardChanges": "Ungespeicherte Änderungen verwerfen?",

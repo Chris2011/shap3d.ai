@@ -136,7 +136,8 @@
       "toggleDrawLabels": "Sizes while drawing",
       "saveVersion": "Save version…",
       "shell": "Shell…",
-      "dimensionFace": "Dimension the face"
+      "dimensionFace": "Dimension the face",
+      "editSketch": "Edit the sketch"
     },
     "names": {
       "model": "Model",
@@ -290,7 +291,8 @@
       "selectGroups": "Select groups or components first.",
       "selectShell": "Select a closed group to shell – or open it and select the faces that stay open.",
       "sketchSelectFace": "Select one flat face to dimension.",
-      "sketchAlone": "Only a face standing alone can be dimensioned – not one of a body."
+      "sketchAlone": "Only a face standing alone can be dimensioned – not one of a body.",
+      "sketchOneFace": "The sketch must be one face when its group is closed – it stays as it was."
     },
     "confirm": {
       "discardChanges": "Discard unsaved changes?",

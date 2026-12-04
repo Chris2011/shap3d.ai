@@ -440,7 +440,9 @@
       "shell": "",
       "shell#en": "Shell…",
       "dimensionFace": "",
-      "dimensionFace#en": "Dimension the face"
+      "dimensionFace#en": "Dimension the face",
+      "editSketch": "",
+      "editSketch#en": "Edit the sketch"
     },
     "names": {
       "model": "",
@@ -730,7 +732,9 @@
       "sketchSelectFace": "",
       "sketchSelectFace#en": "Select one flat face to dimension.",
       "sketchAlone": "",
-      "sketchAlone#en": "Only a face standing alone can be dimensioned – not one of a body."
+      "sketchAlone#en": "Only a face standing alone can be dimensioned – not one of a body.",
+      "sketchOneFace": "",
+      "sketchOneFace#en": "The sketch must be one face when its group is closed – it stays as it was."
     },
     "confirm": {
       "discardChanges": "",

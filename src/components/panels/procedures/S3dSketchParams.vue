@@ -53,6 +53,10 @@
   </div>
 
   <div class="s3d-row">
+    <span class="s3d-label" />
+    <S3dButton small @click="runCommand(editor, 'editSketch')">{{ t('commands.editSketch') }}</S3dButton>
+  </div>
+  <div class="s3d-row">
     <span class="s3d-label">{{ t('procedures.sketchHeight') }}</span>
     <S3dTextInput
       :model-value="lengthText('height', 0)"
@@ -82,6 +86,7 @@ import {
   type Sketch,
   type SketchConstraint,
 } from '../../../core/sketch';
+import { runCommand } from '../../../engine/commands';
 import { useProcedureParams } from '../../../composables/useProcedureParams';
 import { valueOf } from '../../../utils/inputEvent';
 import { t } from '../../../i18n';

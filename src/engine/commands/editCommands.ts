@@ -9,7 +9,7 @@ import { reverseFaces, orientFaces, softenSelection, intersectSelection } from '
 import { flipSelection, alignSelection, distributeSelection } from './arrange';
 import { treatSelectedEdges } from './edges';
 import { shellSelection } from './shell';
-import { canDimensionFace, dimensionFace } from './sketch';
+import { canDimensionFace, canEditSketch, dimensionFace, editSketch } from './sketch';
 import { setSelectionFlag } from '../selectionEdits';
 import { runSolid } from './solids';
 import { alignAxesToFace, resetAxes, canAlignAxes } from './axes';
@@ -153,6 +153,7 @@ export const EDIT_COMMANDS: CommandDefinition[] = [
   { id: 'chamferEdges', group: 'edit', run: (editor) => treatSelectedEdges(editor, 'chamfer') },
   { id: 'shell', group: 'edit', run: shellSelection },
   { id: 'dimensionFace', group: 'edit', run: dimensionFace, enabled: canDimensionFace },
+  { id: 'editSketch', group: 'edit', run: editSketch, enabled: canEditSketch },
   ...(['mirror', 'pattern'] as const).map((kind) => ({
     id: `${kind}Procedure`,
     group: 'edit',

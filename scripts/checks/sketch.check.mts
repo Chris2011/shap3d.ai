@@ -6,6 +6,7 @@ import {
   isArc,
   loopConstraint,
   loopsOf,
+  sketchAgain,
   sketchOfOutline,
   solveSketch,
   tangentConstraint,
@@ -210,6 +211,54 @@ assert.deepEqual(
   loopsOf(plate).map((loop) => loop.length),
   [4, 4, 24],
 );
+
+// drawn anew: the rectangle's top right corner cut off – the bottom keeps its length 2, the new sides get theirs
+const cut = sketchAgain(rectangle, [
+  [0, 0],
+  [2, 0],
+  [2, 0.5],
+  [1.5, 1],
+  [0, 1],
+]);
+assert.ok(
+  cut.constraints.some((constraint) => constraint.kind === 'length' && constraint.line === 0 && constraint.value === 2),
+  JSON.stringify(cut.constraints),
+);
+assert.ok(
+  cut.constraints.some((constraint) => constraint.kind === 'length' && constraint.line === 2),
+  'the cut has its length',
+);
+assert.ok(solveSketch(cut).solved);
+// as fixed as the rectangle was: every point decided (a fixed point counts twice)
+const rows = (sketch: Sketch) => sketch.constraints.reduce((sum, constraint) => sum + (constraint.kind === 'fixed' ? 2 : 1), 0);
+assert.equal(rows(cut), 2 * cut.points.length);
+// the top made longer: the cut keeps its length and turns, the bottom stays
+const longerTop = withLength(
+  cut,
+  cut.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 3),
+  1.6,
+)!;
+assert.ok(longerTop && Math.abs(sideLength(longerTop, 0) - 2) < 1e-6 && Math.abs(sideLength(longerTop, 2) - Math.SQRT1_2) < 1e-6);
+// the outline read from another corner: still the one fixed point, the old one
+const turned = sketchAgain(rectangle, [
+  [2, 0.5],
+  [1.5, 1],
+  [0, 1],
+  [0, 0],
+  [2, 0],
+]);
+assert.equal(rows(turned), 2 * turned.points.length, JSON.stringify(turned.constraints));
+assert.deepEqual(
+  turned.constraints.filter((constraint) => constraint.kind === 'fixed'),
+  [{ kind: 'fixed', point: 3, at: [0, 0] }],
+);
+// what was left free stays free: the width taken away, drawn again as it was – no length comes back on the bottom
+const again = sketchAgain(freer, rectangle.points);
+assert.ok(
+  !again.constraints.some((constraint) => constraint.kind === 'length' && constraint.line === 0),
+  JSON.stringify(again.constraints),
+);
+assert.equal(again.constraints.length, freer.constraints.length);
 
 console.log('sketch ok');
 

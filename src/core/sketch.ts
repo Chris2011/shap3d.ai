@@ -237,6 +237,30 @@ export const arcsOf = (loop: Point2[]): number[][] => {
  * sides that ran into it tangent.
  */
 export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sketch => {
+  const { sketch, candidates } = outlineCandidates(outline, holes);
+  return { ...sketch, constraints: independentOf(sketch, candidates) };
+};
+
+/** the candidates in turn, each taken when it is independent of those taken before – until `rank` of them */
+const independentOf = (sketch: Sketch, candidates: SketchConstraint[], rank = Infinity) => {
+  const taken: SketchConstraint[] = [];
+  const values = flat(sketch.points);
+  let count = 0;
+  for (const candidate of candidates) {
+    if (count >= rank) {
+      break;
+    }
+    const next = independentCount(jacobian({ ...sketch, constraints: [...taken, candidate] }, values).rows);
+    if (next > count) {
+      taken.push(candidate);
+      count = next;
+    }
+  }
+  return taken;
+};
+
+/** the outline's points and lines, and every condition it could have, in the order they are taken (sketchOfOutline) */
+const outlineCandidates = (outline: Point2[], holes: Point2[][]) => {
   const sketch: Sketch = { points: [], lines: [], constraints: [], ...(holes.length ? { holes: [] } : {}) };
   const candidates: SketchConstraint[] = [{ kind: 'fixed', point: 0, at: [outline[0][0], outline[0][1]] }];
   const lengths: SketchConstraint[] = [];
@@ -323,17 +347,73 @@ export const sketchOfOutline = (outline: Point2[], holes: Point2[][] = []): Sket
     }
   }
   // the lengths last, so the shape's own conditions come first and a length is only added where it is still needed
-  const values = flat(sketch.points);
-  let rank = 0;
-  for (const candidate of [...candidates, ...lengths, ...places]) {
-    const trial = { ...sketch, constraints: [...sketch.constraints, candidate] };
-    const next = independentCount(jacobian(trial, values).rows);
-    if (next > rank) {
-      sketch.constraints.push(candidate);
-      rank = next;
+  return { sketch, candidates: [...candidates, ...lengths, ...places] };
+};
+
+/** the lines and points a condition is about */
+const partsOf = (constraint: SketchConstraint) => ({
+  lines: 'line' in constraint ? [constraint.line] : 'lines' in constraint ? constraint.lines : [],
+  points: [
+    ...('point' in constraint ? [constraint.point] : []),
+    ...('points' in constraint ? constraint.points : []),
+    ...('centre' in constraint ? [constraint.centre] : []),
+  ],
+});
+
+/**
+ * The sketch drawn anew (its outline and holes changed by hand): each old condition whose points and sides are still
+ * there – the same places – and still holds stays; then conditions as sketchOfOutline finds them, on the new points
+ * and sides first, until the sketch is as free as it was: what the old one left free (a condition taken away) stays so.
+ */
+export const sketchAgain = (old: Sketch, outline: Point2[], holes: Point2[][] = []): Sketch => {
+  const { sketch: fresh, candidates } = outlineCandidates(outline, holes);
+  const pointOf = old.points.map(([x, y]) => fresh.points.findIndex(([u, v]) => Math.hypot(u - x, v - y) < 1e-6));
+  const lineOf = old.lines.map(([a, b]) =>
+    fresh.lines.findIndex(([c, d]) => (c === pointOf[a] && d === pointOf[b]) || (c === pointOf[b] && d === pointOf[a])),
+  );
+  const moved = (constraint: SketchConstraint): SketchConstraint | null => {
+    const { lines, points } = partsOf(constraint);
+    if (lines.some((line) => lineOf[line] < 0) || points.some((point) => pointOf[point] < 0)) {
+      return null;
     }
-  }
-  return sketch;
+    const next = JSON.parse(JSON.stringify(constraint));
+    for (const key of ['line', 'point', 'centre'] as const) {
+      if (key in next) {
+        next[key] = key === 'line' ? lineOf[next[key]] : pointOf[next[key]];
+      }
+    }
+    if ('lines' in next) {
+      next.lines = next.lines.map((line: number) => lineOf[line]);
+    }
+    if ('points' in next) {
+      next.points = next.points.map((point: number) => pointOf[point]);
+    }
+    return next;
+  };
+  const oldLines = new Set(lineOf);
+  const oldPoints = new Set(pointOf);
+  const kept = old.constraints.flatMap((constraint) => {
+    const next = moved(constraint);
+    return next && residuals({ ...fresh, constraints: [next] }, fresh.points).every((value) => Math.abs(value) < 1e-6) ? [next] : [];
+  });
+  // the sketch keeps its old fixed point when it is still there
+  const fixed = kept.some((constraint) => constraint.kind === 'fixed');
+  const isNew = (constraint: SketchConstraint) => {
+    const { lines, points } = partsOf(constraint);
+    return !(lines.every((line) => oldLines.has(line)) && points.every((point) => oldPoints.has(point)));
+  };
+  const more = candidates.filter((constraint) => !(fixed && constraint.kind === 'fixed'));
+  const freedom = 2 * old.points.length - independentCount(jacobian(old, flat(old.points)).rows);
+  const sketch: Sketch = {
+    ...fresh,
+    constraints: independentOf(
+      fresh,
+      [...kept, ...more.filter(isNew), ...more.filter((constraint) => !isNew(constraint))],
+      2 * fresh.points.length - freedom,
+    ),
+  };
+  const { points, solved } = solveSketch(sketch);
+  return solved ? { ...sketch, points } : sketch;
 };
 
 /** the sketch with one length or distance changed and solved again – null when it cannot be */

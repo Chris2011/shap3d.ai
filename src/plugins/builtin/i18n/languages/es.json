@@ -136,7 +136,8 @@
       "toggleDrawLabels": "Medidas al dibujar",
       "saveVersion": "Guardar versión…",
       "shell": "Vaciar…",
-      "dimensionFace": "Acotar la cara"
+      "dimensionFace": "Acotar la cara",
+      "editSketch": "Editar el boceto"
     },
     "names": {
       "model": "Modelo",
@@ -290,7 +291,8 @@
       "selectGroups": "Selecciona primero grupos o componentes.",
       "selectShell": "Selecciona un grupo cerrado para vaciar – o ábrelo y selecciona las caras que quedan abiertas.",
       "sketchSelectFace": "Selecciona una cara plana para acotar.",
-      "sketchAlone": "Solo se puede acotar una cara suelta, no la de un cuerpo."
+      "sketchAlone": "Solo se puede acotar una cara suelta, no la de un cuerpo.",
+      "sketchOneFace": "El boceto debe ser una sola cara al cerrar el grupo; queda como estaba."
     },
     "confirm": {
       "discardChanges": "¿Descartar los cambios no guardados?",
