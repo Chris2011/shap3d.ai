@@ -1926,6 +1926,7 @@
       "sketchLoopOf": "An",
       "sketchHole": "Loch {number}",
       "sketchOutline": "Umriss",
+      "sketchFromCorner": "Von Ecke",
       "sketchKinds": {
         "length": "Länge",
         "horizontal": "Waagrecht",
@@ -1944,8 +1945,8 @@
         "perpendicular": "Seiten {a} und {b} rechtwinklig",
         "equal": "Seiten {a} und {b} gleich lang",
         "fixed": "Punkt {a} fest",
-        "distanceX": "Loch {hole} waagrecht von Ecke 1",
-        "distanceY": "Loch {hole} senkrecht von Ecke 1",
+        "distanceX": "Loch {hole} waagrecht von Ecke {corner}",
+        "distanceY": "Loch {hole} senkrecht von Ecke {corner}",
         "circle": "Loch {hole} Durchmesser",
         "circleOutline": "Durchmesser"
       },

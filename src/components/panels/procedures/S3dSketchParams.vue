@@ -29,6 +29,13 @@
     </S3dSelect>
     <S3dButton small @click="add">{{ t('procedures.sketchAdd') }}</S3dButton>
   </div>
+  <!-- the outline corner a place is measured from – its number stands at the corner in the view -->
+  <div v-if="ofLoop && kind !== 'circle'" class="s3d-row">
+    <span class="s3d-label">{{ t('procedures.sketchFromCorner') }}</span>
+    <S3dSelect v-model="corner" class="w-14 shrink-0" :aria-label="t('procedures.sketchFromCorner')">
+      <option v-for="(point, at) in loopsOf(sketch)[0]" :key="point" :value="String(point)">{{ at + 1 }}</option>
+    </S3dSelect>
+  </div>
   <div v-else class="s3d-row">
     <span class="s3d-label">{{ t(paired ? 'procedures.sketchSides' : 'procedures.sketchSideOf') }}</span>
     <S3dSelect v-model="first" class="w-14 shrink-0" :aria-label="t('procedures.sketchSide', { number: '' })">
@@ -100,7 +107,16 @@ const items = computed(() =>
       // a hole's place, named by the hole: "Hole 1 across", "Hole 1 up"
       const hole =
         (sketch.value.holes ?? []).findIndex((loop) => loop.includes(constraint.points[1]) || centreOf(loop) === constraint.points[1]) + 1;
-      return [{ index, label: t(`procedures.sketchConditions.${constraint.kind}`, { hole }), length: Math.abs(constraint.value) }];
+      return [
+        {
+          index,
+          label: t(`procedures.sketchConditions.${constraint.kind}`, {
+            hole,
+            corner: loopsOf(sketch.value)[0].indexOf(constraint.points[0]) + 1,
+          }),
+          length: Math.abs(constraint.value),
+        },
+      ];
     }
     const params =
       constraint.kind === 'fixed'
@@ -156,6 +172,7 @@ const kind = ref<Kind>('length');
 const first = ref('0');
 const second = ref('1');
 const loop = ref('');
+const corner = ref('0');
 const paired = computed(() => kind.value === 'parallel' || kind.value === 'perpendicular' || kind.value === 'equal');
 const ofLoop = computed(() => kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle');
 const loopChoices = computed(() => loopsFor(kind.value === 'circle' ? 'circle' : 'place'));
@@ -177,7 +194,7 @@ const add = () => {
   }
   const constraint: SketchConstraint =
     kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle'
-      ? loopConstraint(sketch.value, kind.value, Number(loop.value))
+      ? loopConstraint(sketch.value, kind.value, Number(loop.value), Number(corner.value))
       : kind.value === 'length'
         ? { kind: 'length', line: a, value: sideLength(a) }
         : kind.value === 'horizontal' || kind.value === 'vertical'

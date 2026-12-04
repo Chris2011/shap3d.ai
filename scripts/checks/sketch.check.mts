@@ -189,6 +189,19 @@ const placeAgain = loopConstraint(noPlace, 'distanceX', 1);
 assert.deepEqual(placeAgain, { kind: 'distanceX', points: [0, 4], value: 0.5 });
 assert.equal(typeof withConstraint(noPlace, placeAgain), 'object');
 assert.equal(withConstraint(plate, loopConstraint(plate, 'distanceX', 1)), 'redundant', 'a place set twice');
+// measured from corner 2 instead (bottom right): the square hole follows that corner when the plate gets wider
+const fromRight = loopConstraint(noPlace, 'distanceX', 1, 1);
+assert.deepEqual(fromRight, { kind: 'distanceX', points: [1, 4], value: -3.5 });
+const heldRight = withConstraint(noPlace, fromRight) as Sketch;
+const widerRight = withLength(
+  heldRight,
+  heldRight.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === 0),
+  5,
+)!;
+assert.ok(
+  Math.abs(widerRight.points[4][0] - 1.5) < 1e-6 && Math.abs(widerRight.points[1][0] - 5) < 1e-6,
+  JSON.stringify(widerRight.points[4]),
+);
 assert.deepEqual(
   loopsOf(plate).map((loop) => loop.length),
   [4, 4, 24],

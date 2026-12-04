@@ -1926,6 +1926,7 @@
       "sketchLoopOf": "Sur",
       "sketchHole": "Trou {number}",
       "sketchOutline": "Contour",
+      "sketchFromCorner": "Depuis le coin",
       "sketchKinds": {
         "length": "Longueur",
         "horizontal": "Horizontal",
@@ -1944,8 +1945,8 @@
         "perpendicular": "Côtés {a} et {b} perpendiculaires",
         "equal": "Côtés {a} et {b} de même longueur",
         "fixed": "Point {a} fixe",
-        "distanceX": "Trou {hole} horizontalement depuis le coin 1",
-        "distanceY": "Trou {hole} verticalement depuis le coin 1",
+        "distanceX": "Trou {hole} horizontalement depuis le coin {corner}",
+        "distanceY": "Trou {hole} verticalement depuis le coin {corner}",
         "circle": "Trou {hole} diamètre",
         "circleOutline": "Diamètre"
       },

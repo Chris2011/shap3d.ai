@@ -1926,6 +1926,7 @@
       "sketchLoopOf": "على",
       "sketchHole": "الثقب {number}",
       "sketchOutline": "المحيط",
+      "sketchFromCorner": "من الزاوية",
       "sketchKinds": {
         "length": "طول",
         "horizontal": "أفقي",
@@ -1944,8 +1945,8 @@
         "perpendicular": "الضلعان {a} و{b} متعامدان",
         "equal": "الضلعان {a} و{b} متساويان طولاً",
         "fixed": "النقطة {a} ثابتة",
-        "distanceX": "الثقب {hole} أفقيًا من الزاوية 1",
-        "distanceY": "الثقب {hole} رأسيًا من الزاوية 1",
+        "distanceX": "الثقب {hole} أفقيًا من الزاوية {corner}",
+        "distanceY": "الثقب {hole} رأسيًا من الزاوية {corner}",
         "circle": "قطر الثقب {hole}",
         "circleOutline": "القطر"
       },

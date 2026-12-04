@@ -1926,6 +1926,7 @@
       "sketchLoopOf": "En",
       "sketchHole": "Agujero {number}",
       "sketchOutline": "Contorno",
+      "sketchFromCorner": "Desde la esquina",
       "sketchKinds": {
         "length": "Longitud",
         "horizontal": "Horizontal",
@@ -1944,8 +1945,8 @@
         "perpendicular": "Lados {a} y {b} perpendiculares",
         "equal": "Lados {a} y {b} igual de largos",
         "fixed": "Punto {a} fijo",
-        "distanceX": "Agujero {hole} en horizontal desde la esquina 1",
-        "distanceY": "Agujero {hole} en vertical desde la esquina 1",
+        "distanceX": "Agujero {hole} en horizontal desde la esquina {corner}",
+        "distanceY": "Agujero {hole} en vertical desde la esquina {corner}",
         "circle": "Agujero {hole} diámetro",
         "circleOutline": "Diámetro"
       },

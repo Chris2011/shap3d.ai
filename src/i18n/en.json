@@ -1908,6 +1908,7 @@
       "sketchLoopOf": "On",
       "sketchHole": "Hole {number}",
       "sketchOutline": "Outline",
+      "sketchFromCorner": "From corner",
       "sketchKinds": {
         "length": "Length",
         "horizontal": "Horizontal",
@@ -1926,8 +1927,8 @@
         "perpendicular": "Sides {a} and {b} at right angles",
         "equal": "Sides {a} and {b} equally long",
         "fixed": "Point {a} fixed",
-        "distanceX": "Hole {hole} across from corner 1",
-        "distanceY": "Hole {hole} up from corner 1",
+        "distanceX": "Hole {hole} across from corner {corner}",
+        "distanceY": "Hole {hole} up from corner {corner}",
         "circle": "Hole {hole} diameter",
         "circleOutline": "Diameter"
       },

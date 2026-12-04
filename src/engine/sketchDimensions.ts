@@ -11,6 +11,8 @@ import { t } from '../i18n';
 
 /** how far a dimension stands off its side, in pixels */
 const OFFSET_PX = 26;
+/** how far a corner's number stands out of the corner, in pixels */
+const CORNER_PX = 14;
 /** the side numbers, smaller than the lengths */
 const SIDE_FONT = 'bold 11px "Open Sans", "Segoe UI", sans-serif';
 
@@ -35,7 +37,13 @@ const selectedSketch = (editor: Editor): Instance | null => {
 /** each length of the selected sketch: its side in the model's coordinates, set off outwards from the outline */
 const shownDimensions = (
   editor: Editor,
-): { instance: Instance; sides: (Omit<ShownDimension, 'constraint'> & { round: boolean })[]; dimensions: ShownDimension[] } | null => {
+): {
+  instance: Instance;
+  sides: (Omit<ShownDimension, 'constraint'> & { round: boolean })[];
+  dimensions: ShownDimension[];
+  /** the outline's corners, numbered from 1, each with its way out – shown only when holes are measured from them */
+  corners: { at: THREE.Vector3; out: THREE.Vector3 }[];
+} | null => {
   const instance = selectedSketch(editor);
   if (!instance) {
     return null;
@@ -99,10 +107,21 @@ const shownDimensions = (
       .multiplyScalar(editor.viewer.worldPerPixel(start) * OFFSET_PX * 2);
     return [{ constraint: index, start, end: at(end), offset }];
   });
-  return { instance, sides, dimensions };
+  const corners = sketch.holes?.length
+    ? outline.map((point) => {
+        const [x, y] = sketch.points[point];
+        const corner = at([x, y]);
+        const out = at([x + x - outlineMiddle[0], y + y - outlineMiddle[1]])
+          .sub(corner)
+          .normalize()
+          .multiplyScalar(editor.viewer.worldPerPixel(corner) * CORNER_PX);
+        return { at: corner, out };
+      })
+    : [];
+  return { instance, sides, dimensions, corners };
 };
 
-/** the lengths beside their sides, the holes' distances further out, and each side's number just inside it */
+/** the lengths beside their sides, the holes' distances further out, each side's number just inside it and – with holes – each outline corner's number */
 export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
   const shown = shownDimensions(editor);
   for (const { start, end, offset } of shown?.dimensions ?? []) {
@@ -116,6 +135,10 @@ export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
     const inside = start.clone().add(end).multiplyScalar(0.5).addScaledVector(offset, -0.55);
     overlay.text(inside, String(index + 1), { color: '#1d4ed8', background: '#e7efffe6', font: SIDE_FONT });
   });
+  // the corners a hole's place can be measured from, in another colour than the sides
+  shown?.corners.forEach(({ at, out }, index) =>
+    overlay.text(at.clone().add(out), String(index + 1), { color: '#9a3412', background: '#ffedd5e6', font: SIDE_FONT }),
+  );
 };
 
 /** the dimension (a length or a hole's distance) whose number is under a screen point */
