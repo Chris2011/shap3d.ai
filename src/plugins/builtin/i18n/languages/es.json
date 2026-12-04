@@ -663,7 +663,8 @@
       "openAsCode": "Abrir como código",
       "groupAsCode": "Abrir el grupo como código",
       "modelAsCode": "Abrir el modelo como código",
-      "closeGroup": "Cerrar grupo"
+      "closeGroup": "Cerrar grupo",
+      "sketchCondition": "Condición en el lado {sides}"
     },
     "palette": {
       "title": "Paleta de comandos",
@@ -1927,6 +1928,7 @@
       "sketchHole": "Agujero {number}",
       "sketchOutline": "Contorno",
       "sketchFromCorner": "Desde la esquina",
+      "sketchPicked": "Elegido: lado {sides} – clic derecho para una condición",
       "sketchKinds": {
         "length": "Longitud",
         "horizontal": "Horizontal",

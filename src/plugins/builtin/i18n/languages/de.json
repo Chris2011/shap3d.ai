@@ -663,7 +663,8 @@
       "openAsCode": "Als Code öffnen",
       "groupAsCode": "Gruppe als Code öffnen",
       "modelAsCode": "Modell als Code öffnen",
-      "closeGroup": "Gruppe schließen"
+      "closeGroup": "Gruppe schließen",
+      "sketchCondition": "Bedingung an Seite {sides}"
     },
     "palette": {
       "title": "Befehlspalette",
@@ -1927,6 +1928,7 @@
       "sketchHole": "Loch {number}",
       "sketchOutline": "Umriss",
       "sketchFromCorner": "Von Ecke",
+      "sketchPicked": "Gewählt: Seite {sides} – Rechtsklick für eine Bedingung",
       "sketchKinds": {
         "length": "Länge",
         "horizontal": "Waagrecht",

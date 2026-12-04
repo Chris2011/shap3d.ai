@@ -663,7 +663,8 @@
       "openAsCode": "Open as code",
       "groupAsCode": "Open group as code",
       "modelAsCode": "Open model as code",
-      "closeGroup": "Close group"
+      "closeGroup": "Close group",
+      "sketchCondition": "Condition on side {sides}"
     },
     "palette": {
       "title": "Command palette",
@@ -1909,6 +1910,7 @@
       "sketchHole": "Hole {number}",
       "sketchOutline": "Outline",
       "sketchFromCorner": "From corner",
+      "sketchPicked": "Picked: side {sides} – right-click for a condition",
       "sketchKinds": {
         "length": "Length",
         "horizontal": "Horizontal",

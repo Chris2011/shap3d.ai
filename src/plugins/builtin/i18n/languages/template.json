@@ -1426,7 +1426,9 @@
       "modelAsCode": "",
       "modelAsCode#en": "Open model as code",
       "closeGroup": "",
-      "closeGroup#en": "Close group"
+      "closeGroup#en": "Close group",
+      "sketchCondition": "",
+      "sketchCondition#en": "Condition on side {sides}"
     },
     "palette": {
       "title": "",
@@ -3631,6 +3633,8 @@
       "sketchOutline#en": "Outline",
       "sketchFromCorner": "",
       "sketchFromCorner#en": "From corner",
+      "sketchPicked": "",
+      "sketchPicked#en": "Picked: side {sides} – right-click for a condition",
       "sketchKinds": {
         "length": "",
         "length#en": "Length",

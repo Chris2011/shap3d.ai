@@ -663,7 +663,8 @@
       "openAsCode": "فتح ككود",
       "groupAsCode": "فتح المجموعة ككود",
       "modelAsCode": "فتح النموذج ككود",
-      "closeGroup": "إغلاق المجموعة"
+      "closeGroup": "إغلاق المجموعة",
+      "sketchCondition": "شرط على الضلع {sides}"
     },
     "palette": {
       "title": "لوحة الأوامر",
@@ -1927,6 +1928,7 @@
       "sketchHole": "الثقب {number}",
       "sketchOutline": "المحيط",
       "sketchFromCorner": "من الزاوية",
+      "sketchPicked": "تم اختيار الضلع {sides} – انقر بزر الفأرة الأيمن لإضافة شرط",
       "sketchKinds": {
         "length": "طول",
         "horizontal": "أفقي",

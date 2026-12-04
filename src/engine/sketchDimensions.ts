@@ -4,7 +4,7 @@ import type { Editor } from './editor';
 import type { Overlay } from './overlay';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { rebuildProcedure } from '../core/procedures';
-import { loopsOf, ROUND_CORNERS, withLength, type Sketch } from '../core/sketch';
+import { loopsOf, ROUND_CORNERS, withConstraint, withLength, type Sketch, type SketchConstraint } from '../core/sketch';
 import type { Instance } from '../core/model';
 import { parseLength } from '../core/units';
 import { t } from '../i18n';
@@ -121,6 +121,70 @@ const shownDimensions = (
   return { instance, sides, dimensions, corners };
 };
 
+/** where a side's number stands: just inside the middle of the side */
+const sideNumberAt = ({ start, end, offset }: Omit<ShownDimension, 'constraint'>) =>
+  start.clone().add(end).multiplyScalar(0.5).addScaledVector(offset, -0.55);
+
+/** the sides picked by their numbers in the view – for one sketch, at most two, the last picked last */
+let picked: { instance: number; sides: number[] } = { instance: -1, sides: [] };
+
+/** the sides of the selected sketch picked in the view (none when another sketch, or none, is selected) */
+export const pickedSides = (editor: Editor) => (selectedSketch(editor)?.id === picked.instance ? picked.sides : []);
+
+/** the side whose number is under a screen point – not a round loop's, those have none */
+const sideNumberUnder = (editor: Editor, x: number, y: number) => {
+  const shown = shownDimensions(editor);
+  const side = shown?.sides.findIndex((each) => {
+    const box = editor.viewer.project(sideNumberAt(each));
+    return !each.round && box.visible && Math.abs(x - box.x) <= 10 && Math.abs(y - box.y) <= 9;
+  });
+  return shown && side !== undefined && side >= 0 ? { instance: shown.instance, side } : null;
+};
+
+/** the sketch's conditions changed: built again, one undo step */
+const saveSketch = (editor: Editor, definition: Instance['definition'], sketch: Sketch) =>
+  editor.commit('procedures.undoParams', () => {
+    definition.procedure!.params.sketch = JSON.stringify(sketch);
+    const error = rebuildProcedure(definition, editor.model);
+    if (error) {
+      editor.toast(t(error));
+    }
+  });
+
+/** the conditions that fit the sides picked: on one side, or between two */
+export const SIDE_CONDITIONS = { 1: ['length', 'horizontal', 'vertical'], 2: ['parallel', 'perpendicular', 'equal'] } as const;
+
+/**
+ * A condition set on the sides picked in the view – refused with a word when it follows already or cannot hold. The
+ * picks are let go when it is set.
+ */
+export const addSketchCondition = (editor: Editor, kind: (typeof SIDE_CONDITIONS)[1 | 2][number]) => {
+  const instance = selectedSketch(editor);
+  const sides = pickedSides(editor);
+  if (!instance || !sides.length) {
+    return;
+  }
+  const sketch = JSON.parse(String(instance.definition.procedure!.params.sketch)) as Sketch;
+  const [a, b] = sides;
+  const length = () => {
+    const [start, end] = sketch.lines[a].map((point) => sketch.points[point]);
+    return Math.hypot(end[0] - start[0], end[1] - start[1]);
+  };
+  const constraint: SketchConstraint =
+    kind === 'length'
+      ? { kind, line: a, value: length() }
+      : kind === 'horizontal' || kind === 'vertical'
+        ? { kind, line: a }
+        : { kind, lines: [a, b] };
+  const result = withConstraint(sketch, constraint);
+  if (typeof result === 'string') {
+    editor.toast(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));
+    return;
+  }
+  picked = { instance: -1, sides: [] };
+  saveSketch(editor, instance.definition, result);
+};
+
 /** the lengths beside their sides, the holes' distances further out, each side's number just inside it and – with holes – each outline corner's number */
 export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
   const shown = shownDimensions(editor);
@@ -132,8 +196,13 @@ export const drawSketchDimensions = (editor: Editor, overlay: Overlay) => {
     if (round) {
       return;
     }
-    const inside = start.clone().add(end).multiplyScalar(0.5).addScaledVector(offset, -0.55);
-    overlay.text(inside, String(index + 1), { color: '#1d4ed8', background: '#e7efffe6', font: SIDE_FONT });
+    // a picked side's number turned round: white on blue
+    const chosen = pickedSides(editor).includes(index);
+    overlay.text(sideNumberAt({ start, end, offset }), String(index + 1), {
+      color: chosen ? '#ffffff' : '#1d4ed8',
+      background: chosen ? '#1d4ed8' : '#e7efffe6',
+      font: SIDE_FONT,
+    });
   });
   // the corners a hole's place can be measured from, in another colour than the sides
   shown?.corners.forEach(({ at, out }, index) =>
@@ -159,6 +228,20 @@ const dimensionAt = (editor: Editor, x: number, y: number) => {
  * when there is no length under the pointer – the click is someone else's.
  */
 export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
+  // a side's number: picked, or let go when it was – two at most, the oldest goes
+  const number = sideNumberUnder(editor, x, y);
+  if (number) {
+    const sides = pickedSides(editor);
+    picked = {
+      instance: number.instance.id,
+      sides: sides.includes(number.side) ? sides.filter((side) => side !== number.side) : [...sides, number.side].slice(-2),
+    };
+    if (picked.sides.length) {
+      editor.toast(t('procedures.sketchPicked', { sides: picked.sides.map((side) => side + 1).join(', ') }));
+    }
+    editor.invalidate();
+    return true;
+  }
   const hit = dimensionAt(editor, x, y);
   if (!hit) {
     return false;
@@ -191,13 +274,7 @@ export const clickSketchDimension = (editor: Editor, x: number, y: number) => {
       editor.toast(t('procedures.errors.sketchImpossible'));
       return;
     }
-    editor.commit('procedures.undoParams', () => {
-      definition.procedure!.params.sketch = JSON.stringify(solved);
-      const error = rebuildProcedure(definition, editor.model);
-      if (error) {
-        editor.toast(t(error));
-      }
-    });
+    saveSketch(editor, definition, solved);
   })();
   return true;
 };

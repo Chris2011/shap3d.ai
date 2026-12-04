@@ -27,6 +27,7 @@ import { runCommand } from '../engine/commands';
 import { showPanel } from './panelState';
 import { CONTEXT_MENU_ENTRIES } from '../plugins/uiExtensions';
 import { hasInputs } from '../core/model';
+import { addSketchCondition, pickedSides, SIDE_CONDITIONS } from '../engine/sketchDimensions';
 import { CODE_FORMATS, codeFromSelection } from '../scripting/codeExport';
 import { useScripts } from '../composables/useScripts';
 import { t, localize, shortcutLabel } from '../i18n';
@@ -76,6 +77,20 @@ const items = computed<It[]>(() => {
     const pluginEntries = CONTEXT_MENU_ENTRIES.filter((entry) => !entry.when || entry.when(editor));
     if (pluginEntries.length) {
       out.push(...pluginEntries.map((entry) => ({ label: localize(entry.label), fn: () => entry.run(editor) })), { sep: true });
+    }
+    // sides picked by their numbers in the view: the conditions that fit them
+    const sides = pickedSides(editor);
+    if (sides.length) {
+      out.push(
+        {
+          label: t('contextMenu.sketchCondition', { sides: sides.map((side) => side + 1).join(', ') }),
+          children: SIDE_CONDITIONS[sides.length as 1 | 2].map((kind) => ({
+            label: t(`procedures.sketchKinds.${kind}`),
+            fn: () => addSketchCondition(editor, kind),
+          })),
+        },
+        { sep: true },
+      );
     }
     if (has('instance')) {
       out.push(
