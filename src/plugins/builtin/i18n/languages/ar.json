@@ -1898,6 +1898,7 @@
         "sketchRedundant": "هذا ينتج بالفعل من الشروط الأخرى.",
         "sketchConflict": "لا يمكن أن يتحقق هذا مع الشروط الأخرى.",
         "sketchSameSide": "اختر ضلعين مختلفين.",
+        "sketchNotOnArc": "هذا الضلع لا ينتهي عند هذا القوس.",
         "noPath": "مسار الإجراء ليس خطًا واحدًا من الحواف – تبقى النتيجة الأخيرة.",
         "followMe": "تعذر على المقطع اتباع هذا المسار – تبقى النتيجة الأخيرة.",
         "tooMany": "سيكون ذلك أكثر من 2000 نسخة – تبقى النتيجة الأخيرة.",
@@ -1928,6 +1929,7 @@
       "sketchLoopOf": "على",
       "sketchHole": "الثقب {number}",
       "sketchOutline": "المحيط",
+      "sketchArc": "القوس {number}",
       "sketchFromCorner": "من الزاوية",
       "sketchPicked": "تم اختيار الضلع {sides} – انقر بزر الفأرة الأيمن لإضافة شرط",
       "sketchKinds": {
@@ -1939,7 +1941,8 @@
         "equal": "متساويان طولاً",
         "distanceX": "الثقب أفقيًا",
         "distanceY": "الثقب رأسيًا",
-        "circle": "القطر"
+        "circle": "القطر",
+        "tangent": "مماس لقوس"
       },
       "sketchConditions": {
         "horizontal": "الضلع {a} أفقي",

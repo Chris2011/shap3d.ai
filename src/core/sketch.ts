@@ -386,6 +386,33 @@ export const isArc = (sketch: Sketch, constraint: SketchConstraint) =>
   constraint.kind === 'circle' &&
   !loopsOf(sketch).some((loop) => loop.length === constraint.points.length && loop.includes(constraint.points[0]));
 
+/** the arcs' centres in order – the points on no line that are no round loop's centre; an arc's number */
+export const arcCentresOf = (sketch: Sketch) => {
+  const onLines = new Set(sketch.lines.flat());
+  const loopCentres = new Set(loopsOf(sketch).map((loop) => centreOf(sketch, loop)));
+  return sketch.points.flatMap((_, point) => (onLines.has(point) || loopCentres.has(point) ? [] : [point]));
+};
+
+/**
+ * A side kept tangent to an arc where it touches it – its end nearer the arc's centre, from where a side of the arc
+ * runs on at the same distance from it – or null when the side does not end on that arc.
+ */
+export const tangentConstraint = (sketch: Sketch, line: number, centre: number): SketchConstraint | null => {
+  const distance = (point: number) =>
+    Math.hypot(sketch.points[point][0] - sketch.points[centre][0], sketch.points[point][1] - sketch.points[centre][1]);
+  const [point] = [...sketch.lines[line]].sort((a, b) => distance(a) - distance(b));
+  // the arc's sides are the ones kept equally long without being listed
+  const round = new Set(sketch.constraints.flatMap((constraint) => ('quiet' in constraint && constraint.quiet ? constraint.lines : [])));
+  const onArc = sketch.lines.some(
+    (other, at) =>
+      at !== line &&
+      round.has(at) &&
+      other.includes(point) &&
+      Math.abs(distance(other[0] === point ? other[1] : other[0]) - distance(point)) <= 1e-3 * distance(point),
+  );
+  return onArc ? { kind: 'tangent', line, centre, point } : null;
+};
+
 /**
  * A loop's place or diameter as a new condition, at what it is now: its centre (a corner loop: its first corner) from
  * a point – the outline's first corner unless given – along x or y, or a round loop's radius. Loop 0 is the outline, 1

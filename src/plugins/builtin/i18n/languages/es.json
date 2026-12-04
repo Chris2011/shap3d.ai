@@ -1898,6 +1898,7 @@
         "sketchRedundant": "Eso ya se deduce de las otras condiciones.",
         "sketchConflict": "Eso no puede cumplirse con las otras condiciones.",
         "sketchSameSide": "Elige dos lados distintos.",
+        "sketchNotOnArc": "Ese lado no termina en este arco.",
         "noPath": "El recorrido del procedimiento no es una sola línea de aristas: se mantiene el último resultado.",
         "followMe": "El perfil no pudo seguir este recorrido: se mantiene el último resultado.",
         "tooMany": "Serían más de 2000 copias: se mantiene el último resultado.",
@@ -1928,6 +1929,7 @@
       "sketchLoopOf": "En",
       "sketchHole": "Agujero {number}",
       "sketchOutline": "Contorno",
+      "sketchArc": "Arco {number}",
       "sketchFromCorner": "Desde la esquina",
       "sketchPicked": "Elegido: lado {sides} – clic derecho para una condición",
       "sketchKinds": {
@@ -1939,7 +1941,8 @@
         "equal": "Igual de largos",
         "distanceX": "Agujero en horizontal",
         "distanceY": "Agujero en vertical",
-        "circle": "Diámetro"
+        "circle": "Diámetro",
+        "tangent": "Tangente a un arco"
       },
       "sketchConditions": {
         "horizontal": "Lado {a} horizontal",

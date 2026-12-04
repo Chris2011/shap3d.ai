@@ -1898,6 +1898,7 @@
         "sketchRedundant": "Cela découle déjà des autres conditions.",
         "sketchConflict": "Cela ne peut pas tenir avec les autres conditions.",
         "sketchSameSide": "Choisissez deux côtés différents.",
+        "sketchNotOnArc": "Ce côté ne se termine pas sur cet arc.",
         "noPath": "Le chemin de la procédure n’est pas une seule ligne d’arêtes – le dernier résultat reste.",
         "followMe": "Le profil n’a pas pu suivre ce chemin – le dernier résultat reste.",
         "tooMany": "Cela ferait plus de 2000 copies – le dernier résultat reste.",
@@ -1928,6 +1929,7 @@
       "sketchLoopOf": "Sur",
       "sketchHole": "Trou {number}",
       "sketchOutline": "Contour",
+      "sketchArc": "Arc {number}",
       "sketchFromCorner": "Depuis le coin",
       "sketchPicked": "Choisi : côté {sides} – clic droit pour une condition",
       "sketchKinds": {
@@ -1939,7 +1941,8 @@
         "equal": "De même longueur",
         "distanceX": "Trou horizontalement",
         "distanceY": "Trou verticalement",
-        "circle": "Diamètre"
+        "circle": "Diamètre",
+        "tangent": "Tangent à un arc"
       },
       "sketchConditions": {
         "horizontal": "Côté {a} horizontal",

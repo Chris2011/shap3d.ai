@@ -1880,6 +1880,7 @@
         "sketchRedundant": "That follows already from the other conditions.",
         "sketchConflict": "That cannot hold together with the other conditions.",
         "sketchSameSide": "Choose two different sides.",
+        "sketchNotOnArc": "That side does not end on this arc.",
         "noPath": "The path is not a single line of edges – the last result stays.",
         "followMe": "The profile could not follow this path – the last result stays.",
         "tooMany": "That would be more than 2000 copies – the last result stays.",
@@ -1910,6 +1911,7 @@
       "sketchLoopOf": "On",
       "sketchHole": "Hole {number}",
       "sketchOutline": "Outline",
+      "sketchArc": "Arc {number}",
       "sketchFromCorner": "From corner",
       "sketchPicked": "Picked: side {sides} – right-click for a condition",
       "sketchKinds": {
@@ -1921,7 +1923,8 @@
         "equal": "Equally long",
         "distanceX": "Hole across",
         "distanceY": "Hole up",
-        "circle": "Diameter"
+        "circle": "Diameter",
+        "tangent": "Tangent to an arc"
       },
       "sketchConditions": {
         "horizontal": "Side {a} horizontal",

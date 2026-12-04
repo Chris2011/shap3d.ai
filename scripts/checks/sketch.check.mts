@@ -1,12 +1,14 @@
 // Self-check of the sketch solver – run with: node scripts/checks/sketch.check.mts
 import assert from 'node:assert/strict';
 import {
+  arcCentresOf,
   arcsOf,
   isArc,
   loopConstraint,
   loopsOf,
   sketchOfOutline,
   solveSketch,
+  tangentConstraint,
   withConstraint,
   withLength,
   withoutConstraint,
@@ -250,5 +252,29 @@ assert.ok(
   'the arc on its bigger circle',
 );
 assert.ok(solveSketch(roomier).solved, 'every condition holds, the tangents too');
+
+// a tangent taken away and set again from the form: the side and the arc's centre are enough, the point is where they meet
+const centres = arcCentresOf(roundedSketch);
+assert.equal(centres.length, 4);
+const tangent = roundedSketch.constraints.findIndex((constraint) => constraint.kind === 'tangent');
+const given = roundedSketch.constraints[tangent] as { line: number; centre: number; point: number };
+const untangent = withoutConstraint(roundedSketch, tangent);
+assert.deepEqual(tangentConstraint(untangent, given.line, given.centre), roundedSketch.constraints[tangent]);
+assert.equal(typeof withConstraint(untangent, tangentConstraint(untangent, given.line, given.centre)!), 'object');
+assert.equal(
+  tangentConstraint(
+    roundedSketch,
+    given.line,
+    centres.find(
+      (centre) =>
+        centre !== given.centre &&
+        roundedSketch.constraints.every(
+          (constraint) => constraint.kind !== 'tangent' || constraint.line !== given.line || constraint.centre !== centre,
+        ),
+    )!,
+  ),
+  null,
+  'a side that does not end on that arc',
+);
 
 console.log('arcs ok');

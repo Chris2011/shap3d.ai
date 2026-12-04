@@ -44,6 +44,11 @@
     <S3dSelect v-if="paired" v-model="second" class="w-14 shrink-0" :aria-label="t('procedures.sketchSide', { number: '' })">
       <option v-for="(_, line) in sketch.lines" :key="line" :value="String(line)">{{ line + 1 }}</option>
     </S3dSelect>
+    <S3dSelect v-if="kind === 'tangent'" v-model="arc" class="min-w-0 flex-1" :aria-label="t('procedures.sketchArc', { number: '' })">
+      <option v-for="(centre, at) in arcCentres" :key="centre" :value="String(centre)">
+        {{ t('procedures.sketchArc', { number: at + 1 }) }}
+      </option>
+    </S3dSelect>
     <S3dButton small @click="add">{{ t('procedures.sketchAdd') }}</S3dButton>
   </div>
 
@@ -65,10 +70,12 @@ import S3dSelect from '../../ui/S3dSelect.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import { parseLength } from '../../../core/units';
 import {
+  arcCentresOf,
   centreOf,
   isArc,
   loopConstraint,
   loopsOf,
+  tangentConstraint,
   withConstraint,
   withLength,
   withoutConstraint,
@@ -90,15 +97,7 @@ const sideLength = (line: number) => {
 };
 
 /** the centres of the arcs, in order: an arc's number */
-const arcCentres = computed(() =>
-  [
-    ...new Set(
-      sketch.value.constraints.flatMap((constraint) =>
-        constraint.kind === 'tangent' || (constraint.kind === 'circle' && isArc(sketch.value, constraint)) ? [constraint.centre] : [],
-      ),
-    ),
-  ].sort((a, b) => a - b),
-);
+const arcCentres = computed(() => arcCentresOf(sketch.value));
 
 /** each condition in words: "Side 2", "Side 1 horizontal", "Sides 1 and 3 parallel", "Point 1 fixed" */
 const items = computed(() =>
@@ -178,7 +177,7 @@ const loopsFor = (wanted: 'place' | 'circle') =>
       ? [{ value: index, label: index ? t('procedures.sketchHole', { number: index }) : t('procedures.sketchOutline') }]
       : [],
   );
-type Kind = Exclude<SketchConstraint['kind'], 'fixed' | 'tangent'>;
+type Kind = Exclude<SketchConstraint['kind'], 'fixed'>;
 const kinds = computed<Kind[]>(() => [
   'length',
   'horizontal',
@@ -188,12 +187,18 @@ const kinds = computed<Kind[]>(() => [
   'equal',
   ...(loopsFor('place').length ? (['distanceX', 'distanceY'] as const) : []),
   ...(loopsFor('circle').length ? (['circle'] as const) : []),
+  ...(arcCentres.value.length ? (['tangent'] as const) : []),
 ]);
 const kind = ref<Kind>('length');
 const first = ref('0');
 const second = ref('1');
 const loop = ref('');
 const corner = ref('0');
+const arc = ref('');
+// the first arc, and again when the arcs change
+watch(arcCentres, (centres) => (arc.value = centres.map(String).includes(arc.value) ? arc.value : String(centres[0] ?? '')), {
+  immediate: true,
+});
 const paired = computed(() => kind.value === 'parallel' || kind.value === 'perpendicular' || kind.value === 'equal');
 const ofLoop = computed(() => kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle');
 const loopChoices = computed(() => loopsFor(kind.value === 'circle' ? 'circle' : 'place'));
@@ -213,14 +218,20 @@ const add = () => {
     editor.toast(t('procedures.errors.sketchSameSide'));
     return;
   }
-  const constraint: SketchConstraint =
-    kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle'
-      ? loopConstraint(sketch.value, kind.value, Number(loop.value), Number(corner.value))
-      : kind.value === 'length'
-        ? { kind: 'length', line: a, value: sideLength(a) }
-        : kind.value === 'horizontal' || kind.value === 'vertical'
-          ? { kind: kind.value, line: a }
-          : { kind: kind.value, lines: [a, b] };
+  const constraint: SketchConstraint | null =
+    kind.value === 'tangent'
+      ? tangentConstraint(sketch.value, a, Number(arc.value))
+      : kind.value === 'distanceX' || kind.value === 'distanceY' || kind.value === 'circle'
+        ? loopConstraint(sketch.value, kind.value, Number(loop.value), Number(corner.value))
+        : kind.value === 'length'
+          ? { kind: 'length', line: a, value: sideLength(a) }
+          : kind.value === 'horizontal' || kind.value === 'vertical'
+            ? { kind: kind.value, line: a }
+            : { kind: kind.value, lines: [a, b] };
+  if (!constraint) {
+    editor.toast(t('procedures.errors.sketchNotOnArc'));
+    return;
+  }
   const result = withConstraint(sketch.value, constraint);
   if (typeof result === 'string') {
     editor.toast(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));

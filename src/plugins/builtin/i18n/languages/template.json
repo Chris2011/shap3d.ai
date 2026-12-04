@@ -3574,6 +3574,8 @@
         "sketchConflict#en": "That cannot hold together with the other conditions.",
         "sketchSameSide": "",
         "sketchSameSide#en": "Choose two different sides.",
+        "sketchNotOnArc": "",
+        "sketchNotOnArc#en": "That side does not end on this arc.",
         "noPath": "",
         "noPath#en": "The path is not a single line of edges – the last result stays.",
         "followMe": "",
@@ -3633,6 +3635,8 @@
       "sketchHole#en": "Hole {number}",
       "sketchOutline": "",
       "sketchOutline#en": "Outline",
+      "sketchArc": "",
+      "sketchArc#en": "Arc {number}",
       "sketchFromCorner": "",
       "sketchFromCorner#en": "From corner",
       "sketchPicked": "",
@@ -3655,7 +3659,9 @@
         "distanceY": "",
         "distanceY#en": "Hole up",
         "circle": "",
-        "circle#en": "Diameter"
+        "circle#en": "Diameter",
+        "tangent": "",
+        "tangent#en": "Tangent to an arc"
       },
       "sketchConditions": {
         "horizontal": "",

@@ -1898,6 +1898,7 @@
         "sketchRedundant": "Das ergibt sich schon aus den anderen Bedingungen.",
         "sketchConflict": "Das passt nicht zu den anderen Bedingungen.",
         "sketchSameSide": "Wähle zwei verschiedene Seiten.",
+        "sketchNotOnArc": "Diese Seite endet nicht an diesem Bogen.",
         "noPath": "Der Pfad ist keine einzelne Linie aus Kanten – das letzte Ergebnis bleibt.",
         "followMe": "Das Profil konnte diesem Pfad nicht folgen – das letzte Ergebnis bleibt.",
         "tooMany": "Das wären mehr als 2000 Kopien – das letzte Ergebnis bleibt.",
@@ -1928,6 +1929,7 @@
       "sketchLoopOf": "An",
       "sketchHole": "Loch {number}",
       "sketchOutline": "Umriss",
+      "sketchArc": "Bogen {number}",
       "sketchFromCorner": "Von Ecke",
       "sketchPicked": "Gewählt: Seite {sides} – Rechtsklick für eine Bedingung",
       "sketchKinds": {
@@ -1939,7 +1941,8 @@
         "equal": "Gleich lang",
         "distanceX": "Loch waagrecht",
         "distanceY": "Loch senkrecht",
-        "circle": "Durchmesser"
+        "circle": "Durchmesser",
+        "tangent": "Tangential an Bogen"
       },
       "sketchConditions": {
         "horizontal": "Seite {a} waagrecht",
