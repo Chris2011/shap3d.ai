@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { copyInstanceDetails, type Entities, type EntityRef, type Instance } from '../core/model';
+import { createSolidProcedure, type ProcedureSolidOp } from '../core/procedures';
+import { isSolid } from '../core/solids';
 import { t } from '../i18n';
 import { toVec, axis, type Pt } from './points';
 import type { ScriptBase } from './scriptApi/scriptBase';
@@ -170,5 +172,43 @@ export class GroupHandle {
   }
   ref(): EntityRef {
     return { kind: 'instance', id: this.inst.id };
+  }
+  /** this body with the others cut out of it – kept as a procedure (Entity Info changes it), the others go inside */
+  subtract(...others: GroupHandle[]) {
+    return this.solid('subtract', others);
+  }
+  /** this body and the others as one */
+  union(...others: GroupHandle[]) {
+    return this.solid('union', others);
+  }
+  /** what this body and the others have in common */
+  intersect(...others: GroupHandle[]) {
+    return this.solid('intersect', others);
+  }
+  /** the outside of this body and the others together – what lies inside goes */
+  outerShell(...others: GroupHandle[]) {
+    return this.solid('outershell', others);
+  }
+  private solid(operation: ProcedureSolidOp, others: GroupHandle[]): GroupHandle {
+    if (!others.length || others.some((other) => !(other instanceof GroupHandle) || other.parent !== this.parent)) {
+      throw new Error(t('script.errors.solidInputs'));
+    }
+    const bad = [this, ...others].find((handle) => !isSolid(handle.inst.definition.entities));
+    if (bad) {
+      throw new Error(t('toast.notASolid', { name: bad.name }));
+    }
+    try {
+      const made = createSolidProcedure(
+        this.api.editor.model,
+        this.parent,
+        operation,
+        this.inst,
+        others.map((other) => other.inst),
+      );
+      return new GroupHandle(this.api, this.parent, made);
+    } catch (error) {
+      // the procedure says why with a message key
+      throw new Error(t((error as Error).message));
+    }
   }
 }

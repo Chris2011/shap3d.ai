@@ -338,6 +338,16 @@ const ENTRIES: ApiEntry[] = [
     desc: 'api.copy.desc',
     example: "const s = s3d.sphere([0, 0, 0.3], 0.3, { material: 'Gelb' });\ns.copy([1, 0, 0]).material('Grün');",
   },
+  {
+    id: 'solidOps',
+    category: 'Gruppen & Komponenten',
+    title: 'api.solidOps.title',
+    signature: 'g.subtract(...others)  g.union(...others)  g.intersect(...others)  g.outerShell(...others)',
+    desc: 'api.solidOps.desc',
+    returns: 'api.returns.gruppe',
+    example:
+      "const plate = s3d.box([0, 0, 0], 1, 0.6, 0.05);\nconst hole = s3d.cylinder([0.5, 0.3, -0.1], 0.15, 0.3);\nconst bump = s3d.box([0.1, 0.1, 0.05], 0.2, 0.2, 0.1);\nplate.subtract(hole).union(bump).material('Ziegel');",
+  },
 
   // ---------------------------------------------------------------- materials
   {

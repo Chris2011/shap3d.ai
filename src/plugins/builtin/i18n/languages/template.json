@@ -2713,6 +2713,12 @@
         "desc": "",
         "desc#en": "Copy with offset; material for the whole group; assign a tag; hide; explode into loose geometry."
       },
+      "solidOps": {
+        "title": "",
+        "title#en": "Subtract, union, intersect",
+        "desc": "",
+        "desc#en": "Booleans on closed groups: subtract cuts the others out of this group, union joins them, intersect keeps what they share, outerShell keeps the outside. The result stays a procedure – change its inputs later in Entity Info. Returns the new group; the inputs go inside it."
+      },
       "useMaterial": {
         "title": "",
         "title#en": "Use a ready-made material",
@@ -3440,6 +3446,8 @@
       "errors": {
         "faceGone": "",
         "faceGone#en": "The face no longer exists",
+        "solidInputs": "",
+        "solidInputs#en": "The other groups must be groups from the same place (e.g. from s3d.box()), at least one.",
         "invalidLength": "",
         "invalidLength#en": "Invalid length: {value}",
         "unknownTexture": "",

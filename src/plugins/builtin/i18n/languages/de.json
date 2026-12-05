@@ -1397,6 +1397,10 @@
         "title": "Kopieren & Weiteres",
         "desc": "Kopie mit Versatz; Material für die ganze Gruppe; Tag zuweisen; ausblenden; in lose Geometrie auflösen."
       },
+      "solidOps": {
+        "title": "Abziehen, Vereinen, Schneiden",
+        "desc": "Boolesche Operationen an geschlossenen Gruppen: subtract schneidet die anderen aus dieser Gruppe heraus, union vereint sie, intersect behält die Schnittmenge, outerShell nur die Außenhülle. Das Ergebnis bleibt eine Procedure – die Teile lassen sich später in Elementinformationen ändern. Gibt die neue Gruppe zurück; die Teile liegen darin."
+      },
       "useMaterial": {
         "title": "Fertiges Material verwenden",
         "desc": "Alle Materialien aus der Liste unten funktionieren direkt über ihren Namen – ohne sie vorher anzulegen."
@@ -1807,6 +1811,7 @@
     "script": {
       "errors": {
         "faceGone": "Fläche existiert nicht mehr",
+        "solidInputs": "Die anderen müssen Gruppen von derselben Stelle sein (z. B. aus s3d.box()), mindestens eine.",
         "invalidLength": "Ungültige Länge: {value}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",

@@ -1397,6 +1397,10 @@
         "title": "Copiar y más",
         "desc": "Copia con desplazamiento; material para todo el grupo; asignar etiqueta; ocultar; descomponer en geometría suelta."
       },
+      "solidOps": {
+        "title": "Restar, unir, intersecar",
+        "desc": "Operaciones booleanas con grupos cerrados: subtract quita los otros de este grupo, union los une, intersect conserva lo común, outerShell la envoltura exterior. El resultado sigue siendo un procedimiento: sus piezas se cambian luego en Información de entidad. Devuelve el grupo nuevo; las piezas quedan dentro."
+      },
       "useMaterial": {
         "title": "Usar un material ya hecho",
         "desc": "Todos los materiales de la lista inferior funcionan directamente por su nombre – sin crearlos antes."
@@ -1807,6 +1811,7 @@
     "script": {
       "errors": {
         "faceGone": "La cara ya no existe",
+        "solidInputs": "Los otros deben ser grupos del mismo lugar (p. ej. de s3d.box()), al menos uno.",
         "invalidLength": "Longitud no válida: {value}",
         "unknownTexture": "Textura desconocida «{texture}». Permitidas: {allowed}",
         "unknownShader": "Shader desconocido «{shader}»: ¿está activado su plugin? Disponibles: {allowed}",
