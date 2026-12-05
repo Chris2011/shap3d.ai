@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.7.0] – Shap3D.ai 0.15.0 (unreleased)
+
+### Added
+
+- **Pocket holes** (tab _Drill_, _Pocket holes_): clicked on a board's wide face, the holes go in at 15° towards the nearer end and come out in the middle of its thickness – a stepped bore Ø 9.5 mm with a Ø 3.5 mm tip, as a pocket-hole jig drills it. A row runs across the board (_Holes in a row_, _Spacing_). The board becomes a cut body (subtract procedure, still a board in the cut list) and its holes stay changeable in Entity Info. `s3d.drill` takes `pocket: true`. Needs Shap3D.ai 0.15.0 (`context.solids.drill`).
+
 ## [1.6.1] – Shap3D.ai 0.14.0 (unreleased)
 
 ### Changed

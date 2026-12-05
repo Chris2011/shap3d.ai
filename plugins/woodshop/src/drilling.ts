@@ -14,6 +14,8 @@ export interface DrillSettings {
   spacing: number;
   /** the row runs along the board's length or across it */
   along: 'length' | 'width';
+  /** pocket holes instead (POCKET): slanted towards the board's nearer end, the row across the board */
+  pocket?: boolean;
 }
 
 export const DEFAULT_DRILL: DrillSettings = { diameter: 0.008, depth: 0.012, count: 1, spacing: 0.032, along: 'length' };
@@ -36,6 +38,31 @@ export const rowDirection = (normal: Vec, wanted: Vec, other: Vec): Vec => {
 /** the centres of a row starting at `start`, `count` holes `spacing` apart along `direction` */
 export const holeCentres = (start: Vec, direction: Vec, count: number, spacing: number): Vec[] =>
   Array.from({ length: Math.max(1, Math.round(count)) }, (_, index) => add(start, unit(direction), index * spacing));
+
+/** a pocket hole as a pocket-hole jig drills it: 15° to the face, a stepped bit Ø 9.5 mm with a Ø 3.5 mm tip this long */
+export const POCKET = { angle: 15, bore: 0.0095, pilot: 0.0035, tip: 0.01 };
+
+/**
+ * A pocket hole from a board's wide face (`normal` out of it) towards its end (`toEnd`, in the face, `endDistance` from
+ * `at`), coming out in the middle of the end's thickness: its mouth on the face, the axis's start (outside, so the whole
+ * bore opens on the face), the axis out of the board, how deep it goes from that start and how deep the wide bore goes.
+ */
+export const pocketHole = (at: Vec, normal: Vec, toEnd: Vec, endDistance: number, thickness: number) => {
+  const angle = (POCKET.angle * Math.PI) / 180;
+  const into = unit(add(add([0, 0, 0], toEnd, Math.cos(angle)), normal, -Math.sin(angle)));
+  // from the mouth to the end's middle, and back out until the bore's rim is clear of the face
+  const run = thickness / 2 / Math.sin(angle);
+  const back = POCKET.bore / 2 / Math.tan(angle);
+  const mouth = add(at, toEnd, endDistance - run * Math.cos(angle));
+  return {
+    mouth,
+    origin: add(mouth, into, -back),
+    axis: add([0, 0, 0], into, -1),
+    exit: add(mouth, into, run),
+    depth: back + run + 0.002,
+    boreDepth: back + run - POCKET.tip,
+  };
+};
 
 /** the outline of a hole on a face: a polygon of `segments` corners round `centre`, counter-clockwise seen along -normal */
 export const holeOutline = (centre: Vec, normal: Vec, radius: number, segments = 24): Vec[] => {

@@ -1,5 +1,9 @@
 <template>
-  <label v-for="key in SIZES" :key="key" class="s3d-ws-field">
+  <label class="s3d-check">
+    <input type="checkbox" :checked="drill.pocket" @change="drill.pocket = ($event.target as HTMLInputElement).checked" />
+    {{ t('woodshop.drill.pocket') }}
+  </label>
+  <label v-for="key in drill.pocket ? (['spacing'] as const) : SIZES" :key="key" class="s3d-ws-field">
     <span>{{ t(`woodshop.drill.${key}`) }}</span>
     <input
       class="s3d-input"
@@ -24,7 +28,7 @@
       @keydown.stop
     />
   </label>
-  <label v-if="drill.count > 1" class="s3d-ws-field">
+  <label v-if="drill.count > 1 && !drill.pocket" class="s3d-ws-field">
     <span>{{ t('woodshop.drill.along') }}</span>
     <select
       class="s3d-input"
@@ -42,6 +46,7 @@
   </div>
   <button class="s3d-btn" @click="editor.setTool(DRILL_TOOL)">{{ t('woodshop.drill.start') }}</button>
   <p class="s3d-ws-hint">{{ t('woodshop.drill.hint') }}</p>
+  <p v-if="drill.pocket" class="s3d-ws-hint">{{ t('woodshop.drill.pocketNote') }}</p>
 </template>
 
 <script setup lang="ts">
@@ -56,9 +61,9 @@ const drill = useDrillSettings();
 const SIZES = ['diameter', 'depth', 'spacing'] as const;
 /** common holes: a dowel, a row of shelf-pin holes in the 32 mm system, a hinge cup */
 const PRESETS: { id: string; settings: Partial<DrillSettings> }[] = [
-  { id: 'dowel', settings: { diameter: 0.008, depth: 0.012, count: 1 } },
-  { id: 'shelfPins', settings: { diameter: 0.005, depth: 0.012, count: 10, spacing: 0.032, along: 'length' } },
-  { id: 'hingeCup', settings: { diameter: 0.035, depth: 0.0125, count: 1 } },
+  { id: 'dowel', settings: { diameter: 0.008, depth: 0.012, count: 1, pocket: false } },
+  { id: 'shelfPins', settings: { diameter: 0.005, depth: 0.012, count: 10, spacing: 0.032, along: 'length', pocket: false } },
+  { id: 'hingeCup', settings: { diameter: 0.035, depth: 0.0125, count: 1, pocket: false } },
 ];
 
 /** sizes are typed in mm */

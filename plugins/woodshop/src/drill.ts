@@ -1,11 +1,12 @@
 // Drilling into a board: the holes' circles drawn on the board's face and pushed in (through when the depth reaches the
-// board's thickness) – one undo step. The settings for the next holes live here too.
+// board's thickness) – one undo step. Pocket holes go in slanted, through the app's drill (context.solids): the board
+// becomes a subtract procedure. The settings for the next holes live here too.
 import { reactive } from 'vue';
 import type { Vector3 } from 'three';
 import type { Entities, Face, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
 import { boardOf } from './collect';
-import { DEFAULT_DRILL, holeCentres, holeOutline, rowDirection, type DrillSettings, type Vec } from './drilling';
+import { DEFAULT_DRILL, holeCentres, holeOutline, pocketHole, POCKET, rowDirection, type DrillSettings, type Vec } from './drilling';
 import { THREE, t } from './runtime';
 
 let settings: DrillSettings | null = null;
@@ -53,6 +54,9 @@ export const plannedHoles = (entities: Entities, faceId: number, at: Vector3, dr
   }
   const normal = entities.faceNormal(face);
   const [length, width] = boardAxes(entities);
+  if (drill.pocket) {
+    return plannedPockets(entities, face, normal, at, drill, length, width);
+  }
   const direction = rowDirection(vec(normal), drill.along === 'length' ? length : width, drill.along === 'length' ? width : length);
   const outlines = holeCentres(vec(at), direction, drill.count, drill.spacing).map((centre) =>
     holeOutline(centre, vec(normal), drill.diameter / 2).map(point),
@@ -61,11 +65,56 @@ export const plannedHoles = (entities: Entities, faceId: number, at: Vector3, dr
   return { normal, outlines, fits };
 };
 
-/** drills the holes – one undo step; returns why not when they do not fit */
-export const drillHoles = (context: PluginContext, entities: Entities, faceId: number, at: Vector3, drill: DrillSettings) => {
+/**
+ * Pocket holes from a wide face of the board towards its nearer end, the row across the board: their mouths' circles,
+ * whether they fit (on the face, a wide face) and the holes themselves
+ */
+const plannedPockets = (entities: Entities, face: Face, normal: Vector3, at: Vector3, drill: DrillSettings, length: Vec, width: Vec) => {
+  const along = point(length);
+  const wide = Math.abs(normal.dot(along.clone().cross(point(width)))) > 0.99;
+  const bounds = entities.bounds();
+  const [low, high, here] = [bounds.min.dot(along), bounds.max.dot(along), at.dot(along)];
+  const toEnd: Vec = high - here < here - low ? length : [-length[0], -length[1], -length[2]];
+  const thickness = thicknessAt(entities, at, normal);
+  const pockets = holeCentres(vec(at), rowDirection(vec(normal), width, length), drill.count, drill.spacing).map((centre) =>
+    pocketHole(centre, vec(normal), toEnd, Math.min(high - here, here - low), thickness),
+  );
+  const outlines = pockets.map(({ mouth }) => holeOutline(mouth, vec(normal), POCKET.bore / 2).map(point));
+  const fits =
+    wide && Number.isFinite(thickness) && outlines.every((outline) => outline.every((corner) => entities.pointInFace(face, corner, false)));
+  return { normal, outlines, fits, pockets };
+};
+
+/** drills the holes into the board `board` (its faces are `entities`) – one undo step; returns why not when they do not fit */
+export const drillHoles = (
+  context: PluginContext,
+  entities: Entities,
+  faceId: number,
+  at: Vector3,
+  drill: DrillSettings,
+  board?: Instance,
+) => {
   const planned = plannedHoles(entities, faceId, at, drill);
   if (!planned || !planned.fits) {
     return t('woodshop.drill.noRoom');
+  }
+  if ('pockets' in planned) {
+    return board
+      ? context.solids.drill(
+          board,
+          planned.pockets.map((pocket) => ({
+            origin: point(pocket.origin),
+            axis: point(pocket.axis),
+            spec: {
+              diameter: POCKET.pilot,
+              depth: pocket.depth,
+              head: 'counterbore',
+              headDiameter: POCKET.bore,
+              headDepth: pocket.boreDepth,
+            },
+          })),
+        )
+      : t('woodshop.drill.failed');
   }
   const { normal, outlines } = planned;
   try {

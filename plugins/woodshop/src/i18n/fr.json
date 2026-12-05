@@ -57,7 +57,7 @@
       "script": {
         "board": "Marque un groupe ou un composant comme planche pour la liste de débit : fil le long du plus grand côté (length) ou en travers (width), chants dans le sens du fil et en travers (0–2).",
         "noGroup": "s3d.board attend un groupe ou un composant, p. ex. de s3d.box().",
-        "drill": "Perce des trous dans la face d’un panneau sur laquelle se trouve le point at : un seul, ou une rangée de count trous espacés de spacing, en long ou en large. Tailles en mètres ; une profondeur d’au moins l’épaisseur perce de part en part.",
+        "drill": "Perce des trous dans la face d’un panneau sur laquelle se trouve le point at : un seul, ou une rangée de count trous espacés de spacing, en long ou en large. Tailles en mètres ; une profondeur d’au moins l’épaisseur perce de part en part. Avec pocket: true, des trous de poche en biais vers l’extrémité la plus proche.",
         "joint": "Coupe un assemblage dans la face d’un panneau sur laquelle se trouve le point at : un tenon (le reste de la face recule), une mortaise (une fente autour du point) ou des entures droites (une bande sur deux enlevée). Tailles en mètres."
       },
       "nesting": {
@@ -102,7 +102,9 @@
         "noRoom": "Les trous ne tiennent pas sur cette face.",
         "failed": "Le trou n’a pas pu être percé ici.",
         "noBoard": "Les trous ne vont que dans des panneaux – marquez d’abord le groupe comme panneau.",
-        "noFace": "Pas de face du panneau à cet endroit."
+        "noFace": "Pas de face du panneau à cet endroit.",
+        "pocket": "Trous de poche (15°, Ø 9,5 mm, vers l’extrémité la plus proche – la rangée en travers)",
+        "pocketNote": "Percée en biais, une planche devient un corps découpé (soustraction) : ses trous restent modifiables dans Infos sur l’entité."
       },
       "joints": {
         "kind": "Assemblage",

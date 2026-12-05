@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { holeCentres, holeOutline, rowDirection, type Vec } from '../src/drilling.ts';
+import { holeCentres, holeOutline, pocketHole, POCKET, rowDirection, type Vec } from '../src/drilling.ts';
 
 const close = (a: Vec, b: Vec) => a.every((value, index) => Math.abs(value - b[index]) < 1e-9);
 
@@ -29,4 +29,18 @@ test('a hole outline: on the face plane, the given radius round the centre', () 
   // on a side face too
   const side = holeOutline([0, 0.1, 0.01], [-1, 0, 0], 0.004, 12);
   assert.ok(side.every((point) => Math.abs(point[0]) < 1e-12));
+});
+
+test('a pocket hole: its mouth on the face, coming out in the middle of the end, the wide bore stopping short of it', () => {
+  // an 18 mm board lying flat, its top face at z = 0.018, its end at x = 0.5; drilled from the top near that end
+  const hole = pocketHole([0.3, 0.1, 0.018], [0, 0, 1], [1, 0, 0], 0.2, 0.018);
+  assert.ok(Math.abs(hole.mouth[2] - 0.018) < 1e-12, 'the mouth on the face');
+  assert.ok(close(hole.exit, [0.5, 0.1, 0.009]), JSON.stringify(hole.exit));
+  // 15° to the face, out of the board upwards and away from the end
+  assert.ok(Math.abs(hole.axis[2] - Math.sin((15 * Math.PI) / 180)) < 1e-12 && hole.axis[0] < 0);
+  const run = 0.009 / Math.sin((15 * Math.PI) / 180);
+  assert.ok(Math.abs(hole.depth - Math.hypot(...hole.exit.map((value, index) => value - hole.origin[index])) - 0.002) < 1e-12);
+  assert.ok(hole.boreDepth < hole.depth - POCKET.tip + 1e-12 && run > POCKET.tip);
+  // the bore's rim just clear of the face where the axis starts: as high as the radius times cos 15°
+  assert.ok(Math.abs(hole.origin[2] - 0.018 - (POCKET.bore / 2) * Math.cos((15 * Math.PI) / 180)) < 1e-12);
 });

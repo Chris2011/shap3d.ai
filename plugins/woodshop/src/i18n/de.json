@@ -57,7 +57,7 @@
       "script": {
         "board": "Markiert eine Gruppe oder Komponente als Brett für die Zuschnittliste: Faser entlang der längsten Seite (length) oder quer (width), Umleimer längs und quer zur Faser (0–2).",
         "noGroup": "s3d.board braucht eine Gruppe oder Komponente, z. B. von s3d.box().",
-        "drill": "Bohrt Löcher in die Fläche eines Bretts, auf der der Punkt at liegt: eines, oder eine Reihe aus count Löchern im Abstand spacing, längs oder quer zum Brett. Maße in Metern; eine Tiefe ab Brettstärke bohrt durch.",
+        "drill": "Bohrt Löcher in die Fläche eines Bretts, auf der der Punkt at liegt: eines, oder eine Reihe aus count Löchern im Abstand spacing, längs oder quer zum Brett. Maße in Metern; eine Tiefe ab Brettstärke bohrt durch. Mit pocket: true Taschenlöcher, schräg zum näheren Ende des Bretts.",
         "joint": "Schneidet eine Verbindung in die Fläche eines Bretts, auf der der Punkt at liegt: einen Zapfen (der Rest der Fläche wird zurückgesetzt), ein Zapfenloch (ein Schlitz um den Punkt) oder Fingerzinken (jeder zweite Streifen fällt weg). Maße in Metern."
       },
       "nesting": {
@@ -102,7 +102,9 @@
         "noRoom": "Die Löcher passen nicht auf diese Fläche.",
         "failed": "Das Loch ließ sich hier nicht bohren.",
         "noBoard": "Löcher gehen nur in Bretter – die Gruppe erst als Brett markieren.",
-        "noFace": "An dieser Stelle ist keine Fläche des Bretts."
+        "noFace": "An dieser Stelle ist keine Fläche des Bretts.",
+        "pocket": "Taschenlöcher (15°, Ø 9,5 mm, zum näheren Ende – die Reihe läuft quer)",
+        "pocketNote": "Schräg gebohrt wird ein Brett zum Schnittkörper (Abziehen): seine Löcher bleiben in Elementinformationen änderbar."
       },
       "joints": {
         "kind": "Verbindung",

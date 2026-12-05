@@ -57,7 +57,7 @@
       "script": {
         "board": "Marks a group or component as a board for the cut list: grain along the longest side (length) or across it (width), edge banding along and across the grain (0–2).",
         "noGroup": "s3d.board needs a group or component, e.g. from s3d.box().",
-        "drill": "Drills holes into the face of a board that the point at lies on: one, or a row of count holes spacing apart along or across the board. Sizes in metres; a depth of at least the board’s thickness drills through.",
+        "drill": "Drills holes into the face of a board that the point at lies on: one, or a row of count holes spacing apart along or across the board. Sizes in metres; a depth of at least the board’s thickness drills through. With pocket: true pocket holes, slanted towards the board’s nearer end.",
         "joint": "Cuts a joint into the face of a board that the point at lies on: a tenon (the rest of the face pushed back), a mortise (a slot round the point) or a finger joint (every other strip cut away). Sizes in metres."
       },
       "nesting": {
@@ -102,7 +102,9 @@
         "noRoom": "The holes do not fit on this face.",
         "failed": "The hole could not be drilled here.",
         "noBoard": "Holes go into boards only – mark the group as a board first.",
-        "noFace": "No face of the board at this point."
+        "noFace": "No face of the board at this point.",
+        "pocket": "Pocket holes (15°, Ø 9.5 mm, towards the nearer end – the row runs across)",
+        "pocketNote": "Drilled slanted, a board becomes a cut body (subtract): its holes stay changeable in Entity Info."
       },
       "joints": {
         "kind": "Joint",

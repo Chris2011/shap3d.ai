@@ -54,7 +54,14 @@ export const createDrillTool = (editor: Editor) => {
         context.ui.toast(t('woodshop.drill.noBoard'));
         return;
       }
-      const problem = drillHoles(context, hit.context.entities, hit.faceId, this.localPoint(hit), { ...useDrillSettings() });
+      const problem = drillHoles(
+        context,
+        hit.context.entities,
+        hit.faceId,
+        this.localPoint(hit),
+        { ...useDrillSettings() },
+        boardAt(context, hit.context.path),
+      );
       if (problem) {
         context.ui.toast(problem);
       }

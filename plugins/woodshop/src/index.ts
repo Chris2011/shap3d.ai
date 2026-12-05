@@ -22,7 +22,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const woodshopPlugin: S3dPlugin = {
   id: 'woodshop',
   name: 'woodshop.plugin.name',
-  version: '1.6.1',
+  version: '1.7.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'woodshop.plugin.description',
@@ -82,7 +82,7 @@ const woodshopPlugin: S3dPlugin = {
       if (!face) {
         throw new Error(context.i18n.t('woodshop.drill.noFace'));
       }
-      const problem = drillHoles(context, entities, face.id, at, { ...useDrillSettings(), ...call });
+      const problem = drillHoles(context, entities, face.id, at, { ...useDrillSettings(), ...call }, board.inst);
       if (problem) {
         throw new Error(problem);
       }
@@ -90,7 +90,7 @@ const woodshopPlugin: S3dPlugin = {
     };
     context.script.extend('drill', scriptDrill, {
       category: 'Plugins',
-      signature: 's3d.drill(board, { at: [x, y, z], diameter, depth, count, spacing, along })',
+      signature: 's3d.drill(board, { at: [x, y, z], diameter, depth, count, spacing, along, pocket })',
       description: 'woodshop.script.drill',
       example:
         "const side = s3d.box([0, 0, 0], 0.4, 0.019, 1.8);\ns3d.board(side);\ns3d.drill(side, { at: [0.037, 0, 0.1], diameter: 0.005, count: 10, along: 'length' });",

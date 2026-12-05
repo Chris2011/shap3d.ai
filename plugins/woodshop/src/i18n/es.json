@@ -57,7 +57,7 @@
       "script": {
         "board": "Marca un grupo o componente como tablero para la lista de corte: veta a lo largo del lado más largo (length) o a lo ancho (width), cantos a lo largo y a lo ancho de la veta (0–2).",
         "noGroup": "s3d.board necesita un grupo o componente, p. ej. de s3d.box().",
-        "drill": "Taladra agujeros en la cara de un tablero en la que está el punto at: uno, o una fila de count agujeros separados spacing, a lo largo o a lo ancho. Medidas en metros; una profundidad igual o mayor al grosor atraviesa.",
+        "drill": "Taladra agujeros en la cara de un tablero en la que está el punto at: uno, o una fila de count agujeros separados spacing, a lo largo o a lo ancho. Medidas en metros; una profundidad igual o mayor al grosor atraviesa. Con pocket: true, agujeros de bolsillo inclinados hacia el extremo más cercano.",
         "joint": "Corta una unión en la cara de un tablero en la que está el punto at: una espiga (el resto de la cara retrocede), una caja (una ranura alrededor del punto) o una unión de dedos (una de cada dos franjas se quita). Medidas en metros."
       },
       "nesting": {
@@ -102,7 +102,9 @@
         "noRoom": "Los agujeros no caben en esta cara.",
         "failed": "No se pudo taladrar el agujero aquí.",
         "noBoard": "Los agujeros solo van en tableros – marca primero el grupo como tablero.",
-        "noFace": "No hay una cara del tablero en este punto."
+        "noFace": "No hay una cara del tablero en este punto.",
+        "pocket": "Agujeros de bolsillo (15°, Ø 9,5 mm, hacia el extremo más cercano; la fila va de través)",
+        "pocketNote": "Taladrada en ángulo, la tabla pasa a ser un cuerpo recortado (restar): sus agujeros siguen editables en Información de entidad."
       },
       "joints": {
         "kind": "Unión",
