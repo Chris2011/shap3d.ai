@@ -44,6 +44,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **PDF pages as reference pictures** (_File › Import_ or dropped): a page of a PDF – a floor plan, a sketch, a data sheet – comes in like a picture, at the size of its paper (an A4 page 210 × 297 mm), to trace and scale. A PDF of several pages asks which one. pdf.js (new dependency `pdfjs-dist`) is loaded only when a PDF is opened.
 - **Hatch patterns on section cuts** (_Styles › Fill section cuts › Pattern_): plain, diagonal lines, cross-hatch, concrete, insulation and earth, with the size of one tile as a length. The pattern holds still on the cut while the view turns and runs on from one body to the next; saved with the model.
 - **Plugins can follow the undo steps**: `editor.historyListeners` is told of every step taken, undone or redone, with its label.
+- **Plugins can drill holes at any angle**: `context.solids.drill(group, [{ origin, axis, spec }])` drills holes into a closed group of the open context in one undo step, as the app's own drill does – the group becomes a subtract procedure (its plugin data goes with it) and the holes stay changeable in Entity Info. The Woodshop's pocket holes use it.
 
 ### Fixed
 

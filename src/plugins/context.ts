@@ -29,6 +29,7 @@ import {
   workspaceState,
 } from './uiExtensions';
 import { renderViewImage, renderViewLines } from '../engine/viewRender';
+import { drillHolesAt } from '../engine/commands/holes';
 import { registerShaderResolver, registerSurfaceShader } from '../engine/surfaceShaders';
 import { swatchStyle } from '../utils/materialSwatch';
 import { registerCodeFormat } from '../scripting/codeExport';
@@ -493,6 +494,13 @@ export const createPluginContext = (
         clear: async () => {
           await clearPluginFiles(plugin.id);
         },
+      },
+    },
+
+    solids: {
+      drill: (target, holes) => {
+        const problem = drillHolesAt(editor, target, holes);
+        return problem ? t(problem) : null;
       },
     },
 

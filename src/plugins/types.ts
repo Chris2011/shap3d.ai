@@ -17,6 +17,7 @@ import type { ViewRequest, ViewLines } from '../engine/viewRender';
 import type { LoadedScene } from './fileFormats';
 import type { CodeFormat } from '../scripting/codeExport';
 import type { LanguageInfo, MessageTree } from '../i18n';
+import type { HoleSpec } from '../core/holes';
 export type { LanguageInfo, MessageTree, LanguageFile } from '../i18n';
 export type { ScriptCompletion, CompletionRequest, CompletionKind, CompletionProvider } from '../scripting/languages';
 export type { CodeFormat, CodeScene, CodeGroup, CodeFace, CodeOptions } from '../scripting/codeExport';
@@ -351,6 +352,15 @@ export interface PluginContext {
       remove: (path: string) => Promise<void>;
       clear: () => Promise<void>;
     };
+  };
+  /** cutting bodies: holes drilled at any angle, kept as a subtract procedure (they can still be changed) */
+  solids: {
+    /**
+     * drills holes into a closed group (or a subtract procedure) of the open context – each `origin` its mouth and `axis`
+     * out of the body, both in the group's coordinates; one undo step, the group becomes a subtract procedure (and keeps
+     * its plugin data). Returns why not (a message), null when drilled
+     */
+    drill: (target: Instance, holes: { origin: THREE.Vector3; axis: THREE.Vector3; spec: HoleSpec }[]) => string | null;
   };
   ui: {
     toast: (message: string) => void;
