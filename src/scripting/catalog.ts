@@ -348,6 +348,16 @@ const ENTRIES: ApiEntry[] = [
     example:
       "const plate = s3d.box([0, 0, 0], 1, 0.6, 0.05);\nconst hole = s3d.cylinder([0.5, 0.3, -0.1], 0.15, 0.3);\nconst bump = s3d.box([0.1, 0.1, 0.05], 0.2, 0.2, 0.1);\nplate.subtract(hole).union(bump).material('Ziegel');",
   },
+  {
+    id: 'hole',
+    category: 'Gruppen & Komponenten',
+    title: 'api.hole.title',
+    signature: "g.hole(at, '8 20' | 'M6 through' | { diameter, depth, countersink, counterbore: [d, depth], thread }, { axis })",
+    desc: 'api.hole.desc',
+    returns: 'api.returns.gruppe',
+    example:
+      "const plate = s3d.box([0, 0, 0], 0.3, 0.2, 0.02);\nplate.hole([0.05, 0.05, 0.02], '8mm through').hole([0.15, 0.1, 0.02], 'M6 15mm s12mm').hole([0.25, 0.15, 0.02], { diameter: 0.005, depth: 'through', counterbore: [0.01, 0.006] });",
+  },
 
   // ---------------------------------------------------------------- materials
   {

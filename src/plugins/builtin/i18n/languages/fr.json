@@ -1401,6 +1401,10 @@
         "title": "Soustraire, unir, intersecter",
         "desc": "Opérations booléennes sur des groupes fermés : subtract retire les autres de ce groupe, union les réunit, intersect garde la partie commune, outerShell l’enveloppe extérieure. Le résultat reste une procédure – ses éléments se modifient plus tard dans Infos sur l’entité. Renvoie le nouveau groupe ; les éléments sont dedans."
       },
+      "hole": {
+        "title": "Perçages",
+        "desc": "Un trou percé dans un groupe fermé en un point de l’une de ses faces, comme l’outil de perçage : saisi de la même façon ('8 20' = Ø 8 × 20 dans les unités du modèle, 'through', 'M6', 's12' fraisure, 'b11x6' lamage) ou en dimensions. Droit dans la face, ou selon axis (vers l’extérieur du corps). Le groupe devient une procédure de soustraction, ses trous restent modifiables dans Infos sur l’entité ; il est renvoyé, les trous s’enchaînent."
+      },
       "useMaterial": {
         "title": "Utiliser un matériau prêt à l’emploi",
         "desc": "Tous les matériaux de la liste ci-dessous fonctionnent directement par leur nom – sans les créer au préalable."
@@ -1812,6 +1816,8 @@
       "errors": {
         "faceGone": "La face n’existe plus",
         "solidInputs": "Les autres doivent être des groupes du même endroit (p. ex. de s3d.box()), au moins un.",
+        "holeSizes": "Impossible de lire les dimensions du trou « {sizes} » – p. ex. '8 20', 'M6 through' ou '5 30 b10x6'.",
+        "holeNoFace": "Le point n’est sur aucune face du groupe – placez-le sur une face ou donnez un axe.",
         "invalidLength": "Longueur invalide : {value}",
         "unknownTexture": "Texture inconnue « {texture} ». Autorisées : {allowed}",
         "unknownShader": "Shader inconnu « {shader} » – son plugin est-il activé ? Disponibles : {allowed}",

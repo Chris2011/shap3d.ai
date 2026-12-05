@@ -81,13 +81,7 @@ export const drillHole = (editor: Editor, hit: FaceHit, spec: HoleSpec): string 
   if (!target.definition.procedure && !isSolid(target.definition.entities)) {
     return 'holes.errors.notSolid';
   }
-  const thickness = thicknessAt(ownEntities, point, normal);
-  if (spec.depth == null && !Number.isFinite(thickness)) {
-    return 'holes.errors.noBack';
-  }
-  return drillInto(editor, target, [
-    { local: holeFrame(point, normal), spec, reach: spec.depth == null ? thickness + OVERSHOOT : spec.depth },
-  ]);
+  return drillHolesAt(editor, target, [{ origin: point, axis: normal, spec }]);
 };
 
 /** a hole to drill: its mouth, its axis out of the body (the body's coordinates) and its sizes */
@@ -99,8 +93,8 @@ export interface HoleAt {
 
 /**
  * Drills holes into a body of the open context (a closed group, or a subtract procedure) – each at any angle, e.g. a
- * pocket hole – in one undo step. A through hole (depth null) goes as deep as the body is behind its mouth. Returns the
- * message key of what keeps them from being drilled.
+ * pocket hole – in one undo step. Returns the message key of what keeps them from being drilled; when building fails
+ * the step is dropped and the app says why (null is returned then too).
  */
 export const drillHolesAt = (editor: Editor, target: Instance, holes: HoleAt[]) => {
   const procedure = target.definition.procedure;
@@ -113,58 +107,59 @@ export const drillHolesAt = (editor: Editor, target: Instance, holes: HoleAt[]) 
   if (!procedure && !isSolid(target.definition.entities)) {
     return 'holes.errors.notSolid';
   }
-  const drilled = holes.map(({ origin, axis, spec }) => {
-    const thickness = spec.depth == null ? thicknessAt(target.definition.entities, origin, axis.clone().normalize()) : 0;
-    return { local: holeFrame(origin, axis), spec, reach: spec.depth ?? thickness + OVERSHOOT };
-  });
-  if (!drilled.every(({ reach }) => Number.isFinite(reach))) {
-    return 'holes.errors.noBack';
-  }
-  return drillInto(editor, target, drilled);
-};
-
-/** the holes' bodies made and the target turned into (or added to) a subtract procedure – one undo step */
-const drillInto = (editor: Editor, target: Instance, holes: { local: THREE.Matrix4; spec: HoleSpec; reach: number }[]): string | null => {
-  const procedure = target.definition.procedure;
   try {
-    editor.commit('holes.undo', () => {
-      const bodies = holes.map(({ spec, reach }) => {
-        const definition = editor.model.newDefinition(
-          editor.model.uniqueDefName(holeName(editor, spec)),
-          false,
-          holeBody(holeProfile(spec, reach)),
-        );
-        // what it was drilled with – so its sizes can be changed later
-        definition.shape = { kind: HOLE_KIND, args: [], opts: { ...spec } };
-        return definition;
-      });
-      if (procedure) {
-        // more tools inside the procedure – its coordinates are the result's
-        bodies.forEach((definition, index) => {
-          const tool = target.definition.entities.addInstance(definition, holes[index].local, '');
-          tool.procedureRole = 'tool';
-          tool.hidden = true;
-          tool.hole = true;
-        });
-        const error = rebuildProcedure(target.definition, editor.model);
-        if (error) {
-          throw new Error(t(error));
-        }
-        editor.select([{ kind: 'instance', id: target.id }]);
-      } else {
-        const tools = bodies.map((definition, index) => {
-          const tool = editor.entities.addInstance(definition, target.matrix.clone().multiply(holes[index].local), '');
-          tool.hole = true;
-          return tool;
-        });
-        const made = createSolidProcedure(editor.model, editor.entities, 'subtract', target, tools);
-        editor.select([{ kind: 'instance', id: made.id }]);
-      }
-    });
+    editor.commit('holes.undo', () => editor.select([{ kind: 'instance', id: addHoles(editor, editor.entities, target, holes).id }]));
   } catch {
     // commit has put everything back and said so
   }
   return null;
+};
+
+/**
+ * The holes' bodies made and the target (in `parent`) turned into a subtract procedure, or added to the one it is –
+ * without an undo step of its own. A through hole (depth null) goes as deep as the body is behind its mouth. Returns
+ * the procedure; throws the message why not.
+ */
+export const addHoles = (editor: Editor, parent: Entities, target: Instance, holes: HoleAt[]): Instance => {
+  const procedure = target.definition.procedure;
+  const bodies = holes.map(({ origin, axis, spec }) => {
+    const reach = spec.depth ?? thicknessAt(target.definition.entities, origin, axis.clone().normalize()) + OVERSHOOT;
+    if (!Number.isFinite(reach)) {
+      throw new Error(t('holes.errors.noBack'));
+    }
+    const definition = editor.model.newDefinition(
+      editor.model.uniqueDefName(holeName(editor, spec)),
+      false,
+      holeBody(holeProfile(spec, reach)),
+    );
+    // what it was drilled with – so its sizes can be changed later
+    definition.shape = { kind: HOLE_KIND, args: [], opts: { ...spec } };
+    return { definition, local: holeFrame(origin, axis) };
+  });
+  if (procedure) {
+    // more tools inside the procedure – its coordinates are the result's
+    for (const { definition, local } of bodies) {
+      const tool = target.definition.entities.addInstance(definition, local, '');
+      tool.procedureRole = 'tool';
+      tool.hidden = true;
+      tool.hole = true;
+    }
+    const error = rebuildProcedure(target.definition, editor.model);
+    if (error) {
+      throw new Error(t(error));
+    }
+    return target;
+  }
+  const tools = bodies.map(({ definition, local }) => {
+    const tool = parent.addInstance(definition, target.matrix.clone().multiply(local), '');
+    tool.hole = true;
+    return tool;
+  });
+  try {
+    return createSolidProcedure(editor.model, parent, 'subtract', target, tools);
+  } catch (error) {
+    throw new Error(t((error as Error).message));
+  }
 };
 
 /** the kind a drilled hole's definition keeps in `shape` */

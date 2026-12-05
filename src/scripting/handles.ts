@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { copyInstanceDetails, type Entities, type EntityRef, type Instance } from '../core/model';
 import { createSolidProcedure, type ProcedureSolidOp } from '../core/procedures';
 import { isSolid } from '../core/solids';
+import { DEFAULT_HOLE, holeSpec, type HoleSpec } from '../core/holes';
+import { addHoles } from '../engine/commands/holes';
 import { t } from '../i18n';
 import { toVec, axis, type Pt } from './points';
 import type { ScriptBase } from './scriptApi/scriptBase';
@@ -99,6 +101,15 @@ export class FaceHandle {
   }
 }
 
+/** a hole's sizes in a script (lengths as numbers in metres or texts with a unit) */
+export interface HoleSizes {
+  diameter?: number | string;
+  depth?: number | string | null | 'through';
+  countersink?: number | string;
+  counterbore?: [number | string, number | string];
+  thread?: string;
+}
+
 /** Handle to a group/component instance. */
 export class GroupHandle {
   constructor(
@@ -188,6 +199,63 @@ export class GroupHandle {
   /** the outside of this body and the others together – what lies inside goes */
   outerShell(...others: GroupHandle[]) {
     return this.solid('outershell', others);
+  }
+  /**
+   * A hole drilled at `at` (a point on one of the group's faces) – as the hole tool does: typed like there ('8 20',
+   * 'M6 through', '8 t s12', '5 30 b10x6') or as sizes ({ diameter, depth: number | 'through', countersink, counterbore:
+   * [diameter, depth], thread: 'M6' }). Straight into the face unless `axis` (out of the body) says otherwise. The group
+   * becomes a subtract procedure (its holes changeable in Entity Info); returns it.
+   */
+  hole(at: Pt, sizes: string | HoleSizes = '8 20', opts: { axis?: string | Pt } = {}): GroupHandle {
+    const procedure = this.inst.definition.procedure;
+    if (procedure && !(procedure.kind === 'solid' && procedure.params.operation === 'subtract')) {
+      throw new Error(t('holes.errors.noBody'));
+    }
+    if (!procedure && !isSolid(this.inst.definition.entities)) {
+      throw new Error(t('toast.notASolid', { name: this.name }));
+    }
+    const spec = typeof sizes === 'string' ? holeSpec(sizes, DEFAULT_HOLE, (text) => this.lengthOrNull(text)) : this.holeSizes(sizes);
+    if (!spec) {
+      throw new Error(t('script.errors.holeSizes', { sizes: String(sizes) }));
+    }
+    const toLocal = this.inst.matrix.clone().invert();
+    const origin = toVec(at).applyMatrix4(toLocal);
+    const entities = this.inst.definition.entities;
+    const face = [...entities.faces.values()].find((candidate) => entities.pointInFace(candidate, origin, false));
+    if (!opts.axis && !face) {
+      throw new Error(t('script.errors.holeNoFace'));
+    }
+    const direction = opts.axis ? axis(opts.axis).transformDirection(toLocal) : entities.faceNormal(face!);
+    return new GroupHandle(this.api, this.parent, addHoles(this.api.editor, this.parent, this.inst, [{ origin, axis: direction, spec }]));
+  }
+  private lengthOrNull(text: string) {
+    try {
+      return this.api.length(text);
+    } catch {
+      return null;
+    }
+  }
+  private holeSizes(sizes: HoleSizes): HoleSpec {
+    const [boreDiameter, boreDepth] = sizes.counterbore ?? [0, 0];
+    const head = sizes.countersink ? 'countersink' : sizes.counterbore ? 'counterbore' : 'none';
+    const spec: HoleSpec = {
+      ...DEFAULT_HOLE,
+      ...(sizes.diameter !== undefined ? { diameter: this.api.length(sizes.diameter) } : {}),
+      depth: sizes.depth === 'through' || sizes.depth === null ? null : this.api.length(sizes.depth ?? DEFAULT_HOLE.depth!),
+      head,
+      headDiameter:
+        head === 'countersink' ? this.api.length(sizes.countersink!) : head === 'counterbore' ? this.api.length(boreDiameter) : 0,
+      headDepth: head === 'counterbore' ? this.api.length(boreDepth) : 0,
+    };
+    if (!sizes.thread) {
+      return spec;
+    }
+    // a thread sets its tap drill as the diameter
+    const threaded = holeSpec(sizes.thread, spec, () => null);
+    if (!threaded) {
+      throw new Error(t('script.errors.holeSizes', { sizes: sizes.thread }));
+    }
+    return { ...threaded, head: spec.head, headDiameter: spec.headDiameter, headDepth: spec.headDepth };
   }
   private solid(operation: ProcedureSolidOp, others: GroupHandle[]): GroupHandle {
     if (!others.length || others.some((other) => !(other instanceof GroupHandle) || other.parent !== this.parent)) {

@@ -2719,6 +2719,12 @@
         "desc": "",
         "desc#en": "Booleans on closed groups: subtract cuts the others out of this group, union joins them, intersect keeps what they share, outerShell keeps the outside. The result stays a procedure – change its inputs later in Entity Info. Returns the new group; the inputs go inside it."
       },
+      "hole": {
+        "title": "",
+        "title#en": "Holes",
+        "desc": "",
+        "desc#en": "A hole drilled into a closed group at a point on one of its faces, as the hole tool does: typed the same way ('8 20' = Ø 8 × 20 in the model's units, 'through', 'M6', 's12' countersink, 'b11x6' counterbore) or as sizes. Straight into the face, or along axis (out of the body). The group becomes a subtract procedure, its holes stay changeable in Entity Info; returns it, so holes can be chained."
+      },
       "useMaterial": {
         "title": "",
         "title#en": "Use a ready-made material",
@@ -3448,6 +3454,10 @@
         "faceGone#en": "The face no longer exists",
         "solidInputs": "",
         "solidInputs#en": "The other groups must be groups from the same place (e.g. from s3d.box()), at least one.",
+        "holeSizes": "",
+        "holeSizes#en": "Cannot read the hole sizes “{sizes}” – e.g. '8 20', 'M6 through' or '5 30 b10x6'.",
+        "holeNoFace": "",
+        "holeNoFace#en": "The point lies on none of the group’s faces – put it on a face or give an axis.",
         "invalidLength": "",
         "invalidLength#en": "Invalid length: {value}",
         "unknownTexture": "",
