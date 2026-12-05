@@ -27,7 +27,7 @@ import { runCommand } from '../engine/commands';
 import { showPanel } from './panelState';
 import { CONTEXT_MENU_ENTRIES } from '../plugins/uiExtensions';
 import { hasInputs } from '../core/model';
-import { addSketchCondition, pickedSides, SIDE_CONDITIONS } from '../engine/sketchDimensions';
+import { addSketchCondition, pickedSideArcs, pickedSides, SIDE_CONDITIONS } from '../engine/sketchDimensions';
 import { CODE_FORMATS, codeFromSelection } from '../scripting/codeExport';
 import { useScripts } from '../composables/useScripts';
 import { t, localize, shortcutLabel } from '../i18n';
@@ -84,10 +84,17 @@ const items = computed<It[]>(() => {
       out.push(
         {
           label: t('contextMenu.sketchCondition', { sides: sides.map((side) => side + 1).join(', ') }),
-          children: SIDE_CONDITIONS[sides.length as 1 | 2].map((kind) => ({
-            label: t(`procedures.sketchKinds.${kind}`),
-            fn: () => addSketchCondition(editor, kind),
-          })),
+          children: [
+            ...SIDE_CONDITIONS[sides.length as 1 | 2].map((kind) => ({
+              label: t(`procedures.sketchKinds.${kind}`),
+              fn: () => addSketchCondition(editor, kind),
+            })),
+            // tangent to an arc the side ends on: "Arc 2 tangent to side 7"
+            ...pickedSideArcs(editor).map(({ number, centre }) => ({
+              label: t('procedures.sketchConditions.tangent', { arc: number, a: sides[0] + 1 }),
+              fn: () => addSketchCondition(editor, 'tangent', centre),
+            })),
+          ],
         },
         { sep: true },
       );

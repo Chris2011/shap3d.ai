@@ -4,7 +4,16 @@ import type { Editor } from './editor';
 import type { Overlay } from './overlay';
 import { ANNOTATION_FONT } from './editor/editorAnnotations';
 import { rebuildProcedure } from '../core/procedures';
-import { isArc, loopsOf, withConstraint, withLength, type Sketch, type SketchConstraint } from '../core/sketch';
+import {
+  arcCentresOf,
+  isArc,
+  loopsOf,
+  tangentConstraint,
+  withConstraint,
+  withLength,
+  type Sketch,
+  type SketchConstraint,
+} from '../core/sketch';
 import type { Instance } from '../core/model';
 import { parseLength } from '../core/units';
 import { t } from '../i18n';
@@ -159,11 +168,22 @@ const saveSketch = (editor: Editor, definition: Instance['definition'], sketch: 
 /** the conditions that fit the sides picked: on one side, or between two */
 export const SIDE_CONDITIONS = { 1: ['length', 'horizontal', 'vertical'], 2: ['parallel', 'perpendicular', 'equal'] } as const;
 
+/** the arcs the one side picked ends on – their numbers as in Entity Info, and their centres */
+export const pickedSideArcs = (editor: Editor) => {
+  const instance = selectedSketch(editor);
+  const sides = pickedSides(editor);
+  if (!instance || sides.length !== 1) {
+    return [];
+  }
+  const sketch = JSON.parse(String(instance.definition.procedure!.params.sketch)) as Sketch;
+  return arcCentresOf(sketch).flatMap((centre, at) => (tangentConstraint(sketch, sides[0], centre) ? [{ number: at + 1, centre }] : []));
+};
+
 /**
- * A condition set on the sides picked in the view – refused with a word when it follows already or cannot hold. The
- * picks are let go when it is set.
+ * A condition set on the sides picked in the view – tangent to the arc about `centre` (pickedSideArcs) – refused with a
+ * word when it follows already or cannot hold. The picks are let go when it is set.
  */
-export const addSketchCondition = (editor: Editor, kind: (typeof SIDE_CONDITIONS)[1 | 2][number]) => {
+export const addSketchCondition = (editor: Editor, kind: (typeof SIDE_CONDITIONS)[1 | 2][number] | 'tangent', centre = -1) => {
   const instance = selectedSketch(editor);
   const sides = pickedSides(editor);
   if (!instance || !sides.length) {
@@ -175,12 +195,17 @@ export const addSketchCondition = (editor: Editor, kind: (typeof SIDE_CONDITIONS
     const [start, end] = sketch.lines[a].map((point) => sketch.points[point]);
     return Math.hypot(end[0] - start[0], end[1] - start[1]);
   };
-  const constraint: SketchConstraint =
-    kind === 'length'
-      ? { kind, line: a, value: length() }
-      : kind === 'horizontal' || kind === 'vertical'
-        ? { kind, line: a }
-        : { kind, lines: [a, b] };
+  const constraint: SketchConstraint | null =
+    kind === 'tangent'
+      ? tangentConstraint(sketch, a, centre)
+      : kind === 'length'
+        ? { kind, line: a, value: length() }
+        : kind === 'horizontal' || kind === 'vertical'
+          ? { kind, line: a }
+          : { kind, lines: [a, b] };
+  if (!constraint) {
+    return;
+  }
   const result = withConstraint(sketch, constraint);
   if (typeof result === 'string') {
     editor.toast(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));
