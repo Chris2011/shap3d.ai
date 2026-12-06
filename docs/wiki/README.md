@@ -40,6 +40,7 @@ Everything about Shap3D.ai in detail – the [README](../../README.md) only has 
   - Comments – [overview](plugin-packages.md#the-comments-plugin) · [README](../../plugins/comments/README.md)
   - Windows and doors – [overview](plugin-packages.md#the-windows-and-doors-plugin) · [README](../../plugins/openings/README.md)
   - Woodshop – [overview](plugin-packages.md#the-woodshop-plugin) · [README](../../plugins/woodshop/README.md)
+  - Freeform – [overview](plugin-packages.md#the-freeform-plugin) · [README](../../plugins/freeform/README.md)
 
 ## Working on the project
 

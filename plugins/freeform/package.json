@@ -1,0 +1,43 @@
+{
+  "name": "s3d-plugin-freeform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Freeform for Shap3D.ai: subdivision bodies – a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark to the level chosen, the level changeable later.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "freeform",
+    "name": "Freeform",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/freeform.png",
+    "icon": "docs/icon.svg"
+  },
+  "screenshots": [
+    {
+      "name": "freeform",
+      "file": "demo.js",
+      "command": "freeform.open",
+      "camera": "0.4,-3.4,2.1",
+      "target": "1.15,0.4,0.15"
+    }
+  ]
+}

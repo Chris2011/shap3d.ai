@@ -1,0 +1,38 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "freeform": {
+      "plugin": {
+        "name": "Forma libre",
+        "description": "Cuerpos de subdivisión: una caja, un cilindro o una esfera como jaula de control, suavizados con Catmull-Clark hasta el nivel elegido; el nivel sigue siendo modificable."
+      },
+      "kinds": {
+        "box": "Caja",
+        "cylinder": "Cilindro",
+        "sphere": "Esfera"
+      },
+      "panel": {
+        "open": "Forma libre…",
+        "new": "Nuevo cuerpo libre",
+        "size": "Tamaño (mm)",
+        "select": "Selecciona un cuerpo libre para cambiar su suavizado.",
+        "level": "Nivel de suavizado (0 = la jaula)",
+        "faces": "{count} caras",
+        "toMesh": "A malla",
+        "toMeshHint": "A malla conserva el cuerpo tal como se ve y suelta su jaula: ya no se puede volver a suavizar.",
+        "hint": "Un cuerpo nuevo se coloca en el origen, suavizado dos veces. El tamaño es la arista de una caja, el diámetro de un cilindro o de una esfera."
+      },
+      "script": {
+        "freeform": "Construye un cuerpo libre (caja, cilindro o esfera) sobre at, suavizado level veces (0–4, por defecto 2); medidas en metros o como texto con unidad. Devuelve el grupo.",
+        "level": "Vuelve a suavizar un grupo libre (su handle o el id de la instancia) level veces (0–4); todas las copias siguen.",
+        "toMesh": "Suelta la jaula de un grupo libre: queda tal como se ve, un grupo simple de caras."
+      },
+      "errors": {
+        "kind": "No hay ningún cuerpo libre «{kind}»; hay: {kinds}.",
+        "notFreeform": "Eso no es un cuerpo libre."
+      }
+    }
+  }
+}

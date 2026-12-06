@@ -178,6 +178,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/parametric/dist`.
 
 Details in [its README](../../plugins/parametric/README.md).
 
+## The freeform plugin
+
+The package in [`plugins/freeform/`](../../plugins/freeform) makes subdivision bodies: a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark (written for the package) to a level from 0 (the cage) to 4. The cage stays with the group, so the level can change later; _To mesh_ lets it go. `s3d.freeform()`, `s3d.freeformLevel()` and `s3d.freeformToMesh()` for scripts.
+
+```sh
+cd plugins/freeform
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/freeform/dist`.
+
+![Freeform: a box at the levels 0 to 3, a cylinder and a sphere; the panel with the sphere's levels](../../plugins/freeform/docs/freeform.png)
+
+Details in [its README](../../plugins/freeform/README.md).
+
 ## The analysis plugin
 
 The package in [`plugins/analysis/`](../../plugins/analysis) lays three views over every visible face and follows the model as you work: **draft** against a pull direction (for moulds and 3D printing), **zebra** stripes (how smoothly faces join) and **curvature**. The views never change the model. No dependencies of its own; built like the others:

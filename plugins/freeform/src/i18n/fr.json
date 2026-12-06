@@ -1,0 +1,38 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "freeform": {
+      "plugin": {
+        "name": "Forme libre",
+        "description": "Corps de subdivision : un pavé, un cylindre ou une sphère comme cage de contrôle, lissé par Catmull-Clark au niveau choisi – le niveau reste modifiable."
+      },
+      "kinds": {
+        "box": "Pavé",
+        "cylinder": "Cylindre",
+        "sphere": "Sphère"
+      },
+      "panel": {
+        "open": "Forme libre…",
+        "new": "Nouveau corps libre",
+        "size": "Taille (mm)",
+        "select": "Sélectionnez un corps libre pour changer son lissage.",
+        "level": "Niveau de lissage (0 = la cage)",
+        "faces": "{count} faces",
+        "toMesh": "En maillage",
+        "toMeshHint": "En maillage garde le corps tel qu’il est et abandonne sa cage – il ne peut plus être relissé.",
+        "hint": "Un nouveau corps se pose à l’origine, lissé deux fois. La taille est l’arête d’un pavé, le diamètre d’un cylindre ou d’une sphère."
+      },
+      "script": {
+        "freeform": "Construit un corps libre – pavé, cylindre ou sphère – posé sur at, lissé level fois (0–4, par défaut 2) ; tailles en mètres ou en texte avec unité. Renvoie le groupe.",
+        "level": "Relisse un groupe libre (son handle ou l’id de l’instance) level fois (0–4) ; toutes les copies suivent.",
+        "toMesh": "Abandonne la cage d’un groupe libre : il reste tel qu’il est, un simple groupe de faces."
+      },
+      "errors": {
+        "kind": "Il n’y a pas de corps libre « {kind} » – il y a : {kinds}.",
+        "notFreeform": "Ce n’est pas un corps libre."
+      }
+    }
+  }
+}

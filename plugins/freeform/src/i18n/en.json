@@ -1,0 +1,38 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "freeform": {
+      "plugin": {
+        "name": "Freeform",
+        "description": "Subdivision bodies: a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark to the level chosen – the level stays changeable."
+      },
+      "kinds": {
+        "box": "Box",
+        "cylinder": "Cylinder",
+        "sphere": "Sphere"
+      },
+      "panel": {
+        "open": "Freeform…",
+        "new": "New freeform body",
+        "size": "Size (mm)",
+        "select": "Select a freeform body to change how smooth it is.",
+        "level": "Smoothing level (0 = the cage)",
+        "faces": "{count} faces",
+        "toMesh": "To mesh",
+        "toMeshHint": "To mesh keeps the body as it looks and lets its cage go – it can no longer be smoothed again.",
+        "hint": "A new body stands at the origin, smoothed twice. Size is a box's edge, a cylinder's and a sphere's diameter."
+      },
+      "script": {
+        "freeform": "Builds a freeform body – box, cylinder or sphere – standing on at, smoothed level times (0–4, default 2); sizes in metres or as text with a unit. Returns the group.",
+        "level": "Smooths a freeform group (its handle or instance id) level times (0–4) anew; every copy follows.",
+        "toMesh": "Lets a freeform group's cage go: it stays as it looks, a plain group of faces."
+      },
+      "errors": {
+        "kind": "There is no freeform body “{kind}” – there are: {kinds}.",
+        "notFreeform": "That is no freeform body."
+      }
+    }
+  }
+}

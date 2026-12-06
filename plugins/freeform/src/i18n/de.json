@@ -1,0 +1,38 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "freeform": {
+      "plugin": {
+        "name": "Freiform",
+        "description": "Unterteilungskörper: Quader, Zylinder oder Kugel als Kontrollkäfig, mit Catmull-Clark bis zur gewählten Stufe geglättet – die Stufe bleibt änderbar."
+      },
+      "kinds": {
+        "box": "Quader",
+        "cylinder": "Zylinder",
+        "sphere": "Kugel"
+      },
+      "panel": {
+        "open": "Freiform…",
+        "new": "Neuer Freiform-Körper",
+        "size": "Größe (mm)",
+        "select": "Wähle einen Freiform-Körper, um seine Glättung zu ändern.",
+        "level": "Glättungsstufe (0 = der Käfig)",
+        "faces": "{count} Flächen",
+        "toMesh": "In Netz umwandeln",
+        "toMeshHint": "In Netz umwandeln behält den Körper, wie er aussieht, und löst seinen Käfig – er lässt sich danach nicht mehr neu glätten.",
+        "hint": "Ein neuer Körper steht im Ursprung, zweimal geglättet. Größe ist die Kante eines Quaders, der Durchmesser von Zylinder und Kugel."
+      },
+      "script": {
+        "freeform": "Baut einen Freiform-Körper – Quader, Zylinder oder Kugel – auf at, level-mal geglättet (0–4, Standard 2); Maße in Metern oder als Text mit Einheit. Gibt die Gruppe zurück.",
+        "level": "Glättet eine Freiform-Gruppe (Handle oder Instanz-ID) neu level-mal (0–4); alle Kopien folgen.",
+        "toMesh": "Löst den Käfig einer Freiform-Gruppe: Sie bleibt, wie sie aussieht, eine einfache Gruppe aus Flächen."
+      },
+      "errors": {
+        "kind": "Es gibt keinen Freiform-Körper „{kind}“ – es gibt: {kinds}.",
+        "notFreeform": "Das ist kein Freiform-Körper."
+      }
+    }
+  }
+}
