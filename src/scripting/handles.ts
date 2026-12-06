@@ -28,6 +28,8 @@ import type { PatternParams } from '../core/patternProcedure';
 import { isSolid } from '../core/solids';
 import { DEFAULT_HOLE, holeSpec, type HoleSpec } from '../core/holes';
 import { addHoles } from '../engine/commands/holes';
+import { VARIABLE_PATTERN } from '../core/variables';
+import { expressionKey } from '../core/variableProcedures';
 import { t } from '../i18n';
 import { toVec, axis, type Pt } from './points';
 import type { ScriptBase } from './scriptApi/scriptBase';
@@ -300,8 +302,10 @@ export class GroupHandle {
    */
   mirror(opts: { axis?: string; at?: number | string } = {}): GroupHandle {
     const mirrorAxis = this.axisName(opts.axis);
-    const at = opts.at === undefined ? mirrorPlaneAt([this.inst], mirrorAxis) : this.api.length(opts.at);
-    return this.sourcesProcedure('mirror', { axis: mirrorAxis, at });
+    return this.sourcesProcedure('mirror', {
+      axis: mirrorAxis,
+      ...(opts.at === undefined ? { at: mirrorPlaneAt([this.inst], mirrorAxis) } : this.typed('at', opts.at)),
+    });
   }
   /**
    * Copies of this group as one procedure: `count` in a row along `axis`, `spacing` apart (by default just touching) –
@@ -315,7 +319,7 @@ export class GroupHandle {
       mode: circular ? 'circular' : 'linear',
       axis: this.axisName(opts.axis ?? (circular ? 'z' : 'x')),
       ...(opts.count !== undefined ? { count: Math.max(1, Math.round(opts.count)) } : {}),
-      ...(opts.spacing !== undefined ? { spacing: this.api.length(opts.spacing) } : {}),
+      ...(opts.spacing !== undefined ? this.typed('spacing', opts.spacing) : {}),
       ...(circular ? { angle: opts.angle ?? 360, center: `${centre.x};${centre.y};${centre.z}` } : {}),
     } satisfies Partial<PatternParams>);
   }
@@ -336,8 +340,12 @@ export class GroupHandle {
     const open = [...entities.faces.values()]
       .filter((face) => facing.some((direction) => entities.faceNormal(face).dot(direction) > 0.999))
       .map((face) => openFaceSpecOf(entities, face.id)!);
-    const size = this.api.length(thickness);
-    return this.procedure(() => createShellProcedure(this.api.editor.model, this.parent, this.inst, size, open));
+    const typed = this.typed('thickness', thickness);
+    return this.procedure(() => {
+      const made = createShellProcedure(this.api.editor.model, this.parent, this.inst, Number(typed.thickness), open);
+      Object.assign(made.definition.procedure!.params, typed);
+      return made;
+    });
   }
   /**
    * The body's outer edges rounded by `radius` – all of them, or those running `along` an axis and/or bordering the
@@ -368,8 +376,12 @@ export class GroupHandle {
     if (!specs.length) {
       throw new Error(t('toast.noOuterEdges'));
     }
-    const length = this.api.length(size);
-    return this.procedure(() => createEdgeProcedure(this.api.editor.model, this.parent, this.inst, treatment, length, specs));
+    const typed = this.typed('size', size);
+    return this.procedure(() => {
+      const made = createEdgeProcedure(this.api.editor.model, this.parent, this.inst, treatment, Number(typed.size), specs);
+      Object.assign(made.definition.procedure!.params, typed);
+      return made;
+    });
   }
   /** the group's entities when it is a closed body and no procedure or part of one – as the menu asks */
   private plainBody() {
@@ -387,6 +399,11 @@ export class GroupHandle {
     const negative = typeof spec === 'string' && spec.startsWith('-');
     const direction = axis(typeof spec === 'string' ? spec.replace('-', '') : spec);
     return (negative ? direction.negate() : direction).transformDirection(this.inst.matrix.clone().invert());
+  }
+  /** a length for a procedure's parameter – typed with variables ('#wand / 2'), its text is kept too, so it follows them */
+  protected typed(key: string, value: number | string): Record<string, string | number> {
+    const length = this.api.length(value);
+    return typeof value === 'string' && VARIABLE_PATTERN.test(value) ? { [key]: length, [expressionKey(key)]: value } : { [key]: length };
   }
   private procedure(make: () => Instance): GroupHandle {
     try {
@@ -513,7 +530,9 @@ export class SketchHandle extends GroupHandle {
   }
   /** pulled up `value` along the sketch's z (0: flat) */
   height(value: number | string) {
-    this.inst.definition.procedure!.params.height = this.api.length(value);
+    const params = this.inst.definition.procedure!.params;
+    delete params[expressionKey('height')];
+    Object.assign(params, this.typed('height', value));
     return this.rebuilt();
   }
   /** drawn anew: a new outline (and holes) in the sketch's own x/y – the conditions that still fit stay */

@@ -502,6 +502,15 @@ const ENTRIES: ApiEntry[] = [
     desc: 'api.log.desc',
     example: "s3d.box([0, 0, 0], 1, 1, 1);\nsu.log('Flächen:', s3d.stats().faces);",
   },
+  {
+    id: 'variables',
+    category: 'Hilfen',
+    title: 'api.variables.title',
+    signature: "s3d.variable('wand', '240 mm')  s3d.variable('wand')  s3d.variables()  s3d.removeVariable('wand')  '#wand * 2'",
+    desc: 'api.variables.desc',
+    example:
+      "s3d.variable('dicke', '2 cm');\ns3d.box([0, 0, 0], 0.4, 0.3, 0.3).shell('#dicke', { open: 'z' });\ns3d.variable('dicke', '5 mm'); // die Wand folgt\ns3d.log(s3d.variable('dicke'), s3d.variables());",
+  },
 ];
 // i18n-ignore-end
 

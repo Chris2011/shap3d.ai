@@ -1417,6 +1417,10 @@
         "title": "Bemaßte Skizzen",
         "desc": "face.dimension({ height }) macht aus einer allein stehenden Fläche eine Skizze, deren Längen änderbar bleiben. Seiten sind ab 1 nummeriert wie in der Ansicht; sides listet ihre Längen, constraints die Bedingungen. length(side, value) setzt die Länge einer Seite, set(index, value) den Wert einer Bedingung (beim Kreis den Durchmesser), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) zieht hoch, reshape(outline, holes) zeichnet neu in ihrem eigenen x/y. Jede Änderung löst die Skizze neu; alle geben die Skizze zurück."
       },
+      "variables": {
+        "title": "Variablen",
+        "desc": "s3d.variable(name, value) setzt eine Variable des Modells (Zahl in Metern oder Text wie '240 mm' oder '#a * 2') – was sie nutzt, wird neu gebaut – und gibt ihren Wert zurück; ohne value liest sie ihn (Meter bei einer Länge, sonst die Zahl). Längen lassen sich überall mit Variablen schreiben ('#wand / 2'); Größe, Dicke, Abstand, Spiegelebene einer Procedure oder die Höhe einer Skizze so geschrieben folgen der Variable. s3d.variables() listet sie, s3d.removeVariable(name) entfernt eine."
+      },
       "useMaterial": {
         "title": "Fertiges Material verwenden",
         "desc": "Alle Materialien aus der Liste unten funktionieren direkt über ihren Namen – ohne sie vorher anzulegen."
@@ -1834,6 +1838,7 @@
         "sketchKind": "Unbekannte Bedingung „{kind}“ – nimm horizontal, vertical, parallel, perpendicular, equal oder tangent.",
         "sketchSide": "Die Skizze hat keine Seite {side} – ihre Seiten sind 1 bis {count}.",
         "sketchValue": "Bedingung {index} hat keinen Wert zum Setzen.",
+        "variableUnknown": "Es gibt keine Variable „#{name}“.",
         "invalidLength": "Ungültige Länge: {value}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",

@@ -1,5 +1,9 @@
 import type { StyleSettings } from '../../core/document';
 import { newId } from '../../core/model';
+import { parseExpression } from '../../core/units';
+import { isVariableName } from '../../core/variables';
+import { applyVariables } from '../../core/variableProcedures';
+import { t } from '../../i18n';
 import { toVec, type Pt } from '../points';
 import { ScriptRoundSolids } from './scriptRoundSolids';
 import { recordParametricShapes } from '../parametric';
@@ -28,6 +32,53 @@ export class ScriptApi extends ScriptRoundSolids {
     const rig = this.editor.viewer.rig;
     this.cameraAfter = () =>
       rig.applyState({ position: toVec(pos).toArray(), target: toVec(target).toArray(), fov: fov ?? rig.persp.fov, ortho: rig.isOrtho });
+  }
+  /**
+   * The model's variable `name` (with or without #): set to `value` (a number in metres or a text like '240 mm' or
+   * '#wand * 2') – what uses it is built again – or, without a value, read. Returns its value: metres for a length,
+   * else the plain number.
+   */
+  variable(name: string, value?: number | string): number {
+    const bare = name.replace(/^#/, '');
+    const variables = this.editor.model.variables;
+    const found = variables.find((variable) => variable.name === bare);
+    if (value !== undefined) {
+      if (!isVariableName(bare)) {
+        throw new Error(t('variables.badName', { name }));
+      }
+      const text = typeof value === 'number' ? `${value} m` : value.trim();
+      const before = found?.value;
+      if (found) {
+        found.value = text;
+      } else {
+        variables.push({ name: bare, value: text });
+      }
+      if (!parseExpression(`#${bare}`, this.editor.model.settings.units)) {
+        // back as it was
+        if (found) {
+          found.value = before!;
+        } else {
+          variables.pop();
+        }
+        throw new Error(t('variables.invalid', { value: text }));
+      }
+      const [error] = applyVariables(this.editor.model, this.editor.model.settings.units);
+      if (error) {
+        throw new Error(t(error));
+      }
+    } else if (!found) {
+      throw new Error(t('script.errors.variableUnknown', { name: bare }));
+    }
+    return parseExpression(`#${bare}`, this.editor.model.settings.units)!.value;
+  }
+  /** the model's variables: name and expression */
+  variables() {
+    return this.editor.model.variables.map((variable) => ({ ...variable }));
+  }
+  /** a variable taken away – what used it keeps its last value */
+  removeVariable(name: string) {
+    const bare = name.replace(/^#/, '');
+    this.editor.model.variables = this.editor.model.variables.filter((variable) => variable.name !== bare);
   }
   zoomExtents() {
     this.cameraAfter = () => this.editor.zoomExtents();

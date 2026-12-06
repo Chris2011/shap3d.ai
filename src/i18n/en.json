@@ -1417,6 +1417,10 @@
         "title": "Dimensioned sketches",
         "desc": "face.dimension({ height }) turns a face standing alone into a sketch whose lengths stay changeable. Sides are numbered from 1 as in the view; sides lists their lengths, constraints the conditions. length(side, value) sets a side's length, set(index, value) any condition's value (a circle's diameter), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) pulls it up, reshape(outline, holes) draws it anew in its own x/y. Each change solves the sketch again; all return the sketch."
       },
+      "variables": {
+        "title": "Variables",
+        "desc": "s3d.variable(name, value) sets one of the model's variables (a number in metres or a text like '240 mm' or '#a * 2') – what uses it is built again – and returns its value; without a value it reads it (metres for a length, else the number). Lengths may be typed with variables anywhere ('#wand / 2'); a procedure's size, thickness, spacing, mirror place or a sketch's height typed so follows the variable. s3d.variables() lists them, s3d.removeVariable(name) takes one away."
+      },
       "useMaterial": {
         "title": "Use a ready-made material",
         "desc": "All materials in the list below work directly by their name – without creating them first."
@@ -1834,6 +1838,7 @@
         "sketchKind": "Unknown condition “{kind}” – use horizontal, vertical, parallel, perpendicular, equal or tangent.",
         "sketchSide": "The sketch has no side {side} – its sides are 1 to {count}.",
         "sketchValue": "Condition {index} has no value to set.",
+        "variableUnknown": "There is no variable “#{name}”.",
         "invalidLength": "Invalid length: {value}",
         "unknownTexture": "Unknown texture “{texture}”. Allowed: {allowed}",
         "unknownShader": "Unknown shader “{shader}” – is its plugin on? Available: {allowed}",

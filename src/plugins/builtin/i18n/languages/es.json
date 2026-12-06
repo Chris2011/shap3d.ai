@@ -1417,6 +1417,10 @@
         "title": "Bocetos acotados",
         "desc": "face.dimension({ height }) convierte una cara aislada en un boceto cuyas longitudes siguen siendo modificables. Los lados se numeran desde 1 como en la vista; sides da sus longitudes, constraints las condiciones. length(side, value) fija la longitud de un lado, set(index, value) el valor de una condición (el diámetro de un círculo), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) lo extruye, reshape(outline, holes) lo redibuja en su propio x/y. Cada cambio resuelve el boceto de nuevo; todos devuelven el boceto."
       },
+      "variables": {
+        "title": "Variables",
+        "desc": "s3d.variable(name, value) fija una variable del modelo (un número en metros o un texto como '240 mm' o '#a * 2'): lo que la usa se reconstruye; devuelve su valor. Sin value la lee (metros para una longitud, si no el número). Las longitudes pueden escribirse en todas partes con variables ('#muro / 2'); el tamaño, grosor, separación, plano de simetría de un procedimiento o la altura de un boceto así escritos siguen a la variable. s3d.variables() las lista, s3d.removeVariable(name) quita una."
+      },
       "useMaterial": {
         "title": "Usar un material ya hecho",
         "desc": "Todos los materiales de la lista inferior funcionan directamente por su nombre – sin crearlos antes."
@@ -1834,6 +1838,7 @@
         "sketchKind": "Condición desconocida «{kind}»: usa horizontal, vertical, parallel, perpendicular, equal o tangent.",
         "sketchSide": "El boceto no tiene lado {side}: sus lados van de 1 a {count}.",
         "sketchValue": "La condición {index} no tiene valor que fijar.",
+        "variableUnknown": "No hay ninguna variable «#{name}».",
         "invalidLength": "Longitud no válida: {value}",
         "unknownTexture": "Textura desconocida «{texture}». Permitidas: {allowed}",
         "unknownShader": "Shader desconocido «{shader}»: ¿está activado su plugin? Disponibles: {allowed}",

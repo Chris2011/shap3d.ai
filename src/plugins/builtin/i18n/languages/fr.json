@@ -1417,6 +1417,10 @@
         "title": "Esquisses cotées",
         "desc": "face.dimension({ height }) fait d’une face isolée une esquisse dont les longueurs restent modifiables. Les côtés sont numérotés à partir de 1 comme dans la vue ; sides donne leurs longueurs, constraints les conditions. length(side, value) fixe la longueur d’un côté, set(index, value) la valeur d’une condition (le diamètre d’un cercle), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) l’extrude, reshape(outline, holes) la redessine dans son propre x/y. Chaque changement résout l’esquisse ; toutes renvoient l’esquisse."
       },
+      "variables": {
+        "title": "Variables",
+        "desc": "s3d.variable(name, value) fixe une variable du modèle (un nombre en mètres ou un texte comme '240 mm' ou '#a * 2') – ce qui l’utilise est reconstruit – et renvoie sa valeur ; sans value, elle la lit (mètres pour une longueur, sinon le nombre). Les longueurs s’écrivent partout avec des variables ('#mur / 2') ; la taille, l’épaisseur, l’espacement, le plan de symétrie d’une procédure ou la hauteur d’une esquisse ainsi écrits suivent la variable. s3d.variables() les liste, s3d.removeVariable(name) en retire une."
+      },
       "useMaterial": {
         "title": "Utiliser un matériau prêt à l’emploi",
         "desc": "Tous les matériaux de la liste ci-dessous fonctionnent directement par leur nom – sans les créer au préalable."
@@ -1834,6 +1838,7 @@
         "sketchKind": "Condition inconnue « {kind} » – utilisez horizontal, vertical, parallel, perpendicular, equal ou tangent.",
         "sketchSide": "L’esquisse n’a pas de côté {side} – ses côtés vont de 1 à {count}.",
         "sketchValue": "La condition {index} n’a pas de valeur à régler.",
+        "variableUnknown": "Il n’y a pas de variable « #{name} ».",
         "invalidLength": "Longueur invalide : {value}",
         "unknownTexture": "Texture inconnue « {texture} ». Autorisées : {allowed}",
         "unknownShader": "Shader inconnu « {shader} » – son plugin est-il activé ? Disponibles : {allowed}",

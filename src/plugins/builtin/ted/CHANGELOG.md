@@ -4,7 +4,7 @@
 
 Nothing yet.
 
-## [1.1.0] – Unreleased · Shap3D.ai 0.15.0
+## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0
 
 ### Added
 

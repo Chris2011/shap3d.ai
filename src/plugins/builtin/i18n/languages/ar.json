@@ -1417,6 +1417,10 @@
         "title": "رسومات مقيّدة الأبعاد",
         "desc": "يحوّل face.dimension({ height }) وجهًا منفردًا إلى رسم تبقى أطواله قابلة للتغيير. تُرقَّم الأضلاع من 1 كما في العرض؛ يعطي sides أطوالها و constraints الشروط. يضبط length(side, value) طول ضلع، و set(index, value) قيمة شرط (قطر الدائرة)، و constrain('horizontal' | 'vertical', side)، و constrain('parallel' | 'perpendicular' | 'equal', side, side)، و constrain('tangent', side, arc)، و remove(index)، ويرفعه height(value)، ويعيد reshape(outline, holes) رسمه في x/y الخاص به. كل تغيير يحل الرسم من جديد؛ وكلها تُرجع الرسم."
       },
+      "variables": {
+        "title": "المتغيرات",
+        "desc": "يضبط s3d.variable(name, value) متغيرًا من متغيرات النموذج (رقم بالأمتار أو نص مثل '240 mm' أو '#a * 2') – ويُعاد بناء ما يستخدمه – ويُرجع قيمته؛ وبدون value يقرؤها (بالأمتار للطول، وإلا الرقم). يمكن كتابة الأطوال بالمتغيرات في كل مكان ('#wall / 2')؛ والحجم أو السمك أو التباعد أو مستوى الانعكاس لإجراء أو ارتفاع رسم المكتوب هكذا يتبع المتغير. يسردها s3d.variables() ويزيل s3d.removeVariable(name) واحدًا."
+      },
       "useMaterial": {
         "title": "استخدام مادة جاهزة",
         "desc": "كل المواد في القائمة أدناه تعمل مباشرة باسمها – دون إنشائها أولًا."
@@ -1834,6 +1838,7 @@
         "sketchKind": "شرط غير معروف „{kind}“ – استخدم horizontal أو vertical أو parallel أو perpendicular أو equal أو tangent.",
         "sketchSide": "لا يوجد في الرسم ضلع {side} – أضلاعه من 1 إلى {count}.",
         "sketchValue": "الشرط {index} ليس له قيمة تُضبط.",
+        "variableUnknown": "لا يوجد متغير „#{name}“.",
         "invalidLength": "طول غير صالح: {value}",
         "unknownTexture": "خامة غير معروفة «{texture}». المسموح: {allowed}",
         "unknownShader": "مظلّل غير معروف «{shader}» – هل إضافته مفعّلة؟ المتاح: {allowed}",
