@@ -368,6 +368,16 @@ const ENTRIES: ApiEntry[] = [
     example:
       "const leg = s3d.box([0, 0, 0], 0.05, 0.05, 0.7, { material: 'Ziegel' });\nleg.mirror({ axis: 'x', at: 0.6 }).mirror({ axis: 'y', at: 0.4 });\ns3d.cylinder([2, 0, 0], 0.05, 0.4).pattern({ count: 8, angle: 360, center: [1.6, 0, 0] });\ns3d.box([0, 1.5, 0], 0.2, 0.2, 0.2).pattern({ count: 5, spacing: 0.3 });",
   },
+  {
+    id: 'shellEdges',
+    category: 'Gruppen & Komponenten',
+    title: 'api.shellEdges.title',
+    signature: "g.shell(thickness, { open: 'z' })  g.roundEdges(radius, { along, on })  g.chamferEdges(size, { along, on })",
+    desc: 'api.shellEdges.desc',
+    returns: 'api.returns.gruppe',
+    example:
+      "s3d.box([0, 0, 0], 0.4, 0.3, 0.25).shell(0.01, { open: 'z' });\ns3d.box([0.6, 0, 0], 0.4, 0.3, 0.1).roundEdges(0.03, { along: 'z' });\ns3d.box([1.2, 0, 0], 0.3, 0.3, 0.3).chamferEdges(0.02, { on: 'z' });",
+  },
 
   // ---------------------------------------------------------------- materials
   {

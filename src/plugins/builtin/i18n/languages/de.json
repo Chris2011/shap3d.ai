@@ -1409,6 +1409,10 @@
         "title": "Spiegeln & Muster",
         "desc": "Spiegeln: die Gruppe und ihr Spiegelbild quer zu axis (x/y/z oder red/green/blue), die Ebene bei at entlang der Achse – sonst an der fernen Seite der Gruppe anliegend. Muster: count Kopien in einer Reihe entlang axis, spacing auseinander (sonst gerade anliegend) – oder mit angle bzw. center im Kreis um die Achse durch center über angle Grad. Beide bleiben Procedures, die der Gruppe folgen, ihre Einstellungen in Elementinformationen änderbar; sie geben die neue Gruppe zurück, lassen sich also aneinanderhängen."
       },
+      "shellEdges": {
+        "title": "Aushöhlen, Abrunden & Fasen",
+        "desc": "Aushöhlen: der Körper hohl, Wände thickness dick; open nennt die Richtungen, deren Flächen offen bleiben ('z' oben, '-x' …, oder eine Liste). Abrunden/Fasen: die Außenkanten mit radius gerundet oder size breit gefast – alle, oder die entlang einer Achse (along) und/oder an der Fläche in Richtung on. Alle drei bleiben Procedures, ihre Größe in Elementinformationen änderbar; sie wirken auf eine einfache geschlossene Gruppe und geben die neue zurück."
+      },
       "useMaterial": {
         "title": "Fertiges Material verwenden",
         "desc": "Alle Materialien aus der Liste unten funktionieren direkt über ihren Namen – ohne sie vorher anzulegen."

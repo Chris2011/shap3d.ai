@@ -1,6 +1,15 @@
 import * as THREE from 'three';
-import { copyInstanceDetails, type Entities, type EntityRef, type Instance } from '../core/model';
-import { createSolidProcedure, createSourcesProcedure, rebuildProcedure, type ProcedureSolidOp } from '../core/procedures';
+import { copyInstanceDetails, isProcedureInput, type Entities, type EntityRef, type Instance } from '../core/model';
+import {
+  createEdgeProcedure,
+  createShellProcedure,
+  createSolidProcedure,
+  createSourcesProcedure,
+  rebuildProcedure,
+  type ProcedureSolidOp,
+} from '../core/procedures';
+import { edgeSpecOf, type EdgeTreatment } from '../core/roundEdges';
+import { openFaceSpecOf } from '../core/shellProcedure';
 import { mirrorPlaneAt, type MirrorAxis } from '../core/mirrorProcedure';
 import type { PatternParams } from '../core/patternProcedure';
 import { isSolid } from '../core/solids';
@@ -283,6 +292,83 @@ export class GroupHandle {
       ...(opts.spacing !== undefined ? { spacing: this.api.length(opts.spacing) } : {}),
       ...(circular ? { angle: opts.angle ?? 360, center: `${centre.x};${centre.y};${centre.z}` } : {}),
     } satisfies Partial<PatternParams>);
+  }
+  /**
+   * This body made hollow, its walls `thickness` thick – the faces facing `open` ('z' up, '-x' …, or a vector) left
+   * open. Kept as a procedure (thickness changeable in Entity Info); returns it.
+   */
+  shell(thickness: number | string, opts: { open?: string | Pt | (string | Pt)[] } = {}): GroupHandle {
+    const entities = this.plainBody();
+    // one direction ('z', [0, 0, 1]) or a list of them
+    const list =
+      Array.isArray(opts.open) && typeof opts.open[0] !== 'number'
+        ? (opts.open as (string | Pt)[])
+        : opts.open
+          ? [opts.open as string | Pt]
+          : [];
+    const facing = list.map((direction) => this.localDirection(direction));
+    const open = [...entities.faces.values()]
+      .filter((face) => facing.some((direction) => entities.faceNormal(face).dot(direction) > 0.999))
+      .map((face) => openFaceSpecOf(entities, face.id)!);
+    const size = this.api.length(thickness);
+    return this.procedure(() => createShellProcedure(this.api.editor.model, this.parent, this.inst, size, open));
+  }
+  /**
+   * The body's outer edges rounded by `radius` – all of them, or those running `along` an axis and/or bordering the
+   * face facing `on` ('z' up, '-x' …). Kept as a procedure (radius changeable in Entity Info); returns it.
+   */
+  roundEdges(radius: number | string, opts: { along?: string | Pt; on?: string | Pt } = {}): GroupHandle {
+    return this.treatEdges('round', radius, opts);
+  }
+  /** as roundEdges, the edges chamfered `size` wide */
+  chamferEdges(size: number | string, opts: { along?: string | Pt; on?: string | Pt } = {}): GroupHandle {
+    return this.treatEdges('chamfer', size, opts);
+  }
+  private treatEdges(treatment: EdgeTreatment, size: number | string, opts: { along?: string | Pt; on?: string | Pt }) {
+    const entities = this.plainBody();
+    const along = opts.along === undefined ? null : this.localDirection(opts.along);
+    const on = opts.on === undefined ? null : this.localDirection(opts.on);
+    const specs = [...entities.edges.values()]
+      .filter((edge) => {
+        const start = entities.positionOf(edge.start),
+          end = entities.positionOf(edge.end);
+        return (
+          (!along || Math.abs(end.clone().sub(start).normalize().dot(along)) > 0.999) &&
+          (!on || entities.facesOfEdge(edge.id).some((face) => entities.faceNormal(face).dot(on) > 0.999))
+        );
+      })
+      .map((edge) => edgeSpecOf(entities, edge.id))
+      .filter((spec) => spec !== null);
+    if (!specs.length) {
+      throw new Error(t('toast.noOuterEdges'));
+    }
+    const length = this.api.length(size);
+    return this.procedure(() => createEdgeProcedure(this.api.editor.model, this.parent, this.inst, treatment, length, specs));
+  }
+  /** the group's entities when it is a closed body and no procedure or part of one – as the menu asks */
+  private plainBody() {
+    if (this.inst.definition.procedure || isProcedureInput(this.inst)) {
+      throw new Error(t('toast.edgesNotInProcedure'));
+    }
+    const entities = this.inst.definition.entities;
+    if (!entities.faces.size || !isSolid(entities)) {
+      throw new Error(t('toast.notASolid', { name: this.name }));
+    }
+    return entities;
+  }
+  /** a direction ('z', '-x', 'red' or a vector) in the group's coordinates */
+  private localDirection(spec: string | Pt) {
+    const negative = typeof spec === 'string' && spec.startsWith('-');
+    const direction = axis(typeof spec === 'string' ? spec.replace('-', '') : spec);
+    return (negative ? direction.negate() : direction).transformDirection(this.inst.matrix.clone().invert());
+  }
+  private procedure(make: () => Instance): GroupHandle {
+    try {
+      return new GroupHandle(this.api, this.parent, make());
+    } catch (error) {
+      // the procedure says why with a message key
+      throw new Error(t((error as Error).message));
+    }
   }
   private axisName(name = 'x'): MirrorAxis {
     const found = ({ x: 'x', y: 'y', z: 'z', red: 'x', green: 'y', blue: 'z' } as const)[name.toLowerCase() as 'x'];

@@ -1409,6 +1409,10 @@
         "title": "Simetría y patrón",
         "desc": "Simetría: el grupo y su imagen reflejada según axis (x/y/z o red/green/blue), el plano en at sobre ese eje; por defecto tocando el lado lejano del grupo. Patrón: count copias en fila según axis, separadas spacing (por defecto juntas), o con angle o center, alrededor del eje que pasa por center a lo largo de angle grados. Ambos siguen siendo procedimientos que siguen al grupo, ajustables en Información de entidad; devuelven el grupo nuevo, así se encadenan."
       },
+      "shellEdges": {
+        "title": "Vaciado, redondeo y chaflán",
+        "desc": "Vaciado: el cuerpo hueco, paredes de grosor thickness; open indica las direcciones cuyas caras quedan abiertas ('z' arriba, '-x' …, o una lista). Redondeo/chaflán: las aristas exteriores redondeadas con radius o achaflanadas de ancho size; todas, o las que van según along y/o bordean la cara orientada hacia on. Los tres siguen siendo procedimientos, su tamaño ajustable en Información de entidad; actúan sobre un grupo cerrado simple y devuelven el nuevo."
+      },
       "useMaterial": {
         "title": "Usar un material ya hecho",
         "desc": "Todos los materiales de la lista inferior funcionan directamente por su nombre – sin crearlos antes."

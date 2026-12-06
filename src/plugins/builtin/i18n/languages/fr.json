@@ -1409,6 +1409,10 @@
         "title": "Symétrie et répétition",
         "desc": "Symétrie : le groupe et son image en miroir selon axis (x/y/z ou red/green/blue), le plan à at sur cet axe – par défaut contre le côté éloigné du groupe. Répétition : count copies en rangée selon axis, espacées de spacing (par défaut jointives) – ou, avec angle ou center, autour de l’axe passant par center sur angle degrés. Les deux restent des procédures qui suivent le groupe, réglables dans Infos sur l’entité ; elles renvoient le nouveau groupe et s’enchaînent."
       },
+      "shellEdges": {
+        "title": "Coque, arrondi et chanfrein",
+        "desc": "Coque : le corps évidé, parois de thickness ; open donne les directions dont les faces restent ouvertes ('z' le dessus, '-x' …, ou une liste). Arrondi/chanfrein : les arêtes extérieures arrondies de radius ou chanfreinées de size – toutes, ou celles dans la direction along et/ou bordant la face tournée vers on. Les trois restent des procédures, leur taille réglable dans Infos sur l’entité ; elles agissent sur un groupe fermé simple et renvoient le nouveau."
+      },
       "useMaterial": {
         "title": "Utiliser un matériau prêt à l’emploi",
         "desc": "Tous les matériaux de la liste ci-dessous fonctionnent directement par leur nom – sans les créer au préalable."

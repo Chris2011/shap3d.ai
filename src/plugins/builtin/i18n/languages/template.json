@@ -2731,6 +2731,12 @@
         "desc": "",
         "desc#en": "Mirror: the group and its mirror image across axis (x/y/z or red/green/blue), the plane at at along it – by default touching the group's far side. Pattern: count copies in a row along axis, spacing apart (by default just touching) – or, with angle or center, round the axis through center over angle degrees. Both stay procedures that follow the group, their settings changeable in Entity Info; they return the new group, so they chain."
       },
+      "shellEdges": {
+        "title": "",
+        "title#en": "Shell, round & chamfer",
+        "desc": "",
+        "desc#en": "Shell: the body made hollow, walls thickness thick; open names the directions whose faces stay open ('z' the top, '-x' …, or a list). Round/chamfer: the outer edges rounded by radius or chamfered size wide – all of them, or those running along an axis and/or bordering the face facing on. All three stay procedures, their size changeable in Entity Info; they work on a plain closed group and return the new one."
+      },
       "useMaterial": {
         "title": "",
         "title#en": "Use a ready-made material",
