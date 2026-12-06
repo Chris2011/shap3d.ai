@@ -1413,6 +1413,10 @@
         "title": "Coque, arrondi et chanfrein",
         "desc": "Coque : le corps évidé, parois de thickness ; open donne les directions dont les faces restent ouvertes ('z' le dessus, '-x' …, ou une liste). Arrondi/chanfrein : les arêtes extérieures arrondies de radius ou chanfreinées de size – toutes, ou celles dans la direction along et/ou bordant la face tournée vers on. Les trois restent des procédures, leur taille réglable dans Infos sur l’entité ; elles agissent sur un groupe fermé simple et renvoient le nouveau."
       },
+      "sketches": {
+        "title": "Esquisses cotées",
+        "desc": "face.dimension({ height }) fait d’une face isolée une esquisse dont les longueurs restent modifiables. Les côtés sont numérotés à partir de 1 comme dans la vue ; sides donne leurs longueurs, constraints les conditions. length(side, value) fixe la longueur d’un côté, set(index, value) la valeur d’une condition (le diamètre d’un cercle), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) l’extrude, reshape(outline, holes) la redessine dans son propre x/y. Chaque changement résout l’esquisse ; toutes renvoient l’esquisse."
+      },
       "useMaterial": {
         "title": "Utiliser un matériau prêt à l’emploi",
         "desc": "Tous les matériaux de la liste ci-dessous fonctionnent directement par leur nom – sans les créer au préalable."
@@ -1827,6 +1831,9 @@
         "holeSizes": "Impossible de lire les dimensions du trou « {sizes} » – p. ex. '8 20', 'M6 through' ou '5 30 b10x6'.",
         "holeNoFace": "Le point n’est sur aucune face du groupe – placez-le sur une face ou donnez un axe.",
         "axisName": "Axe inconnu « {axis} » – utilisez x, y, z ou red, green, blue.",
+        "sketchKind": "Condition inconnue « {kind} » – utilisez horizontal, vertical, parallel, perpendicular, equal ou tangent.",
+        "sketchSide": "L’esquisse n’a pas de côté {side} – ses côtés vont de 1 à {count}.",
+        "sketchValue": "La condition {index} n’a pas de valeur à régler.",
         "invalidLength": "Longueur invalide : {value}",
         "unknownTexture": "Texture inconnue « {texture} ». Autorisées : {allowed}",
         "unknownShader": "Shader inconnu « {shader} » – son plugin est-il activé ? Disponibles : {allowed}",

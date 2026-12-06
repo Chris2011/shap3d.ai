@@ -10,6 +10,19 @@ import {
 } from '../core/procedures';
 import { edgeSpecOf, type EdgeTreatment } from '../core/roundEdges';
 import { openFaceSpecOf } from '../core/shellProcedure';
+import { createSketchProcedure } from '../core/sketchProcedure';
+import {
+  arcCentresOf,
+  isArc,
+  sketchAgain,
+  tangentConstraint,
+  withConstraint,
+  withLength,
+  withoutConstraint,
+  type Point2,
+  type Sketch,
+  type SketchConstraint,
+} from '../core/sketch';
 import { mirrorPlaneAt, type MirrorAxis } from '../core/mirrorProcedure';
 import type { PatternParams } from '../core/patternProcedure';
 import { isSolid } from '../core/solids';
@@ -99,6 +112,19 @@ export class FaceHandle {
     this.api.offsetFace(this.ents, this.id, this.api.length(distance));
     return this;
   }
+  /**
+   * The face (standing alone, not one of a body) as a dimensioned sketch in its place – its lengths and conditions to
+   * change (SketchHandle), pulled up by `height`. Returns the sketch.
+   */
+  dimension(opts: { height?: number | string } = {}): SketchHandle {
+    const model = this.api.editor.model;
+    const made = createSketchProcedure(model, this.ents, this.id, model.uniqueDefName(t('names.sketch')));
+    if (typeof made === 'string') {
+      throw new Error(t(made));
+    }
+    const sketch = new SketchHandle(this.api, this.ents, made);
+    return opts.height === undefined ? sketch : sketch.height(opts.height);
+  }
   followMe(path: Pt[], closed = false) {
     this.ents.followMe(
       this.id,
@@ -124,7 +150,7 @@ export interface HoleSizes {
 /** Handle to a group/component instance. */
 export class GroupHandle {
   constructor(
-    private api: ScriptBase,
+    protected api: ScriptBase,
     public parent: Entities,
     public inst: Instance,
   ) {}
@@ -413,5 +439,114 @@ export class GroupHandle {
       // the procedure says why with a message key
       throw new Error(t((error as Error).message));
     }
+  }
+}
+
+/**
+ * A dimensioned sketch made by a script (face.dimension()): its sides numbered from 1 as in the view, its conditions
+ * as Entity Info lists them (their index for set and remove). Each change solves the sketch again; returns the sketch.
+ */
+export class SketchHandle extends GroupHandle {
+  private get sketch() {
+    return JSON.parse(String(this.inst.definition.procedure!.params.sketch)) as Sketch;
+  }
+  /** each side's length, side 1 first */
+  get sides() {
+    const { points, lines } = this.sketch;
+    return lines.map(([a, b]) => Math.hypot(points[b][0] - points[a][0], points[b][1] - points[a][1]));
+  }
+  get constraints(): SketchConstraint[] {
+    return this.sketch.constraints;
+  }
+  /** side `side` `value` long – its length kept from now on */
+  length(side: number, value: number | string) {
+    const sketch = this.sketch;
+    const line = this.line(sketch, side);
+    const index = sketch.constraints.findIndex((constraint) => constraint.kind === 'length' && constraint.line === line);
+    if (index >= 0) {
+      return this.set(index, value);
+    }
+    const added = this.checked(withConstraint(sketch, { kind: 'length', line, value: this.sides[line] }));
+    return this.solved(withLength(added, added.constraints.length - 1, this.api.length(value)));
+  }
+  /**
+   * A condition's value changed: a length, a hole's distance, a circle's diameter or an arc's radius (index from
+   * `constraints`).
+   */
+  set(index: number, value: number | string) {
+    const sketch = this.sketch;
+    const constraint = sketch.constraints[index];
+    if (!constraint || !('value' in constraint)) {
+      throw new Error(t('script.errors.sketchValue', { index }));
+    }
+    const length = this.api.length(value);
+    // a distance keeps its direction; a circle is held by its radius
+    const signed = constraint.kind === 'circle' && !isArc(sketch, constraint) ? length / 2 : constraint.value < 0 ? -length : length;
+    return this.solved(withLength(sketch, index, signed));
+  }
+  /**
+   * A condition on sides: 'horizontal' or 'vertical' (one side), 'parallel', 'perpendicular' or 'equal' (two),
+   * 'tangent' (a side and the arc's number, from 1).
+   */
+  constrain(kind: 'horizontal' | 'vertical' | 'parallel' | 'perpendicular' | 'equal' | 'tangent', first: number, second?: number) {
+    const sketch = this.sketch;
+    const line = this.line(sketch, first);
+    let constraint: SketchConstraint | null;
+    if (kind === 'horizontal' || kind === 'vertical') {
+      constraint = { kind, line };
+    } else if (kind === 'tangent') {
+      const centre = arcCentresOf(sketch)[(second ?? 1) - 1];
+      constraint = centre === undefined ? null : tangentConstraint(sketch, line, centre);
+    } else if (kind === 'parallel' || kind === 'perpendicular' || kind === 'equal') {
+      constraint = { kind, lines: [line, this.line(sketch, second ?? NaN)] };
+    } else {
+      throw new Error(t('script.errors.sketchKind', { kind }));
+    }
+    if (!constraint) {
+      throw new Error(t('procedures.errors.sketchConflict'));
+    }
+    return this.save(this.checked(withConstraint(sketch, constraint)));
+  }
+  /** a condition taken away (index from `constraints`) – nothing moves, the sketch is only freer */
+  remove(index: number) {
+    return this.save(withoutConstraint(this.sketch, index));
+  }
+  /** pulled up `value` along the sketch's z (0: flat) */
+  height(value: number | string) {
+    this.inst.definition.procedure!.params.height = this.api.length(value);
+    return this.rebuilt();
+  }
+  /** drawn anew: a new outline (and holes) in the sketch's own x/y – the conditions that still fit stay */
+  reshape(outline: Point2[], holes: Point2[][] = []) {
+    return this.save(sketchAgain(this.sketch, outline, holes));
+  }
+  private line(sketch: Sketch, side: number) {
+    if (!Number.isInteger(side) || side < 1 || side > sketch.lines.length) {
+      throw new Error(t('script.errors.sketchSide', { side, count: sketch.lines.length }));
+    }
+    return side - 1;
+  }
+  private checked(result: Sketch | 'redundant' | 'conflict') {
+    if (typeof result === 'string') {
+      throw new Error(t(result === 'redundant' ? 'procedures.errors.sketchRedundant' : 'procedures.errors.sketchConflict'));
+    }
+    return result;
+  }
+  private solved(sketch: Sketch | null) {
+    if (!sketch) {
+      throw new Error(t('procedures.errors.sketchImpossible'));
+    }
+    return this.save(sketch);
+  }
+  private save(sketch: Sketch) {
+    this.inst.definition.procedure!.params.sketch = JSON.stringify(sketch);
+    return this.rebuilt();
+  }
+  private rebuilt() {
+    const error = rebuildProcedure(this.inst.definition, this.api.editor.model);
+    if (error) {
+      throw new Error(t(error));
+    }
+    return this;
   }
 }

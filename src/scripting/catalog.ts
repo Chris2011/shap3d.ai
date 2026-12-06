@@ -378,6 +378,17 @@ const ENTRIES: ApiEntry[] = [
     example:
       "s3d.box([0, 0, 0], 0.4, 0.3, 0.25).shell(0.01, { open: 'z' });\ns3d.box([0.6, 0, 0], 0.4, 0.3, 0.1).roundEdges(0.03, { along: 'z' });\ns3d.box([1.2, 0, 0], 0.3, 0.3, 0.3).chamferEdges(0.02, { on: 'z' });",
   },
+  {
+    id: 'sketches',
+    category: 'Gruppen & Komponenten',
+    title: 'api.sketches.title',
+    signature:
+      "face.dimension({ height })  sk.length(side, value)  sk.set(index, value)  sk.constrain('parallel', 1, 3)  sk.remove(index)  sk.height(value)  sk.reshape(outline, holes)  sk.sides  sk.constraints",
+    desc: 'api.sketches.desc',
+    returns: 'api.returns.gruppe',
+    example:
+      "const plate = s3d.rect([0, 0, 0], 0.6, 0.4).dimension({ height: 0.02 });\nplate.length(1, 0.8);\ns3d.log(plate.sides, plate.constraints.map((c) => c.kind));\nplate.height('3cm');",
+  },
 
   // ---------------------------------------------------------------- materials
   {

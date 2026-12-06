@@ -1413,6 +1413,10 @@
         "title": "تجويف وتدوير وشطف",
         "desc": "التجويف: الجسم مجوّف بجدران سمكها thickness؛ ويحدد open الاتجاهات التي تبقى وجوهها مفتوحة ('z' الأعلى، '-x' …، أو قائمة). التدوير/الشطف: الحواف الخارجية مدوّرة بنصف قطر radius أو مشطوفة بعرض size – كلها، أو التي تمتد على طول along و/أو تحد الوجه المتجه نحو on. تبقى الثلاثة إجراءات يُعدَّل حجمها في معلومات العنصر؛ تعمل على مجموعة مغلقة بسيطة وتُرجع الجديدة."
       },
+      "sketches": {
+        "title": "رسومات مقيّدة الأبعاد",
+        "desc": "يحوّل face.dimension({ height }) وجهًا منفردًا إلى رسم تبقى أطواله قابلة للتغيير. تُرقَّم الأضلاع من 1 كما في العرض؛ يعطي sides أطوالها و constraints الشروط. يضبط length(side, value) طول ضلع، و set(index, value) قيمة شرط (قطر الدائرة)، و constrain('horizontal' | 'vertical', side)، و constrain('parallel' | 'perpendicular' | 'equal', side, side)، و constrain('tangent', side, arc)، و remove(index)، ويرفعه height(value)، ويعيد reshape(outline, holes) رسمه في x/y الخاص به. كل تغيير يحل الرسم من جديد؛ وكلها تُرجع الرسم."
+      },
       "useMaterial": {
         "title": "استخدام مادة جاهزة",
         "desc": "كل المواد في القائمة أدناه تعمل مباشرة باسمها – دون إنشائها أولًا."
@@ -1827,6 +1831,9 @@
         "holeSizes": "تعذّرت قراءة مقاسات الثقب «{sizes}» – مثل '8 20' أو 'M6 through' أو '5 30 b10x6'.",
         "holeNoFace": "النقطة ليست على أي وجه من وجوه المجموعة – ضعها على وجه أو حدّد محورًا.",
         "axisName": "محور غير معروف «{axis}» – استخدم x أو y أو z أو red أو green أو blue.",
+        "sketchKind": "شرط غير معروف „{kind}“ – استخدم horizontal أو vertical أو parallel أو perpendicular أو equal أو tangent.",
+        "sketchSide": "لا يوجد في الرسم ضلع {side} – أضلاعه من 1 إلى {count}.",
+        "sketchValue": "الشرط {index} ليس له قيمة تُضبط.",
         "invalidLength": "طول غير صالح: {value}",
         "unknownTexture": "خامة غير معروفة «{texture}». المسموح: {allowed}",
         "unknownShader": "مظلّل غير معروف «{shader}» – هل إضافته مفعّلة؟ المتاح: {allowed}",

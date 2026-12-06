@@ -1413,6 +1413,10 @@
         "title": "Aushöhlen, Abrunden & Fasen",
         "desc": "Aushöhlen: der Körper hohl, Wände thickness dick; open nennt die Richtungen, deren Flächen offen bleiben ('z' oben, '-x' …, oder eine Liste). Abrunden/Fasen: die Außenkanten mit radius gerundet oder size breit gefast – alle, oder die entlang einer Achse (along) und/oder an der Fläche in Richtung on. Alle drei bleiben Procedures, ihre Größe in Elementinformationen änderbar; sie wirken auf eine einfache geschlossene Gruppe und geben die neue zurück."
       },
+      "sketches": {
+        "title": "Bemaßte Skizzen",
+        "desc": "face.dimension({ height }) macht aus einer allein stehenden Fläche eine Skizze, deren Längen änderbar bleiben. Seiten sind ab 1 nummeriert wie in der Ansicht; sides listet ihre Längen, constraints die Bedingungen. length(side, value) setzt die Länge einer Seite, set(index, value) den Wert einer Bedingung (beim Kreis den Durchmesser), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) zieht hoch, reshape(outline, holes) zeichnet neu in ihrem eigenen x/y. Jede Änderung löst die Skizze neu; alle geben die Skizze zurück."
+      },
       "useMaterial": {
         "title": "Fertiges Material verwenden",
         "desc": "Alle Materialien aus der Liste unten funktionieren direkt über ihren Namen – ohne sie vorher anzulegen."
@@ -1827,6 +1831,9 @@
         "holeSizes": "Die Bohrungsmaße „{sizes}“ lassen sich nicht lesen – z. B. '8 20', 'M6 durch' oder '5 30 b10x6'.",
         "holeNoFace": "Der Punkt liegt auf keiner Fläche der Gruppe – leg ihn auf eine Fläche oder gib eine Achse an.",
         "axisName": "Unbekannte Achse „{axis}“ – x, y, z oder red, green, blue.",
+        "sketchKind": "Unbekannte Bedingung „{kind}“ – nimm horizontal, vertical, parallel, perpendicular, equal oder tangent.",
+        "sketchSide": "Die Skizze hat keine Seite {side} – ihre Seiten sind 1 bis {count}.",
+        "sketchValue": "Bedingung {index} hat keinen Wert zum Setzen.",
         "invalidLength": "Ungültige Länge: {value}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",

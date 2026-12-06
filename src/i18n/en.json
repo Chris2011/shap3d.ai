@@ -1413,6 +1413,10 @@
         "title": "Shell, round & chamfer",
         "desc": "Shell: the body made hollow, walls thickness thick; open names the directions whose faces stay open ('z' the top, '-x' …, or a list). Round/chamfer: the outer edges rounded by radius or chamfered size wide – all of them, or those running along an axis and/or bordering the face facing on. All three stay procedures, their size changeable in Entity Info; they work on a plain closed group and return the new one."
       },
+      "sketches": {
+        "title": "Dimensioned sketches",
+        "desc": "face.dimension({ height }) turns a face standing alone into a sketch whose lengths stay changeable. Sides are numbered from 1 as in the view; sides lists their lengths, constraints the conditions. length(side, value) sets a side's length, set(index, value) any condition's value (a circle's diameter), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) pulls it up, reshape(outline, holes) draws it anew in its own x/y. Each change solves the sketch again; all return the sketch."
+      },
       "useMaterial": {
         "title": "Use a ready-made material",
         "desc": "All materials in the list below work directly by their name – without creating them first."
@@ -1827,6 +1831,9 @@
         "holeSizes": "Cannot read the hole sizes “{sizes}” – e.g. '8 20', 'M6 through' or '5 30 b10x6'.",
         "holeNoFace": "The point lies on none of the group’s faces – put it on a face or give an axis.",
         "axisName": "Unknown axis “{axis}” – use x, y, z or red, green, blue.",
+        "sketchKind": "Unknown condition “{kind}” – use horizontal, vertical, parallel, perpendicular, equal or tangent.",
+        "sketchSide": "The sketch has no side {side} – its sides are 1 to {count}.",
+        "sketchValue": "Condition {index} has no value to set.",
         "invalidLength": "Invalid length: {value}",
         "unknownTexture": "Unknown texture “{texture}”. Allowed: {allowed}",
         "unknownShader": "Unknown shader “{shader}” – is its plugin on? Available: {allowed}",
