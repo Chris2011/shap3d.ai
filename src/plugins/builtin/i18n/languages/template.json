@@ -2725,6 +2725,12 @@
         "desc": "",
         "desc#en": "A hole drilled into a closed group at a point on one of its faces, as the hole tool does: typed the same way ('8 20' = Ø 8 × 20 in the model's units, 'through', 'M6', 's12' countersink, 'b11x6' counterbore) or as sizes. Straight into the face, or along axis (out of the body). The group becomes a subtract procedure, its holes stay changeable in Entity Info; returns it, so holes can be chained."
       },
+      "mirrorPattern": {
+        "title": "",
+        "title#en": "Mirror & pattern",
+        "desc": "",
+        "desc#en": "Mirror: the group and its mirror image across axis (x/y/z or red/green/blue), the plane at at along it – by default touching the group's far side. Pattern: count copies in a row along axis, spacing apart (by default just touching) – or, with angle or center, round the axis through center over angle degrees. Both stay procedures that follow the group, their settings changeable in Entity Info; they return the new group, so they chain."
+      },
       "useMaterial": {
         "title": "",
         "title#en": "Use a ready-made material",
@@ -3458,6 +3464,8 @@
         "holeSizes#en": "Cannot read the hole sizes “{sizes}” – e.g. '8 20', 'M6 through' or '5 30 b10x6'.",
         "holeNoFace": "",
         "holeNoFace#en": "The point lies on none of the group’s faces – put it on a face or give an axis.",
+        "axisName": "",
+        "axisName#en": "Unknown axis “{axis}” – use x, y, z or red, green, blue.",
         "invalidLength": "",
         "invalidLength#en": "Invalid length: {value}",
         "unknownTexture": "",

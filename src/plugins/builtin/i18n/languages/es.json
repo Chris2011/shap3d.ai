@@ -1405,6 +1405,10 @@
         "title": "Taladros",
         "desc": "Un agujero taladrado en un grupo cerrado en un punto de una de sus caras, como la herramienta de taladro: escrito igual ('8 20' = Ø 8 × 20 en las unidades del modelo, 'through', 'M6', 's12' avellanado, 'b11x6' cajeado) o como medidas. Recto en la cara o según axis (hacia fuera del cuerpo). El grupo pasa a ser un procedimiento de resta, sus agujeros siguen editables en Información de entidad; se devuelve, así los agujeros se encadenan."
       },
+      "mirrorPattern": {
+        "title": "Simetría y patrón",
+        "desc": "Simetría: el grupo y su imagen reflejada según axis (x/y/z o red/green/blue), el plano en at sobre ese eje; por defecto tocando el lado lejano del grupo. Patrón: count copias en fila según axis, separadas spacing (por defecto juntas), o con angle o center, alrededor del eje que pasa por center a lo largo de angle grados. Ambos siguen siendo procedimientos que siguen al grupo, ajustables en Información de entidad; devuelven el grupo nuevo, así se encadenan."
+      },
       "useMaterial": {
         "title": "Usar un material ya hecho",
         "desc": "Todos los materiales de la lista inferior funcionan directamente por su nombre – sin crearlos antes."
@@ -1818,6 +1822,7 @@
         "solidInputs": "Los otros deben ser grupos del mismo lugar (p. ej. de s3d.box()), al menos uno.",
         "holeSizes": "No se pueden leer las medidas del agujero «{sizes}»; p. ej. '8 20', 'M6 through' o '5 30 b10x6'.",
         "holeNoFace": "El punto no está en ninguna cara del grupo: ponlo en una cara o indica un eje.",
+        "axisName": "Eje desconocido «{axis}»: usa x, y, z o red, green, blue.",
         "invalidLength": "Longitud no válida: {value}",
         "unknownTexture": "Textura desconocida «{texture}». Permitidas: {allowed}",
         "unknownShader": "Shader desconocido «{shader}»: ¿está activado su plugin? Disponibles: {allowed}",

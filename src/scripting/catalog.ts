@@ -358,6 +358,16 @@ const ENTRIES: ApiEntry[] = [
     example:
       "const plate = s3d.box([0, 0, 0], 0.3, 0.2, 0.02);\nplate.hole([0.05, 0.05, 0.02], '8mm through').hole([0.15, 0.1, 0.02], 'M6 15mm s12mm').hole([0.25, 0.15, 0.02], { diameter: 0.005, depth: 'through', counterbore: [0.01, 0.006] });",
   },
+  {
+    id: 'mirrorPattern',
+    category: 'Gruppen & Komponenten',
+    title: 'api.mirrorPattern.title',
+    signature: "g.mirror({ axis: 'x', at })  g.pattern({ count, axis, spacing })  g.pattern({ count, axis: 'z', angle: 360, center })",
+    desc: 'api.mirrorPattern.desc',
+    returns: 'api.returns.gruppe',
+    example:
+      "const leg = s3d.box([0, 0, 0], 0.05, 0.05, 0.7, { material: 'Ziegel' });\nleg.mirror({ axis: 'x', at: 0.6 }).mirror({ axis: 'y', at: 0.4 });\ns3d.cylinder([2, 0, 0], 0.05, 0.4).pattern({ count: 8, angle: 360, center: [1.6, 0, 0] });\ns3d.box([0, 1.5, 0], 0.2, 0.2, 0.2).pattern({ count: 5, spacing: 0.3 });",
+  },
 
   // ---------------------------------------------------------------- materials
   {

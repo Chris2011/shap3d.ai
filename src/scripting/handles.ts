@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { copyInstanceDetails, type Entities, type EntityRef, type Instance } from '../core/model';
-import { createSolidProcedure, type ProcedureSolidOp } from '../core/procedures';
+import { createSolidProcedure, createSourcesProcedure, rebuildProcedure, type ProcedureSolidOp } from '../core/procedures';
+import { mirrorPlaneAt, type MirrorAxis } from '../core/mirrorProcedure';
+import type { PatternParams } from '../core/patternProcedure';
 import { isSolid } from '../core/solids';
 import { DEFAULT_HOLE, holeSpec, type HoleSpec } from '../core/holes';
 import { addHoles } from '../engine/commands/holes';
@@ -256,6 +258,53 @@ export class GroupHandle {
       throw new Error(t('script.errors.holeSizes', { sizes: sizes.thread }));
     }
     return { ...threaded, head: spec.head, headDiameter: spec.headDiameter, headDepth: spec.headDepth };
+  }
+  /**
+   * This group and its mirror image as one procedure (it follows when the group changes): across `axis` (x/y/z or
+   * red/green/blue), the plane at `at` along it – by default touching the group's far side. Returns the procedure.
+   */
+  mirror(opts: { axis?: string; at?: number | string } = {}): GroupHandle {
+    const mirrorAxis = this.axisName(opts.axis);
+    const at = opts.at === undefined ? mirrorPlaneAt([this.inst], mirrorAxis) : this.api.length(opts.at);
+    return this.sourcesProcedure('mirror', { axis: mirrorAxis, at });
+  }
+  /**
+   * Copies of this group as one procedure: `count` in a row along `axis`, `spacing` apart (by default just touching) –
+   * or, with `angle` or `center`, round the axis through `center`, spread over `angle` degrees (360: all round).
+   * Returns the procedure; count, spacing and angle stay changeable in Entity Info.
+   */
+  pattern(opts: { count?: number; axis?: string; spacing?: number | string; angle?: number; center?: Pt } = {}): GroupHandle {
+    const circular = opts.angle !== undefined || opts.center !== undefined;
+    const centre = toVec(opts.center);
+    return this.sourcesProcedure('pattern', {
+      mode: circular ? 'circular' : 'linear',
+      axis: this.axisName(opts.axis ?? (circular ? 'z' : 'x')),
+      ...(opts.count !== undefined ? { count: Math.max(1, Math.round(opts.count)) } : {}),
+      ...(opts.spacing !== undefined ? { spacing: this.api.length(opts.spacing) } : {}),
+      ...(circular ? { angle: opts.angle ?? 360, center: `${centre.x};${centre.y};${centre.z}` } : {}),
+    } satisfies Partial<PatternParams>);
+  }
+  private axisName(name = 'x'): MirrorAxis {
+    const found = ({ x: 'x', y: 'y', z: 'z', red: 'x', green: 'y', blue: 'z' } as const)[name.toLowerCase() as 'x'];
+    if (!found) {
+      throw new Error(t('script.errors.axisName', { axis: name }));
+    }
+    return found;
+  }
+  private sourcesProcedure(kind: 'mirror' | 'pattern', params: Record<string, string | number>): GroupHandle {
+    const model = this.api.editor.model;
+    try {
+      const made = createSourcesProcedure(model, this.parent, [this.inst], model.uniqueDefName(t(`procedures.names.${kind}`)), kind);
+      Object.assign(made.definition.procedure!.params, params);
+      const error = rebuildProcedure(made.definition, model);
+      if (error) {
+        throw new Error(error);
+      }
+      return new GroupHandle(this.api, this.parent, made);
+    } catch (error) {
+      // the procedure says why with a message key
+      throw new Error(t((error as Error).message));
+    }
   }
   private solid(operation: ProcedureSolidOp, others: GroupHandle[]): GroupHandle {
     if (!others.length || others.some((other) => !(other instanceof GroupHandle) || other.parent !== this.parent)) {

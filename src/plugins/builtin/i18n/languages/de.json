@@ -1405,6 +1405,10 @@
         "title": "Bohrungen",
         "desc": "Eine Bohrung in eine geschlossene Gruppe an einem Punkt auf einer ihrer Flächen, wie das Bohrwerkzeug: genauso getippt ('8 20' = Ø 8 × 20 in den Modelleinheiten, 'durch', 'M6', 's12' Senkung, 'b11x6' Flachsenkung) oder als Maße. Gerade in die Fläche oder entlang axis (aus dem Körper heraus). Die Gruppe wird eine Abziehen-Procedure, ihre Bohrungen bleiben in Elementinformationen änderbar; gibt sie zurück, Bohrungen lassen sich also aneinanderhängen."
       },
+      "mirrorPattern": {
+        "title": "Spiegeln & Muster",
+        "desc": "Spiegeln: die Gruppe und ihr Spiegelbild quer zu axis (x/y/z oder red/green/blue), die Ebene bei at entlang der Achse – sonst an der fernen Seite der Gruppe anliegend. Muster: count Kopien in einer Reihe entlang axis, spacing auseinander (sonst gerade anliegend) – oder mit angle bzw. center im Kreis um die Achse durch center über angle Grad. Beide bleiben Procedures, die der Gruppe folgen, ihre Einstellungen in Elementinformationen änderbar; sie geben die neue Gruppe zurück, lassen sich also aneinanderhängen."
+      },
       "useMaterial": {
         "title": "Fertiges Material verwenden",
         "desc": "Alle Materialien aus der Liste unten funktionieren direkt über ihren Namen – ohne sie vorher anzulegen."
@@ -1818,6 +1822,7 @@
         "solidInputs": "Die anderen müssen Gruppen von derselben Stelle sein (z. B. aus s3d.box()), mindestens eine.",
         "holeSizes": "Die Bohrungsmaße „{sizes}“ lassen sich nicht lesen – z. B. '8 20', 'M6 durch' oder '5 30 b10x6'.",
         "holeNoFace": "Der Punkt liegt auf keiner Fläche der Gruppe – leg ihn auf eine Fläche oder gib eine Achse an.",
+        "axisName": "Unbekannte Achse „{axis}“ – x, y, z oder red, green, blue.",
         "invalidLength": "Ungültige Länge: {value}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",
