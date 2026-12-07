@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CAGE_KINDS, cageHandles, cageOf, catmullClark, movePoints, subdivide, triangles, type Cage, type Point } from '../src/subd.ts';
+import { CAGE_KINDS, cageHandles, cageOf, catmullClark, extrudeFace, movePoints, subdivide, triangles, type Cage, type Point } from '../src/subd.ts';
 
 /** every edge met once each way: closed, and all faces turned the same way */
 const assertClosed = ({ faces }: Cage) => {
@@ -99,4 +99,16 @@ test('a box cage has 8 points, 12 edges and 6 faces to grab; moving shifts each 
   ]);
   assert.deepEqual(raised.points.slice(0, 4), box.points.slice(0, 4));
   assertClosed(subdivide(raised, 2));
+});
+
+test('a face pulled out: 4 new points and 4 sides, the face keeps its index, the cage stays closed and grows', () => {
+  const box = cageOf('box', { width: 2, height: 2 });
+  const top = box.faces.findIndex((face) => face.every((index) => box.points[index][2] === 2));
+  const pulled = extrudeFace(box, top, [0, 0, 1]);
+  assert.equal(pulled.points.length, 12);
+  assert.equal(pulled.faces.length, 10);
+  assert.ok(pulled.faces[top].every((index) => pulled.points[index][2] === 3));
+  assertClosed(pulled);
+  assert.ok(Math.abs(volume(pulled) - 12) < 1e-9);
+  assertClosed(subdivide(pulled, 2));
 });

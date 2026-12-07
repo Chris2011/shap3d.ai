@@ -160,6 +160,8 @@ export const cageOf = (kind: CageKind, sizes: CageSizes = {}): Cage => {
 export interface CageHandle {
   kind: 'point' | 'edge' | 'face';
   points: number[];
+  /** a face's index */
+  face?: number;
   at: Point;
 }
 
@@ -175,7 +177,12 @@ export const cageHandles = ({ points, faces }: Cage): CageHandle[] => {
   return [
     ...points.map((at, index): CageHandle => ({ kind: 'point', points: [index], at })),
     ...[...edges.values()].map((edge): CageHandle => ({ kind: 'edge', points: edge, at: average(edge.map((index) => points[index])) })),
-    ...faces.map((face): CageHandle => ({ kind: 'face', points: face, at: average(face.map((index) => points[index])) })),
+    ...faces.map((face, index): CageHandle => ({
+      kind: 'face',
+      points: face,
+      face: index,
+      at: average(face.map((point) => points[point])),
+    })),
   ];
 };
 
@@ -183,4 +190,34 @@ export const cageHandles = ({ points, faces }: Cage): CageHandle[] => {
 export const movePoints = (cage: Cage, moved: number[], delta: Point): Cage => {
   const shifted = new Set(moved);
   return { ...cage, points: cage.points.map((point, index) => (shifted.has(index) ? add(point, delta) : point)) };
+};
+
+/**
+ * The cage with face `face` pulled out by `delta`: its corners copied and shifted, the face moved onto the copies (it
+ * keeps its index) and a side quad on each of its edges – the cage stays closed.
+ */
+export const extrudeFace = (cage: Cage, face: number, delta: Point): Cage => {
+  const corners = cage.faces[face];
+  const first = cage.points.length;
+  const copies = corners.map((index) => add(cage.points[index], delta));
+  const sides = corners.map((index, corner) => {
+    const next = (corner + 1) % corners.length;
+    return [index, corners[next], first + next, first + corner];
+  });
+  const faces = cage.faces.map((each, index) => (index === face ? corners.map((_, corner) => first + corner) : each));
+  return { points: [...cage.points, ...copies], faces: [...faces, ...sides] };
+};
+
+/** a face's outward normal (Newell's method, so a face that is not quite flat gets one too) */
+export const faceNormal = ({ points, faces }: Cage, face: number): Point => {
+  const normal: Point = [0, 0, 0];
+  faces[face].forEach((index, corner) => {
+    const [x, y, z] = points[index];
+    const [nx, ny, nz] = points[faces[face][(corner + 1) % faces[face].length]];
+    normal[0] += (y - ny) * (z + nz);
+    normal[1] += (z - nz) * (x + nx);
+    normal[2] += (x - nx) * (y + ny);
+  });
+  const length = Math.hypot(...normal) || 1;
+  return scale(normal, 1 / length);
 };

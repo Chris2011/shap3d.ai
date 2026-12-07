@@ -1,10 +1,11 @@
 // Freeform for Shap3D.ai: subdivision bodies – a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark
 // to the level chosen. The cage stays with the group, so the level can change and its points, edges and faces can be
-// moved (tool Edit cage); "To mesh" lets it go.
-// s3d.freeform(), s3d.freeformLevel(), s3d.freeformCage(), s3d.freeformMove() and s3d.freeformToMesh() for scripts.
+// moved and its faces pulled out (tool Edit cage); "To mesh" lets it go.
+// s3d.freeform(), s3d.freeformLevel(), s3d.freeformCage(), s3d.freeformMove(), s3d.freeformExtrude() and
+// s3d.freeformToMesh() for scripts.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dFreeformPanel from './S3dFreeformPanel.vue';
-import { freeform, freeformCage, freeformLevel, freeformMove, freeformToMesh } from './build';
+import { freeform, freeformCage, freeformExtrude, freeformLevel, freeformMove, freeformToMesh } from './build';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 import { createEditTool } from './tool';
@@ -14,7 +15,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const freeformPlugin: S3dPlugin = {
   id: 'freeform',
   name: 'freeform.plugin.name',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'freeform.plugin.description',
@@ -52,6 +53,12 @@ const freeformPlugin: S3dPlugin = {
       description: 'freeform.script.move',
       example:
         "const body = s3d.freeform('box', { width: 0.4, height: 0.4, level: 3 });\ns3d.freeformMove(body, [4, 5, 6, 7], [0, 0, '20cm']);",
+    });
+    context.script.extend('freeformExtrude', freeformExtrude, {
+      category: 'Plugins',
+      signature: 's3d.freeformExtrude(group | instanceId, faceIndex, length | [dx, dy, dz])',
+      description: 'freeform.script.extrude',
+      example: "const body = s3d.freeform('box', { width: 0.4, height: 0.4, level: 2 });\ns3d.freeformExtrude(body, 1, '30cm');",
     });
     context.script.extend('freeformToMesh', freeformToMesh, {
       category: 'Plugins',

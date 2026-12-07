@@ -8,7 +8,8 @@ import { cageHandles, type CageHandle } from './subd';
 /**
  * Edit the cage: the selected freeform body shows its control cage – a point, an edge's middle or a face's centre is
  * grabbed with a click and put down with a second one, with the app's inference and arrow-key axis locks, or a typed
- * distance along the way the pointer went. Each move is one undo step (s3d.freeformMove). Esc lets go.
+ * distance along the way the pointer went. A face grabbed with Ctrl is pulled out instead: new sides join it to where it
+ * was. Each move is one undo step (s3d.freeformMove, s3d.freeformExtrude). Esc lets go.
  */
 export const EDIT_TOOL = 'freeform.edit';
 
@@ -27,11 +28,19 @@ export const createEditTool = (editor: Editor) => {
     vcbLabel = 'vcb.length';
     target: Instance | null = null;
     hover: CageHandle | null = null;
-    grabbed: { handle: CageHandle; from: InstanceType<typeof THREE.Vector3> } | null = null;
+    grabbed: { handle: CageHandle; from: InstanceType<typeof THREE.Vector3>; extrude: boolean } | null = null;
     current: InstanceType<typeof THREE.Vector3> | null = null;
 
     status() {
-      return t(!this.target ? 'freeform.tool.select' : this.grabbed ? 'freeform.tool.place' : 'freeform.tool.grab');
+      return t(
+        !this.target
+          ? 'freeform.tool.select'
+          : this.grabbed?.extrude
+            ? 'freeform.tool.extrude'
+            : this.grabbed
+              ? 'freeform.tool.place'
+              : 'freeform.tool.grab',
+      );
     }
 
     activate() {
@@ -91,7 +100,7 @@ export const createEditTool = (editor: Editor) => {
       if (!this.grabbed) {
         const found = this.handleAt(event);
         if (found) {
-          this.grabbed = { handle: found.handle, from: found.at };
+          this.grabbed = { handle: found.handle, from: found.at, extrude: event.ctrl && found.handle.kind === 'face' };
           this.current = found.at.clone();
         }
         editor.redraw();
@@ -116,13 +125,17 @@ export const createEditTool = (editor: Editor) => {
 
     /** the grabbed points moved so the handle lands on `point` (model coordinates) – one undo step */
     private moveTo(point: InstanceType<typeof THREE.Vector3>) {
-      const { handle, from } = this.grabbed!;
+      const { handle, from, extrude } = this.grabbed!;
       const toBody = this.world().invert();
       const delta = point.clone().applyMatrix4(toBody).sub(from.clone().applyMatrix4(toBody));
       this.grabbed = null;
       this.current = null;
+      const id = this.target!.id;
+      const shift = JSON.stringify(delta.toArray());
       const result = context.script.run(
-        `s3d.freeformMove(${this.target!.id}, ${JSON.stringify(handle.points)}, ${JSON.stringify(delta.toArray())});`,
+        extrude
+          ? `s3d.freeformExtrude(${id}, ${handle.face}, ${shift});`
+          : `s3d.freeformMove(${id}, ${JSON.stringify(handle.points)}, ${shift});`,
       );
       if (result.error) {
         context.ui.toast(result.error);
@@ -145,7 +158,8 @@ export const createEditTool = (editor: Editor) => {
       }
       const world = this.world();
       const shift = this.grabbed && this.current ? this.current.clone().sub(this.grabbed.from) : null;
-      const moving = new Set(this.grabbed?.handle.points ?? []);
+      // pulled out, the face stays where it is and its copy follows the pointer
+      const moving = new Set(this.grabbed?.extrude ? [] : (this.grabbed?.handle.points ?? []));
       const points = data.cage.points.map((point, index) => {
         const at = new THREE.Vector3(...point).applyMatrix4(world);
         return shift && moving.has(index) ? at.add(shift) : at;
@@ -172,6 +186,11 @@ export const createEditTool = (editor: Editor) => {
             shown.kind === 'face',
           );
         }
+      }
+      if (shift && this.grabbed?.extrude) {
+        const pulled = this.grabbed.handle.points.map((index) => points[index].clone().add(shift));
+        overlay.polyline(pulled, '#7048e8', 2.5, true);
+        this.grabbed.handle.points.forEach((index, corner) => overlay.line(points[index], pulled[corner], '#7048e8', 1.5));
       }
       if (this.grabbed && this.current) {
         overlay.line(this.grabbed.from, this.current, '#000', 1, [4, 3]);

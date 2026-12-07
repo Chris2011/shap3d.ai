@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-freeform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Freeform for Shap3D.ai: subdivision bodies – a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark to the level chosen, the level changeable later.",
   "license": "Apache-2.0",

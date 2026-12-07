@@ -30,18 +30,21 @@
         "level": "Smooths a freeform group (its handle or instance id) level times (0–4) anew; every copy follows.",
         "toMesh": "Lets a freeform group's cage go: it stays as it looks, a plain group of faces.",
         "cage": "Returns a copy of a freeform group's control cage: points (group coordinates) and faces as point indices.",
-        "move": "Shifts cage points (indices, see freeformCage) of a freeform group by delta in the group's coordinates – numbers in metres or texts with a unit – and builds it again."
+        "move": "Shifts cage points (indices, see freeformCage) of a freeform group by delta in the group's coordinates – numbers in metres or texts with a unit – and builds it again.",
+        "extrude": "Pulls a face of a freeform group's cage out: by a length along its normal or by a vector [dx, dy, dz] in the group's coordinates; new sides join it to where it was. Returns the face's index."
       },
       "errors": {
         "kind": "There is no freeform body “{kind}” – there are: {kinds}.",
         "notFreeform": "That is no freeform body.",
-        "points": "Give the cage points as indices from 0 to {count} − 1."
+        "points": "Give the cage points as indices from 0 to {count} − 1.",
+        "face": "Give the face as an index from 0 to {count} − 1 (see freeformCage)."
       },
       "tool": {
         "name": "Edit cage",
         "select": "Select a freeform body first, then Edit cage.",
-        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it. Esc stops.",
-        "place": "Click where it goes – arrow keys lock an axis, or type a distance. Esc lets go."
+        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it – a face with Ctrl to pull it out. Esc stops.",
+        "place": "Click where it goes – arrow keys lock an axis, or type a distance. Esc lets go.",
+        "extrude": "Click where the face goes – the new sides follow; arrow keys lock an axis, or type a distance. Esc lets go."
       }
     }
   }

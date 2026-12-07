@@ -30,18 +30,21 @@
         "level": "Vuelve a suavizar un grupo libre (su handle o el id de la instancia) level veces (0–4); todas las copias siguen.",
         "toMesh": "Suelta la jaula de un grupo libre: queda tal como se ve, un grupo simple de caras.",
         "cage": "Devuelve una copia de la jaula de control de un grupo libre: puntos (coordenadas del grupo) y caras como índices de puntos.",
-        "move": "Desplaza puntos de la jaula (índices, ver freeformCage) de un grupo libre en delta, en coordenadas del grupo (números en metros o textos con unidad), y lo reconstruye."
+        "move": "Desplaza puntos de la jaula (índices, ver freeformCage) de un grupo libre en delta, en coordenadas del grupo (números en metros o textos con unidad), y lo reconstruye.",
+        "extrude": "Extruye una cara de la jaula de un grupo libre: una longitud según su normal o un vector [dx, dy, dz] en coordenadas del grupo; lados nuevos la unen a donde estaba. Devuelve el índice de la cara."
       },
       "errors": {
         "kind": "No hay ningún cuerpo libre «{kind}»; hay: {kinds}.",
         "notFreeform": "Eso no es un cuerpo libre.",
-        "points": "Indica los puntos de la jaula como índices de 0 a {count} − 1."
+        "points": "Indica los puntos de la jaula como índices de 0 a {count} − 1.",
+        "face": "Indica la cara como índice de 0 a {count} − 1 (ver freeformCage)."
       },
       "tool": {
         "name": "Editar jaula",
         "select": "Selecciona primero un cuerpo libre y luego Editar jaula.",
-        "grab": "Haz clic en un punto, el centro de una arista o el centro de una cara de la jaula para agarrarlo. Esc termina.",
-        "place": "Haz clic donde debe ir: las flechas bloquean un eje, o escribe una distancia. Esc lo suelta."
+        "grab": "Haz clic en un punto, el centro de una arista o el centro de una cara de la jaula para agarrarlo; una cara con Ctrl para extruirla. Esc termina.",
+        "place": "Haz clic donde debe ir: las flechas bloquean un eje, o escribe una distancia. Esc lo suelta.",
+        "extrude": "Haz clic donde va la cara: los lados nuevos la siguen; las flechas bloquean un eje, o escribe una distancia. Esc la suelta."
       }
     }
   }

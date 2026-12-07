@@ -1,6 +1,13 @@
 # Changelog – Freeform
 
-## [1.1.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.2.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Pull a face out** (tool _Edit cage_, a face grabbed with Ctrl): the face's copy follows the pointer and new sides join it to where it was – with inference, arrow-key axis locks or a typed distance; one undo step. Arms, legs and handles grow out of a box this way.
+- **Scripts**: `s3d.freeformExtrude(group, face, length | [dx, dy, dz])` – a length goes along the face's normal.
+
+## [1.1.0] – 2026-12-07 · Shap3D.ai 0.16.0
 
 ### Added
 

@@ -1,6 +1,7 @@
 // Freeform bodies in the model: a group whose geometry is its control cage smoothed – the cage and the level are kept
 // with the group (plugin data), so the level can change and the body is built again. s3d.freeform(),
-// s3d.freeformLevel(), s3d.freeformMove() and s3d.freeformToMesh() run inside a script, so each change is one undo step.
+// s3d.freeformLevel(), s3d.freeformMove(), s3d.freeformExtrude() and s3d.freeformToMesh() run inside a script, so
+// each change is one undo step.
 import type { Entities, Instance } from '../../../src/core/model';
 import type { GroupHandle, ScriptApi } from '../../../src/scripting/api';
 import { pluginContext, t } from './runtime';
@@ -8,6 +9,8 @@ import {
   CAGE_KINDS,
   MAX_LEVEL,
   cageOf,
+  extrudeFace,
+  faceNormal,
   movePoints,
   subdivide,
   triangles,
@@ -104,6 +107,23 @@ export const freeformMove = (api: ScriptApi, target: GroupHandle | number, point
   }
   const shift = [0, 1, 2].map((axis) => api.length(delta?.[axis] ?? 0)) as Point;
   rebuild(api, instance, { ...data, cage: movePoints(data.cage, points, shift) });
+};
+
+/**
+ * s3d.freeformExtrude – face `face` of the cage pulled out: by a length along its normal, or by a vector [dx, dy, dz]
+ * (group coordinates); new sides join it to where it was. Returns the face's index (it keeps it).
+ */
+export const freeformExtrude = (api: ScriptApi, target: GroupHandle | number, face: number, by: number | string | (number | string)[]) => {
+  const { instance, data } = freeformTarget(api, target);
+  if (!Number.isInteger(face) || !data.cage.faces[face]) {
+    throw new Error(t('freeform.errors.face', { count: data.cage.faces.length }));
+  }
+  const normal = faceNormal(data.cage, face);
+  const delta = Array.isArray(by)
+    ? ([0, 1, 2].map((axis) => api.length(by[axis] ?? 0)) as Point)
+    : (normal.map((value: number) => value * api.length(by)) as Point);
+  rebuild(api, instance, { ...data, cage: extrudeFace(data.cage, face, delta) });
+  return face;
 };
 
 /** s3d.freeformToMesh – the freeform group stays as it looks, a plain group of faces without its cage */
