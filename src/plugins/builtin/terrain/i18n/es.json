@@ -86,6 +86,13 @@
         "fromFaceEntry": "⛰ Terreno desde la cara",
         "apiTitle": "Terreno (paisaje)",
         "apiDescription": "Paisaje con colinas y montañas. Hierba en lo llano, tierra en las laderas, roca arriba, nieve y agua opcionales. hills = altura de las montañas (0 = plano). Se puede seguir esculpiendo con la herramienta Terreno."
+      },
+      "contours": {
+        "entry": "⛰ Terreno desde curvas de nivel",
+        "command": "Terreno desde curvas de nivel",
+        "needLines": "Selecciona primero curvas de nivel: aristas a distintas alturas repartidas por una superficie (al menos tres puntos no alineados).",
+        "apiTitle": "Terreno desde curvas de nivel",
+        "apiDescription": "Un terreno a partir de curvas de nivel (listas de puntos a su altura), como «Desde contornos» en SketchUp: triangulado y puesto sobre una rejilla de alturas que la herramienta de terreno puede seguir modelando. cell = tamaño de la rejilla."
       }
     }
   }

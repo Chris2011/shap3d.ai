@@ -86,6 +86,13 @@
         "fromFaceEntry": "⛰ Gelände aus Fläche",
         "apiTitle": "Gelände (Landschaft)",
         "apiDescription": "Landschaft mit Hügeln und Bergen. Gras auf Ebenen, Erde an Hängen, Fels oben, optional Schnee und Wasser. hills = Berghöhe (0 = flach). Danach mit dem Gelände-Werkzeug weiter formbar."
+      },
+      "contours": {
+        "entry": "⛰ Gelände aus Höhenlinien",
+        "command": "Gelände aus Höhenlinien",
+        "needLines": "Wähle zuerst Höhenlinien – Kanten in verschiedenen Höhen, über eine Fläche verteilt (mindestens drei Punkte, die nicht auf einer Linie liegen).",
+        "apiTitle": "Gelände aus Höhenlinien",
+        "apiDescription": "Ein Gelände aus Höhenlinien (Punktlisten in ihrer Höhe), wie „Aus Konturen“ in SketchUp: trianguliert und auf ein Höhenraster gelegt, das das Gelände-Werkzeug weiter formen kann. cell = Rastergröße."
       }
     }
   }

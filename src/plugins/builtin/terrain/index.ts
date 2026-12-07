@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { Entities } from '../../../core/model';
 import type { Editor } from '../../../engine/editor';
 import type { Pt } from '../../../scripting/api';
 import type { S3dPlugin } from '../../types';
@@ -9,6 +11,8 @@ import spanish from './i18n/es.json';
 import french from './i18n/fr.json';
 import arabic from './i18n/ar.json';
 import { TERRAIN_TOOL, session, discardTerrain } from './session';
+import { contourPoints, sampleHeights, type Point3 } from './contours';
+import { t } from '../../../i18n';
 import {
   newTerrain,
   generateHills,
@@ -32,6 +36,63 @@ const selectedTerrain = (editor: Editor) =>
   });
 
 /**
+ * A sculptable terrain from contour lines (as SketchUp's "From Contours"): their points triangulated and sampled on a
+ * grid over their outline – heights as they are, so the group stands at z 0. Null without at least a triangle's
+ * worth of lines.
+ */
+const terrainFromLines = (lines: Point3[][], cell?: number) => {
+  const all = lines.flat();
+  const [minX, minY, minZ] = [0, 1, 2].map((axis) => Math.min(...all.map((point) => point[axis])));
+  const [maxX, maxY, maxZ] = [0, 1, 2].map((axis) => Math.max(...all.map((point) => point[axis])));
+  const width = maxX - minX,
+    depth = maxY - minY;
+  if (all.length < 3 || width < 0.05 || depth < 0.05) {
+    return null;
+  }
+  const data = newTerrain(width, depth, cell);
+  const spacing = Math.min(width / data.columns, depth / data.rows) / 2;
+  data.heights = sampleHeights(contourPoints(lines, spacing), [minX, minY], width, depth, data.columns, data.rows);
+  // a site's heights are not a mountain's: no rock by height, earth on steep slopes only
+  data.layers.rockHeight = maxZ + 1;
+  return { data, corner: [minX, minY, 0] as Point3, low: minZ };
+};
+
+/** the selected edges of the open group as lines in the model's coordinates */
+const selectedLines = (editor: Editor): Point3[][] =>
+  editor
+    .selected()
+    .flatMap((entityRef) => (entityRef.kind === 'edge' ? [editor.entities.edges.get(entityRef.id)] : []))
+    .filter((edge) => edge !== undefined)
+    .map((edge) =>
+      [edge.start, edge.end].map(
+        (vertex) => editor.entities.positionOf(vertex).clone().applyMatrix4(editor.contextMatrix).toArray() as Point3,
+      ),
+    );
+
+/** a terrain group from the selected contour lines, beside them – one undo step; the lines stay */
+const fromContours = (editor: Editor) => {
+  const made = terrainFromLines(selectedLines(editor));
+  if (!made) {
+    editor.toast(t('terrain.contours.needLines'));
+    return;
+  }
+  editor.commit('terrain.contours.command', () => {
+    const ents = new Entities();
+    bakeTerrain(ents, made.data, editor.model);
+    const definition = editor.model.newDefinition(editor.model.uniqueDefName(t('terrain.plugin.toolName')), false, ents);
+    setTerrain(definition, made.data);
+    const local = new THREE.Vector3(...made.corner).applyMatrix4(editor.contextInverse);
+    const instance = editor.entities.addInstance(
+      definition,
+      new THREE.Matrix4().makeTranslation(local.x, local.y, local.z),
+      t('terrain.plugin.toolName'),
+    );
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  });
+};
+const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => entityRef.kind === 'edge').length >= 2;
+
+/**
  * Built-in plugin: the terrain sandbox – sculpt landscapes with a brush (raise, lower, smooth,
  * flatten, roughen), grass/earth/rock/snow painted by height and slope, water, and s3d.terrain().
  * Everything is registered through the plugin API; the height grid is kept on the group
@@ -40,7 +101,7 @@ const selectedTerrain = (editor: Editor) =>
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -69,6 +130,16 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addWindow(S3dTerrainPanel);
 
     context.ui.addContextMenuEntry({ label: 'terrain.plugin.editEntry', when: selectedTerrain, run: start });
+    context.ui.addContextMenuEntry({ label: 'terrain.contours.entry', when: hasLines, run: fromContours });
+    context.commands.register({
+      id: 'fromContours',
+      label: 'terrain.contours.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'höhenlinien konturen contours from contours tin gelände terrain', // i18n-ignore
+      enabled: hasLines,
+      run: fromContours,
+    });
     context.ui.addContextMenuEntry({
       label: 'terrain.plugin.fromFaceEntry',
       when: (editor) => {
@@ -131,6 +202,39 @@ const terrainPlugin: S3dPlugin = {
         returns: 'api.returns.gruppe',
         description: 'terrain.plugin.apiDescription',
         example: 's3d.terrain([0, 0, 0], 30, 20, { hills: 5, snow: 4.5, water: 0.4, seed: 3 });',
+      },
+    );
+
+    context.script.extend(
+      'terrainFromContours',
+      (api, lines: Pt[][], opts: { cell?: number | string; skirt?: boolean; name?: string } = {}) => {
+        const points = (lines ?? []).map((line) =>
+          (line ?? []).map((point): Point3 => (Array.isArray(point) ? [point[0], point[1], point[2]] : [point.x, point.y, point.z])),
+        );
+        const made = terrainFromLines(points, opts.cell != null ? api.length(opts.cell) : undefined);
+        if (!made) {
+          throw new Error(t('terrain.contours.needLines'));
+        }
+        if (opts.skirt === false) {
+          made.data.skirt = false;
+        }
+        const group = api.group(
+          opts.name ?? 'Gelände', // i18n-ignore – default name (s3d API)
+          (inner) => {
+            bakeTerrain(inner.ents, made.data, api.editor.model);
+          },
+        );
+        setTerrain(group.inst.definition, made.data);
+        return group.move(made.corner);
+      },
+      {
+        category: 'Körper', // i18n-ignore – API category
+        title: 'terrain.contours.apiTitle',
+        signature: 's3d.terrainFromContours([[p1, p2, …], …], { cell, skirt, name })',
+        returns: 'api.returns.gruppe',
+        description: 'terrain.contours.apiDescription',
+        example:
+          'const ring = (r, z) => Array.from({ length: 25 }, (_, i) => [10 + r * Math.cos(i * Math.PI / 12), 10 + r * Math.sin(i * Math.PI / 12), z]);\ns3d.terrainFromContours([ring(10, 0), ring(7, 1), ring(4, 2), ring(1.5, 3)]);',
       },
     );
 

@@ -86,6 +86,13 @@
         "fromFaceEntry": "⛰ Terrain from face",
         "apiTitle": "Terrain (landscape)",
         "apiDescription": "Landscape with hills and mountains. Grass on flat ground, earth on slopes, rock at the top, optional snow and water. hills = mountain height (0 = flat). Can be sculpted further with the terrain tool."
+      },
+      "contours": {
+        "entry": "⛰ Terrain from contours",
+        "command": "Terrain from contour lines",
+        "needLines": "Select contour lines first – edges at different heights, spread over an area (at least three points not on one line).",
+        "apiTitle": "Terrain from contour lines",
+        "apiDescription": "A terrain from contour lines (lists of points at their heights), as SketchUp's From Contours: triangulated and laid onto a height grid that the terrain tool can still sculpt. cell = grid size."
       }
     }
   }

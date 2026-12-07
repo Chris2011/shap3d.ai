@@ -86,6 +86,13 @@
         "fromFaceEntry": "⛰ Terrain depuis la face",
         "apiTitle": "Terrain (paysage)",
         "apiDescription": "Paysage avec collines et montagnes. Herbe sur le plat, terre sur les pentes, roche au sommet, neige et eau en option. hills = hauteur des montagnes (0 = plat). Peut ensuite être sculpté avec l’outil Terrain."
+      },
+      "contours": {
+        "entry": "⛰ Terrain depuis les courbes de niveau",
+        "command": "Terrain depuis les courbes de niveau",
+        "needLines": "Sélectionnez d’abord des courbes de niveau – des arêtes à différentes hauteurs, réparties sur une surface (au moins trois points non alignés).",
+        "apiTitle": "Terrain depuis les courbes de niveau",
+        "apiDescription": "Un terrain à partir de courbes de niveau (listes de points à leur hauteur), comme « À partir de contours » dans SketchUp : triangulé et posé sur une grille de hauteurs que l’outil terrain peut encore sculpter. cell = taille de la grille."
       }
     }
   }

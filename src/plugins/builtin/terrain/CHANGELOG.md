@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [Unreleased]
+## [1.3.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Terrain from contour lines** (as SketchUp's Sandbox _From Contours_; context menu of selected edges, or the command palette): edges at different heights – contour lines from a survey, an import, drawn by hand – are triangulated (Delaunay) and laid onto a height grid over their outline, standing where the lines are. The lines stay; the terrain can be sculpted further with the brush. Slopes show earth, no rock by height.
+- **Scripts**: `s3d.terrainFromContours([[p1, p2, …], …], { cell, skirt, name })`.
+
+## [1.2.0]
 
 ### Changed
 
