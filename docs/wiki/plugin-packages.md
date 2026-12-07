@@ -195,7 +195,7 @@ Details in [its README](../../plugins/freeform/README.md).
 
 ## The STEP files plugin
 
-The package in [`plugins/step/`](../../plugins/step) opens STEP files (`.step`, `.stp`) from CAD programs: assemblies as nested groups, parts as groups of faces with their names, colours as model materials. It reads with OpenCascade compiled to WebAssembly ([occt-import-js](https://github.com/kovacsv/occt-import-js), LGPL-2.1, shipped as separate files), loaded only while a file is read. `s3d.step(text)` for scripts.
+The package in [`plugins/step/`](../../plugins/step) opens STEP files (`.step`, `.stp`) from CAD programs: assemblies as nested groups, parts as groups of faces with their names, colours as model materials – and saves the model as STEP (each group a part, closed ones faceted solids). It reads with OpenCascade compiled to WebAssembly ([occt-import-js](https://github.com/kovacsv/occt-import-js), LGPL-2.1, shipped as separate files), loaded only while a file is read; it writes STEP itself. `s3d.step(text)` and `s3d.stepText(group?)` for scripts.
 
 ```sh
 cd plugins/step

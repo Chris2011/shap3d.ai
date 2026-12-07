@@ -61,7 +61,9 @@ export const stepText = (boxes: FixtureBox[]) => {
         const [from, to] = a < b ? [a, b] : [b, a];
         const delta = corners[to].map((value, axis) => value - corners[from][axis]);
         const size = Math.hypot(...delta);
-        const line = add(`LINE('',${point(corners[from])},${add(`VECTOR('',${direction(delta.map((value) => value / size))},${real(size)})`)})`);
+        const line = add(
+          `LINE('',${point(corners[from])},${add(`VECTOR('',${direction(delta.map((value) => value / size))},${real(size)})`)})`,
+        );
         edge = add(`EDGE_CURVE('',${vertices[from]},${vertices[to]},${line},.T.)`);
         edges.set(key, edge);
       }
@@ -69,22 +71,48 @@ export const stepText = (boxes: FixtureBox[]) => {
     };
     // counter-clockwise seen from outside, with the outward normal and a direction along the first side
     const faces: [number[], number[]][] = [
-      [[0, 3, 2, 1], [0, 0, -1]],
-      [[4, 5, 6, 7], [0, 0, 1]],
-      [[0, 1, 5, 4], [0, -1, 0]],
-      [[1, 2, 6, 5], [1, 0, 0]],
-      [[2, 3, 7, 6], [0, 1, 0]],
-      [[3, 0, 4, 7], [-1, 0, 0]],
+      [
+        [0, 3, 2, 1],
+        [0, 0, -1],
+      ],
+      [
+        [4, 5, 6, 7],
+        [0, 0, 1],
+      ],
+      [
+        [0, 1, 5, 4],
+        [0, -1, 0],
+      ],
+      [
+        [1, 2, 6, 5],
+        [1, 0, 0],
+      ],
+      [
+        [2, 3, 7, 6],
+        [0, 1, 0],
+      ],
+      [
+        [3, 0, 4, 7],
+        [-1, 0, 0],
+      ],
     ];
     const faceIds = faces.map(([loop, normal]) => {
       const edgeLoop = add(`EDGE_LOOP('',(${loop.map((corner, index) => orientedEdge(corner, loop[(index + 1) % 4])).join(',')}))`);
       const along = corners[loop[1]].map((value, axis) => value - corners[loop[0]][axis]);
       const size = Math.hypot(...along);
-      const plane = add(`PLANE('',${placement(corners[loop[0]], normal, along.map((value) => value / size))})`);
+      const plane = add(
+        `PLANE('',${placement(
+          corners[loop[0]],
+          normal,
+          along.map((value) => value / size),
+        )})`,
+      );
       return add(`ADVANCED_FACE('',(${add(`FACE_OUTER_BOUND('',${edgeLoop},.T.)`)}),${plane},.T.)`);
     });
     const solid = add(`MANIFOLD_SOLID_BREP('${box.name}',${add(`CLOSED_SHELL('',(${faceIds.join(',')}))`)})`);
-    const representation = add(`ADVANCED_BREP_SHAPE_REPRESENTATION('',(${placement([0, 0, 0], [0, 0, 1], [1, 0, 0])},${solid}),${geometry})`);
+    const representation = add(
+      `ADVANCED_BREP_SHAPE_REPRESENTATION('',(${placement([0, 0, 0], [0, 0, 1], [1, 0, 0])},${solid}),${geometry})`,
+    );
     const product = add(`PRODUCT('${box.name}','${box.name}','',(${productContext}))`);
     const formation = add(`PRODUCT_DEFINITION_FORMATION('','',${product})`);
     const definition = add(`PRODUCT_DEFINITION('design','',${formation},${definitionContext})`);

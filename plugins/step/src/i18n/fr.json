@@ -10,7 +10,8 @@
       },
       "imported": "{file} : {parts} pièces, {triangles} triangles.",
       "script": {
-        "step": "Construit le texte d’un fichier STEP (export CAO ou générateur) en groupes imbriqués posés sur at (le centre bas de leur boîte). La première exécution le lit en arrière-plan et relance le script. Renvoie le groupe."
+        "step": "Construit le texte d’un fichier STEP (export CAO ou générateur) en groupes imbriqués posés sur at (le centre bas de leur boîte). La première exécution le lit en arrière-plan et relance le script. Renvoie le groupe.",
+        "stepText": "Renvoie le modèle – ou un groupe, dans les coordonnées du modèle – comme texte d’un fichier STEP (AP214, millimètres) : chaque groupe avec des faces une pièce, les fermés en solides, avec leurs couleurs."
       },
       "errors": {
         "read": "OpenCascade n’a pas pu lire le fichier – est-ce un fichier STEP (AP203, AP214 ou AP242) ?",

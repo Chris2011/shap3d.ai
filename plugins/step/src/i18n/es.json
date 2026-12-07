@@ -10,7 +10,8 @@
       },
       "imported": "{file}: {parts} piezas, {triangles} triángulos.",
       "script": {
-        "step": "Construye el texto de un archivo STEP (de una exportación CAD o un generador) como grupos anidados sobre at (el centro inferior de su caja). La primera ejecución lo lee en segundo plano y vuelve a ejecutar el script. Devuelve el grupo."
+        "step": "Construye el texto de un archivo STEP (de una exportación CAD o un generador) como grupos anidados sobre at (el centro inferior de su caja). La primera ejecución lo lee en segundo plano y vuelve a ejecutar el script. Devuelve el grupo.",
+        "stepText": "Devuelve el modelo (o un grupo, en coordenadas del modelo) como texto de un archivo STEP (AP214, milímetros): cada grupo con caras es una pieza, los cerrados como sólidos, con sus colores."
       },
       "errors": {
         "read": "OpenCascade no pudo leer el archivo: ¿es un archivo STEP (AP203, AP214 o AP242)?",

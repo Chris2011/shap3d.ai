@@ -1,6 +1,13 @@
 # Changelog – STEP files
 
-## [1.0.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.1.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Save as STEP** (_File › Export › STEP_): every group or component with faces becomes a part with its name – closed ones as faceted solids, open ones as surfaces – in millimetres, in the model's coordinates, coloured by their materials; hidden things stay out. Written by the package itself (AP214), no OpenCascade needed; FreeCAD, Fusion and others open it.
+- **Scripts**: `s3d.stepText(group?)` returns the model's or a group's STEP text.
+
+## [1.0.0] – 2026-12-07 · Shap3D.ai 0.16.0
 
 ### Added
 
