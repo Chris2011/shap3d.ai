@@ -1,18 +1,20 @@
 // Freeform for Shap3D.ai: subdivision bodies – a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark
-// to the level chosen. The cage stays with the group, so the level can change later; "To mesh" lets it go.
-// s3d.freeform(), s3d.freeformLevel() and s3d.freeformToMesh() for scripts.
+// to the level chosen. The cage stays with the group, so the level can change and its points, edges and faces can be
+// moved (tool Edit cage); "To mesh" lets it go.
+// s3d.freeform(), s3d.freeformLevel(), s3d.freeformCage(), s3d.freeformMove() and s3d.freeformToMesh() for scripts.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dFreeformPanel from './S3dFreeformPanel.vue';
-import { freeform, freeformLevel, freeformToMesh } from './build';
+import { freeform, freeformCage, freeformLevel, freeformMove, freeformToMesh } from './build';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
+import { createEditTool } from './tool';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
 import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const freeformPlugin: S3dPlugin = {
   id: 'freeform',
   name: 'freeform.plugin.name',
-  version: '1.0.0',
+  version: '1.1.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'freeform.plugin.description',
@@ -22,6 +24,7 @@ const freeformPlugin: S3dPlugin = {
     useRuntime(context);
     context.onDispose(injectStyles());
     context.icons.register('freeform', PLUGIN_ICON);
+    context.tools.register({ id: 'edit', name: 'freeform.tool.name', icon: 'freeform', create: createEditTool });
     context.panels.register({ id: 'panel', label: 'freeform.plugin.name', component: S3dFreeformPanel, icon: 'freeform', tile: 'last' });
     // also in the menu Plugins and the command palette
     context.commands.register({ id: 'open', label: 'freeform.panel.open', icon: 'freeform', run: () => context.panels.open('panel') });
@@ -36,6 +39,19 @@ const freeformPlugin: S3dPlugin = {
       signature: 's3d.freeformLevel(group | instanceId, level)',
       description: 'freeform.script.level',
       example: "const body = s3d.freeform('cylinder', { radius: 0.2, height: 0.5, level: 1 });\ns3d.freeformLevel(body, 3);",
+    });
+    context.script.extend('freeformCage', freeformCage, {
+      category: 'Plugins',
+      signature: 's3d.freeformCage(group | instanceId)  →  { points, faces }',
+      description: 'freeform.script.cage',
+      example: "const body = s3d.freeform('box', { width: 0.4, height: 0.4 });\ns3d.log(s3d.freeformCage(body).faces);",
+    });
+    context.script.extend('freeformMove', freeformMove, {
+      category: 'Plugins',
+      signature: 's3d.freeformMove(group | instanceId, [pointIndex, …], [dx, dy, dz])',
+      description: 'freeform.script.move',
+      example:
+        "const body = s3d.freeform('box', { width: 0.4, height: 0.4, level: 3 });\ns3d.freeformMove(body, [4, 5, 6, 7], [0, 0, '20cm']);",
     });
     context.script.extend('freeformToMesh', freeformToMesh, {
       category: 'Plugins',

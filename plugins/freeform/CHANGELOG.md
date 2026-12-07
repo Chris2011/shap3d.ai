@@ -1,6 +1,13 @@
 # Changelog – Freeform
 
-## [1.0.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.1.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Edit cage** (tool, also _Edit cage_ in the panel): the selected freeform body shows its control cage; a click grabs a point, an edge's middle or a face's centre, a second click puts it down – with the app's inference, arrow-key axis locks or a typed distance along the way the pointer went. Each move is one undo step; the smoothing follows.
+- **Scripts**: `s3d.freeformCage(group)` returns the cage's points and faces, `s3d.freeformMove(group, [points], [dx, dy, dz])` shifts cage points.
+
+## [1.0.0] – 2026-12-06 · Shap3D.ai 0.16.0
 
 ### Added
 

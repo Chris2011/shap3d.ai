@@ -22,16 +22,26 @@
         "faces": "{count} faces",
         "toMesh": "En maillage",
         "toMeshHint": "En maillage garde le corps tel qu’il est et abandonne sa cage – il ne peut plus être relissé.",
-        "hint": "Un nouveau corps se pose à l’origine, lissé deux fois. La taille est l’arête d’un pavé, le diamètre d’un cylindre ou d’une sphère."
+        "hint": "Un nouveau corps se pose à l’origine, lissé deux fois. La taille est l’arête d’un pavé, le diamètre d’un cylindre ou d’une sphère.",
+        "edit": "Modifier la cage"
       },
       "script": {
         "freeform": "Construit un corps libre – pavé, cylindre ou sphère – posé sur at, lissé level fois (0–4, par défaut 2) ; tailles en mètres ou en texte avec unité. Renvoie le groupe.",
         "level": "Relisse un groupe libre (son handle ou l’id de l’instance) level fois (0–4) ; toutes les copies suivent.",
-        "toMesh": "Abandonne la cage d’un groupe libre : il reste tel qu’il est, un simple groupe de faces."
+        "toMesh": "Abandonne la cage d’un groupe libre : il reste tel qu’il est, un simple groupe de faces.",
+        "cage": "Renvoie une copie de la cage de contrôle d’un groupe libre : points (coordonnées du groupe) et faces en indices de points.",
+        "move": "Déplace des points de la cage (indices, voir freeformCage) d’un groupe libre de delta dans les coordonnées du groupe – nombres en mètres ou textes avec unité – et le reconstruit."
       },
       "errors": {
         "kind": "Il n’y a pas de corps libre « {kind} » – il y a : {kinds}.",
-        "notFreeform": "Ce n’est pas un corps libre."
+        "notFreeform": "Ce n’est pas un corps libre.",
+        "points": "Donnez les points de la cage en indices de 0 à {count} − 1."
+      },
+      "tool": {
+        "name": "Modifier la cage",
+        "select": "Sélectionnez d’abord un corps libre, puis Modifier la cage.",
+        "grab": "Cliquez un point, le milieu d’une arête ou le centre d’une face de la cage pour le saisir. Échap arrête.",
+        "place": "Cliquez où il doit aller – les flèches bloquent un axe, ou tapez une distance. Échap lâche."
       }
     }
   }

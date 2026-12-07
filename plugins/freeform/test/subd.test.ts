@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CAGE_KINDS, cageOf, catmullClark, subdivide, triangles, type Cage, type Point } from '../src/subd.ts';
+import { CAGE_KINDS, cageHandles, cageOf, catmullClark, movePoints, subdivide, triangles, type Cage, type Point } from '../src/subd.ts';
 
 /** every edge met once each way: closed, and all faces turned the same way */
 const assertClosed = ({ faces }: Cage) => {
@@ -79,4 +79,24 @@ test('levels are whole and at most 4; the triangles cover every face', () => {
   assert.equal(subdivide(cageOf('box'), 9).faces.length, 6 * 4 ** 4);
   assert.equal(subdivide(cageOf('box'), -1).faces.length, 6);
   assert.equal(triangles(cageOf('cylinder', { segments: 8 })).faces.length, 2 * 6 + 8 * 2);
+});
+
+test('a box cage has 8 points, 12 edges and 6 faces to grab; moving shifts each point once', () => {
+  const box = cageOf('box', { width: 2, height: 2 });
+  const handles = cageHandles(box);
+  assert.deepEqual(
+    ['point', 'edge', 'face'].map((kind) => handles.filter((handle) => handle.kind === kind).length),
+    [8, 12, 6],
+  );
+  const top = handles.find((handle) => handle.kind === 'face' && handle.at[2] === 2)!;
+  assert.deepEqual(top.at, [0, 0, 2]);
+  const raised = movePoints(box, [...top.points, top.points[0]], [0, 0, 1]);
+  assert.deepEqual(raised.points.slice(4), [
+    [-1, -1, 3],
+    [1, -1, 3],
+    [1, 1, 3],
+    [-1, 1, 3],
+  ]);
+  assert.deepEqual(raised.points.slice(0, 4), box.points.slice(0, 4));
+  assertClosed(subdivide(raised, 2));
 });

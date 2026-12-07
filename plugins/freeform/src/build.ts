@@ -1,10 +1,21 @@
 // Freeform bodies in the model: a group whose geometry is its control cage smoothed – the cage and the level are kept
 // with the group (plugin data), so the level can change and the body is built again. s3d.freeform(),
-// s3d.freeformLevel() and s3d.freeformToMesh() run inside a script, so each change is one undo step.
+// s3d.freeformLevel(), s3d.freeformMove() and s3d.freeformToMesh() run inside a script, so each change is one undo step.
 import type { Entities, Instance } from '../../../src/core/model';
 import type { GroupHandle, ScriptApi } from '../../../src/scripting/api';
 import { pluginContext, t } from './runtime';
-import { CAGE_KINDS, MAX_LEVEL, cageOf, subdivide, triangles, type Cage, type CageKind, type CageSizes, type Point } from './subd';
+import {
+  CAGE_KINDS,
+  MAX_LEVEL,
+  cageOf,
+  movePoints,
+  subdivide,
+  triangles,
+  type Cage,
+  type CageKind,
+  type CageSizes,
+  type Point,
+} from './subd';
 
 /** what a freeform group keeps: its control cage (in the group's coordinates) and how often it is smoothed */
 export interface FreeformData {
@@ -65,17 +76,34 @@ export const freeform = (api: ScriptApi, kind: CageKind, options: FreeformOption
   return group;
 };
 
+/** the group built again from `data` – in a fresh group whose faces are handed over, so every copy follows */
+const rebuild = (api: ScriptApi, instance: Instance, data: FreeformData) => {
+  const fresh = api.group(instance.definition.name, () => fill(api.ents, data));
+  instance.definition.entities = fresh.inst.definition.entities;
+  api.ents.instances.delete(fresh.inst.id);
+  api.editor.model.definitions.delete(fresh.inst.definition.id);
+  pluginContext().data.set(instance.definition, data);
+};
+
 /** s3d.freeformLevel – the freeform group smoothed `level` times (0–4), built again; returns the level */
 export const freeformLevel = (api: ScriptApi, target: GroupHandle | number, level: number) => {
   const { instance, data } = freeformTarget(api, target);
   const changed: FreeformData = { ...data, level: levelOf(level) };
-  // built in a fresh group, its faces handed over – every copy of a component follows
-  const fresh = api.group(instance.definition.name, () => fill(api.ents, changed));
-  instance.definition.entities = fresh.inst.definition.entities;
-  api.ents.instances.delete(fresh.inst.id);
-  api.editor.model.definitions.delete(fresh.inst.definition.id);
-  pluginContext().data.set(instance.definition, changed);
+  rebuild(api, instance, changed);
   return changed.level;
+};
+
+/** s3d.freeformCage – a copy of the group's control cage: its points (group coordinates) and faces, to know the indices */
+export const freeformCage = (api: ScriptApi, target: GroupHandle | number): Cage => structuredClone(freeformTarget(api, target).data.cage);
+
+/** s3d.freeformMove – cage points (indices) shifted by `delta` (in the group's coordinates; lengths or texts with a unit) */
+export const freeformMove = (api: ScriptApi, target: GroupHandle | number, points: number[], delta: (number | string)[]) => {
+  const { instance, data } = freeformTarget(api, target);
+  if (!Array.isArray(points) || !points.length || points.some((index) => !Number.isInteger(index) || !data.cage.points[index])) {
+    throw new Error(t('freeform.errors.points', { count: data.cage.points.length }));
+  }
+  const shift = [0, 1, 2].map((axis) => api.length(delta?.[axis] ?? 0)) as Point;
+  rebuild(api, instance, { ...data, cage: movePoints(data.cage, points, shift) });
 };
 
 /** s3d.freeformToMesh – the freeform group stays as it looks, a plain group of faces without its cage */

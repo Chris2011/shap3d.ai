@@ -22,16 +22,26 @@
         "faces": "{count} faces",
         "toMesh": "To mesh",
         "toMeshHint": "To mesh keeps the body as it looks and lets its cage go – it can no longer be smoothed again.",
-        "hint": "A new body stands at the origin, smoothed twice. Size is a box's edge, a cylinder's and a sphere's diameter."
+        "hint": "A new body stands at the origin, smoothed twice. Size is a box's edge, a cylinder's and a sphere's diameter.",
+        "edit": "Edit cage"
       },
       "script": {
         "freeform": "Builds a freeform body – box, cylinder or sphere – standing on at, smoothed level times (0–4, default 2); sizes in metres or as text with a unit. Returns the group.",
         "level": "Smooths a freeform group (its handle or instance id) level times (0–4) anew; every copy follows.",
-        "toMesh": "Lets a freeform group's cage go: it stays as it looks, a plain group of faces."
+        "toMesh": "Lets a freeform group's cage go: it stays as it looks, a plain group of faces.",
+        "cage": "Returns a copy of a freeform group's control cage: points (group coordinates) and faces as point indices.",
+        "move": "Shifts cage points (indices, see freeformCage) of a freeform group by delta in the group's coordinates – numbers in metres or texts with a unit – and builds it again."
       },
       "errors": {
         "kind": "There is no freeform body “{kind}” – there are: {kinds}.",
-        "notFreeform": "That is no freeform body."
+        "notFreeform": "That is no freeform body.",
+        "points": "Give the cage points as indices from 0 to {count} − 1."
+      },
+      "tool": {
+        "name": "Edit cage",
+        "select": "Select a freeform body first, then Edit cage.",
+        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it. Esc stops.",
+        "place": "Click where it goes – arrow keys lock an axis, or type a distance. Esc lets go."
       }
     }
   }

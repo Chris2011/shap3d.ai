@@ -22,16 +22,26 @@
         "faces": "{count} Flächen",
         "toMesh": "In Netz umwandeln",
         "toMeshHint": "In Netz umwandeln behält den Körper, wie er aussieht, und löst seinen Käfig – er lässt sich danach nicht mehr neu glätten.",
-        "hint": "Ein neuer Körper steht im Ursprung, zweimal geglättet. Größe ist die Kante eines Quaders, der Durchmesser von Zylinder und Kugel."
+        "hint": "Ein neuer Körper steht im Ursprung, zweimal geglättet. Größe ist die Kante eines Quaders, der Durchmesser von Zylinder und Kugel.",
+        "edit": "Käfig bearbeiten"
       },
       "script": {
         "freeform": "Baut einen Freiform-Körper – Quader, Zylinder oder Kugel – auf at, level-mal geglättet (0–4, Standard 2); Maße in Metern oder als Text mit Einheit. Gibt die Gruppe zurück.",
         "level": "Glättet eine Freiform-Gruppe (Handle oder Instanz-ID) neu level-mal (0–4); alle Kopien folgen.",
-        "toMesh": "Löst den Käfig einer Freiform-Gruppe: Sie bleibt, wie sie aussieht, eine einfache Gruppe aus Flächen."
+        "toMesh": "Löst den Käfig einer Freiform-Gruppe: Sie bleibt, wie sie aussieht, eine einfache Gruppe aus Flächen.",
+        "cage": "Gibt eine Kopie des Kontrollkäfigs einer Freiform-Gruppe zurück: Punkte (Koordinaten der Gruppe) und Flächen als Punktnummern.",
+        "move": "Verschiebt Käfigpunkte (Nummern, siehe freeformCage) einer Freiform-Gruppe um delta in den Koordinaten der Gruppe – Zahlen in Metern oder Texte mit Einheit – und baut sie neu."
       },
       "errors": {
         "kind": "Es gibt keinen Freiform-Körper „{kind}“ – es gibt: {kinds}.",
-        "notFreeform": "Das ist kein Freiform-Körper."
+        "notFreeform": "Das ist kein Freiform-Körper.",
+        "points": "Gib die Käfigpunkte als Nummern von 0 bis {count} − 1 an."
+      },
+      "tool": {
+        "name": "Käfig bearbeiten",
+        "select": "Wähle zuerst einen Freiform-Körper, dann Käfig bearbeiten.",
+        "grab": "Klicke einen Punkt, eine Kantenmitte oder eine Flächenmitte des Käfigs, um ihn zu greifen. Esc beendet.",
+        "place": "Klicke, wohin er soll – Pfeiltasten sperren eine Achse, oder tippe einen Abstand. Esc lässt los."
       }
     }
   }

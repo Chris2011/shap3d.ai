@@ -155,3 +155,32 @@ export const cageOf = (kind: CageKind, sizes: CageSizes = {}): Cage => {
       ? cylinderCage(radius, height, Math.max(3, Math.round(segments)))
       : sphereCage(radius);
 };
+
+/** a part of the cage to grab: a point, an edge or a face – the points it moves and where it sits */
+export interface CageHandle {
+  kind: 'point' | 'edge' | 'face';
+  points: number[];
+  at: Point;
+}
+
+/** every point, edge (at its middle) and face (at its centre) of the cage */
+export const cageHandles = ({ points, faces }: Cage): CageHandle[] => {
+  const edges = new Map<string, [number, number]>();
+  for (const face of faces) {
+    face.forEach((a, corner) => {
+      const b = face[(corner + 1) % face.length];
+      edges.set(edgeKey(a, b), [a, b]);
+    });
+  }
+  return [
+    ...points.map((at, index): CageHandle => ({ kind: 'point', points: [index], at })),
+    ...[...edges.values()].map((edge): CageHandle => ({ kind: 'edge', points: edge, at: average(edge.map((index) => points[index])) })),
+    ...faces.map((face): CageHandle => ({ kind: 'face', points: face, at: average(face.map((index) => points[index])) })),
+  ];
+};
+
+/** the cage with the points `moved` shifted by `delta` (each once, however often it is listed) */
+export const movePoints = (cage: Cage, moved: number[], delta: Point): Cage => {
+  const shifted = new Set(moved);
+  return { ...cage, points: cage.points.map((point, index) => (shifted.has(index) ? add(point, delta) : point)) };
+};

@@ -15,6 +15,7 @@
           {{ level }}
         </button>
       </div>
+      <button class="s3d-btn" @click="editor.setTool(EDIT_TOOL)">{{ t('freeform.panel.edit') }}</button>
       <button class="s3d-btn" @click="run(`s3d.freeformToMesh(${selected.id});`)">{{ t('freeform.panel.toMesh') }}</button>
       <p class="s3d-ff-hint">{{ t('freeform.panel.toMeshHint') }}</p>
     </template>
@@ -37,6 +38,7 @@ import { computed, ref } from 'vue';
 import { freeformOf } from './build';
 import { pluginContext, t } from './runtime';
 import { CAGE_KINDS, MAX_LEVEL, type CageKind } from './subd';
+import { EDIT_TOOL } from './tool';
 
 /** Freeform bodies: the selected one's smoothing level, and new ones to start from a box, cylinder or sphere. */
 const context = pluginContext();
