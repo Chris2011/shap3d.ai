@@ -3,13 +3,14 @@ import type { Editor, PEvt } from '../../../src/engine/editor';
 import type { Overlay } from '../../../src/engine/overlay';
 import { freeformOf } from './build';
 import { THREE, pluginContext, t } from './runtime';
-import { cageHandles, type CageHandle } from './subd';
+import { cageHandles, isCrease, type CageHandle } from './subd';
 
 /**
  * Edit the cage: the selected freeform body shows its control cage – a point, an edge's middle or a face's centre is
  * grabbed with a click and put down with a second one, with the app's inference and arrow-key axis locks, or a typed
  * distance along the way the pointer went. A face grabbed with Ctrl is pulled out instead: new sides join it to where it
- * was. Each move is one undo step (s3d.freeformMove, s3d.freeformExtrude). Esc lets go.
+ * was; an edge clicked with Ctrl turns sharp (a crease) or smooth again. Each change is one undo step
+ * (s3d.freeformMove, s3d.freeformExtrude, s3d.freeformCrease). Esc lets go.
  */
 export const EDIT_TOOL = 'freeform.edit';
 
@@ -99,6 +100,12 @@ export const createEditTool = (editor: Editor) => {
       }
       if (!this.grabbed) {
         const found = this.handleAt(event);
+        if (found && event.ctrl && found.handle.kind === 'edge') {
+          const data = freeformOf(this.target)!;
+          const [a, b] = found.handle.points;
+          this.run(`s3d.freeformCrease(${this.target.id}, [[${a}, ${b}]], ${!isCrease(data.cage, a, b)});`);
+          return;
+        }
         if (found) {
           this.grabbed = { handle: found.handle, from: found.at, extrude: event.ctrl && found.handle.kind === 'face' };
           this.current = found.at.clone();
@@ -132,11 +139,16 @@ export const createEditTool = (editor: Editor) => {
       this.current = null;
       const id = this.target!.id;
       const shift = JSON.stringify(delta.toArray());
-      const result = context.script.run(
+      this.run(
         extrude
           ? `s3d.freeformExtrude(${id}, ${handle.face}, ${shift});`
           : `s3d.freeformMove(${id}, ${JSON.stringify(handle.points)}, ${shift});`,
       );
+    }
+
+    /** a script as one undo step – its error as a message */
+    private run(code: string) {
+      const result = context.script.run(code);
       if (result.error) {
         context.ui.toast(result.error);
       }
@@ -172,6 +184,9 @@ export const createEditTool = (editor: Editor) => {
           true,
           [4, 3],
         );
+      }
+      for (const [a, b] of data.cage.creases ?? []) {
+        overlay.line(points[a], points[b], '#e03131', 3);
       }
       points.forEach((point) => overlay.marker(point, 'endpoint'));
       const shown = this.grabbed?.handle ?? this.hover;

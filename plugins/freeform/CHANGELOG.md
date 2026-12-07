@@ -1,6 +1,17 @@
 # Changelog – Freeform
 
-## [1.2.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.3.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Creases** (tool _Edit cage_, an edge clicked with Ctrl): the edge stays sharp however often the body is smoothed – shown red on the cage; Ctrl-click again makes it smooth. A ring of creases stays in its plane (a flat bottom, a rim), where three meet a corner stays; a single one fades out at its ends. One undo step.
+- **Scripts**: `s3d.freeformCrease(group, [[a, b], …], sharp = true)`.
+
+### Fixed
+
+- The messages for a wrong point or face index name the highest one (“0 to 13”), not “0 to 14 − 1”.
+
+## [1.2.0] – 2026-12-07 · Shap3D.ai 0.16.0
 
 ### Added
 

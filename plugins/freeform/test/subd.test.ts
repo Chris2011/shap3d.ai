@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CAGE_KINDS, cageHandles, cageOf, catmullClark, extrudeFace, movePoints, subdivide, triangles, type Cage, type Point } from '../src/subd.ts';
+import {
+  CAGE_KINDS,
+  cageHandles,
+  cageOf,
+  catmullClark,
+  extrudeFace,
+  isCrease,
+  movePoints,
+  setCreases,
+  subdivide,
+  triangles,
+  type Cage,
+  type Point,
+} from '../src/subd.ts';
 
 /** every edge met once each way: closed, and all faces turned the same way */
 const assertClosed = ({ faces }: Cage) => {
@@ -111,4 +124,39 @@ test('a face pulled out: 4 new points and 4 sides, the face keeps its index, the
   assertClosed(pulled);
   assert.ok(Math.abs(volume(pulled) - 12) < 1e-9);
   assertClosed(subdivide(pulled, 2));
+});
+
+test('creases: a cube with every edge sharp stays a cube; a sharp ring stays in its plane; they go on at every level', () => {
+  const cube = cageOf('box', { width: 2, height: 2 });
+  const edges = cageHandles(cube)
+    .filter((handle) => handle.kind === 'edge')
+    .map((handle) => handle.points as [number, number]);
+  const sharp = subdivide(setCreases(cube, edges, true), 3);
+  assertClosed(sharp);
+  assert.ok(sharp.points.every((point) => point.some((value, axis) => Math.abs(Math.abs(value - (axis === 2 ? 1 : 0)) - 1) < 1e-12)));
+  assert.ok(Math.abs(volume(sharp) - 8) < 1e-9);
+  assert.equal(sharp.creases!.length, 12 * 8);
+  // the bottom ring sharp: it stays in the ground plane (a rounded square there), so the body keeps a flat bottom
+  const ring = subdivide(
+    setCreases(
+      cube,
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0],
+      ],
+      true,
+    ),
+    3,
+  );
+  const onRing = ring.creases!.flat().map((index) => ring.points[index]);
+  assert.ok(onRing.every(([, , z]) => z === 0));
+  assert.ok(Math.min(...ring.points.map(([, , z]) => z)) === 0);
+  assert.ok(Math.max(...ring.points.map(([, , z]) => z)) < 2);
+  // set and taken away again
+  assert.ok(isCrease(setCreases(cube, [[1, 0]], true), 0, 1));
+  assert.equal(setCreases(setCreases(cube, [[0, 1]], true), [[1, 0]], false).creases, undefined);
+  // pulled out, the creases stay
+  assert.deepEqual(extrudeFace(setCreases(cube, [[0, 1]], true), 1, [0, 0, 1]).creases, [[0, 1]]);
 });

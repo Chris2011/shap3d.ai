@@ -31,18 +31,20 @@
         "toMesh": "Abandonne la cage d’un groupe libre : il reste tel qu’il est, un simple groupe de faces.",
         "cage": "Renvoie une copie de la cage de contrôle d’un groupe libre : points (coordonnées du groupe) et faces en indices de points.",
         "move": "Déplace des points de la cage (indices, voir freeformCage) d’un groupe libre de delta dans les coordonnées du groupe – nombres en mètres ou textes avec unité – et le reconstruit.",
-        "extrude": "Extrude une face de la cage d’un groupe libre : d’une longueur selon sa normale ou d’un vecteur [dx, dy, dz] dans les coordonnées du groupe ; de nouveaux côtés la relient à sa place d’avant. Renvoie l’indice de la face."
+        "extrude": "Extrude une face de la cage d’un groupe libre : d’une longueur selon sa normale ou d’un vecteur [dx, dy, dz] dans les coordonnées du groupe ; de nouveaux côtés la relient à sa place d’avant. Renvoie l’indice de la face.",
+        "crease": "Rend des arêtes de la cage d’un groupe libre (paires d’indices de points) vives – des plis que le lissage garde – ou de nouveau douces avec sharp false. Un anneau de plis reste dans son plan ; là où trois se rencontrent, un coin reste."
       },
       "errors": {
         "kind": "Il n’y a pas de corps libre « {kind} » – il y a : {kinds}.",
         "notFreeform": "Ce n’est pas un corps libre.",
-        "points": "Donnez les points de la cage en indices de 0 à {count} − 1.",
-        "face": "Donnez la face en indice de 0 à {count} − 1 (voir freeformCage)."
+        "points": "Donnez les points de la cage en indices de 0 à {last}.",
+        "face": "Donnez la face en indice de 0 à {last} (voir freeformCage).",
+        "edges": "Donnez des arêtes de la cage en paires d’indices de points voisins dans une face, p. ex. [[0, 1]] (voir freeformCage)."
       },
       "tool": {
         "name": "Modifier la cage",
         "select": "Sélectionnez d’abord un corps libre, puis Modifier la cage.",
-        "grab": "Cliquez un point, le milieu d’une arête ou le centre d’une face de la cage pour le saisir – une face avec Ctrl pour l’extruder. Échap arrête.",
+        "grab": "Cliquez un point, le milieu d’une arête ou le centre d’une face de la cage pour le saisir – une face avec Ctrl pour l’extruder, une arête avec Ctrl pour la rendre vive ou douce. Échap arrête.",
         "place": "Cliquez où il doit aller – les flèches bloquent un axe, ou tapez une distance. Échap lâche.",
         "extrude": "Cliquez où va la face – les nouveaux côtés suivent ; les flèches bloquent un axe, ou tapez une distance. Échap lâche."
       }

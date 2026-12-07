@@ -31,18 +31,20 @@
         "toMesh": "Lets a freeform group's cage go: it stays as it looks, a plain group of faces.",
         "cage": "Returns a copy of a freeform group's control cage: points (group coordinates) and faces as point indices.",
         "move": "Shifts cage points (indices, see freeformCage) of a freeform group by delta in the group's coordinates – numbers in metres or texts with a unit – and builds it again.",
-        "extrude": "Pulls a face of a freeform group's cage out: by a length along its normal or by a vector [dx, dy, dz] in the group's coordinates; new sides join it to where it was. Returns the face's index."
+        "extrude": "Pulls a face of a freeform group's cage out: by a length along its normal or by a vector [dx, dy, dz] in the group's coordinates; new sides join it to where it was. Returns the face's index.",
+        "crease": "Makes edges of a freeform group's cage (pairs of point indices) sharp – creases the smoothing keeps – or smooth again with sharp false. A ring of creases stays in its plane; where three meet, a corner stays."
       },
       "errors": {
         "kind": "There is no freeform body “{kind}” – there are: {kinds}.",
         "notFreeform": "That is no freeform body.",
-        "points": "Give the cage points as indices from 0 to {count} − 1.",
-        "face": "Give the face as an index from 0 to {count} − 1 (see freeformCage)."
+        "points": "Give the cage points as indices from 0 to {last}.",
+        "face": "Give the face as an index from 0 to {last} (see freeformCage).",
+        "edges": "Give edges of the cage as pairs of point indices that a face has side by side, e.g. [[0, 1]] (see freeformCage)."
       },
       "tool": {
         "name": "Edit cage",
         "select": "Select a freeform body first, then Edit cage.",
-        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it – a face with Ctrl to pull it out. Esc stops.",
+        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it – a face with Ctrl to pull it out, an edge with Ctrl to make it sharp or smooth. Esc stops.",
         "place": "Click where it goes – arrow keys lock an axis, or type a distance. Esc lets go.",
         "extrude": "Click where the face goes – the new sides follow; arrow keys lock an axis, or type a distance. Esc lets go."
       }

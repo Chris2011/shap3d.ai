@@ -1,7 +1,7 @@
 // Freeform bodies in the model: a group whose geometry is its control cage smoothed – the cage and the level are kept
 // with the group (plugin data), so the level can change and the body is built again. s3d.freeform(),
-// s3d.freeformLevel(), s3d.freeformMove(), s3d.freeformExtrude() and s3d.freeformToMesh() run inside a script, so
-// each change is one undo step.
+// s3d.freeformLevel(), s3d.freeformMove(), s3d.freeformExtrude(), s3d.freeformCrease() and s3d.freeformToMesh() run
+// inside a script, so each change is one undo step.
 import type { Entities, Instance } from '../../../src/core/model';
 import type { GroupHandle, ScriptApi } from '../../../src/scripting/api';
 import { pluginContext, t } from './runtime';
@@ -12,6 +12,7 @@ import {
   extrudeFace,
   faceNormal,
   movePoints,
+  setCreases,
   subdivide,
   triangles,
   type Cage,
@@ -103,7 +104,7 @@ export const freeformCage = (api: ScriptApi, target: GroupHandle | number): Cage
 export const freeformMove = (api: ScriptApi, target: GroupHandle | number, points: number[], delta: (number | string)[]) => {
   const { instance, data } = freeformTarget(api, target);
   if (!Array.isArray(points) || !points.length || points.some((index) => !Number.isInteger(index) || !data.cage.points[index])) {
-    throw new Error(t('freeform.errors.points', { count: data.cage.points.length }));
+    throw new Error(t('freeform.errors.points', { last: data.cage.points.length - 1 }));
   }
   const shift = [0, 1, 2].map((axis) => api.length(delta?.[axis] ?? 0)) as Point;
   rebuild(api, instance, { ...data, cage: movePoints(data.cage, points, shift) });
@@ -116,7 +117,7 @@ export const freeformMove = (api: ScriptApi, target: GroupHandle | number, point
 export const freeformExtrude = (api: ScriptApi, target: GroupHandle | number, face: number, by: number | string | (number | string)[]) => {
   const { instance, data } = freeformTarget(api, target);
   if (!Number.isInteger(face) || !data.cage.faces[face]) {
-    throw new Error(t('freeform.errors.face', { count: data.cage.faces.length }));
+    throw new Error(t('freeform.errors.face', { last: data.cage.faces.length - 1 }));
   }
   const normal = faceNormal(data.cage, face);
   const delta = Array.isArray(by)
@@ -124,6 +125,23 @@ export const freeformExtrude = (api: ScriptApi, target: GroupHandle | number, fa
     : (normal.map((value: number) => value * api.length(by)) as Point);
   rebuild(api, instance, { ...data, cage: extrudeFace(data.cage, face, delta) });
   return face;
+};
+
+/**
+ * s3d.freeformCrease – cage edges (pairs of point indices) kept sharp by the smoothing, or smooth again with
+ * `sharp` false. A ring of them stays a curve in its plane; where three meet, a corner stays.
+ */
+export const freeformCrease = (api: ScriptApi, target: GroupHandle | number, edges: [number, number][], sharp = true) => {
+  const { instance, data } = freeformTarget(api, target);
+  const known = new Set(data.cage.faces.flatMap((face) => face.map((a, corner) => `${a}_${face[(corner + 1) % face.length]}`)));
+  if (
+    !Array.isArray(edges) ||
+    !edges.length ||
+    edges.some((edge) => !Array.isArray(edge) || (!known.has(`${edge[0]}_${edge[1]}`) && !known.has(`${edge[1]}_${edge[0]}`)))
+  ) {
+    throw new Error(t('freeform.errors.edges'));
+  }
+  rebuild(api, instance, { ...data, cage: setCreases(data.cage, edges, sharp !== false) });
 };
 
 /** s3d.freeformToMesh – the freeform group stays as it looks, a plain group of faces without its cage */

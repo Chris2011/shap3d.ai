@@ -31,18 +31,20 @@
         "toMesh": "Suelta la jaula de un grupo libre: queda tal como se ve, un grupo simple de caras.",
         "cage": "Devuelve una copia de la jaula de control de un grupo libre: puntos (coordenadas del grupo) y caras como índices de puntos.",
         "move": "Desplaza puntos de la jaula (índices, ver freeformCage) de un grupo libre en delta, en coordenadas del grupo (números en metros o textos con unidad), y lo reconstruye.",
-        "extrude": "Extruye una cara de la jaula de un grupo libre: una longitud según su normal o un vector [dx, dy, dz] en coordenadas del grupo; lados nuevos la unen a donde estaba. Devuelve el índice de la cara."
+        "extrude": "Extruye una cara de la jaula de un grupo libre: una longitud según su normal o un vector [dx, dy, dz] en coordenadas del grupo; lados nuevos la unen a donde estaba. Devuelve el índice de la cara.",
+        "crease": "Hace vivas las aristas de la jaula de un grupo libre (pares de índices de puntos), pliegues que el suavizado conserva, o de nuevo suaves con sharp false. Un anillo de pliegues queda en su plano; donde se juntan tres, queda una esquina."
       },
       "errors": {
         "kind": "No hay ningún cuerpo libre «{kind}»; hay: {kinds}.",
         "notFreeform": "Eso no es un cuerpo libre.",
-        "points": "Indica los puntos de la jaula como índices de 0 a {count} − 1.",
-        "face": "Indica la cara como índice de 0 a {count} − 1 (ver freeformCage)."
+        "points": "Indica los puntos de la jaula como índices de 0 a {last}.",
+        "face": "Indica la cara como índice de 0 a {last} (ver freeformCage).",
+        "edges": "Indica aristas de la jaula como pares de índices de puntos contiguos en una cara, p. ej. [[0, 1]] (ver freeformCage)."
       },
       "tool": {
         "name": "Editar jaula",
         "select": "Selecciona primero un cuerpo libre y luego Editar jaula.",
-        "grab": "Haz clic en un punto, el centro de una arista o el centro de una cara de la jaula para agarrarlo; una cara con Ctrl para extruirla. Esc termina.",
+        "grab": "Haz clic en un punto, el centro de una arista o el centro de una cara de la jaula para agarrarlo; una cara con Ctrl para extruirla, una arista con Ctrl para hacerla viva o suave. Esc termina.",
         "place": "Haz clic donde debe ir: las flechas bloquean un eje, o escribe una distancia. Esc lo suelta.",
         "extrude": "Haz clic donde va la cara: los lados nuevos la siguen; las flechas bloquean un eje, o escribe una distancia. Esc la suelta."
       }

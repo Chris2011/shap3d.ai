@@ -7,6 +7,8 @@ export type Point = [number, number, number];
 export interface Cage {
   points: Point[];
   faces: number[][];
+  /** edges (two point indices) kept sharp by the smoothing – creases */
+  creases?: [number, number][];
 }
 
 export type CageKind = 'box' | 'cylinder' | 'sphere';
@@ -23,9 +25,12 @@ const edgeKey = (a: number, b: number) => (a < b ? `${a}_${b}` : `${b}_${a}`);
 /**
  * One Catmull-Clark step: every face of n corners becomes n quads. Inside, a point moves to (F + 2R + (n − 3)P) / n
  * (F the average of its faces' points, R of its edges' middles, n its edges); on an open border it stays on the
- * border curve (¾ of itself, ⅛ of each border neighbour) and border edges keep their middle.
+ * border curve (¾ of itself, ⅛ of each border neighbour) and border edges keep their middle. A crease is sharp like a
+ * border: its middle stays, a point on two of them follows the crease curve, a point on three or more stays put – and
+ * the crease goes on in both halves of its edge.
  */
-export const catmullClark = ({ points, faces }: Cage): Cage => {
+export const catmullClark = ({ points, faces, creases = [] }: Cage): Cage => {
+  const creased = new Set(creases.map(([a, b]) => edgeKey(a, b)));
   const facePoints = faces.map((face) => average(face.map((index) => points[index])));
   const edges = new Map<string, { a: number; b: number; faces: number[] }>();
   faces.forEach((face, faceIndex) =>
@@ -38,9 +43,10 @@ export const catmullClark = ({ points, faces }: Cage): Cage => {
   );
   const out: Point[] = [];
   const edgeIndex = new Map<string, number>();
-  for (const [key, { a, b, faces: around }] of edges) {
-    const ends = [points[a], points[b]];
-    edgeIndex.set(key, out.push(around.length === 2 ? average([...ends, ...around.map((face) => facePoints[face])]) : average(ends)) - 1);
+  const isSharp = (edge: { a: number; b: number; faces: number[] }) => edge.faces.length !== 2 || creased.has(edgeKey(edge.a, edge.b));
+  for (const [key, edge] of edges) {
+    const ends = [points[edge.a], points[edge.b]];
+    edgeIndex.set(key, out.push(isSharp(edge) ? average(ends) : average([...ends, ...edge.faces.map((face) => facePoints[face])])) - 1);
   }
   // each point: its faces and edges
   const facesOf = points.map((): number[] => []);
@@ -51,11 +57,15 @@ export const catmullClark = ({ points, faces }: Cage): Cage => {
     edgesOf[edge.b].push(edge);
   }
   const pointIndex = points.map((point, index) => {
-    const border = edgesOf[index].filter((edge) => edge.faces.length !== 2);
-    if (border.length) {
-      const neighbours = border.map((edge) => points[edge.a === index ? edge.b : edge.a]);
-      const moved = border.length === 2 ? add(scale(point, 0.75), scale(add(neighbours[0], neighbours[1]), 0.125)) : point;
+    const sharp = edgesOf[index].filter(isSharp);
+    if (sharp.length >= 2) {
+      const neighbours = sharp.map((edge) => points[edge.a === index ? edge.b : edge.a]);
+      const moved = sharp.length === 2 ? add(scale(point, 0.75), scale(add(neighbours[0], neighbours[1]), 0.125)) : point;
       return out.push(moved) - 1;
+    }
+    if (sharp.length === 1 && sharp[0].faces.length !== 2) {
+      // the end of an open border stays put
+      return out.push(point) - 1;
     }
     const n = edgesOf[index].length;
     const faceAverage = average(facesOf[index].map((face) => facePoints[face]));
@@ -70,7 +80,16 @@ export const catmullClark = ({ points, faces }: Cage): Cage => {
       return [pointIndex[point], edgeIndex.get(edgeKey(point, next))!, faceIndex[index], edgeIndex.get(edgeKey(previous, point))!];
     }),
   );
-  return { points: out, faces: quads };
+  const halves = creases.flatMap(([a, b]): [number, number][] => {
+    const middle = edgeIndex.get(edgeKey(a, b));
+    return middle === undefined
+      ? []
+      : [
+          [pointIndex[a], middle],
+          [middle, pointIndex[b]],
+        ];
+  });
+  return { points: out, faces: quads, ...(halves.length ? { creases: halves } : {}) };
 };
 
 /** the cage smoothed `level` times (0: the cage itself) */
@@ -205,7 +224,7 @@ export const extrudeFace = (cage: Cage, face: number, delta: Point): Cage => {
     return [index, corners[next], first + next, first + corner];
   });
   const faces = cage.faces.map((each, index) => (index === face ? corners.map((_, corner) => first + corner) : each));
-  return { points: [...cage.points, ...copies], faces: [...faces, ...sides] };
+  return { ...cage, points: [...cage.points, ...copies], faces: [...faces, ...sides] };
 };
 
 /** a face's outward normal (Newell's method, so a face that is not quite flat gets one too) */
@@ -221,3 +240,15 @@ export const faceNormal = ({ points, faces }: Cage, face: number): Point => {
   const length = Math.hypot(...normal) || 1;
   return scale(normal, 1 / length);
 };
+
+/** the cage with the edges `edges` sharp (or smooth again) */
+export const setCreases = (cage: Cage, edges: [number, number][], sharp: boolean): Cage => {
+  const keys = new Set(edges.map(([a, b]) => edgeKey(a, b)));
+  const kept = (cage.creases ?? []).filter(([a, b]) => !keys.has(edgeKey(a, b)));
+  const creases = sharp ? [...kept, ...edges] : kept;
+  const { creases: _, ...rest } = cage;
+  return creases.length ? { ...rest, creases } : rest;
+};
+
+/** whether the edge between `a` and `b` is a crease */
+export const isCrease = (cage: Cage, a: number, b: number) => (cage.creases ?? []).some(([x, y]) => edgeKey(x, y) === edgeKey(a, b));

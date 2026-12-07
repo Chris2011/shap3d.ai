@@ -31,18 +31,20 @@
         "toMesh": "Löst den Käfig einer Freiform-Gruppe: Sie bleibt, wie sie aussieht, eine einfache Gruppe aus Flächen.",
         "cage": "Gibt eine Kopie des Kontrollkäfigs einer Freiform-Gruppe zurück: Punkte (Koordinaten der Gruppe) und Flächen als Punktnummern.",
         "move": "Verschiebt Käfigpunkte (Nummern, siehe freeformCage) einer Freiform-Gruppe um delta in den Koordinaten der Gruppe – Zahlen in Metern oder Texte mit Einheit – und baut sie neu.",
-        "extrude": "Zieht eine Fläche des Käfigs einer Freiform-Gruppe heraus: um eine Länge entlang ihrer Normalen oder um einen Vektor [dx, dy, dz] in den Koordinaten der Gruppe; neue Seiten verbinden sie mit der alten Stelle. Gibt die Nummer der Fläche zurück."
+        "extrude": "Zieht eine Fläche des Käfigs einer Freiform-Gruppe heraus: um eine Länge entlang ihrer Normalen oder um einen Vektor [dx, dy, dz] in den Koordinaten der Gruppe; neue Seiten verbinden sie mit der alten Stelle. Gibt die Nummer der Fläche zurück.",
+        "crease": "Macht Kanten des Käfigs einer Freiform-Gruppe (Paare von Punktnummern) scharf – Knicke, die die Glättung behält – oder mit sharp false wieder weich. Ein Ring aus Knicken bleibt in seiner Ebene; wo drei zusammentreffen, bleibt eine Ecke."
       },
       "errors": {
         "kind": "Es gibt keinen Freiform-Körper „{kind}“ – es gibt: {kinds}.",
         "notFreeform": "Das ist kein Freiform-Körper.",
-        "points": "Gib die Käfigpunkte als Nummern von 0 bis {count} − 1 an.",
-        "face": "Gib die Fläche als Nummer von 0 bis {count} − 1 an (siehe freeformCage)."
+        "points": "Gib die Käfigpunkte als Nummern von 0 bis {last} an.",
+        "face": "Gib die Fläche als Nummer von 0 bis {last} an (siehe freeformCage).",
+        "edges": "Gib Kanten des Käfigs als Paare von Punktnummern an, die eine Fläche nebeneinander hat, z. B. [[0, 1]] (siehe freeformCage)."
       },
       "tool": {
         "name": "Käfig bearbeiten",
         "select": "Wähle zuerst einen Freiform-Körper, dann Käfig bearbeiten.",
-        "grab": "Klicke einen Punkt, eine Kantenmitte oder eine Flächenmitte des Käfigs, um ihn zu greifen – eine Fläche mit Strg, um sie herauszuziehen. Esc beendet.",
+        "grab": "Klicke einen Punkt, eine Kantenmitte oder eine Flächenmitte des Käfigs, um ihn zu greifen – eine Fläche mit Strg, um sie herauszuziehen, eine Kante mit Strg, um sie scharf oder weich zu machen. Esc beendet.",
         "place": "Klicke, wohin er soll – Pfeiltasten sperren eine Achse, oder tippe einen Abstand. Esc lässt los.",
         "extrude": "Klicke, wohin die Fläche soll – die neuen Seiten folgen; Pfeiltasten sperren eine Achse, oder tippe einen Abstand. Esc lässt los."
       }
