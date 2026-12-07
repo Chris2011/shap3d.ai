@@ -1,0 +1,46 @@
+{
+  "name": "s3d-plugin-step",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STEP files for Shap3D.ai: opens .step and .stp files from CAD programs – assemblies as nested groups with their names and colours – with OpenCascade as WebAssembly (occt-import-js), loaded only while a file is read.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "occt-import-js": "0.0.23"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "step",
+    "name": "STEP files",
+    "main": "plugin.js",
+    "minAppVersion": "0.16.0"
+  },
+  "portal": {
+    "thumbnail": "docs/step.png",
+    "icon": "docs/icon.svg"
+  },
+  "screenshots": [
+    {
+      "name": "step",
+      "file": "demo.js",
+      "camera": "0.25,-0.35,0.25",
+      "target": "0,0,0.03"
+    }
+  ]
+}

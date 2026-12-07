@@ -1,0 +1,24 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "step": {
+      "plugin": {
+        "name": "STEP files",
+        "description": "Opens STEP files (.step, .stp) from CAD programs: assemblies as nested groups, parts with their names and colours – with OpenCascade, loaded only while a file is read."
+      },
+      "imported": "{file}: {parts} parts, {triangles} triangles.",
+      "script": {
+        "step": "Builds the text of a STEP file (from a CAD export or a generator) as nested groups standing on at (the bottom centre of its box). The first run reads it in the background and runs the script again. Returns the group."
+      },
+      "errors": {
+        "read": "OpenCascade could not read the file – is it a STEP file (AP203, AP214 or AP242)?",
+        "noGeometry": "The STEP file holds no solids or faces to show.",
+        "failed": "Reading the STEP file failed: {error}",
+        "notStep": "s3d.step needs the text of a STEP file (it starts with ISO-10303-21).",
+        "reading": "Reading the STEP file …"
+      }
+    }
+  }
+}

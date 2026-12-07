@@ -107,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [analysis, animation, bricks, comments, decals, fabrication, freeform, ifc, layout, level, marketplace, noise, openings, openscad, parametric, photogrammetry, physics, primitives, roomplanner, shaders, sketchup, sunstudy, woodshop]
+        plugin: [analysis, animation, bricks, comments, decals, fabrication, freeform, ifc, layout, level, marketplace, noise, openings, openscad, parametric, photogrammetry, physics, primitives, roomplanner, shaders, sketchup, step, sunstudy, woodshop]
     defaults:
       run:
         working-directory: plugins/${{ matrix.plugin }}

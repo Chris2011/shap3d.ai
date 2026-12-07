@@ -1,0 +1,24 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "step": {
+      "plugin": {
+        "name": "Fichiers STEP",
+        "description": "Ouvre les fichiers STEP (.step, .stp) des logiciels de CAO : assemblages en groupes imbriqués, pièces avec leurs noms et couleurs – avec OpenCascade, chargé seulement pendant la lecture d’un fichier."
+      },
+      "imported": "{file} : {parts} pièces, {triangles} triangles.",
+      "script": {
+        "step": "Construit le texte d’un fichier STEP (export CAO ou générateur) en groupes imbriqués posés sur at (le centre bas de leur boîte). La première exécution le lit en arrière-plan et relance le script. Renvoie le groupe."
+      },
+      "errors": {
+        "read": "OpenCascade n’a pas pu lire le fichier – est-ce un fichier STEP (AP203, AP214 ou AP242) ?",
+        "noGeometry": "Le fichier STEP ne contient ni solide ni face à afficher.",
+        "failed": "La lecture du fichier STEP a échoué : {error}",
+        "notStep": "s3d.step demande le texte d’un fichier STEP (il commence par ISO-10303-21).",
+        "reading": "Lecture du fichier STEP …"
+      }
+    }
+  }
+}

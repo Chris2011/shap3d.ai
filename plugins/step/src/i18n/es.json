@@ -1,0 +1,24 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "step": {
+      "plugin": {
+        "name": "Archivos STEP",
+        "description": "Abre archivos STEP (.step, .stp) de programas CAD: ensamblajes como grupos anidados, piezas con sus nombres y colores, con OpenCascade, que solo se carga al leer un archivo."
+      },
+      "imported": "{file}: {parts} piezas, {triangles} triángulos.",
+      "script": {
+        "step": "Construye el texto de un archivo STEP (de una exportación CAD o un generador) como grupos anidados sobre at (el centro inferior de su caja). La primera ejecución lo lee en segundo plano y vuelve a ejecutar el script. Devuelve el grupo."
+      },
+      "errors": {
+        "read": "OpenCascade no pudo leer el archivo: ¿es un archivo STEP (AP203, AP214 o AP242)?",
+        "noGeometry": "El archivo STEP no contiene sólidos ni caras que mostrar.",
+        "failed": "Error al leer el archivo STEP: {error}",
+        "notStep": "s3d.step necesita el texto de un archivo STEP (empieza por ISO-10303-21).",
+        "reading": "Leyendo el archivo STEP …"
+      }
+    }
+  }
+}

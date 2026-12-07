@@ -193,6 +193,22 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/freeform/dist`.
 
 Details in [its README](../../plugins/freeform/README.md).
 
+## The STEP files plugin
+
+The package in [`plugins/step/`](../../plugins/step) opens STEP files (`.step`, `.stp`) from CAD programs: assemblies as nested groups, parts as groups of faces with their names, colours as model materials. It reads with OpenCascade compiled to WebAssembly ([occt-import-js](https://github.com/kovacsv/occt-import-js), LGPL-2.1, shipped as separate files), loaded only while a file is read. `s3d.step(text)` for scripts.
+
+```sh
+cd plugins/step
+npm install
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/step/dist`.
+
+![STEP: a small assembly – base plate, two bearing blocks and a shaft – read from a STEP file](../../plugins/step/docs/step.png)
+
+Details in [its README](../../plugins/step/README.md).
+
 ## The analysis plugin
 
 The package in [`plugins/analysis/`](../../plugins/analysis) lays three views over every visible face and follows the model as you work: **draft** against a pull direction (for moulds and 3D printing), **zebra** stripes (how smoothly faces join) and **curvature**. The views never change the model. No dependencies of its own; built like the others:

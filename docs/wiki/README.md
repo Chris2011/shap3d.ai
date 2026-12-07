@@ -41,6 +41,7 @@ Everything about Shap3D.ai in detail – the [README](../../README.md) only has 
   - Windows and doors – [overview](plugin-packages.md#the-windows-and-doors-plugin) · [README](../../plugins/openings/README.md)
   - Woodshop – [overview](plugin-packages.md#the-woodshop-plugin) · [README](../../plugins/woodshop/README.md)
   - Freeform – [overview](plugin-packages.md#the-freeform-plugin) · [README](../../plugins/freeform/README.md)
+  - STEP files – [overview](plugin-packages.md#the-step-files-plugin) · [README](../../plugins/step/README.md)
 
 ## Working on the project
 

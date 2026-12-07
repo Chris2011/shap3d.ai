@@ -1,0 +1,24 @@
+{
+  "code": "de",
+  "name": "Deutsch",
+  "dir": "ltr",
+  "messages": {
+    "step": {
+      "plugin": {
+        "name": "STEP-Dateien",
+        "description": "Öffnet STEP-Dateien (.step, .stp) aus CAD-Programmen: Baugruppen als verschachtelte Gruppen, Teile mit Namen und Farben – mit OpenCascade, das nur beim Lesen einer Datei geladen wird."
+      },
+      "imported": "{file}: {parts} Teile, {triangles} Dreiecke.",
+      "script": {
+        "step": "Baut den Text einer STEP-Datei (aus einem CAD-Export oder einem Generator) als verschachtelte Gruppen, die auf at stehen (Mitte unten ihrer Box). Der erste Lauf liest ihn im Hintergrund und startet das Skript neu. Gibt die Gruppe zurück."
+      },
+      "errors": {
+        "read": "OpenCascade konnte die Datei nicht lesen – ist es eine STEP-Datei (AP203, AP214 oder AP242)?",
+        "noGeometry": "Die STEP-Datei enthält keine Körper oder Flächen zum Anzeigen.",
+        "failed": "Lesen der STEP-Datei fehlgeschlagen: {error}",
+        "notStep": "s3d.step braucht den Text einer STEP-Datei (er beginnt mit ISO-10303-21).",
+        "reading": "STEP-Datei wird gelesen …"
+      }
+    }
+  }
+}
