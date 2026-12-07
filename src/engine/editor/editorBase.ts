@@ -59,6 +59,8 @@ export abstract class EditorBase {
    */
   settling: (() => void)[] = [];
   onNewModel: (() => void)[] = [];
+  /** asked first when a group is double-clicked open – one that returns true has opened it its own way */
+  onOpenInstance: ((instance: Instance) => boolean)[] = [];
 
   constructor() {
     (this as any).model = markRaw(this.model);

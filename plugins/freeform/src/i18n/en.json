@@ -23,7 +23,17 @@
         "toMesh": "To mesh",
         "toMeshHint": "To mesh keeps the body as it looks and lets its cage go – it can no longer be smoothed again.",
         "hint": "A new body stands at the origin, smoothed twice. Size is a box's edge, a cylinder's and a sphere's diameter.",
-        "edit": "Edit cage"
+        "edit": "Edit cage",
+        "modes": {
+          "move": "Move",
+          "extrude": "Pull out",
+          "crease": "Crease"
+        },
+        "modeHints": {
+          "move": "A click grabs a point, an edge's middle or a face's centre, a second click puts it down.",
+          "extrude": "A click grabs a face, a second click puts its copy down – new sides join it.",
+          "crease": "A click on an edge's middle makes it sharp, another click smooth again."
+        }
       },
       "script": {
         "freeform": "Builds a freeform body – box, cylinder or sphere – standing on at, smoothed level times (0–4, default 2); sizes in metres or as text with a unit. Returns the group.",
@@ -44,7 +54,11 @@
       "tool": {
         "name": "Edit cage",
         "select": "Select a freeform body first, then Edit cage.",
-        "grab": "Click a point, an edge's middle or a face's centre of the cage to grab it – a face with Ctrl to pull it out, an edge with Ctrl to make it sharp or smooth. Esc stops.",
+        "grab": {
+          "move": "Click a point, an edge's middle or a face's centre to grab it (with Ctrl: pull a face out, make an edge sharp). Esc or a click beside the cage ends.",
+          "extrude": "Click a face's centre to pull it out. Esc or a click beside the cage ends.",
+          "crease": "Click an edge's middle to make it sharp or smooth again. Esc or a click beside the cage ends."
+        },
         "place": "Click where it goes – arrow keys lock an axis, or type a distance. Esc lets go.",
         "extrude": "Click where the face goes – the new sides follow; arrow keys lock an axis, or type a distance. Esc lets go."
       }

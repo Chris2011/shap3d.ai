@@ -312,7 +312,9 @@ export class SelectTool extends Tool {
       if (ref.kind === 'instance') {
         const instance = editor.entities.instances.get(ref.id);
         if (instance && !instance.locked) {
-          editor.enterInstance(instance);
+          if (!editor.onOpenInstance.some((open) => open(instance))) {
+            editor.enterInstance(instance);
+          }
         } else if (instance?.locked) {
           editor.toast(t('toast.locked'));
         }

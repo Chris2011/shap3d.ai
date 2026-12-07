@@ -23,7 +23,17 @@
         "toMesh": "En maillage",
         "toMeshHint": "En maillage garde le corps tel qu’il est et abandonne sa cage – il ne peut plus être relissé.",
         "hint": "Un nouveau corps se pose à l’origine, lissé deux fois. La taille est l’arête d’un pavé, le diamètre d’un cylindre ou d’une sphère.",
-        "edit": "Modifier la cage"
+        "edit": "Modifier la cage",
+        "modes": {
+          "move": "Déplacer",
+          "extrude": "Extruder",
+          "crease": "Pli"
+        },
+        "modeHints": {
+          "move": "Un clic saisit un point, le milieu d’une arête ou le centre d’une face, un second le pose.",
+          "extrude": "Un clic saisit une face, un second pose sa copie – de nouveaux côtés la relient.",
+          "crease": "Un clic sur le milieu d’une arête la rend vive, un autre de nouveau douce."
+        }
       },
       "script": {
         "freeform": "Construit un corps libre – pavé, cylindre ou sphère – posé sur at, lissé level fois (0–4, par défaut 2) ; tailles en mètres ou en texte avec unité. Renvoie le groupe.",
@@ -44,7 +54,11 @@
       "tool": {
         "name": "Modifier la cage",
         "select": "Sélectionnez d’abord un corps libre, puis Modifier la cage.",
-        "grab": "Cliquez un point, le milieu d’une arête ou le centre d’une face de la cage pour le saisir – une face avec Ctrl pour l’extruder, une arête avec Ctrl pour la rendre vive ou douce. Échap arrête.",
+        "grab": {
+          "move": "Cliquez un point, le milieu d’une arête ou le centre d’une face pour le saisir (avec Ctrl : extruder une face, rendre une arête vive). Échap ou un clic à côté de la cage termine.",
+          "extrude": "Cliquez le centre d’une face pour l’extruder. Échap ou un clic à côté de la cage termine.",
+          "crease": "Cliquez le milieu d’une arête pour la rendre vive ou de nouveau douce. Échap ou un clic à côté de la cage termine."
+        },
         "place": "Cliquez où il doit aller – les flèches bloquent un axe, ou tapez une distance. Échap lâche.",
         "extrude": "Cliquez où va la face – les nouveaux côtés suivent ; les flèches bloquent un axe, ou tapez une distance. Échap lâche."
       }

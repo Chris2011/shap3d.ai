@@ -23,7 +23,17 @@
         "toMesh": "A malla",
         "toMeshHint": "A malla conserva el cuerpo tal como se ve y suelta su jaula: ya no se puede volver a suavizar.",
         "hint": "Un cuerpo nuevo se coloca en el origen, suavizado dos veces. El tamaño es la arista de una caja, el diámetro de un cilindro o de una esfera.",
-        "edit": "Editar jaula"
+        "edit": "Editar jaula",
+        "modes": {
+          "move": "Mover",
+          "extrude": "Extruir",
+          "crease": "Pliegue"
+        },
+        "modeHints": {
+          "move": "Un clic agarra un punto, el centro de una arista o el de una cara; un segundo clic lo suelta.",
+          "extrude": "Un clic agarra una cara, un segundo suelta su copia; lados nuevos la unen.",
+          "crease": "Un clic en el centro de una arista la hace viva, otro de nuevo suave."
+        }
       },
       "script": {
         "freeform": "Construye un cuerpo libre (caja, cilindro o esfera) sobre at, suavizado level veces (0–4, por defecto 2); medidas en metros o como texto con unidad. Devuelve el grupo.",
@@ -44,7 +54,11 @@
       "tool": {
         "name": "Editar jaula",
         "select": "Selecciona primero un cuerpo libre y luego Editar jaula.",
-        "grab": "Haz clic en un punto, el centro de una arista o el centro de una cara de la jaula para agarrarlo; una cara con Ctrl para extruirla, una arista con Ctrl para hacerla viva o suave. Esc termina.",
+        "grab": {
+          "move": "Haz clic en un punto, el centro de una arista o el de una cara para agarrarlo (con Ctrl: extruir una cara, hacer viva una arista). Esc o un clic fuera de la jaula termina.",
+          "extrude": "Haz clic en el centro de una cara para extruirla. Esc o un clic fuera de la jaula termina.",
+          "crease": "Haz clic en el centro de una arista para hacerla viva o de nuevo suave. Esc o un clic fuera de la jaula termina."
+        },
         "place": "Haz clic donde debe ir: las flechas bloquean un eje, o escribe una distancia. Esc lo suelta.",
         "extrude": "Haz clic donde va la cara: los lados nuevos la siguen; las flechas bloquean un eje, o escribe una distancia. Esc la suelta."
       }

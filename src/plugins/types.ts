@@ -339,6 +339,11 @@ export interface PluginContext {
      * it: what the listener changes (e.g. plugin data that follows what a tool did) is undone with the step
      */
     onUndoStep: (listener: () => void) => Disposer;
+    /**
+     * a group or component double-clicked with the Select tool: return true to open it your own way (e.g. a tool that
+     * edits what the plugin keeps with it) instead of entering it
+     */
+    onOpenInstance: (listener: (instance: Instance) => boolean) => Disposer;
   };
   /** JSON storage, namespaced per plugin */
   storage: {

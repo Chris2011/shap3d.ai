@@ -3,20 +3,29 @@ import type { Editor, PEvt } from '../../../src/engine/editor';
 import type { Overlay } from '../../../src/engine/overlay';
 import { freeformOf } from './build';
 import { THREE, pluginContext, t } from './runtime';
+import { useEditMode, type EditMode } from './mode';
 import { cageHandles, isCrease, type CageHandle } from './subd';
 
 /**
  * Edit the cage: the selected freeform body shows its control cage – a point, an edge's middle or a face's centre is
  * grabbed with a click and put down with a second one, with the app's inference and arrow-key axis locks, or a typed
  * distance along the way the pointer went. A face grabbed with Ctrl is pulled out instead: new sides join it to where it
- * was; an edge clicked with Ctrl turns sharp (a crease) or smooth again. Each change is one undo step
- * (s3d.freeformMove, s3d.freeformExtrude, s3d.freeformCrease). Esc lets go.
+ * was; an edge clicked with Ctrl turns sharp (a crease) or smooth again. The panel's mode (move, pull out, crease) does
+ * the same without Ctrl. Each change is one undo step (s3d.freeformMove, s3d.freeformExtrude, s3d.freeformCrease).
+ * Esc lets go of what is grabbed; Esc or a click beside the cage ends the tool. A double-click on a freeform body with
+ * the Select tool starts it (index.ts).
  */
 export const EDIT_TOOL = 'freeform.edit';
 
 /** how close (px) the pointer must come to a handle to take it */
 const REACH = 12;
 const MARKER = { point: 'endpoint', edge: 'midpoint', face: 'face' } as const;
+/** the handles a mode grabs */
+const KINDS: Record<EditMode, CageHandle['kind'][]> = { move: ['point', 'edge', 'face'], extrude: ['face'], crease: ['edge'] };
+
+/** what a click on `handle` does: the panel's mode – or with Ctrl, pull out a face and make an edge sharp */
+const actionOf = (handle: CageHandle, ctrl: boolean): EditMode =>
+  ctrl ? (handle.kind === 'face' ? 'extrude' : handle.kind === 'edge' ? 'crease' : 'move') : useEditMode().mode;
 
 export const createEditTool = (editor: Editor) => {
   const context = pluginContext();
@@ -40,7 +49,7 @@ export const createEditTool = (editor: Editor) => {
             ? 'freeform.tool.extrude'
             : this.grabbed
               ? 'freeform.tool.place'
-              : 'freeform.tool.grab',
+              : `freeform.tool.grab.${useEditMode().mode}`,
       );
     }
 
@@ -73,9 +82,10 @@ export const createEditTool = (editor: Editor) => {
     }
 
     /** the handle nearest the pointer on screen – points before edges before faces when they lie together */
-    private handleAt(pointer: { x: number; y: number }) {
+    private handleAt(pointer: { x: number; y: number; ctrl?: boolean }) {
+      const kinds = pointer.ctrl ? KINDS.move : KINDS[useEditMode().mode];
       let best: { handle: CageHandle; at: InstanceType<typeof THREE.Vector3>; distance: number } | null = null;
-      for (const { handle, at } of this.handles()) {
+      for (const { handle, at } of this.handles().filter((candidate) => kinds.includes(candidate.handle.kind))) {
         const screen = editor.viewer.project(at);
         const distance = Math.hypot(screen.x - pointer.x, screen.y - pointer.y);
         if (screen.visible && distance < REACH && (!best || distance < best.distance - 1)) {
@@ -100,20 +110,41 @@ export const createEditTool = (editor: Editor) => {
       }
       if (!this.grabbed) {
         const found = this.handleAt(event);
-        if (found && event.ctrl && found.handle.kind === 'edge') {
+        if (!found) {
+          this.leave();
+          return;
+        }
+        const action = actionOf(found.handle, event.ctrl);
+        if (action === 'crease') {
           const data = freeformOf(this.target)!;
           const [a, b] = found.handle.points;
           this.run(`s3d.freeformCrease(${this.target.id}, [[${a}, ${b}]], ${!isCrease(data.cage, a, b)});`);
           return;
         }
-        if (found) {
-          this.grabbed = { handle: found.handle, from: found.at, extrude: event.ctrl && found.handle.kind === 'face' };
-          this.current = found.at.clone();
-        }
+        this.grabbed = { handle: found.handle, from: found.at, extrude: action === 'extrude' };
+        this.current = found.at.clone();
         editor.redraw();
         return;
       }
       this.moveTo(this.pick(event, this.grabbed.from).point);
+    }
+
+    /** Esc with nothing grabbed ends the tool, the body still selected */
+    onKey(keyEvent: KeyboardEvent, down: boolean) {
+      if (down && keyEvent.key === 'Escape' && !this.grabbed) {
+        this.leave();
+        return true;
+      }
+      return super.onKey(keyEvent, down);
+    }
+
+    /** back to the Select tool, the body selected */
+    private leave() {
+      const target = this.target;
+      editor.setTool('select');
+      if (target) {
+        editor.select([{ kind: 'instance', id: target.id }]);
+      }
     }
 
     /** a typed distance: along the way the pointer went */

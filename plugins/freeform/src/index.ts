@@ -5,17 +5,17 @@
 // s3d.freeformCrease() and s3d.freeformToMesh() for scripts.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dFreeformPanel from './S3dFreeformPanel.vue';
-import { freeform, freeformCage, freeformCrease, freeformExtrude, freeformLevel, freeformMove, freeformToMesh } from './build';
+import { freeform, freeformOf, freeformCage, freeformCrease, freeformExtrude, freeformLevel, freeformMove, freeformToMesh } from './build';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
-import { createEditTool } from './tool';
+import { EDIT_TOOL, createEditTool } from './tool';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
 import PLUGIN_ICON from '../docs/icon.svg?raw';
 
 const freeformPlugin: S3dPlugin = {
   id: 'freeform',
   name: 'freeform.plugin.name',
-  version: '1.3.0',
+  version: '1.4.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'freeform.plugin.description',
@@ -26,6 +26,15 @@ const freeformPlugin: S3dPlugin = {
     context.onDispose(injectStyles());
     context.icons.register('freeform', PLUGIN_ICON);
     context.tools.register({ id: 'edit', name: 'freeform.tool.name', icon: 'freeform', create: createEditTool });
+    // a double-click on a freeform body edits its cage instead of opening its group of faces
+    context.events.onOpenInstance((instance) => {
+      if (!freeformOf(instance)) {
+        return false;
+      }
+      context.editor.select([{ kind: 'instance', id: instance.id }]);
+      context.editor.setTool(EDIT_TOOL);
+      return true;
+    });
     context.panels.register({ id: 'panel', label: 'freeform.plugin.name', component: S3dFreeformPanel, icon: 'freeform', tile: 'last' });
     // also in the menu Plugins and the command palette
     context.commands.register({ id: 'open', label: 'freeform.panel.open', icon: 'freeform', run: () => context.panels.open('panel') });

@@ -454,6 +454,10 @@ export const createPluginContext = (
         return track(() => removeFrom(editor.onNewModel, listener));
       },
       onDataChange: (listener) => track(onDataChange(editor, listener)),
+      onOpenInstance: (listener) => {
+        editor.onOpenInstance.push(listener);
+        return track(() => removeFrom(editor.onOpenInstance, listener));
+      },
       onUndoStep: (listener) => {
         // before the data changes are announced, so what the listener writes is announced in the same step
         editor.settling.unshift(listener);

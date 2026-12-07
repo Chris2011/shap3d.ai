@@ -1,6 +1,13 @@
 # Changelog – Freeform
 
-## [1.3.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.4.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Double-click a freeform body** (Select tool) to edit its cage – no longer opens its group of triangles. Esc or a click beside the cage ends, the body stays selected. Needs Shap3D.ai 0.16.0 (`events.onOpenInstance`).
+- **Modes in the panel** while _Edit cage_ runs: _Move_, _Pull out_ and _Crease_ – each grabs only what it works on (all handles, face centres, edge middles). Ctrl stays the shortcut for pulling out and creasing.
+
+## [1.3.0] – 2026-12-07 · Shap3D.ai 0.16.0
 
 ### Added
 
