@@ -112,6 +112,17 @@
         "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
         "apiTitle": "Proyectar sobre el terreno",
         "apiDescription": "Coloca líneas de puntos como aristas sobre un grupo de terreno (como Proyectar de SketchUp): vistas desde arriba se quedan donde están y siguen el suelo, cortadas en cada triángulo. Las partes fuera del terreno se omiten. Devuelve las líneas proyectadas como listas de puntos."
+      },
+      "raise": {
+        "entry": "⛰ Elevar / bajar exactamente…",
+        "command": "Elevar / bajar el terreno exactamente",
+        "select": "Selecciona un terreno para elevarlo o bajarlo.",
+        "radiusPrompt": "Radio de la colina o la hondonada",
+        "heightPrompt": "Elevar en (negativo baja)",
+        "status": "Haz clic en el terreno para elevarlo o bajarlo ahí – radio {radius}. Esc termina.",
+        "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
+        "apiTitle": "Elevar / bajar el terreno exactamente",
+        "apiDescription": "Eleva un grupo de terreno en un punto un valor exacto (negativo baja), como Suavizar de SketchUp con un valor escrito: el suelo sigue con una campana suave hasta el radio (5 m por defecto). Devuelve el terreno."
       }
     }
   }

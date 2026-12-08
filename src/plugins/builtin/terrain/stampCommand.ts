@@ -61,7 +61,7 @@ const stamped = (data: TerrainData, world: THREE.Matrix4, footprint: Footprint, 
 };
 
 /** the terrain built again with new heights – inside an undo step */
-const rebuild = (editor: Editor, instance: Instance, data: TerrainData, heights: number[]) => {
+export const rebuild = (editor: Editor, instance: Instance, data: TerrainData, heights: number[]) => {
   const changed = { ...data, heights };
   const entities = new Entities();
   bakeTerrain(entities, changed, editor.model);

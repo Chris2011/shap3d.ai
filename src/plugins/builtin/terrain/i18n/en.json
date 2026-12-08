@@ -112,6 +112,17 @@
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Drape onto terrain",
         "apiDescription": "Lays lines of points onto a terrain group as edges (as SketchUp's Drape): seen from above they stay where they are, cut at every triangle so they follow the ground. Parts beside the terrain are left out. Returns the draped lines as lists of points."
+      },
+      "raise": {
+        "entry": "⛰ Raise / lower exactly…",
+        "command": "Raise / lower terrain exactly",
+        "select": "Select one terrain to raise or lower.",
+        "radiusPrompt": "Radius of the hill or hollow",
+        "heightPrompt": "Raise by (negative lowers)",
+        "status": "Click on the terrain to raise or lower it there – radius {radius}. Esc ends.",
+        "notTerrain": "That is no terrain group made by the terrain tool.",
+        "apiTitle": "Raise / lower terrain exactly",
+        "apiDescription": "Raises a terrain group at a point by an exact amount (negative lowers), as SketchUp's Smoove with a typed value: the ground follows with a smooth bell out to radius (default 5 m). Returns the terrain."
       }
     }
   }

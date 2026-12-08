@@ -14,6 +14,7 @@ import { TERRAIN_TOOL, session, discardTerrain } from './session';
 import { contourPoints, sampleHeights, type Point3 } from './contours';
 import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
 import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
+import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -103,7 +104,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.5.0',
+  version: '1.6.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -153,6 +154,17 @@ const terrainPlugin: S3dPlugin = {
       run: (editor) => stampIntoTerrain(editor, 'flare'),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.drape.entry', when: canDrape, run: drapeOntoTerrain });
+    context.tools.register({ id: 'raise', name: 'terrain.raise.command', icon: 'terrain', create: (editor) => new RaiseTool(editor) });
+    context.ui.addContextMenuEntry({ label: 'terrain.raise.entry', when: canRaise, run: startRaise });
+    context.commands.register({
+      id: 'raise',
+      label: 'terrain.raise.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'heben senken exakt smoove hügel mulde raise lower gelände terrain', // i18n-ignore
+      enabled: canRaise,
+      run: startRaise,
+    });
     context.commands.register({
       id: 'drape',
       label: 'terrain.drape.command',
@@ -287,6 +299,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.drape.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 4, seed: 5 });\nconst path = Array.from({ length: 13 }, (_, i) => [2 + i * 2.2, 10 + 6 * Math.sin(i / 2), 0]);\ns3d.terrainDrape(land, [path]);',
+    });
+
+    context.script.extend('terrainRaise', terrainRaise, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.raise.apiTitle',
+      signature: 's3d.terrainRaise(terrain, point, amount, { radius })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.raise.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 0 });\ns3d.terrainRaise(land, [10, 10, 0], 4, { radius: 6 });\ns3d.terrainRaise(land, [22, 8, 0], -2, { radius: 4 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

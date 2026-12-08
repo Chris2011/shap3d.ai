@@ -112,6 +112,17 @@
         "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
         "apiTitle": "Draper sur le terrain",
         "apiDescription": "Pose des lignes de points sur un groupe de terrain sous forme d'arêtes (comme Draper de SketchUp) : vues de dessus, elles restent en place et suivent le sol, coupées à chaque triangle. Les parties hors du terrain sont ignorées. Renvoie les lignes drapées sous forme de listes de points."
+      },
+      "raise": {
+        "entry": "⛰ Lever / abaisser exactement…",
+        "command": "Lever / abaisser le terrain exactement",
+        "select": "Sélectionnez un terrain à lever ou abaisser.",
+        "radiusPrompt": "Rayon de la colline ou du creux",
+        "heightPrompt": "Lever de (négatif abaisse)",
+        "status": "Cliquez sur le terrain pour le lever ou l'abaisser à cet endroit – rayon {radius}. Échap termine.",
+        "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
+        "apiTitle": "Lever / abaisser le terrain exactement",
+        "apiDescription": "Lève un groupe de terrain en un point d'une valeur exacte (négative abaisse), comme Bac à sable Lisser de SketchUp avec une valeur saisie : le sol suit en cloche douce jusqu'au rayon (5 m par défaut). Renvoie le terrain."
       }
     }
   }

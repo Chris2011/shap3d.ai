@@ -112,6 +112,17 @@
         "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
         "apiTitle": "Aufs Gelände projizieren",
         "apiDescription": "Legt Linien aus Punkten als Kanten auf eine Geländegruppe (wie SketchUps Projizieren): Von oben gesehen bleiben sie, wo sie sind, und folgen an jedem Dreieck dem Boden. Teile neben dem Gelände fallen weg. Gibt die projizierten Linien als Punktlisten zurück."
+      },
+      "raise": {
+        "entry": "⛰ Exakt heben / senken…",
+        "command": "Gelände exakt heben / senken",
+        "select": "Wähle ein Gelände, das du heben oder senken willst.",
+        "radiusPrompt": "Radius des Hügels oder der Mulde",
+        "heightPrompt": "Heben um (negativ senkt)",
+        "status": "Klicke aufs Gelände, um es dort zu heben oder zu senken – Radius {radius}. Esc beendet.",
+        "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
+        "apiTitle": "Gelände exakt heben / senken",
+        "apiDescription": "Hebt eine Geländegruppe an einem Punkt um einen genauen Wert (negativ senkt), wie SketchUps Formen mit eingetipptem Wert: Der Boden folgt mit einer weichen Glocke bis zum Radius (Standard 5 m). Gibt das Gelände zurück."
       }
     }
   }

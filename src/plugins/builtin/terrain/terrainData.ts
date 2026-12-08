@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Definition, Entities } from '../../../core/model';
 import type { Model } from '../../../core/document';
 import { libraryMaterial } from '../../../core/materialLibrary';
+import { falloff } from './raise';
 
 /**
  * Terrain = regular height grid (like SketchUp's Sandbox). It is sculpted live as a plain three.js
@@ -109,9 +110,6 @@ export interface Brush {
   radius: number;
   strength: number;
 }
-
-/** Smooth bell-shaped falloff: 1 in the centre, 0 at the radius. */
-const falloff = (distance: number, radius: number) => (distance >= radius ? 0 : 0.5 * (1 + Math.cos((Math.PI * distance) / radius)));
 
 /**
  * Apply a brush dab at local (x, y) for `dt` seconds. `target` is the flatten height.
@@ -351,7 +349,8 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
   // flat areas of the same material become single faces (far fewer faces, same look) –
   // done last, because the side walls above reference the grid's border vertices
   const before = ents.faces.size;
-  ents.mergeCoplanar([...ents.edges.keys()]);
+  // the whole mesh at once – edge by edge took seconds on flat ground, the outline growing with every merge
+  ents.mergeMeshFaces();
   // soften every gentle fold – including almost-flat ones the coplanar merge leaves behind
   // (autoSoften skips those, they would show up as zigzag lines on the grass)
   const cos60 = Math.cos(Math.PI / 3);

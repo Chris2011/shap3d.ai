@@ -1,6 +1,17 @@
 # Changelog – Terrain
 
-## [1.5.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.6.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Raise / lower exactly** (as SketchUp's Sandbox _Smoove_ with a typed value; context menu of a selected terrain): asks for a radius, then every click on the terrain asks how far to move the ground there – the point by exactly that amount, the ground around it in a smooth bell out to the radius. A ring shows the radius on the ground; one undo step per click, Esc ends.
+- **Scripts**: `s3d.terrainRaise(terrain, point, amount, { radius })`.
+
+### Fixed
+
+- Flat terrains are built in a fraction of the time: a new flat terrain, or applying the sculpting of a mostly flat one, took several seconds before (all flat triangles are now merged at once).
+
+## [1.5.0] – 2026-12-08 · Shap3D.ai 0.16.0
 
 ### Added
 
