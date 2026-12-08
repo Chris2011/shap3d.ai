@@ -93,6 +93,16 @@
         "needLines": "Wähle zuerst Höhenlinien – Kanten in verschiedenen Höhen, über eine Fläche verteilt (mindestens drei Punkte, die nicht auf einer Linie liegen).",
         "apiTitle": "Gelände aus Höhenlinien",
         "apiDescription": "Ein Gelände aus Höhenlinien (Punktlisten in ihrer Höhe), wie „Aus Konturen“ in SketchUp: trianguliert und auf ein Höhenraster gelegt, das das Gelände-Werkzeug weiter formen kann. cell = Rastergröße."
+      },
+      "stamp": {
+        "flareEntry": "⛰ Ins Gelände stempeln – Böschung",
+        "blendEntry": "⛰ Ins Gelände stempeln – weich",
+        "command": "Ins Gelände stempeln",
+        "select": "Wähle ein Gelände und eine Gruppe oder Fläche, die hineingestempelt werden soll (der Grundriss liegt eben auf ihrer Unterkante).",
+        "offsetPrompt": "Breite des Übergangs ringsum (0 = harte Kante)",
+        "notTerrain": "Das ist keine Geländegruppe aus dem Gelände-Werkzeug.",
+        "apiTitle": "Ins Gelände stempeln",
+        "apiDescription": "Drückt den Grundriss einer Gruppe (oder einen Umriss aus Punkten) eben ins Gelände, auf ihre Unterkante (oder height), wie „Stempeln“ in SketchUp: ringsum geht das Gelände über offset zu seiner Höhe zurück – mode 'flare' als gerade Böschung, 'blend' weich. Gibt das Gelände zurück."
       }
     }
   }

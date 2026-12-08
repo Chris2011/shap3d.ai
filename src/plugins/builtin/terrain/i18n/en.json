@@ -93,6 +93,16 @@
         "needLines": "Select contour lines first – edges at different heights, spread over an area (at least three points not on one line).",
         "apiTitle": "Terrain from contour lines",
         "apiDescription": "A terrain from contour lines (lists of points at their heights), as SketchUp's From Contours: triangulated and laid onto a height grid that the terrain tool can still sculpt. cell = grid size."
+      },
+      "stamp": {
+        "flareEntry": "⛰ Stamp into terrain – slope",
+        "blendEntry": "⛰ Stamp into terrain – smooth",
+        "command": "Stamp into terrain",
+        "select": "Select a terrain and one group or face to stamp into it (the footprint lies flat at its bottom).",
+        "offsetPrompt": "Width of the transition around it (0 = hard edge)",
+        "notTerrain": "That is no terrain group made by the terrain tool.",
+        "apiTitle": "Stamp into terrain",
+        "apiDescription": "Presses a group's footprint (or an outline of points) flat into a terrain at its bottom (or height), as SketchUp's Stamp: around it the terrain goes back to its own height over offset – mode 'flare' a straight slope, 'blend' eased. Returns the terrain."
       }
     }
   }

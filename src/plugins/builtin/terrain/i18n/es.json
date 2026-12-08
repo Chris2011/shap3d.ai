@@ -93,6 +93,16 @@
         "needLines": "Selecciona primero curvas de nivel: aristas a distintas alturas repartidas por una superficie (al menos tres puntos no alineados).",
         "apiTitle": "Terreno desde curvas de nivel",
         "apiDescription": "Un terreno a partir de curvas de nivel (listas de puntos a su altura), como «Desde contornos» en SketchUp: triangulado y puesto sobre una rejilla de alturas que la herramienta de terreno puede seguir modelando. cell = tamaño de la rejilla."
+      },
+      "stamp": {
+        "flareEntry": "⛰ Estampar en el terreno – talud",
+        "blendEntry": "⛰ Estampar en el terreno – suave",
+        "command": "Estampar en el terreno",
+        "select": "Selecciona un terreno y un grupo o una cara para estamparlo (la huella queda plana en su parte inferior).",
+        "offsetPrompt": "Ancho de la transición alrededor (0 = borde duro)",
+        "notTerrain": "Eso no es un grupo de terreno de la herramienta de terreno.",
+        "apiTitle": "Estampar en el terreno",
+        "apiDescription": "Presiona plana la huella de un grupo (o un contorno de puntos) en un terreno, en su parte inferior (o height), como Estampar en SketchUp: alrededor, el terreno vuelve a su altura en offset; mode 'flare' talud recto, 'blend' suavizado. Devuelve el terreno."
       }
     }
   }

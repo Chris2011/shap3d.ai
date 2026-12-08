@@ -12,6 +12,7 @@ import french from './i18n/fr.json';
 import arabic from './i18n/ar.json';
 import { TERRAIN_TOOL, session, discardTerrain } from './session';
 import { contourPoints, sampleHeights, type Point3 } from './contours';
+import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -101,7 +102,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.3.0',
+  version: '1.4.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -131,6 +132,25 @@ const terrainPlugin: S3dPlugin = {
 
     context.ui.addContextMenuEntry({ label: 'terrain.plugin.editEntry', when: selectedTerrain, run: start });
     context.ui.addContextMenuEntry({ label: 'terrain.contours.entry', when: hasLines, run: fromContours });
+    context.ui.addContextMenuEntry({
+      label: 'terrain.stamp.flareEntry',
+      when: canStamp,
+      run: (editor) => stampIntoTerrain(editor, 'flare'),
+    });
+    context.ui.addContextMenuEntry({
+      label: 'terrain.stamp.blendEntry',
+      when: canStamp,
+      run: (editor) => stampIntoTerrain(editor, 'blend'),
+    });
+    context.commands.register({
+      id: 'stamp',
+      label: 'terrain.stamp.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'stempeln stamp plateau böschung flare blend fundament gelände terrain', // i18n-ignore
+      enabled: canStamp,
+      run: (editor) => stampIntoTerrain(editor, 'flare'),
+    });
     context.commands.register({
       id: 'fromContours',
       label: 'terrain.contours.command',
@@ -237,6 +257,16 @@ const terrainPlugin: S3dPlugin = {
           'const ring = (r, z) => Array.from({ length: 25 }, (_, i) => [10 + r * Math.cos(i * Math.PI / 12), 10 + r * Math.sin(i * Math.PI / 12), z]);\ns3d.terrainFromContours([ring(10, 0), ring(7, 1), ring(4, 2), ring(1.5, 3)]);',
       },
     );
+
+    context.script.extend('terrainStamp', terrainStamp, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.stamp.apiTitle',
+      signature: "s3d.terrainStamp(terrain, groupOrOutline, { offset, mode: 'flare' | 'blend', height })",
+      returns: 'api.returns.gruppe',
+      description: 'terrain.stamp.apiDescription',
+      example:
+        "const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, seed: 2 });\nconst house = s3d.box([12, 8, 1.2], 6, 5, 3);\ns3d.terrainStamp(land, house, { offset: 3, mode: 'blend' });",
+    });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session
     context.onDispose(() => {

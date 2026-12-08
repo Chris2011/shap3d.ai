@@ -93,6 +93,16 @@
         "needLines": "Sélectionnez d’abord des courbes de niveau – des arêtes à différentes hauteurs, réparties sur une surface (au moins trois points non alignés).",
         "apiTitle": "Terrain depuis les courbes de niveau",
         "apiDescription": "Un terrain à partir de courbes de niveau (listes de points à leur hauteur), comme « À partir de contours » dans SketchUp : triangulé et posé sur une grille de hauteurs que l’outil terrain peut encore sculpter. cell = taille de la grille."
+      },
+      "stamp": {
+        "flareEntry": "⛰ Tamponner dans le terrain – talus",
+        "blendEntry": "⛰ Tamponner dans le terrain – doux",
+        "command": "Tamponner dans le terrain",
+        "select": "Sélectionnez un terrain et un groupe ou une face à y tamponner (l’emprise est posée à plat sur son bas).",
+        "offsetPrompt": "Largeur de la transition autour (0 = bord net)",
+        "notTerrain": "Ce n’est pas un groupe de terrain de l’outil terrain.",
+        "apiTitle": "Tamponner dans le terrain",
+        "apiDescription": "Enfonce à plat l’emprise d’un groupe (ou un contour de points) dans un terrain, à son bas (ou height), comme Tamponner dans SketchUp : autour, le terrain revient à sa hauteur sur offset – mode 'flare' talus droit, 'blend' adouci. Renvoie le terrain."
       }
     }
   }

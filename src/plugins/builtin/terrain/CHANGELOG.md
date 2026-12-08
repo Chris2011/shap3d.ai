@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.3.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.4.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Stamp into terrain** (as SketchUp's Sandbox _Stamp_, with Landshape's transitions; context menu with a terrain and a group or face selected): the footprint – the group's faces lying flat at its bottom, else its outline seen from above – is pressed flat into the terrain at its bottom, and around it the terrain goes back to its own height over a typed width: _slope_ as a straight embankment, _smooth_ eased in and out. 0 gives a hard edge. One undo step; the terrain stays sculptable.
+- **Scripts**: `s3d.terrainStamp(terrain, groupOrOutline, { offset, mode: 'flare' | 'blend', height })`.
+
+## [1.3.0] – 2026-12-07 · Shap3D.ai 0.16.0
 
 ### Added
 
