@@ -103,6 +103,15 @@
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Stamp into terrain",
         "apiDescription": "Presses a group's footprint (or an outline of points) flat into a terrain at its bottom (or height), as SketchUp's Stamp: around it the terrain goes back to its own height over offset – mode 'flare' a straight slope, 'blend' eased. Returns the terrain."
+      },
+      "drape": {
+        "entry": "⛰ Drape onto terrain",
+        "command": "Drape lines onto terrain",
+        "select": "Select a terrain and the lines to lay onto it.",
+        "outside": "The lines do not lie over the terrain.",
+        "notTerrain": "That is no terrain group made by the terrain tool.",
+        "apiTitle": "Drape onto terrain",
+        "apiDescription": "Lays lines of points onto a terrain group as edges (as SketchUp's Drape): seen from above they stay where they are, cut at every triangle so they follow the ground. Parts beside the terrain are left out. Returns the draped lines as lists of points."
       }
     }
   }

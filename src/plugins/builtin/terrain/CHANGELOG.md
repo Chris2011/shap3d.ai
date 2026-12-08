@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.4.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.5.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Drape onto terrain** (as SketchUp's Sandbox _Drape_; context menu with a terrain and edges selected): the edges are laid onto the terrain as new edges – seen from above where they are, cut at every triangle so a path, a plot border or a road follows the ground. Parts beside the terrain are left out; the selected edges stay.
+- **Scripts**: `s3d.terrainDrape(terrain, [[p1, p2, …], …])` returns the draped lines.
+
+## [1.4.0] – 2026-12-08 · Shap3D.ai 0.16.0
 
 ### Added
 

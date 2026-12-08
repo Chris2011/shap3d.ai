@@ -13,6 +13,7 @@ import arabic from './i18n/ar.json';
 import { TERRAIN_TOOL, session, discardTerrain } from './session';
 import { contourPoints, sampleHeights, type Point3 } from './contours';
 import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
+import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -102,7 +103,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.4.0',
+  version: '1.5.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -150,6 +151,16 @@ const terrainPlugin: S3dPlugin = {
       keywords: 'stempeln stamp plateau böschung flare blend fundament gelände terrain', // i18n-ignore
       enabled: canStamp,
       run: (editor) => stampIntoTerrain(editor, 'flare'),
+    });
+    context.ui.addContextMenuEntry({ label: 'terrain.drape.entry', when: canDrape, run: drapeOntoTerrain });
+    context.commands.register({
+      id: 'drape',
+      label: 'terrain.drape.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'projizieren drape auflegen weg pfad grundstück linien gelände terrain', // i18n-ignore
+      enabled: canDrape,
+      run: drapeOntoTerrain,
     });
     context.commands.register({
       id: 'fromContours',
@@ -266,6 +277,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.stamp.apiDescription',
       example:
         "const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, seed: 2 });\nconst house = s3d.box([12, 8, 1.2], 6, 5, 3);\ns3d.terrainStamp(land, house, { offset: 3, mode: 'blend' });",
+    });
+
+    context.script.extend('terrainDrape', terrainDrape, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.drape.apiTitle',
+      signature: 's3d.terrainDrape(terrain, [[p1, p2, …], …])',
+      returns: 'api.returns.punkte',
+      description: 'terrain.drape.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 4, seed: 5 });\nconst path = Array.from({ length: 13 }, (_, i) => [2 + i * 2.2, 10 + 6 * Math.sin(i / 2), 0]);\ns3d.terrainDrape(land, [path]);',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

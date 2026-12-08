@@ -103,6 +103,15 @@
         "notTerrain": "Ce n’est pas un groupe de terrain de l’outil terrain.",
         "apiTitle": "Tamponner dans le terrain",
         "apiDescription": "Enfonce à plat l’emprise d’un groupe (ou un contour de points) dans un terrain, à son bas (ou height), comme Tamponner dans SketchUp : autour, le terrain revient à sa hauteur sur offset – mode 'flare' talus droit, 'blend' adouci. Renvoie le terrain."
+      },
+      "drape": {
+        "entry": "⛰ Draper sur le terrain",
+        "command": "Draper des lignes sur le terrain",
+        "select": "Sélectionnez un terrain et les lignes à y poser.",
+        "outside": "Les lignes ne sont pas au-dessus du terrain.",
+        "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
+        "apiTitle": "Draper sur le terrain",
+        "apiDescription": "Pose des lignes de points sur un groupe de terrain sous forme d'arêtes (comme Draper de SketchUp) : vues de dessus, elles restent en place et suivent le sol, coupées à chaque triangle. Les parties hors du terrain sont ignorées. Renvoie les lignes drapées sous forme de listes de points."
       }
     }
   }

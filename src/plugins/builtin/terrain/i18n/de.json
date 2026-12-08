@@ -103,6 +103,15 @@
         "notTerrain": "Das ist keine Geländegruppe aus dem Gelände-Werkzeug.",
         "apiTitle": "Ins Gelände stempeln",
         "apiDescription": "Drückt den Grundriss einer Gruppe (oder einen Umriss aus Punkten) eben ins Gelände, auf ihre Unterkante (oder height), wie „Stempeln“ in SketchUp: ringsum geht das Gelände über offset zu seiner Höhe zurück – mode 'flare' als gerade Böschung, 'blend' weich. Gibt das Gelände zurück."
+      },
+      "drape": {
+        "entry": "⛰ Aufs Gelände projizieren",
+        "command": "Linien aufs Gelände projizieren",
+        "select": "Wähle ein Gelände und die Linien, die darauf sollen.",
+        "outside": "Die Linien liegen nicht über dem Gelände.",
+        "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
+        "apiTitle": "Aufs Gelände projizieren",
+        "apiDescription": "Legt Linien aus Punkten als Kanten auf eine Geländegruppe (wie SketchUps Projizieren): Von oben gesehen bleiben sie, wo sie sind, und folgen an jedem Dreieck dem Boden. Teile neben dem Gelände fallen weg. Gibt die projizierten Linien als Punktlisten zurück."
       }
     }
   }

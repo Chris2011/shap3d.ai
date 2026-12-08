@@ -103,6 +103,15 @@
         "notTerrain": "Eso no es un grupo de terreno de la herramienta de terreno.",
         "apiTitle": "Estampar en el terreno",
         "apiDescription": "Presiona plana la huella de un grupo (o un contorno de puntos) en un terreno, en su parte inferior (o height), como Estampar en SketchUp: alrededor, el terreno vuelve a su altura en offset; mode 'flare' talud recto, 'blend' suavizado. Devuelve el terreno."
+      },
+      "drape": {
+        "entry": "⛰ Proyectar sobre el terreno",
+        "command": "Proyectar líneas sobre el terreno",
+        "select": "Selecciona un terreno y las líneas que quieres colocar sobre él.",
+        "outside": "Las líneas no están sobre el terreno.",
+        "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
+        "apiTitle": "Proyectar sobre el terreno",
+        "apiDescription": "Coloca líneas de puntos como aristas sobre un grupo de terreno (como Proyectar de SketchUp): vistas desde arriba se quedan donde están y siguen el suelo, cortadas en cada triángulo. Las partes fuera del terreno se omiten. Devuelve las líneas proyectadas como listas de puntos."
       }
     }
   }
