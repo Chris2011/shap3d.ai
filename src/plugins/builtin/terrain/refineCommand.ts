@@ -6,14 +6,14 @@ import type { GroupHandle, ScriptApi } from '../../../scripting/api';
 import { t } from '../../../i18n';
 import { refineGrid } from './drape';
 import { rebuild } from './stampCommand';
-import { cellSize, terrainOf } from './terrainData';
+import { surfaceGrid, terrainOf } from './terrainData';
 
 /** the terrain with twice the cells, as data to rebuild it with – null at the limit */
 const refined = (terrain: Instance) => {
   const data = terrainOf(terrain.definition)!;
-  const { cx, cy } = cellSize(data);
-  const fine = refineGrid({ columns: data.columns, rows: data.rows, cellX: cx, cellY: cy, heights: data.heights });
-  return fine && { data: { ...data, columns: fine.columns, rows: fine.rows }, heights: fine.heights };
+  const fine = refineGrid(surfaceGrid(data));
+  // flips do not carry over: on the fine grid the default diagonals already lie on the same planes
+  return fine && { data: { ...data, columns: fine.columns, rows: fine.rows, flipped: undefined }, heights: fine.heights };
 };
 
 const selectedTerrain = (editor: Editor) => {

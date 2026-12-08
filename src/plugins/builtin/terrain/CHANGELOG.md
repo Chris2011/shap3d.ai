@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.7.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.8.0] – Unreleased · after Shap3D.ai 0.16.0
+
+### Added
+
+- **Flip edges** (as SketchUp's Sandbox _Flip Edge_; context menu of a selected terrain): each cell of the terrain is two triangles – the cell under the pointer shows its diagonal in red and the other one in green, and a click turns it, so a saddle becomes a ridge or a valley. Turned cells are kept with the terrain; sculpting, stamping, raising and draping follow them, adding detail keeps their shape. One undo step per click, Esc ends.
+- **Scripts**: `s3d.terrainFlip(terrain, point | [p1, p2, …])`.
+
+## [1.7.0] – 2026-12-08 · Shap3D.ai 0.16.0
 
 ### Added
 

@@ -133,6 +133,15 @@
         "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
         "apiTitle": "Terreno: añadir detalle",
         "apiDescription": "Da a un grupo de terreno el doble de celdas por lado (hasta 240), como Añadir detalle de SketchUp: la forma sigue igual, pero el pincel, el estampado y la proyección trabajan más finos. Devuelve el terreno."
+      },
+      "flip": {
+        "entry": "⛰ Voltear aristas",
+        "command": "Voltear aristas del terreno",
+        "select": "Selecciona un terreno cuyas aristas quieras voltear.",
+        "status": "Haz clic en una celda del terreno para girar su diagonal: rojo es la actual, verde la nueva. Esc termina.",
+        "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
+        "apiTitle": "Voltear aristas del terreno",
+        "apiDescription": "Gira la diagonal de las celdas del terreno bajo uno o varios puntos, como Voltear arista de SketchUp: cada celda son dos triángulos, y la diagonal decide si un collado se vuelve cresta o vaguada. Devuelve el terreno."
       }
     }
   }

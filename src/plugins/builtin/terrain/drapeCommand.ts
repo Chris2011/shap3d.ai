@@ -7,15 +7,14 @@ import type { Editor } from '../../../engine/editor';
 import type { GroupHandle, ScriptApi, Pt } from '../../../scripting/api';
 import { t } from '../../../i18n';
 import { drapeLine } from './drape';
-import { cellSize, terrainOf } from './terrainData';
+import { surfaceGrid, terrainOf } from './terrainData';
 
 type Point3 = [number, number, number];
 
 /** lines (in the coordinates the terrain instance sits in) laid onto the terrain – in those coordinates again */
 const draped = (terrain: Instance, lines: Point3[][]): Point3[][] => {
   const data = terrainOf(terrain.definition)!;
-  const { cx, cy } = cellSize(data);
-  const grid = { columns: data.columns, rows: data.rows, cellX: cx, cellY: cy, heights: data.heights };
+  const grid = surfaceGrid(data);
   const toTerrain = terrain.matrix.clone().invert();
   return lines.flatMap((line) =>
     drapeLine(

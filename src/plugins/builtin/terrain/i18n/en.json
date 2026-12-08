@@ -133,6 +133,15 @@
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Add detail to terrain",
         "apiDescription": "Gives a terrain group twice the cells on each side (up to 240), as SketchUp's Add Detail: its shape stays the same, but the brush, stamping and draping work finer. Returns the terrain."
+      },
+      "flip": {
+        "entry": "⛰ Flip edges",
+        "command": "Flip terrain edges",
+        "select": "Select one terrain whose edges you want to flip.",
+        "status": "Click a cell of the terrain to turn its diagonal: red is the one it has, green the one it gets. Esc ends.",
+        "notTerrain": "That is no terrain group made by the terrain tool.",
+        "apiTitle": "Flip terrain edges",
+        "apiDescription": "Turns the diagonal of the terrain cells under one or more points, as SketchUp's Flip Edge: each cell is two triangles, and the diagonal decides whether a saddle becomes a ridge or a valley. Returns the terrain."
       }
     }
   }

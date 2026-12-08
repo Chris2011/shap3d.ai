@@ -12,7 +12,16 @@ export interface DrapeGrid {
   cellY: number;
   /** row by row, (columns + 1) × (rows + 1) */
   heights: number[];
+  /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge") */
+  flipped?: ReadonlySet<number>;
 }
+
+/**
+ * Does cell i, j split along its main diagonal, from (i, j) to (i + 1, j + 1)? The diagonals alternate so ridges don't
+ * all run the same way – unless the cell was flipped.
+ */
+export const mainDiagonal = (grid: { columns: number; flipped?: ReadonlySet<number> }, i: number, j: number) =>
+  ((i + j) % 2 === 0) !== !!grid.flipped?.has(j * grid.columns + i);
 
 /** the height of the terrain's triangles at x, y (grid coordinates from its corner) – the diagonals as bakeTerrain lays them */
 export const surfaceHeight = (grid: DrapeGrid, x: number, y: number) => {
@@ -24,7 +33,7 @@ export const surfaceHeight = (grid: DrapeGrid, x: number, y: number) => {
     fv = v - j;
   const at = (di: number, dj: number) => grid.heights[(j + dj) * (grid.columns + 1) + i + di];
   const [h00, h10, h01, h11] = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)];
-  if ((i + j) % 2 === 0) {
+  if (mainDiagonal(grid, i, j)) {
     // diagonal from (i, j) to (i + 1, j + 1)
     return fu >= fv ? h00 + fu * (h10 - h00) + fv * (h11 - h10) : h00 + fv * (h01 - h00) + fu * (h11 - h01);
   }
@@ -63,13 +72,14 @@ export const drapeSegment = (grid: DrapeGrid, a: Point2, b: Point2): Point3[] =>
   if (from > to + 1e-12) {
     return [];
   }
-  // in cell units the grid lines are u = k and v = k, the diagonals u − v = k and u + v = k for even k
+  // in cell units the grid lines are u = k and v = k, the diagonals lie on u − v = k and u + v = k – every k is taken,
+  // since flipped cells use the other family (extra points on a flat triangle do no harm)
   const u0 = a[0] / grid.cellX,
     v0 = a[1] / grid.cellY,
     du = dx / grid.cellX,
     dv = dy / grid.cellY;
   const params = [from, to];
-  const crossings = (start: number, step: number, even: boolean) => {
+  const crossings = (start: number, step: number) => {
     if (Math.abs(step) < 1e-12) {
       return;
     }
@@ -78,15 +88,13 @@ export const drapeSegment = (grid: DrapeGrid, a: Point2, b: Point2): Point3[] =>
     const lo = Math.max(-span, Math.min(start + step * from, start + step * to)),
       hi = Math.min(span, Math.max(start + step * from, start + step * to));
     for (let k = Math.ceil(lo); k <= Math.floor(hi); k++) {
-      if (!even || k % 2 === 0) {
-        params.push((k - start) / step);
-      }
+      params.push((k - start) / step);
     }
   };
-  crossings(u0, du, false);
-  crossings(v0, dv, false);
-  crossings(u0 - v0, du - dv, true);
-  crossings(u0 + v0, du + dv, true);
+  crossings(u0, du);
+  crossings(v0, dv);
+  crossings(u0 - v0, du - dv);
+  crossings(u0 + v0, du + dv);
   const sorted = params.filter((t) => t >= from - 1e-12 && t <= to + 1e-12).sort((p, q) => p - q);
   const points: Point3[] = [];
   for (const t of sorted) {
@@ -136,3 +144,7 @@ export const refineGrid = (grid: DrapeGrid) => {
   );
   return { columns, rows, heights };
 };
+
+/** the flipped cells with cell `cell` (j · columns + i) turned once more – sorted, for the stored grid */
+export const toggleFlip = (flipped: readonly number[] = [], cell: number) =>
+  flipped.includes(cell) ? flipped.filter((other) => other !== cell) : [...flipped, cell].sort((a, b) => a - b);

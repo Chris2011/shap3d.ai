@@ -16,6 +16,7 @@ import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
 import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
+import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -105,7 +106,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.7.0',
+  version: '1.8.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -158,6 +159,17 @@ const terrainPlugin: S3dPlugin = {
     context.tools.register({ id: 'raise', name: 'terrain.raise.command', icon: 'terrain', create: (editor) => new RaiseTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.raise.entry', when: canRaise, run: startRaise });
     context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
+    context.tools.register({ id: 'flip', name: 'terrain.flip.command', icon: 'terrain', create: (editor) => new FlipTool(editor) });
+    context.ui.addContextMenuEntry({ label: 'terrain.flip.entry', when: canFlip, run: startFlip });
+    context.commands.register({
+      id: 'flip',
+      label: 'terrain.flip.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'kante drehen flip edge diagonale dreieck sattel grat gelände terrain', // i18n-ignore
+      enabled: canFlip,
+      run: startFlip,
+    });
     context.commands.register({
       id: 'refine',
       label: 'terrain.refine.command',
@@ -330,6 +342,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.refine.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, cell: 2 });\ns3d.terrainRefine(land);\ns3d.terrainRaise(land, [15, 10, 0], 1.5, { radius: 2 });',
+    });
+
+    context.script.extend('terrainFlip', terrainFlip, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.flip.apiTitle',
+      signature: 's3d.terrainFlip(terrain, point | [p1, p2, …])',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.flip.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 4, 4, { hills: 0, cell: 2, skirt: false });\ns3d.terrainRaise(land, [2, 2, 0], 1, { radius: 0.5 });\ns3d.terrainFlip(land, [[1, 1, 0], [3, 3, 0]]);',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

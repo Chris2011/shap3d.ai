@@ -13,7 +13,7 @@ import { t } from '../../../i18n';
 import { surfaceHeight } from './drape';
 import { raiseHeights } from './raise';
 import { rebuild } from './stampCommand';
-import { cellSize, terrainOf } from './terrainData';
+import { cellSize, surfaceGrid, terrainOf } from './terrainData';
 
 export const RAISE_TOOL = 'terrain.raise';
 let radius = 5;
@@ -105,8 +105,7 @@ export class RaiseTool extends PointTool {
     const toTerrain = chosen!.matrix.clone().invert();
     const toWorld = this.editor.contextMatrix.multiply(chosen!.matrix);
     const center = this.editor.toLocal(this.inference.point).applyMatrix4(toTerrain);
-    const { cx, cy } = cellSize(data);
-    const grid = { columns: data.columns, rows: data.rows, cellX: cx, cellY: cy, heights: data.heights };
+    const grid = surfaceGrid(data);
     const ring = Array.from({ length: 48 }, (_, k) => {
       const x = center.x + Math.cos((k / 48) * Math.PI * 2) * radius,
         y = center.y + Math.sin((k / 48) * Math.PI * 2) * radius;

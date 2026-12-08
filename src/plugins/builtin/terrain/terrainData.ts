@@ -3,6 +3,7 @@ import type { Definition, Entities } from '../../../core/model';
 import type { Model } from '../../../core/document';
 import { libraryMaterial } from '../../../core/materialLibrary';
 import { falloff } from './raise';
+import { mainDiagonal } from './drape';
 
 /**
  * Terrain = regular height grid (like SketchUp's Sandbox). It is sculpted live as a plain three.js
@@ -37,6 +38,8 @@ export interface TerrainData {
   skirt: boolean;
   /** water surface height (m) – null = no water */
   water: number | null;
+  /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge"), sorted */
+  flipped?: number[];
 }
 
 export const DEFAULT_LAYERS: TerrainLayers = {
@@ -70,6 +73,15 @@ export const newTerrain = (width: number, depth: number, cell?: number): Terrain
   };
 };
 export const cellSize = (terrain: TerrainData) => ({ cx: terrain.width / terrain.columns, cy: terrain.depth / terrain.rows });
+/** the terrain's triangles as numbers, for surfaceHeight, draping and adding detail (drape.ts) */
+export const surfaceGrid = (terrain: TerrainData) => ({
+  columns: terrain.columns,
+  rows: terrain.rows,
+  cellX: terrain.width / terrain.columns,
+  cellY: terrain.depth / terrain.rows,
+  heights: terrain.heights,
+  flipped: new Set(terrain.flipped),
+});
 export const idx = (terrain: TerrainData, i: number, j: number) => j * (terrain.columns + 1) + i;
 
 /** Height at a local position (bilinear). */
@@ -277,10 +289,10 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
     return face ? 1 : 0;
   };
   let faces = 0;
+  const grid = { columns: terrain.columns, flipped: new Set(terrain.flipped) };
   for (let j = 0; j < terrain.rows; j++) {
     for (let i = 0; i < terrain.columns; i++) {
-      // alternate the diagonal so ridges don't all run the same way
-      if ((i + j) % 2 === 0) {
+      if (mainDiagonal(grid, i, j)) {
         faces += tri([i, j], [i + 1, j], [i + 1, j + 1]);
         faces += tri([i, j], [i + 1, j + 1], [i, j + 1]);
       } else {
@@ -373,6 +385,7 @@ export const terrainToJSON = (terrain: TerrainData) => ({
   layers: terrain.layers,
   skirt: terrain.skirt,
   water: terrain.water,
+  ...(terrain.flipped?.length ? { flipped: terrain.flipped } : {}),
 });
 export const terrainFromJSON = (json: any): TerrainData | undefined => {
   if (!json || !Array.isArray(json.heights) || json.heights.length !== (json.columns + 1) * (json.rows + 1)) {
@@ -387,12 +400,18 @@ export const terrainFromJSON = (json: any): TerrainData | undefined => {
     layers: { ...DEFAULT_LAYERS, ...json.layers },
     skirt: json.skirt ?? true,
     water: json.water ?? null,
+    flipped: Array.isArray(json.flipped)
+      ? json.flipped.filter(
+          (cell: unknown) => Number.isInteger(cell) && (cell as number) >= 0 && (cell as number) < json.columns * json.rows,
+        )
+      : undefined,
   };
 };
 export const cloneTerrain = (terrain: TerrainData): TerrainData => ({
   ...terrain,
   heights: terrain.heights.slice(),
   layers: { ...terrain.layers },
+  flipped: terrain.flipped?.slice(),
 });
 
 /** id of the terrain plugin – its data lives in `definition.pluginData.terrain` */

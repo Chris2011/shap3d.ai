@@ -23,6 +23,7 @@ import {
 } from './terrainData';
 import { Entities } from '../../../core/model';
 import { t } from '../../../i18n';
+import { mainDiagonal } from './drape';
 
 /** the sculpt tool, as registered by the plugin (plugin id + tool id) */
 export const TERRAIN_TOOL = `${TERRAIN_PLUGIN}.sandbox`;
@@ -203,13 +204,14 @@ const buildGeometry = (terrain: TerrainData) => {
     }
   }
   const index: number[] = [];
+  const grid = { columns: terrain.columns, flipped: new Set(terrain.flipped) };
   for (let j = 0; j < terrain.rows; j++) {
     for (let i = 0; i < terrain.columns; i++) {
       const indexA = idx(terrain, i, j),
         indexB = idx(terrain, i + 1, j),
         indexC = idx(terrain, i + 1, j + 1),
         indexD = idx(terrain, i, j + 1);
-      if ((i + j) % 2 === 0) {
+      if (mainDiagonal(grid, i, j)) {
         index.push(indexA, indexB, indexC, indexA, indexC, indexD);
       } else {
         index.push(indexA, indexB, indexD, indexB, indexC, indexD);

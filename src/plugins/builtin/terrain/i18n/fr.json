@@ -133,6 +133,15 @@
         "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
         "apiTitle": "Terrain : ajouter des détails",
         "apiDescription": "Donne à un groupe de terrain deux fois plus de cellules par côté (jusqu'à 240), comme Ajouter des détails de SketchUp : la forme reste la même, mais le pinceau, l'estampage et le drapage travaillent plus finement. Renvoie le terrain."
+      },
+      "flip": {
+        "entry": "⛰ Retourner les arêtes",
+        "command": "Retourner les arêtes du terrain",
+        "select": "Sélectionnez un terrain dont vous voulez retourner les arêtes.",
+        "status": "Cliquez une cellule du terrain pour tourner sa diagonale : rouge est l'actuelle, vert la nouvelle. Échap termine.",
+        "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
+        "apiTitle": "Retourner les arêtes du terrain",
+        "apiDescription": "Tourne la diagonale des cellules du terrain sous un ou plusieurs points, comme Retourner l'arête de SketchUp : chaque cellule est faite de deux triangles, et la diagonale décide si un col devient une crête ou un creux. Renvoie le terrain."
       }
     }
   }

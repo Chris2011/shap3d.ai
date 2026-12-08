@@ -133,6 +133,15 @@
         "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
         "apiTitle": "Gelände: Details hinzufügen",
         "apiDescription": "Gibt einer Geländegruppe doppelt so viele Zellen je Seite (bis 240), wie SketchUps Details hinzufügen: Die Form bleibt gleich, aber Pinsel, Stempeln und Projizieren arbeiten feiner. Gibt das Gelände zurück."
+      },
+      "flip": {
+        "entry": "⛰ Kanten drehen",
+        "command": "Geländekanten drehen",
+        "select": "Wähle ein Gelände, dessen Kanten du drehen willst.",
+        "status": "Klicke auf eine Zelle des Geländes, um ihre Diagonale zu drehen: Rot ist die jetzige, Grün die neue. Esc beendet.",
+        "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
+        "apiTitle": "Geländekanten drehen",
+        "apiDescription": "Dreht die Diagonale der Geländezellen unter einem oder mehreren Punkten, wie SketchUps Kante drehen: Jede Zelle besteht aus zwei Dreiecken, und die Diagonale entscheidet, ob aus einem Sattel ein Grat oder eine Rinne wird. Gibt das Gelände zurück."
       }
     }
   }
