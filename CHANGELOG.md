@@ -9,7 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [0.16.0](#0160--unreleased) | –          | Dimensioned sketches, hatch patterns on section cuts, PDF pages as pictures, and scripts and plugins reach booleans, holes, mirror, pattern, shells, rounded edges, sketches and variables |
+| [0.16.0](#0160--2026-12-08) | 2026-12-08 | Dimensioned sketches, hatch patterns on section cuts, PDF pages as pictures, and scripts and plugins reach booleans, holes, mirror, pattern, shells, rounded edges, sketches and variables |
 | [0.15.0](#0150--2026-12-02) | 2026-12-02 | Huge GLB files come in whole and coarser, and plugins can follow the undo steps                                                                                                            |
 | [0.14.0](#0140--2026-12-01) | 2026-12-01 | Ted M., a companion who explains the tool in hand and answers questions                                                                                                                    |
 | [0.13.0](#0130--2026-11-28) | 2026-11-28 | Versions, a history of the procedures, shells, holes and a 3D printing check, and snapping that holds at the rim for edges, axes and lines too                                             |
@@ -37,7 +37,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
-## [0.16.0] – Unreleased
+## [0.16.0] – 2026-12-08
 
 ### Added
 
