@@ -123,6 +123,16 @@
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Raise / lower terrain exactly",
         "apiDescription": "Raises a terrain group at a point by an exact amount (negative lowers), as SketchUp's Smoove with a typed value: the ground follows with a smooth bell out to radius (default 5 m). Returns the terrain."
+      },
+      "refine": {
+        "entry": "⛰ Add detail",
+        "command": "Add detail to terrain",
+        "select": "Select one terrain to add detail to.",
+        "limit": "The terrain is as fine as it gets (240 cells per side).",
+        "done": "The terrain now has {columns} × {rows} cells.",
+        "notTerrain": "That is no terrain group made by the terrain tool.",
+        "apiTitle": "Add detail to terrain",
+        "apiDescription": "Gives a terrain group twice the cells on each side (up to 240), as SketchUp's Add Detail: its shape stays the same, but the brush, stamping and draping work finer. Returns the terrain."
       }
     }
   }

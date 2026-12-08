@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.6.0] – Unreleased · Shap3D.ai 0.16.0
+## [1.7.0] – Unreleased · Shap3D.ai 0.16.0
+
+### Added
+
+- **Add detail** (as SketchUp's Sandbox _Add Detail_; context menu of a selected terrain): the terrain gets twice the cells on each side, up to 240 – the new points lie on the old triangles, so its shape stays exactly the same, but the brush, stamping, raising and draping work finer. One undo step.
+- **Scripts**: `s3d.terrainRefine(terrain)`.
+
+## [1.6.0] – 2026-12-08 · Shap3D.ai 0.16.0
 
 ### Added
 

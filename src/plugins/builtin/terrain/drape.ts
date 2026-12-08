@@ -1,6 +1,7 @@
-// Draping lines onto a terrain (as SketchUp's Sandbox "Drape"): a line seen from above is cut wherever it crosses a
-// triangle of the terrain, and every piece lies exactly on the surface. Plain numbers, so
-// scripts/checks/terrainDrape.check.mts runs it in node.
+// The terrain's surface as its triangles lie: draping lines onto it (as SketchUp's Sandbox "Drape") – a line seen from
+// above is cut wherever it crosses a triangle, every piece exactly on the surface – and adding detail (as "Add Detail")
+// – twice the cells, the new points on the old triangles. Plain numbers, so scripts/checks/terrainDrape.check.mts and
+// terrainRefine.check.mts run it in node.
 
 type Point2 = [number, number];
 type Point3 = [number, number, number];
@@ -116,4 +117,22 @@ export const drapeLine = (grid: DrapeGrid, line: Point2[]): Point3[][] => {
     }
   }
   return pieces;
+};
+
+/** cells per side at most – a new terrain starts with up to 120, so details can go one step finer everywhere */
+export const MAX_CELLS = 240;
+
+/** the grid with twice the cells per side (each side up to MAX_CELLS); null when both sides are at the limit already */
+export const refineGrid = (grid: DrapeGrid) => {
+  const columns = Math.min(MAX_CELLS, grid.columns * 2),
+    rows = Math.min(MAX_CELLS, grid.rows * 2);
+  if (columns === grid.columns && rows === grid.rows) {
+    return null;
+  }
+  const cellX = (grid.columns * grid.cellX) / columns,
+    cellY = (grid.rows * grid.cellY) / rows;
+  const heights = Array.from({ length: (columns + 1) * (rows + 1) }, (_, index) =>
+    surfaceHeight(grid, (index % (columns + 1)) * cellX, Math.floor(index / (columns + 1)) * cellY),
+  );
+  return { columns, rows, heights };
 };

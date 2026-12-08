@@ -123,6 +123,16 @@
         "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
         "apiTitle": "Lever / abaisser le terrain exactement",
         "apiDescription": "Lève un groupe de terrain en un point d'une valeur exacte (négative abaisse), comme Bac à sable Lisser de SketchUp avec une valeur saisie : le sol suit en cloche douce jusqu'au rayon (5 m par défaut). Renvoie le terrain."
+      },
+      "refine": {
+        "entry": "⛰ Ajouter des détails",
+        "command": "Terrain : ajouter des détails",
+        "select": "Sélectionnez un terrain à affiner.",
+        "limit": "Le terrain est déjà aussi fin que possible (240 cellules par côté).",
+        "done": "Le terrain a maintenant {columns} × {rows} cellules.",
+        "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
+        "apiTitle": "Terrain : ajouter des détails",
+        "apiDescription": "Donne à un groupe de terrain deux fois plus de cellules par côté (jusqu'à 240), comme Ajouter des détails de SketchUp : la forme reste la même, mais le pinceau, l'estampage et le drapage travaillent plus finement. Renvoie le terrain."
       }
     }
   }

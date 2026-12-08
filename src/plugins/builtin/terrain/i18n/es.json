@@ -123,6 +123,16 @@
         "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
         "apiTitle": "Elevar / bajar el terreno exactamente",
         "apiDescription": "Eleva un grupo de terreno en un punto un valor exacto (negativo baja), como Suavizar de SketchUp con un valor escrito: el suelo sigue con una campana suave hasta el radio (5 m por defecto). Devuelve el terreno."
+      },
+      "refine": {
+        "entry": "⛰ Añadir detalle",
+        "command": "Terreno: añadir detalle",
+        "select": "Selecciona un terreno para hacerlo más fino.",
+        "limit": "El terreno ya es tan fino como es posible (240 celdas por lado).",
+        "done": "El terreno tiene ahora {columns} × {rows} celdas.",
+        "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
+        "apiTitle": "Terreno: añadir detalle",
+        "apiDescription": "Da a un grupo de terreno el doble de celdas por lado (hasta 240), como Añadir detalle de SketchUp: la forma sigue igual, pero el pincel, el estampado y la proyección trabajan más finos. Devuelve el terreno."
       }
     }
   }

@@ -15,6 +15,7 @@ import { contourPoints, sampleHeights, type Point3 } from './contours';
 import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
 import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
+import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -104,7 +105,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.6.0',
+  version: '1.7.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -156,6 +157,16 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addContextMenuEntry({ label: 'terrain.drape.entry', when: canDrape, run: drapeOntoTerrain });
     context.tools.register({ id: 'raise', name: 'terrain.raise.command', icon: 'terrain', create: (editor) => new RaiseTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.raise.entry', when: canRaise, run: startRaise });
+    context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
+    context.commands.register({
+      id: 'refine',
+      label: 'terrain.refine.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'details hinzufügen feiner raster verfeinern add detail refine gelände terrain', // i18n-ignore
+      enabled: canRefine,
+      run: refineTerrain,
+    });
     context.commands.register({
       id: 'raise',
       label: 'terrain.raise.command',
@@ -309,6 +320,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.raise.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 0 });\ns3d.terrainRaise(land, [10, 10, 0], 4, { radius: 6 });\ns3d.terrainRaise(land, [22, 8, 0], -2, { radius: 4 });',
+    });
+
+    context.script.extend('terrainRefine', terrainRefine, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.refine.apiTitle',
+      signature: 's3d.terrainRefine(terrain)',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.refine.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, cell: 2 });\ns3d.terrainRefine(land);\ns3d.terrainRaise(land, [15, 10, 0], 1.5, { radius: 2 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

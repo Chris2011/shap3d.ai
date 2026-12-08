@@ -123,6 +123,16 @@
         "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
         "apiTitle": "Gelände exakt heben / senken",
         "apiDescription": "Hebt eine Geländegruppe an einem Punkt um einen genauen Wert (negativ senkt), wie SketchUps Formen mit eingetipptem Wert: Der Boden folgt mit einer weichen Glocke bis zum Radius (Standard 5 m). Gibt das Gelände zurück."
+      },
+      "refine": {
+        "entry": "⛰ Details hinzufügen",
+        "command": "Gelände: Details hinzufügen",
+        "select": "Wähle ein Gelände, das feiner werden soll.",
+        "limit": "Das Gelände ist schon so fein wie möglich (240 Zellen je Seite).",
+        "done": "Das Gelände hat jetzt {columns} × {rows} Zellen.",
+        "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
+        "apiTitle": "Gelände: Details hinzufügen",
+        "apiDescription": "Gibt einer Geländegruppe doppelt so viele Zellen je Seite (bis 240), wie SketchUps Details hinzufügen: Die Form bleibt gleich, aber Pinsel, Stempeln und Projizieren arbeiten feiner. Gibt das Gelände zurück."
       }
     }
   }
