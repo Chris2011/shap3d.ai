@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-import { Entities } from '../../../core/model';
 import type { Editor } from '../../../engine/editor';
 import type { Pt } from '../../../scripting/api';
 import type { S3dPlugin } from '../../types';
@@ -17,6 +15,7 @@ import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
+import { addTerrainGroup, canMakeFromMesh, fromMesh, terrainFromMesh } from './meshCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -81,19 +80,7 @@ const fromContours = (editor: Editor) => {
     editor.toast(t('terrain.contours.needLines'));
     return;
   }
-  editor.commit('terrain.contours.command', () => {
-    const ents = new Entities();
-    bakeTerrain(ents, made.data, editor.model);
-    const definition = editor.model.newDefinition(editor.model.uniqueDefName(t('terrain.plugin.toolName')), false, ents);
-    setTerrain(definition, made.data);
-    const local = new THREE.Vector3(...made.corner).applyMatrix4(editor.contextInverse);
-    const instance = editor.entities.addInstance(
-      definition,
-      new THREE.Matrix4().makeTranslation(local.x, local.y, local.z),
-      t('terrain.plugin.toolName'),
-    );
-    editor.select([{ kind: 'instance', id: instance.id }]);
-  });
+  editor.commit('terrain.contours.command', () => addTerrainGroup(editor, made.data, made.corner));
 };
 const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => entityRef.kind === 'edge').length >= 2;
 
@@ -106,7 +93,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.8.0',
+  version: '1.9.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -161,6 +148,16 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
     context.tools.register({ id: 'flip', name: 'terrain.flip.command', icon: 'terrain', create: (editor) => new FlipTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.flip.entry', when: canFlip, run: startFlip });
+    context.ui.addContextMenuEntry({ label: 'terrain.mesh.entry', when: canMakeFromMesh, run: fromMesh });
+    context.commands.register({
+      id: 'fromMesh',
+      label: 'terrain.mesh.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'gelände aus netz mesh tin scan import terrain from mesh dreiecke', // i18n-ignore
+      enabled: canMakeFromMesh,
+      run: fromMesh,
+    });
     context.commands.register({
       id: 'flip',
       label: 'terrain.flip.command',
@@ -352,6 +349,15 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.flip.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 4, 4, { hills: 0, cell: 2, skirt: false });\ns3d.terrainRaise(land, [2, 2, 0], 1, { radius: 0.5 });\ns3d.terrainFlip(land, [[1, 1, 0], [3, 3, 0]]);',
+    });
+
+    context.script.extend('terrainFromMesh', terrainFromMesh, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.mesh.apiTitle',
+      signature: 's3d.terrainFromMesh(group, { cell, skirt, name })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.mesh.apiDescription',
+      example: 'const hill = s3d.cone([10, 10, 0], 8, 3);\nconst land = s3d.terrainFromMesh(hill, { cell: 0.5 });\nhill.hide();',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

@@ -142,6 +142,14 @@
         "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
         "apiTitle": "Geländekanten drehen",
         "apiDescription": "Dreht die Diagonale der Geländezellen unter einem oder mehreren Punkten, wie SketchUps Kante drehen: Jede Zelle besteht aus zwei Dreiecken, und die Diagonale entscheidet, ob aus einem Sattel ein Grat oder eine Rinne wird. Gibt das Gelände zurück."
+      },
+      "mesh": {
+        "entry": "⛰ Gelände aus Netz",
+        "command": "Gelände aus Netz",
+        "select": "Wähle eine Gruppe (kein Gelände) oder Flächen, aus denen ein Gelände werden soll.",
+        "done": "Gelände mit {columns} × {rows} Zellen – das Netz ist ausgeblendet.",
+        "apiTitle": "Gelände aus Netz",
+        "apiDescription": "Ein formbares Gelände aus der Oberseite der Flächen einer Gruppe (importiertes Gelände, Scan, TIN), von oben auf ein Höhenraster über ihren Umriss abgetastet. Die Gruppe bleibt, wie sie ist. Gibt das Gelände zurück."
       }
     }
   }

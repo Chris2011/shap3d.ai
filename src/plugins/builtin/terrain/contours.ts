@@ -1,6 +1,6 @@
 // Terrain from contour lines (as SketchUp's Sandbox "From Contours"): the lines' points are triangulated (Delaunay,
 // Bowyer–Watson) and the triangles sampled at every point of a height grid – the result is a terrain that can still
-// be sculpted. Plain numbers, so scripts/checks/terrainContours.check.mts runs it in node.
+// be sculpted. A mesh's own triangles are sampled the same way (terrain from a mesh). Plain numbers, so scripts/checks/terrainContours.check.mts runs it in node.
 
 export type Point3 = [number, number, number];
 type Point2 = [number, number];
@@ -90,18 +90,24 @@ export const contourPoints = (lines: Point3[][], spacing: number): Point3[] =>
 
 /**
  * The heights of a grid of `columns` × `rows` cells over `width` × `depth` from `corner` (row by row, as TerrainData
- * keeps them), sampled from the triangulated points. Grid points outside the points' outline take the height of the
- * nearest grid point inside.
+ * keeps them), from triangles seen from above: where several lie over a grid point the highest wins (the top of a
+ * mesh). Grid points outside every triangle take the height of the nearest grid point inside; with no triangle at all
+ * everything is 0.
  */
-export const sampleHeights = (points: Point3[], corner: Point2, width: number, depth: number, columns: number, rows: number): number[] => {
+export const heightsFromTriangles = (
+  triangles: [Point3, Point3, Point3][],
+  corner: Point2,
+  width: number,
+  depth: number,
+  columns: number,
+  rows: number,
+): number[] => {
   const heights: (number | null)[] = new Array((columns + 1) * (rows + 1)).fill(null);
   const cellX = width / columns,
     cellY = depth / rows;
-  for (const [a, b, c] of delaunay(points.map(([x, y]) => [x, y]))) {
-    const [ax, ay, az] = points[a],
-      [bx, by, bz] = points[b],
-      [cx, cy, cz] = points[c];
+  for (const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] of triangles) {
     const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    // standing upright (walls, cliffs) – nothing to see from above
     if (Math.abs(area) < 1e-12) {
       continue;
     }
@@ -118,7 +124,9 @@ export const sampleHeights = (points: Point3[], corner: Point2, width: number, d
         const wb = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / area;
         const wc = 1 - wa - wb;
         if (wa >= -1e-9 && wb >= -1e-9 && wc >= -1e-9) {
-          heights[j * (columns + 1) + i] ??= wa * az + wb * bz + wc * cz;
+          const index = j * (columns + 1) + i;
+          const height = wa * az + wb * bz + wc * cz;
+          heights[index] = Math.max(heights[index] ?? -Infinity, height);
         }
       }
     }
@@ -147,3 +155,14 @@ export const sampleHeights = (points: Point3[], corner: Point2, width: number, d
   }
   return heights.map((height) => height ?? 0);
 };
+
+/** the heights of a grid (as heightsFromTriangles) from points, triangulated */
+export const sampleHeights = (points: Point3[], corner: Point2, width: number, depth: number, columns: number, rows: number): number[] =>
+  heightsFromTriangles(
+    delaunay(points.map(([x, y]) => [x, y])).map(([a, b, c]) => [points[a], points[b], points[c]]),
+    corner,
+    width,
+    depth,
+    columns,
+    rows,
+  );

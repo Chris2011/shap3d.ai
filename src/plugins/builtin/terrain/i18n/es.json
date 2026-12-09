@@ -142,6 +142,14 @@
         "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
         "apiTitle": "Voltear aristas del terreno",
         "apiDescription": "Gira la diagonal de las celdas del terreno bajo uno o varios puntos, como Voltear arista de SketchUp: cada celda son dos triángulos, y la diagonal decide si un collado se vuelve cresta o vaguada. Devuelve el terreno."
+      },
+      "mesh": {
+        "entry": "⛰ Terreno desde malla",
+        "command": "Terreno desde malla",
+        "select": "Selecciona un grupo (no un terreno) o caras para hacer un terreno.",
+        "done": "Terreno de {columns} × {rows} celdas – la malla está oculta.",
+        "apiTitle": "Terreno desde malla",
+        "apiDescription": "Un grupo de terreno modelable a partir de la parte superior de las caras de un grupo (sitio importado, escaneo, TIN), muestreado desde arriba en una rejilla de alturas sobre su contorno. El grupo queda igual. Devuelve el terreno."
       }
     }
   }

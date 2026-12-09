@@ -142,6 +142,14 @@
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Flip terrain edges",
         "apiDescription": "Turns the diagonal of the terrain cells under one or more points, as SketchUp's Flip Edge: each cell is two triangles, and the diagonal decides whether a saddle becomes a ridge or a valley. Returns the terrain."
+      },
+      "mesh": {
+        "entry": "⛰ Terrain from mesh",
+        "command": "Terrain from mesh",
+        "select": "Select one group (no terrain) or faces to make a terrain from.",
+        "done": "Terrain with {columns} × {rows} cells – the mesh is hidden.",
+        "apiTitle": "Terrain from mesh",
+        "apiDescription": "A sculptable terrain group from the top of a group's faces (an imported site, a scan, a TIN), sampled from above onto a height grid over its outline. The group stays as it is. Returns the terrain."
       }
     }
   }

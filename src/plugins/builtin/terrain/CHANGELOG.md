@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.8.0] – Unreleased · after Shap3D.ai 0.16.0
+## [1.9.0] – Unreleased · after Shap3D.ai 0.16.0
+
+### Added
+
+- **Terrain from mesh** (context menu of one group or of selected faces): any mesh – an imported site, a scan, a TIN from a DXF – is sampled from above onto a height grid over its outline; where several faces lie over a point, the top one counts, walls are left out. The result is a terrain that can be sculpted, stamped, raised, draped and flipped; the mesh is hidden in the same undo step.
+- **Scripts**: `s3d.terrainFromMesh(group, { cell, skirt, name })`.
+
+## [1.8.0] – 2026-12-09 · after Shap3D.ai 0.16.0
 
 ### Added
 

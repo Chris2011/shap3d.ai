@@ -142,6 +142,14 @@
         "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
         "apiTitle": "Retourner les arêtes du terrain",
         "apiDescription": "Tourne la diagonale des cellules du terrain sous un ou plusieurs points, comme Retourner l'arête de SketchUp : chaque cellule est faite de deux triangles, et la diagonale décide si un col devient une crête ou un creux. Renvoie le terrain."
+      },
+      "mesh": {
+        "entry": "⛰ Terrain depuis un maillage",
+        "command": "Terrain depuis un maillage",
+        "select": "Sélectionnez un groupe (pas un terrain) ou des faces pour en faire un terrain.",
+        "done": "Terrain de {columns} × {rows} cellules – le maillage est masqué.",
+        "apiTitle": "Terrain depuis un maillage",
+        "apiDescription": "Un groupe de terrain modelable à partir du dessus des faces d'un groupe (site importé, scan, TIN), échantillonné vu de dessus sur une grille de hauteurs couvrant son contour. Le groupe reste tel quel. Renvoie le terrain."
       }
     }
   }
