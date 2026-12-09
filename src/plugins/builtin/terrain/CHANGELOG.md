@@ -1,6 +1,24 @@
 # Changelog – Terrain
 
-## [1.9.0] – Unreleased · after Shap3D.ai 0.16.0
+## [1.10.0] – Unreleased · after Shap3D.ai 0.16.0
+
+### Added
+
+- **Terrain from selection** (replaces _Terrain from mesh_): groups, faces, contour lines – also a group of them, as a DXF brings – and several together become one terrain; with nothing selected, the guide points do. Two terrains become one.
+- **Grid size**: typed into the measurements box right after making a terrain, as often as wanted, still one undo step; _Change grid size…_ on a terrain does the same.
+- **Point clouds**: _Import…_ opens `.xyz` and `.pts` files as a terrain, moved to the origin.
+- **Scripts**: `s3d.terrainFromPoints(points, { cell, skirt, name })`.
+
+### Changed
+
+- A terrain made from lines or a mesh stands on its lowest point: a site 500 m above sea level no longer gets a block down to 0.
+
+### Fixed
+
+- Terrain from a big mesh failed with "Maximum call stack size exceeded", and opening the context menu on one was slow.
+- _Raise / lower exactly_ and _Flip edges_ no longer work on a stale terrain after an undo.
+
+## [1.9.0] – 2026-12-09 · after Shap3D.ai 0.16.0
 
 ### Added
 

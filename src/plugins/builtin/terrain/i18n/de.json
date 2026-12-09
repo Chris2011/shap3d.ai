@@ -144,12 +144,23 @@
         "apiDescription": "Dreht die Diagonale der Geländezellen unter einem oder mehreren Punkten, wie SketchUps Kante drehen: Jede Zelle besteht aus zwei Dreiecken, und die Diagonale entscheidet, ob aus einem Sattel ein Grat oder eine Rinne wird. Gibt das Gelände zurück."
       },
       "mesh": {
-        "entry": "⛰ Gelände aus Netz",
-        "command": "Gelände aus Netz",
         "select": "Wähle eine Gruppe (kein Gelände) oder Flächen, aus denen ein Gelände werden soll.",
-        "done": "Gelände mit {columns} × {rows} Zellen – das Netz ist ausgeblendet.",
         "apiTitle": "Gelände aus Netz",
         "apiDescription": "Ein formbares Gelände aus der Oberseite der Flächen einer Gruppe (importiertes Gelände, Scan, TIN), von oben auf ein Höhenraster über ihren Umriss abgetastet. Die Gruppe bleibt, wie sie ist. Gibt das Gelände zurück."
+      },
+      "form": {
+        "entry": "⛰ Gelände aus Auswahl",
+        "command": "Gelände aus Auswahl",
+        "gridEntry": "⛰ Rastergröße ändern…",
+        "cloud": "Punktwolke",
+        "cell": "Rastergröße",
+        "select": "Wähle Gruppen, Flächen, Höhenlinien oder ein Gelände – oder nichts, für ein Gelände aus den Hilfspunkten.",
+        "done": "{columns} × {rows} Zellen – tippe eine Rastergröße, um sie zu ändern.",
+        "status": "Rastergröße eintippen – jetzt {cell}. Klick oder Esc beendet.",
+        "noPoints": "Hier ist keine Fläche aus Punkten, aus der ein Gelände werden kann.",
+        "cloudDone": "Punktwolke gelesen: {count} Punkte, um {x} / {y} / {z} m an den Ursprung verschoben.",
+        "apiTitle": "Gelände aus Punkten",
+        "apiDescription": "Ein formbares Gelände aus Punkten einer Vermessung oder eines Scans: Viele Punkte dicht beieinander zählen als einer in ihrer mittleren Höhe. cell = Rastergröße. Gibt das Gelände zurück."
       }
     }
   }

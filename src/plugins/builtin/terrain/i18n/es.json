@@ -144,12 +144,23 @@
         "apiDescription": "Gira la diagonal de las celdas del terreno bajo uno o varios puntos, como Voltear arista de SketchUp: cada celda son dos triángulos, y la diagonal decide si un collado se vuelve cresta o vaguada. Devuelve el terreno."
       },
       "mesh": {
-        "entry": "⛰ Terreno desde malla",
-        "command": "Terreno desde malla",
         "select": "Selecciona un grupo (no un terreno) o caras para hacer un terreno.",
-        "done": "Terreno de {columns} × {rows} celdas – la malla está oculta.",
         "apiTitle": "Terreno desde malla",
         "apiDescription": "Un grupo de terreno modelable a partir de la parte superior de las caras de un grupo (sitio importado, escaneo, TIN), muestreado desde arriba en una rejilla de alturas sobre su contorno. El grupo queda igual. Devuelve el terreno."
+      },
+      "form": {
+        "entry": "⛰ Terreno desde la selección",
+        "command": "Terreno desde la selección",
+        "gridEntry": "⛰ Cambiar tamaño de rejilla…",
+        "cloud": "Nube de puntos",
+        "cell": "Tamaño de rejilla",
+        "select": "Selecciona grupos, caras, curvas de nivel o un terreno – o nada, para un terreno desde los puntos guía.",
+        "done": "{columns} × {rows} celdas – escribe un tamaño de rejilla para cambiarlo.",
+        "status": "Escribe un tamaño de rejilla – ahora {cell}. Clic o Esc termina.",
+        "noPoints": "Aquí no hay una superficie de puntos para hacer un terreno.",
+        "cloudDone": "Nube de puntos leída: {count} puntos, movidos al origen {x} / {y} / {z} m.",
+        "apiTitle": "Terreno desde puntos",
+        "apiDescription": "Un grupo de terreno modelable a partir de puntos de un levantamiento o escaneo: muchos puntos juntos cuentan como uno a su altura media. cell = tamaño de rejilla. Devuelve el terreno."
       }
     }
   }

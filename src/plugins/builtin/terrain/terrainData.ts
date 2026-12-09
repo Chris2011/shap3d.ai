@@ -437,3 +437,9 @@ export const terrainOf = (definition: Definition): TerrainData | undefined => te
 
 /** Stores the height grid on a group so it can be sculpted again later (saved with the model). */
 export const setTerrain = (definition: Definition, terrain: TerrainData) => writeGrid(definition, terrainToJSON(terrain));
+
+/** the terrain instance with this id in the open group – looked up each time, since undo replaces the model's objects */
+export const terrainInstance = (entities: Entities, id: number | null | undefined) => {
+  const instance = id == null ? undefined : entities.instances.get(id);
+  return instance && terrainOf(instance.definition) ? instance : null;
+};

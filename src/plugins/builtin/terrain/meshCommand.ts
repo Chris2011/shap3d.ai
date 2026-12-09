@@ -1,20 +1,18 @@
-// Terrain from any mesh: the faces of a selected group (an imported site, a scan, a TIN from a DXF) or of selected
-// faces are sampled from above onto a height grid – the top of the mesh becomes a terrain that can be sculpted,
-// stamped and draped. The mesh is hidden in the same undo step, so the two don't flicker into each other.
-// s3d.terrainFromMesh() for scripts.
+// Terrain from any mesh: faces are sampled from above onto a height grid – the top of the mesh becomes a terrain that
+// can be sculpted, stamped and draped. formCommand.ts makes one from a selection; s3d.terrainFromMesh() for scripts.
 import * as THREE from 'three';
 import { Entities } from '../../../core/model';
 import { triangulate } from '../../../core/geometry';
 import type { Editor } from '../../../engine/editor';
 import type { GroupHandle, ScriptApi } from '../../../scripting/api';
 import { t } from '../../../i18n';
-import { heightsFromTriangles, type Point3 } from './contours';
-import { bakeTerrain, newTerrain, setTerrain, terrainOf, type TerrainData } from './terrainData';
+import { boundsOf, heightsFromTriangles, type Point3 } from './contours';
+import { bakeTerrain, newTerrain, setTerrain, type TerrainData } from './terrainData';
 
-type Triangle = [Point3, Point3, Point3];
+export type Triangle = [Point3, Point3, Point3];
 
 /** the triangles of faces (outer loop and holes, in `world` placement) */
-const facesToTriangles = (entities: Entities, faces: Iterable<{ outer: number[]; holes: number[][] }>, world: THREE.Matrix4) =>
+export const facesToTriangles = (entities: Entities, faces: Iterable<{ outer: number[]; holes: number[][] }>, world: THREE.Matrix4) =>
   [...faces].flatMap((face) => {
     const loops = [face.outer, ...face.holes].map((loop) => loop.map((vertex) => entities.positionOf(vertex).clone().applyMatrix4(world)));
     const all = loops.flat();
@@ -26,8 +24,30 @@ const facesToTriangles = (entities: Entities, faces: Iterable<{ outer: number[];
     return triangles;
   });
 
+/**
+ * A terrain grid over the box around `points` with the heights `sample` finds there. The group stands on the lowest
+ * point, so a site high above sea level gets no block down to 0. Null for a box without width or depth.
+ */
+export const terrainOver = (
+  points: Point3[],
+  cell: number | undefined,
+  sample: (data: TerrainData, corner: [number, number]) => number[],
+) => {
+  const { min, max } = boundsOf(points);
+  const width = max[0] - min[0],
+    depth = max[1] - min[1];
+  if (points.length < 3 || !(width >= 0.05) || !(depth >= 0.05)) {
+    return null;
+  }
+  const data = newTerrain(width, depth, cell);
+  data.heights = sample(data, [min[0], min[1]]).map((height) => height - min[2]);
+  // a site's heights are not a mountain's: no rock by height, earth on steep slopes only
+  data.layers.rockHeight = max[2] - min[2] + 1;
+  return { data, corner: min as Point3 };
+};
+
 /** every visible face in `entities` and the groups inside it, as triangles */
-const meshTriangles = (entities: Entities, world: THREE.Matrix4): Triangle[] => [
+export const meshTriangles = (entities: Entities, world: THREE.Matrix4): Triangle[] => [
   ...facesToTriangles(
     entities,
     [...entities.faces.values()].filter((face) => !face.hidden),
@@ -38,25 +58,11 @@ const meshTriangles = (entities: Entities, world: THREE.Matrix4): Triangle[] => 
     .flatMap((instance) => meshTriangles(instance.definition.entities, world.clone().multiply(instance.matrix))),
 ];
 
-/** a terrain grid over the triangles' outline, from above; null without anything to stand on */
-export const terrainFromTriangles = (triangles: Triangle[], cell?: number) => {
-  const all = triangles.flat();
-  if (!all.length) {
-    return null;
-  }
-  const [minX, minY, minZ] = [0, 1, 2].map((axis) => Math.min(...all.map((point) => point[axis])));
-  const [maxX, maxY, maxZ] = [0, 1, 2].map((axis) => Math.max(...all.map((point) => point[axis])));
-  const width = maxX - minX,
-    depth = maxY - minY;
-  if (width < 0.05 || depth < 0.05) {
-    return null;
-  }
-  const data = newTerrain(width, depth, cell);
-  data.heights = heightsFromTriangles(triangles, [minX, minY], width, depth, data.columns, data.rows);
-  // a site's heights are not a mountain's: no rock by height, earth on steep slopes only
-  data.layers.rockHeight = maxZ + 1;
-  return { data, corner: [minX, minY, 0] as Point3, low: minZ };
-};
+/** a terrain grid from triangles seen from above; null with nothing to stand on */
+export const terrainFromTriangles = (triangles: Triangle[], cell?: number) =>
+  terrainOver(triangles.flat(), cell, (data, corner) =>
+    heightsFromTriangles(triangles, corner, data.width, data.depth, data.columns, data.rows),
+  );
 
 /** a terrain group from `data` with its corner at `corner` (model coordinates), selected – inside an undo step */
 export const addTerrainGroup = (editor: Editor, data: TerrainData, corner: Point3) => {
@@ -71,55 +77,7 @@ export const addTerrainGroup = (editor: Editor, data: TerrainData, corner: Point
     t('terrain.plugin.toolName'),
   );
   editor.select([{ kind: 'instance', id: instance.id }]);
-};
-
-/** the selected mesh: one group that is no terrain, or faces – with what to hide once the terrain stands */
-const meshSelection = (editor: Editor) => {
-  const selected = editor.selected();
-  const context = editor.contextMatrix;
-  if (selected.length === 1 && selected[0].kind === 'instance') {
-    const instance = editor.entities.instances.get(selected[0].id);
-    if (!instance || terrainOf(instance.definition)) {
-      return null;
-    }
-    return {
-      triangles: meshTriangles(instance.definition.entities, context.clone().multiply(instance.matrix)),
-      hide: () => {
-        instance.hidden = true;
-      },
-    };
-  }
-  const faces = selected
-    .flatMap((entityRef) => (entityRef.kind === 'face' ? [editor.entities.faces.get(entityRef.id)] : []))
-    .filter((face) => face !== undefined);
-  if (!faces.length || faces.length !== selected.filter((entityRef) => entityRef.kind !== 'edge').length) {
-    return null;
-  }
-  return {
-    triangles: facesToTriangles(editor.entities, faces, context),
-    hide: () => {
-      for (const face of faces) {
-        face.hidden = true;
-      }
-    },
-  };
-};
-
-export const canMakeFromMesh = (editor: Editor) => !!meshSelection(editor);
-
-/** a terrain from the selected mesh, the mesh hidden – one undo step */
-export const fromMesh = (editor: Editor) => {
-  const chosen = meshSelection(editor);
-  const made = chosen && terrainFromTriangles(chosen.triangles);
-  if (!chosen || !made) {
-    editor.toast(t('terrain.mesh.select'));
-    return;
-  }
-  editor.commit('terrain.mesh.command', () => {
-    chosen.hide();
-    addTerrainGroup(editor, made.data, made.corner);
-  });
-  editor.toast(t('terrain.mesh.done', { columns: made.data.columns, rows: made.data.rows }));
+  return instance;
 };
 
 /** s3d.terrainFromMesh – a terrain group from the top of a group's faces; the group stays as it is */

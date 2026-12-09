@@ -9,13 +9,14 @@ import spanish from './i18n/es.json';
 import french from './i18n/fr.json';
 import arabic from './i18n/ar.json';
 import { TERRAIN_TOOL, session, discardTerrain } from './session';
-import { contourPoints, sampleHeights, type Point3 } from './contours';
+import type { Point3 } from './contours';
 import { canStamp, stampIntoTerrain, terrainStamp } from './stampCommand';
 import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
-import { addTerrainGroup, canMakeFromMesh, fromMesh, terrainFromMesh } from './meshCommand';
+import { terrainFromMesh } from './meshCommand';
+import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
   newTerrain,
@@ -39,50 +40,10 @@ const selectedTerrain = (editor: Editor) =>
     return !!instance && !!terrainOf(instance.definition);
   });
 
-/**
- * A sculptable terrain from contour lines (as SketchUp's "From Contours"): their points triangulated and sampled on a
- * grid over their outline – heights as they are, so the group stands at z 0. Null without at least a triangle's
- * worth of lines.
- */
-const terrainFromLines = (lines: Point3[][], cell?: number) => {
-  const all = lines.flat();
-  const [minX, minY, minZ] = [0, 1, 2].map((axis) => Math.min(...all.map((point) => point[axis])));
-  const [maxX, maxY, maxZ] = [0, 1, 2].map((axis) => Math.max(...all.map((point) => point[axis])));
-  const width = maxX - minX,
-    depth = maxY - minY;
-  if (all.length < 3 || width < 0.05 || depth < 0.05) {
-    return null;
-  }
-  const data = newTerrain(width, depth, cell);
-  const spacing = Math.min(width / data.columns, depth / data.rows) / 2;
-  data.heights = sampleHeights(contourPoints(lines, spacing), [minX, minY], width, depth, data.columns, data.rows);
-  // a site's heights are not a mountain's: no rock by height, earth on steep slopes only
-  data.layers.rockHeight = maxZ + 1;
-  return { data, corner: [minX, minY, 0] as Point3, low: minZ };
+const onlyLines = (editor: Editor) => {
+  const selected = editor.selected();
+  return selected.length >= 2 && selected.every((entityRef) => entityRef.kind === 'edge');
 };
-
-/** the selected edges of the open group as lines in the model's coordinates */
-const selectedLines = (editor: Editor): Point3[][] =>
-  editor
-    .selected()
-    .flatMap((entityRef) => (entityRef.kind === 'edge' ? [editor.entities.edges.get(entityRef.id)] : []))
-    .filter((edge) => edge !== undefined)
-    .map((edge) =>
-      [edge.start, edge.end].map(
-        (vertex) => editor.entities.positionOf(vertex).clone().applyMatrix4(editor.contextMatrix).toArray() as Point3,
-      ),
-    );
-
-/** a terrain group from the selected contour lines, beside them – one undo step; the lines stay */
-const fromContours = (editor: Editor) => {
-  const made = terrainFromLines(selectedLines(editor));
-  if (!made) {
-    editor.toast(t('terrain.contours.needLines'));
-    return;
-  }
-  editor.commit('terrain.contours.command', () => addTerrainGroup(editor, made.data, made.corner));
-};
-const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => entityRef.kind === 'edge').length >= 2;
 
 /**
  * Built-in plugin: the terrain sandbox – sculpt landscapes with a brush (raise, lower, smooth,
@@ -93,7 +54,7 @@ const hasLines = (editor: Editor) => editor.selected().filter((entityRef) => ent
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.9.0',
+  version: '1.10.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -122,7 +83,7 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addWindow(S3dTerrainPanel);
 
     context.ui.addContextMenuEntry({ label: 'terrain.plugin.editEntry', when: selectedTerrain, run: start });
-    context.ui.addContextMenuEntry({ label: 'terrain.contours.entry', when: hasLines, run: fromContours });
+    context.ui.addContextMenuEntry({ label: 'terrain.contours.entry', when: onlyLines, run: startForm });
     context.ui.addContextMenuEntry({
       label: 'terrain.stamp.flareEntry',
       when: canStamp,
@@ -148,15 +109,22 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
     context.tools.register({ id: 'flip', name: 'terrain.flip.command', icon: 'terrain', create: (editor) => new FlipTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.flip.entry', when: canFlip, run: startFlip });
-    context.ui.addContextMenuEntry({ label: 'terrain.mesh.entry', when: canMakeFromMesh, run: fromMesh });
+    context.tools.register({ id: 'form', name: 'terrain.form.command', icon: 'terrain', create: (editor) => new FormTool(editor) });
+    context.ui.addContextMenuEntry({
+      label: 'terrain.form.entry',
+      when: (editor) => editor.selected().length > 0 && canForm(editor) && !onlyLines(editor) && !canResize(editor),
+      run: startForm,
+    });
+    context.ui.addContextMenuEntry({ label: 'terrain.form.gridEntry', when: canResize, run: startForm });
+    context.files.registerImporter({ extensions: ['xyz', 'pts'], label: 'terrain.form.cloud', import: importCloud });
     context.commands.register({
       id: 'fromMesh',
-      label: 'terrain.mesh.command',
+      label: 'terrain.form.command',
       group: 'edit',
       icon: 'terrain',
-      keywords: 'gelände aus netz mesh tin scan import terrain from mesh dreiecke', // i18n-ignore
-      enabled: canMakeFromMesh,
-      run: fromMesh,
+      keywords: 'gelände aus auswahl rastergröße punktwolke hilfspunkte netz mesh tin scan import terrain from mesh dreiecke', // i18n-ignore
+      enabled: canForm,
+      run: startForm,
     });
     context.commands.register({
       id: 'flip',
@@ -200,8 +168,8 @@ const terrainPlugin: S3dPlugin = {
       group: 'edit',
       icon: 'terrain',
       keywords: 'höhenlinien konturen contours from contours tin gelände terrain', // i18n-ignore
-      enabled: hasLines,
-      run: fromContours,
+      enabled: onlyLines,
+      run: startForm,
     });
     context.ui.addContextMenuEntry({
       label: 'terrain.plugin.fromFaceEntry',
@@ -358,6 +326,16 @@ const terrainPlugin: S3dPlugin = {
       returns: 'api.returns.gruppe',
       description: 'terrain.mesh.apiDescription',
       example: 'const hill = s3d.cone([10, 10, 0], 8, 3);\nconst land = s3d.terrainFromMesh(hill, { cell: 0.5 });\nhill.hide();',
+    });
+
+    context.script.extend('terrainFromPoints', terrainFromPoints, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.form.apiTitle',
+      signature: 's3d.terrainFromPoints([p1, p2, …], { cell, skirt, name })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.form.apiDescription',
+      example:
+        'const points = Array.from({ length: 400 }, (_, i) => {\n  const x = (i * 7.3) % 30, y = (i * 3.7) % 20;\n  return [x, y, Math.sin(x / 4) + Math.cos(y / 5)];\n});\ns3d.terrainFromPoints(points, { cell: 0.5 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

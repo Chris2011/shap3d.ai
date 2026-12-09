@@ -144,12 +144,23 @@
         "apiDescription": "Tourne la diagonale des cellules du terrain sous un ou plusieurs points, comme Retourner l'arête de SketchUp : chaque cellule est faite de deux triangles, et la diagonale décide si un col devient une crête ou un creux. Renvoie le terrain."
       },
       "mesh": {
-        "entry": "⛰ Terrain depuis un maillage",
-        "command": "Terrain depuis un maillage",
         "select": "Sélectionnez un groupe (pas un terrain) ou des faces pour en faire un terrain.",
-        "done": "Terrain de {columns} × {rows} cellules – le maillage est masqué.",
         "apiTitle": "Terrain depuis un maillage",
         "apiDescription": "Un groupe de terrain modelable à partir du dessus des faces d'un groupe (site importé, scan, TIN), échantillonné vu de dessus sur une grille de hauteurs couvrant son contour. Le groupe reste tel quel. Renvoie le terrain."
+      },
+      "form": {
+        "entry": "⛰ Terrain depuis la sélection",
+        "command": "Terrain depuis la sélection",
+        "gridEntry": "⛰ Changer la taille de grille…",
+        "cloud": "Nuage de points",
+        "cell": "Taille de grille",
+        "select": "Sélectionnez des groupes, des faces, des courbes de niveau ou un terrain – ou rien, pour un terrain depuis les points guides.",
+        "done": "{columns} × {rows} cellules – tapez une taille de grille pour la changer.",
+        "status": "Tapez une taille de grille – actuellement {cell}. Clic ou Échap termine.",
+        "noPoints": "Il n'y a pas de surface de points pour en faire un terrain.",
+        "cloudDone": "Nuage de points lu : {count} points, déplacés à l'origine de {x} / {y} / {z} m.",
+        "apiTitle": "Terrain depuis des points",
+        "apiDescription": "Un groupe de terrain modelable à partir des points d'un relevé ou d'un scan : des points proches comptent pour un seul à leur hauteur moyenne. cell = taille de grille. Renvoie le terrain."
       }
     }
   }

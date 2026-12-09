@@ -12,10 +12,10 @@ import { PointTool } from '../../../tools/base';
 import { t } from '../../../i18n';
 import { mainDiagonal, toggleFlip } from './drape';
 import { rebuild } from './stampCommand';
-import { surfaceGrid, terrainOf, type TerrainData } from './terrainData';
+import { surfaceGrid, terrainInstance, terrainOf, type TerrainData } from './terrainData';
 
 export const FLIP_TOOL = 'terrain.flip';
-let chosen: Instance | null = null;
+let chosenId: number | null = null;
 
 /** the cell (i, j) under a point in the coordinates the terrain instance sits in – null beside the terrain */
 const cellAt = (terrain: Instance, data: TerrainData, point: THREE.Vector3) => {
@@ -48,8 +48,8 @@ export const canFlip = (editor: Editor) => !!selectedTerrain(editor);
 
 /** starts clicking on the selected terrain's cells */
 export const startFlip = (editor: Editor) => {
-  chosen = selectedTerrain(editor);
-  if (!chosen) {
+  chosenId = selectedTerrain(editor)?.id ?? null;
+  if (chosenId == null) {
     editor.toast(t('terrain.flip.select'));
     return;
   }
@@ -67,7 +67,7 @@ export class FlipTool extends PointTool {
   }
 
   activate() {
-    if (!chosen || !this.editor.entities.instances.has(chosen.id)) {
+    if (!terrainInstance(this.editor.entities, chosenId)) {
       this.editor.toast(t('terrain.flip.select'));
       this.editor.setTool('select');
     }
@@ -79,10 +79,10 @@ export class FlipTool extends PointTool {
   }
 
   onDown(event: PEvt) {
-    if (event.button !== 0 || !chosen) {
+    const terrain = terrainInstance(this.editor.entities, chosenId);
+    if (event.button !== 0 || !terrain) {
       return;
     }
-    const terrain = chosen;
     const { data, changed } = flippedAt(terrain, [this.editor.toLocal(this.pick(event, null).point)]);
     if (changed) {
       this.editor.commit('terrain.flip.command', () => rebuild(this.editor, terrain, data, data.heights));
@@ -90,6 +90,7 @@ export class FlipTool extends PointTool {
   }
 
   draw(overlay: Overlay) {
+    const chosen = terrainInstance(this.editor.entities, chosenId);
     const data = chosen && terrainOf(chosen.definition);
     if (!data || !this.inference) {
       return;

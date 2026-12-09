@@ -144,12 +144,23 @@
         "apiDescription": "Turns the diagonal of the terrain cells under one or more points, as SketchUp's Flip Edge: each cell is two triangles, and the diagonal decides whether a saddle becomes a ridge or a valley. Returns the terrain."
       },
       "mesh": {
-        "entry": "⛰ Terrain from mesh",
-        "command": "Terrain from mesh",
         "select": "Select one group (no terrain) or faces to make a terrain from.",
-        "done": "Terrain with {columns} × {rows} cells – the mesh is hidden.",
         "apiTitle": "Terrain from mesh",
         "apiDescription": "A sculptable terrain group from the top of a group's faces (an imported site, a scan, a TIN), sampled from above onto a height grid over its outline. The group stays as it is. Returns the terrain."
+      },
+      "form": {
+        "entry": "⛰ Terrain from selection",
+        "command": "Terrain from selection",
+        "gridEntry": "⛰ Change grid size…",
+        "cloud": "Point cloud",
+        "cell": "Grid size",
+        "select": "Select groups, faces, contour lines or a terrain – or nothing, for a terrain from the guide points.",
+        "done": "{columns} × {rows} cells – type a grid size to change it.",
+        "status": "Type a grid size – now {cell}. Click or Esc ends.",
+        "noPoints": "There is no area of points to make a terrain from.",
+        "cloudDone": "Point cloud read: {count} points, moved to the origin by {x} / {y} / {z} m.",
+        "apiTitle": "Terrain from points",
+        "apiDescription": "A sculptable terrain group from points of a site or scan: many points close together count as one at their mean height. cell = grid size. Returns the terrain."
       }
     }
   }
