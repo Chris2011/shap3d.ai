@@ -4,6 +4,7 @@ import type { Model } from '../../../core/document';
 import { libraryMaterial } from '../../../core/materialLibrary';
 import { falloff } from './raise';
 import { mainDiagonal } from './drape';
+import { clipConvex, insideMask, regionsOf, type Point2 } from './stamp';
 
 /**
  * Terrain = regular height grid (like SketchUp's Sandbox). It is sculpted live as a plain three.js
@@ -40,6 +41,8 @@ export interface TerrainData {
   water: number | null;
   /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge"), sorted */
   flipped?: number[];
+  /** outlines (in the terrain's x/y) it is bounded by, inner ones being holes – missing: the whole grid */
+  mask?: Point2[][];
 }
 
 export const DEFAULT_LAYERS: TerrainLayers = {
@@ -81,6 +84,10 @@ export const surfaceGrid = (terrain: TerrainData) => ({
   cellY: terrain.depth / terrain.rows,
   heights: terrain.heights,
   flipped: new Set(terrain.flipped),
+  mask: terrain.mask && {
+    edges: terrain.mask.flatMap((loop) => loop.map((point, index): [Point2, Point2] => [point, loop[(index + 1) % loop.length]])),
+    inside: (point: Point2) => insideMask(point, terrain.mask!),
+  },
 });
 export const idx = (terrain: TerrainData, i: number, j: number) => j * (terrain.columns + 1) + i;
 
@@ -257,12 +264,50 @@ const ensureMat = (model: Model, name: string) => {
   return name;
 };
 
+/** earth walls from the open border of a bounded ground down to `base`, and the floor under it; the number of faces */
+const maskSkirt = (ents: Entities, base: number, earth: string) => {
+  let made = 0;
+  const below = (vertex: number) => {
+    const { x, y } = ents.positionOf(vertex);
+    return ents.addVertex(new THREE.Vector3(x, y, base));
+  };
+  for (const ground of [...ents.faces.values()]) {
+    for (let index = 0; index < ground.outer.length; index++) {
+      // the ground's faces run counter-clockwise seen from above, so this way round the wall looks outwards
+      const from = ground.outer[index],
+        to = ground.outer[(index + 1) % ground.outer.length];
+      const edge = ents.edgeBetween(from, to);
+      if (edge && ents.facesOfEdge(edge.id).length === 1) {
+        made += ents.createFaceRaw([to, from, below(from), below(to)], [], { material: earth, backMaterial: earth }) ? 1 : 0;
+      }
+    }
+    made += ents.createFaceRaw(ground.outer.map(below).reverse(), [], { material: earth }) ? 1 : 0;
+  }
+  return made;
+};
+
 /** Turns the grid into faces in `ents` (local coordinates, origin = corner). Returns the face count. */
 export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model): number => {
   const { cx: cellX, cy: cellY } = cellSize(terrain);
   const layers = terrain.layers;
+  const regions = terrain.mask && regionsOf(terrain.mask);
+  // every triangle of the ground is cut by every triangle of the mask over it – all of them, so the pieces meet without a crack
+  const maskTriangles = regions?.flatMap(({ outer, holes }) => {
+    const [contour, ...inner] = [outer, ...holes].map((loop) => loop.map(([x, y]) => new THREE.Vector2(x, y)));
+    const corners = [outer, ...holes].flat();
+    return THREE.ShapeUtils.triangulateShape(contour, inner).map((indices) => {
+      const triangle = indices.map((index) => corners[index]);
+      return {
+        triangle,
+        min: [0, 1].map((axis) => Math.min(...triangle.map((point) => point[axis]))),
+        max: [0, 1].map((axis) => Math.max(...triangle.map((point) => point[axis]))),
+      };
+    });
+  });
   const vertexId: number[] = new Array((terrain.columns + 1) * (terrain.rows + 1));
-  for (let j = 0; j <= terrain.rows; j++) {
+  // a bounded ground makes its points as it is cut – loose ones would stay in the group
+  const lastRow = maskTriangles ? -1 : terrain.rows;
+  for (let j = 0; j <= lastRow; j++) {
     for (let i = 0; i <= terrain.columns; i++) {
       vertexId[idx(terrain, i, j)] = ents.addVertex(new THREE.Vector3(i * cellX, j * cellY, terrain.heights[idx(terrain, i, j)]));
     }
@@ -281,6 +326,23 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
     const normal = cornerB.clone().sub(cornerA).cross(cornerC.clone().sub(cornerA)).normalize();
     const slope = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(normal.z, -1, 1)));
     const layer = layers.auto ? classify(layers, (cornerA.z + cornerB.z + cornerC.z) / 3, slope) : 'grass';
+    if (maskTriangles) {
+      const corners = [cornerA, cornerB, cornerC].map((corner) => corner.toArray());
+      const low = [0, 1].map((axis) => Math.min(...corners.map((corner) => corner[axis]))),
+        high = [0, 1].map((axis) => Math.max(...corners.map((corner) => corner[axis])));
+      let made = 0;
+      for (const { triangle, min, max } of maskTriangles) {
+        if (max[0] < low[0] || min[0] > high[0] || max[1] < low[1] || min[1] > high[1]) {
+          continue;
+        }
+        const piece = clipConvex(corners, triangle);
+        if (piece.length) {
+          const loop = piece.map((point) => ents.addVertex(new THREE.Vector3(...point)));
+          made += ents.createFaceRaw(loop, [], { material: mats[layer] }) ? 1 : 0;
+        }
+      }
+      return made;
+    }
     const face = ents.createFaceRaw(
       [vertexId[idx(terrain, ...cellA)], vertexId[idx(terrain, ...cellB)], vertexId[idx(terrain, ...cellC)]],
       [],
@@ -324,39 +386,46 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
       faces += skirt ? 1 : 0;
       return [baseLeft, baseRight];
     };
-    const row = (j: number) => Array.from({ length: terrain.columns + 1 }, (_, i) => [i, j] as [number, number]);
-    const col = (i: number) => Array.from({ length: terrain.rows + 1 }, (_, j) => [i, j] as [number, number]);
-    side(row(0), new THREE.Vector3(0, -1, 0));
-    side(row(terrain.rows), new THREE.Vector3(0, 1, 0));
-    side(col(0), new THREE.Vector3(-1, 0, 0));
-    side(col(terrain.columns), new THREE.Vector3(1, 0, 0));
-    const bottom = [
-      [0, 0],
-      [terrain.columns, 0],
-      [terrain.columns, terrain.rows],
-      [0, terrain.rows],
-    ].map(([i, j]) => ents.addVertex(new THREE.Vector3(i * cellX, j * cellY, base)));
-    const face = ents.createFaceRaw([...bottom].reverse(), [], { material: earth });
-    if (face && ents.faceNormal(face).z > 0) {
-      ents.reverseFace(face);
+    if (maskTriangles) {
+      faces += maskSkirt(ents, base, earth);
+    } else {
+      const row = (j: number) => Array.from({ length: terrain.columns + 1 }, (_, i) => [i, j] as [number, number]);
+      const col = (i: number) => Array.from({ length: terrain.rows + 1 }, (_, j) => [i, j] as [number, number]);
+      side(row(0), new THREE.Vector3(0, -1, 0));
+      side(row(terrain.rows), new THREE.Vector3(0, 1, 0));
+      side(col(0), new THREE.Vector3(-1, 0, 0));
+      side(col(terrain.columns), new THREE.Vector3(1, 0, 0));
+      const bottom = [
+        [0, 0],
+        [terrain.columns, 0],
+        [terrain.columns, terrain.rows],
+        [0, terrain.rows],
+      ].map(([i, j]) => ents.addVertex(new THREE.Vector3(i * cellX, j * cellY, base)));
+      const face = ents.createFaceRaw([...bottom].reverse(), [], { material: earth });
+      if (face && ents.faceNormal(face).z > 0) {
+        ents.reverseFace(face);
+      }
+      faces += face ? 1 : 0;
     }
-    faces += face ? 1 : 0;
   }
   if (terrain.water != null) {
     const wmat = ensureMat(model, 'Wasser'); // i18n-ignore – material name
     const z = terrain.water,
       inset = 0.001;
-    const corners = [
-      [inset, inset],
-      [terrain.width - inset, inset],
-      [terrain.width - inset, terrain.depth - inset],
-      [inset, terrain.depth - inset],
-    ].map(([x, y]) => ents.addVertex(new THREE.Vector3(x, y, z)));
-    const face = ents.createFaceRaw(corners, [], { material: wmat, backMaterial: wmat });
-    if (face && ents.faceNormal(face).z < 0) {
-      ents.reverseFace(face);
+    const whole: [number, number, number][] = [
+      [inset, inset, z],
+      [terrain.width - inset, inset, z],
+      [terrain.width - inset, terrain.depth - inset, z],
+      [inset, terrain.depth - inset, z],
+    ];
+    for (const piece of maskTriangles ? maskTriangles.map(({ triangle }) => clipConvex(whole, triangle)) : [whole]) {
+      const corners = piece.map((point) => ents.addVertex(new THREE.Vector3(...point)));
+      const face = ents.createFaceRaw(corners, [], { material: wmat, backMaterial: wmat });
+      if (face && ents.faceNormal(face).z < 0) {
+        ents.reverseFace(face);
+      }
+      faces += face ? 1 : 0;
     }
-    faces += face ? 1 : 0;
   }
   // flat areas of the same material become single faces (far fewer faces, same look) –
   // done last, because the side walls above reference the grid's border vertices
@@ -386,11 +455,18 @@ export const terrainToJSON = (terrain: TerrainData) => ({
   skirt: terrain.skirt,
   water: terrain.water,
   ...(terrain.flipped?.length ? { flipped: terrain.flipped } : {}),
+  ...(terrain.mask?.length ? { mask: terrain.mask } : {}),
 });
 export const terrainFromJSON = (json: any): TerrainData | undefined => {
   if (!json || !Array.isArray(json.heights) || json.heights.length !== (json.columns + 1) * (json.rows + 1)) {
     return undefined;
   }
+  const mask = (Array.isArray(json.mask) ? json.mask : []).filter(
+    (loop: unknown) =>
+      Array.isArray(loop) &&
+      loop.length >= 3 &&
+      loop.every((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)),
+  );
   return {
     width: json.width,
     depth: json.depth,
@@ -405,6 +481,7 @@ export const terrainFromJSON = (json: any): TerrainData | undefined => {
           (cell: unknown) => Number.isInteger(cell) && (cell as number) >= 0 && (cell as number) < json.columns * json.rows,
         )
       : undefined,
+    mask: mask.length ? mask : undefined,
   };
 };
 export const cloneTerrain = (terrain: TerrainData): TerrainData => ({

@@ -19,7 +19,7 @@ interface Footprint {
 }
 
 /** the footprint of what lies in `entities` (placed by `matrix`): its downward faces at the bottom, else its hull */
-const footprintOf = (entities: Entities, matrix: THREE.Matrix4): Footprint | null => {
+export const footprintOf = (entities: Entities, matrix: THREE.Matrix4): Footprint | null => {
   const faces: THREE.Vector3[][] = [];
   const walk = (ents: Entities, world: THREE.Matrix4) => {
     for (const face of ents.faces.values()) {

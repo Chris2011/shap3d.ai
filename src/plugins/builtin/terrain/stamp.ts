@@ -3,7 +3,7 @@
 // as a straight slope (flare) or eased in and out (blend). Plain numbers, so scripts/checks/terrainStamp.check.mts
 // runs it in node.
 
-type Point2 = [number, number];
+export type Point2 = [number, number];
 export type StampMode = 'flare' | 'blend';
 
 export const pointInPolygon = ([x, y]: Point2, polygon: Point2[]) => {
@@ -80,3 +80,103 @@ export const stampHeights = (
     const weight = mode === 'blend' ? t * t * (3 - 2 * t) : t;
     return height + (own - height) * weight;
   });
+
+// ------------------------------------------------------------------ outlines (bounding a terrain, maskCommand.ts)
+const polygonArea = (polygon: Point2[]) =>
+  polygon.reduce((sum, [x, y], index) => {
+    const [nextX, nextY] = polygon[(index + 1) % polygon.length];
+    return sum + (x * nextY - nextX * y) / 2;
+  }, 0);
+
+/**
+ * The closed loops that lines (of two points) make, in any order and direction. A line given twice is no boundary –
+ * the common side of two faces; lines that lead nowhere are left out.
+ */
+export const loopsOf = (lines: Point2[][]): Point2[][] => {
+  const points = new Map<string, Point2>();
+  const keyOf = ([x, y]: Point2) => {
+    const key = `${Math.round(x * 1e4)},${Math.round(y * 1e4)}`;
+    points.set(key, points.get(key) ?? [x, y]);
+    return key;
+  };
+  const left = new Map<string, Set<string>>();
+  const toggle = (from: string, to: string) => {
+    const next = left.get(from) ?? new Set();
+    left.set(from, next);
+    if (!next.delete(to)) {
+      next.add(to);
+    }
+  };
+  for (const [start, end] of lines) {
+    const from = keyOf(start),
+      to = keyOf(end);
+    if (from !== to) {
+      toggle(from, to);
+      toggle(to, from);
+    }
+  }
+  const loops: Point2[][] = [];
+  for (const [first, firstNext] of left) {
+    while (firstNext.size) {
+      const path = [first];
+      let here = first;
+      for (;;) {
+        const [next] = left.get(here)!;
+        if (next === undefined) {
+          break; // a dead end – no loop
+        }
+        left.get(here)!.delete(next);
+        left.get(next)!.delete(here);
+        here = next;
+        // the way has met itself: that part is a loop, what led there goes on being looked at
+        const seen = path.indexOf(here);
+        if (seen >= 0) {
+          loops.push(path.splice(seen).map((key) => points.get(key)!));
+          if (!path.length) {
+            break;
+          }
+        }
+        path.push(here);
+      }
+    }
+  }
+  return loops.filter((loop) => loop.length >= 3 && Math.abs(polygonArea(loop)) > 1e-6);
+};
+
+/** inside the mask: in one outline, but not in a hole in it (and again on an island in the hole) */
+export const insideMask = (point: Point2, mask: Point2[][]) => mask.filter((polygon) => pointInPolygon(point, polygon)).length % 2 === 1;
+
+/** a mask's outlines, each with its holes */
+export const regionsOf = (mask: Point2[][]) => {
+  const around = (loop: Point2[]) => mask.filter((other) => other !== loop && pointInPolygon(loop[0], other));
+  const depths = new Map(mask.map((loop) => [loop, around(loop).length]));
+  return mask
+    .filter((loop) => depths.get(loop)! % 2 === 0)
+    .map((outer) => ({
+      outer,
+      holes: mask.filter((loop) => depths.get(loop) === depths.get(outer)! + 1 && pointInPolygon(loop[0], outer)),
+    }));
+};
+
+/** the part of a convex polygon in space that lies over a triangle of the plan (either way round) – maybe nothing */
+export const clipConvex = (polygon: [number, number, number][], triangle: Point2[]) => {
+  const turned = polygonArea(triangle) < 0 ? [...triangle].reverse() : triangle;
+  let points = polygon;
+  for (let side = 0; side < 3 && points.length; side++) {
+    const [ax, ay] = turned[side],
+      [bx, by] = turned[(side + 1) % 3];
+    const distance = ([x, y]: [number, number, number]) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    points = points.flatMap((point, index) => {
+      const next = points[(index + 1) % points.length];
+      const here = distance(point),
+        there = distance(next);
+      const kept = here >= 0 ? [point] : [];
+      if (here >= 0 !== there >= 0) {
+        const t = here / (here - there);
+        kept.push(point.map((value, axis) => value + (next[axis] - value) * t) as [number, number, number]);
+      }
+      return kept;
+    });
+  }
+  return points.length >= 3 ? points : [];
+};

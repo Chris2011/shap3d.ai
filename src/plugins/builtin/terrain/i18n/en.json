@@ -161,6 +161,14 @@
         "cloudDone": "Point cloud read: {count} points, moved to the origin by {x} / {y} / {z} m.",
         "apiTitle": "Terrain from points",
         "apiDescription": "A sculptable terrain group from points of a site or scan: many points close together count as one at their mean height. cell = grid size. Returns the terrain."
+      },
+      "mask": {
+        "entry": "⛰ Bound terrain to outline",
+        "removeEntry": "⛰ Remove boundary",
+        "command": "Bound terrain to outline",
+        "select": "Select a terrain and a closed outline over it – a loop of edges, faces or a group.",
+        "apiTitle": "Bound terrain to outline",
+        "apiDescription": "A terrain group ends at an outline seen from above: a list of points, several lists (inner ones are holes) or a group. Its heights stay, so null makes it whole again. Returns the terrain."
       }
     }
   }

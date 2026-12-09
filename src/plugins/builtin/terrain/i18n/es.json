@@ -161,6 +161,14 @@
         "cloudDone": "Nube de puntos leída: {count} puntos, movidos al origen {x} / {y} / {z} m.",
         "apiTitle": "Terreno desde puntos",
         "apiDescription": "Un grupo de terreno modelable a partir de puntos de un levantamiento o escaneo: muchos puntos juntos cuentan como uno a su altura media. cell = tamaño de rejilla. Devuelve el terreno."
+      },
+      "mask": {
+        "entry": "⛰ Limitar al contorno",
+        "removeEntry": "⛰ Quitar el límite",
+        "command": "Limitar el terreno a un contorno",
+        "select": "Selecciona un terreno y un contorno cerrado sobre él – un bucle de aristas, caras o un grupo.",
+        "apiTitle": "Limitar el terreno a un contorno",
+        "apiDescription": "Un grupo de terreno termina en un contorno visto desde arriba: una lista de puntos, varias (las interiores son huecos) o un grupo. Sus alturas se conservan, null lo deja entero. Devuelve el terreno."
       }
     }
   }

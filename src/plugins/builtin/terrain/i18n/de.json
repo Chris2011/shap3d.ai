@@ -161,6 +161,14 @@
         "cloudDone": "Punktwolke gelesen: {count} Punkte, um {x} / {y} / {z} m an den Ursprung verschoben.",
         "apiTitle": "Gelände aus Punkten",
         "apiDescription": "Ein formbares Gelände aus Punkten einer Vermessung oder eines Scans: Viele Punkte dicht beieinander zählen als einer in ihrer mittleren Höhe. cell = Rastergröße. Gibt das Gelände zurück."
+      },
+      "mask": {
+        "entry": "⛰ Auf Umriss begrenzen",
+        "removeEntry": "⛰ Begrenzung entfernen",
+        "command": "Gelände auf Umriss begrenzen",
+        "select": "Wähle ein Gelände und einen geschlossenen Umriss darüber – eine Schleife aus Kanten, Flächen oder eine Gruppe.",
+        "apiTitle": "Gelände auf Umriss begrenzen",
+        "apiDescription": "Eine Geländegruppe endet an einem Umriss von oben gesehen: eine Punktliste, mehrere (innere sind Löcher) oder eine Gruppe. Die Höhen bleiben erhalten, null macht es wieder ganz. Gibt das Gelände zurück."
       }
     }
   }

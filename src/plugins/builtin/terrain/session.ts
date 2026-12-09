@@ -24,6 +24,7 @@ import {
 import { Entities } from '../../../core/model';
 import { t } from '../../../i18n';
 import { mainDiagonal } from './drape';
+import { insideMask } from './stamp';
 
 /** the sculpt tool, as registered by the plugin (plugin id + tool id) */
 export const TERRAIN_TOOL = `${TERRAIN_PLUGIN}.sandbox`;
@@ -207,6 +208,18 @@ const buildGeometry = (terrain: TerrainData) => {
   const grid = { columns: terrain.columns, flipped: new Set(terrain.flipped) };
   for (let j = 0; j < terrain.rows; j++) {
     for (let i = 0; i < terrain.columns; i++) {
+      if (
+        terrain.mask &&
+        ![
+          [0.5, 0.5],
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ].some(([di, dj]) => insideMask([(i + di) * cellX, (j + dj) * cellY], terrain.mask!))
+      ) {
+        continue;
+      }
       const indexA = idx(terrain, i, j),
         indexB = idx(terrain, i + 1, j),
         indexC = idx(terrain, i + 1, j + 1),

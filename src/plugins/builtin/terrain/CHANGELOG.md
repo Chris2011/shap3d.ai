@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.10.0] – Unreleased · after Shap3D.ai 0.16.0
+## [1.11.0] – Unreleased · after Shap3D.ai 0.16.0
+
+### Added
+
+- **Bound terrain to outline** (context menu with a terrain and a closed loop of edges, faces or a group selected): the terrain, its water and its side walls end at the outline seen from above; loops inside it become holes, islands in them ground again. Draped lines end there too. The heights beyond stay with the terrain: _Remove boundary_ makes it whole again, and sculpting shows the cells inside.
+- **Scripts**: `s3d.terrainMask(terrain, [p1, p2, …] | [[p1, …], …] | group | null)`.
+
+## [1.10.0] – 2026-12-09 · after Shap3D.ai 0.16.0
 
 ### Added
 

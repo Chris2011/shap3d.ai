@@ -161,6 +161,14 @@
         "cloudDone": "Nuage de points lu : {count} points, déplacés à l'origine de {x} / {y} / {z} m.",
         "apiTitle": "Terrain depuis des points",
         "apiDescription": "Un groupe de terrain modelable à partir des points d'un relevé ou d'un scan : des points proches comptent pour un seul à leur hauteur moyenne. cell = taille de grille. Renvoie le terrain."
+      },
+      "mask": {
+        "entry": "⛰ Limiter au contour",
+        "removeEntry": "⛰ Supprimer la limite",
+        "command": "Limiter le terrain à un contour",
+        "select": "Sélectionnez un terrain et un contour fermé au-dessus – une boucle d'arêtes, des faces ou un groupe.",
+        "apiTitle": "Limiter le terrain à un contour",
+        "apiDescription": "Un groupe de terrain s'arrête à un contour vu de dessus : une liste de points, plusieurs (les intérieures sont des trous) ou un groupe. Ses hauteurs restent, null le rend entier. Renvoie le terrain."
       }
     }
   }

@@ -16,6 +16,7 @@ import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
 import { terrainFromMesh } from './meshCommand';
+import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -54,7 +55,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.10.0',
+  version: '1.11.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -104,6 +105,17 @@ const terrainPlugin: S3dPlugin = {
       run: (editor) => stampIntoTerrain(editor, 'flare'),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.drape.entry', when: canDrape, run: drapeOntoTerrain });
+    context.ui.addContextMenuEntry({ label: 'terrain.mask.entry', when: canMask, run: maskTerrain });
+    context.ui.addContextMenuEntry({ label: 'terrain.mask.removeEntry', when: canUnmask, run: unmaskTerrain });
+    context.commands.register({
+      id: 'mask',
+      label: 'terrain.mask.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'maske begrenzen umriss grundstück zuschneiden mask outline boundary clip gelände terrain', // i18n-ignore
+      enabled: canMask,
+      run: maskTerrain,
+    });
     context.tools.register({ id: 'raise', name: 'terrain.raise.command', icon: 'terrain', create: (editor) => new RaiseTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.raise.entry', when: canRaise, run: startRaise });
     context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
@@ -336,6 +348,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.form.apiDescription',
       example:
         'const points = Array.from({ length: 400 }, (_, i) => {\n  const x = (i * 7.3) % 30, y = (i * 3.7) % 20;\n  return [x, y, Math.sin(x / 4) + Math.cos(y / 5)];\n});\ns3d.terrainFromPoints(points, { cell: 0.5 });',
+    });
+
+    context.script.extend('terrainMask', terrainMask, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.mask.apiTitle',
+      signature: 's3d.terrainMask(terrain, [p1, p2, …] | [[p1, …], …] | group | null)',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.mask.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, seed: 4 });\ns3d.terrainMask(land, [[3, 3, 0], [26, 1, 0], [28, 12, 0], [16, 18, 0], [5, 15, 0]]);',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

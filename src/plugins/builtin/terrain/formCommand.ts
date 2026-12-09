@@ -42,7 +42,7 @@ const edgeLine = (entities: Entities, edge: { start: number; end: number }, worl
   [edge.start, edge.end].map((vertex) => entities.positionOf(vertex).clone().applyMatrix4(world).toArray() as Point3);
 
 /** every visible edge in `entities` and the groups inside it, as lines */
-const meshLines = (entities: Entities, world: THREE.Matrix4): Point3[][] => [
+export const meshLines = (entities: Entities, world: THREE.Matrix4): Point3[][] => [
   ...[...entities.edges.values()].filter((edge) => !edge.hidden).map((edge) => edgeLine(entities, edge, world)),
   ...[...entities.instances.values()]
     .filter((instance) => !instance.hidden)

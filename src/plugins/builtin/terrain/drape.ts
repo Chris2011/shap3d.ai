@@ -14,6 +14,8 @@ export interface DrapeGrid {
   heights: number[];
   /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge") */
   flipped?: ReadonlySet<number>;
+  /** the outline the terrain is bounded by: nothing of a line lies beyond it */
+  mask?: { edges: [Point2, Point2][]; inside: (point: Point2) => boolean };
 }
 
 /**
@@ -95,6 +97,15 @@ export const drapeSegment = (grid: DrapeGrid, a: Point2, b: Point2): Point3[] =>
   crossings(v0, dv);
   crossings(u0 - v0, du - dv);
   crossings(u0 + v0, du + dv);
+  for (const [[mx, my], [nx, ny]] of grid.mask?.edges ?? []) {
+    const ex = nx - mx,
+      ey = ny - my;
+    const turn = dx * ey - dy * ex;
+    const along = ((mx - a[0]) * dy - (my - a[1]) * dx) / turn;
+    if (along >= 0 && along <= 1) {
+      params.push(((mx - a[0]) * ey - (my - a[1]) * ex) / turn);
+    }
+  }
   const sorted = params.filter((t) => t >= from - 1e-12 && t <= to + 1e-12).sort((p, q) => p - q);
   const points: Point3[] = [];
   for (const t of sorted) {
@@ -116,12 +127,18 @@ export const drapeLine = (grid: DrapeGrid, line: Point2[]): Point3[][] => {
     if (!points.length) {
       continue;
     }
-    const last = pieces[pieces.length - 1];
-    const end = last?.[last.length - 1];
-    if (end && Math.hypot(end[0] - points[0][0], end[1] - points[0][1]) < 1e-7) {
-      last.push(...points.slice(1));
-    } else {
-      pieces.push(points);
+    for (let k = 0; k < points.length - 1; k++) {
+      const [from, to] = [points[k], points[k + 1]];
+      if (grid.mask && !grid.mask.inside([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2])) {
+        continue;
+      }
+      const last = pieces[pieces.length - 1];
+      const end = last?.[last.length - 1];
+      if (end && Math.hypot(end[0] - from[0], end[1] - from[1]) < 1e-7) {
+        last.push(to);
+      } else {
+        pieces.push([from, to]);
+      }
     }
   }
   return pieces;
