@@ -1,6 +1,14 @@
 # Changelog – Terrain
 
-## [1.15.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.16.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Slope brush** (sculpt window, key 7): drag a line from one height to another – it shows the slope in percent – and paint: the ground comes to slope evenly between the two. Shift and drag gives another line.
+- **Fence** (sculpt window, key 8): lines drawn on the ground that no brush reaches across; edges selected together with the terrain when it is opened are a fence too. The brush can ignore it, and it can be taken down.
+- **Scripts**: `s3d.terrainSlope(terrain, from, to, { width, side, fence })`.
+
+## [1.15.0] – 2026-12-10 · after Shap3D.ai 0.16.1
 
 ### Added
 

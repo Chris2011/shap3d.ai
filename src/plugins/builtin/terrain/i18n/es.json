@@ -44,7 +44,9 @@
         "discardTitle": "Descartarlo todo",
         "discard": "Descartar",
         "applyTitle": "Añadir al modelo como grupo (Intro) – editable más tarde con clic derecho",
-        "apply": "Aplicar"
+        "apply": "Aplicar",
+        "useFence": "El pincel se detiene en la valla",
+        "clearFence": "Quitar la valla"
       },
       "modes": {
         "raise": "Elevar",
@@ -58,7 +60,11 @@
         "rough": "Hacer rugoso",
         "roughTip": "Irregularidades para rocas y pedregales",
         "refine": "Refinar",
-        "refineTip": "Una rejilla más fina solo donde pintas, para detalles"
+        "refineTip": "Una rejilla más fina solo donde pintas, para detalles",
+        "slope": "Pendiente",
+        "slopeTip": "Suelo con pendiente uniforme entre dos alturas: primero arrastra una línea de una a otra, luego pinta",
+        "fence": "Valla",
+        "fenceTip": "Dibuja líneas que el pincel no sobrepasa"
       },
       "layers": {
         "grass": "Llano",
@@ -69,7 +75,10 @@
       "tool": {
         "start": "Terreno: selecciona un rectángulo o crea un terreno nuevo en la ventana.",
         "sculpt": "{mode} – mantener pulsado el botón y arrastrar · Mayús: invertir · [ ] tamaño del pincel · Ctrl+Z: deshacer trazo · Intro/Esc: aplicar",
-        "tooltip": "{mode} · Ø {size} · altura {height}"
+        "tooltip": "{mode} · Ø {size} · altura {height}",
+        "slope": "Pendiente – arrastra una línea de una altura a otra y luego pinta. Mayús y arrastrar: otra línea.",
+        "fence": "Valla – arrastra una línea en el suelo: el pincel no actúa más allá.",
+        "grade": "Pendiente {percent} %"
       },
       "session": {
         "needsFlatFace": "El terreno solo funciona a partir de una cara horizontal – p. ej. un rectángulo en el suelo.",
@@ -210,6 +219,10 @@
         "status": "Escribe una longitud: las esquinas del plano más cercanas se unen en una. Clic o Esc termina.",
         "apiTitle": "Incrustar plano de situación en el terreno",
         "apiDescription": "Las caras de un grupo, vistas desde arriba, pasan a ser áreas de un grupo de terreno con sus propios materiales y una arista dura alrededor, sus aristas sueltas líneas sobre él; sustituyen un plano incrustado antes y se conservan al modelar el terreno. Las esquinas más cercanas que join (0,05 m por defecto) se unen en una. null quita el plano. Devuelve el terreno."
+      },
+      "slope": {
+        "apiTitle": "Pendiente en el terreno",
+        "apiDescription": "El suelo de un grupo de terreno baja de manera uniforme entre dos puntos, a sus alturas, con un ancho width (5 m por defecto); al lado vuelve a su altura en side (2 m por defecto). Se detiene en una valla (fence: una línea de puntos o varias). Devuelve el terreno."
       }
     }
   }

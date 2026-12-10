@@ -15,7 +15,16 @@ import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
-import { PlateauTool, QuakeTool, canChangeGround, startPlateau, startQuake, terrainPlateau, terrainQuake } from './groundCommands';
+import {
+  PlateauTool,
+  QuakeTool,
+  canChangeGround,
+  startPlateau,
+  startQuake,
+  terrainPlateau,
+  terrainQuake,
+  terrainSlope,
+} from './groundCommands';
 import { terrainFromMesh } from './meshCommand';
 import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
 import { RoadTool, startRoad, terrainRoad } from './roadCommand';
@@ -58,7 +67,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.15.0',
+  version: '1.16.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -451,6 +460,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.plan.apiDescription',
       example:
         "const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 4, seed: 3 });\nconst plan = s3d.group('Plan', (g) => {\n  g.rect([5, 5, 10], 12, 8).material('Asphalt');\n  g.rect([17, 5, 10], 10, 8).material('Sand');\n});\ns3d.terrainEmbed(land, plan);\nplan.hide();",
+    });
+
+    context.script.extend('terrainSlope', terrainSlope, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.slope.apiTitle',
+      signature: 's3d.terrainSlope(terrain, from, to, { width, side, fence })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.slope.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 3, seed: 3 });\ns3d.terrainSlope(land, [8, 15, 0.5], [32, 15, 4], { width: 6, side: 3, fence: [[0, 18, 0], [40, 18, 0]] });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

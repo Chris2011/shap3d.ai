@@ -135,7 +135,7 @@ export const classify = (layers: TerrainLayers, height: number, slopeDeg: number
 };
 
 // ------------------------------------------------------------------ brushes
-export type BrushMode = 'raise' | 'lower' | 'smooth' | 'flatten' | 'rough' | 'refine';
+export type BrushMode = 'raise' | 'lower' | 'smooth' | 'flatten' | 'rough' | 'refine' | 'slope' | 'fence';
 export interface Brush {
   mode: BrushMode;
   radius: number;
@@ -155,6 +155,8 @@ export const applyBrush = (
   invert: boolean,
   target = 0,
   rnd: () => number = Math.random,
+  /** points the brush must leave alone, and the height it works towards when that is not the same everywhere */
+  limits: { blocked?: (x: number, y: number) => boolean; heightAt?: (x: number, y: number) => number } = {},
 ): boolean => {
   const { cx: cellX, cy: cellY } = cellSize(terrain);
   const minColumn = Math.max(0, Math.floor((x - brush.radius) / cellX)),
@@ -177,7 +179,7 @@ export const applyBrush = (
   for (let j = minRow; j <= maxRow; j++) {
     for (let i = minColumn; i <= maxColumn; i++) {
       const weight = falloff(Math.hypot(i * cellX - x, j * cellY - y), brush.radius);
-      if (weight <= 0) {
+      if (weight <= 0 || limits.blocked?.(i * cellX, j * cellY)) {
         continue;
       }
       const k = idx(terrain, i, j);
@@ -187,8 +189,9 @@ export const applyBrush = (
         newHeight = height + rate * weight;
       } else if (mode === 'lower') {
         newHeight = height - rate * weight;
-      } else if (mode === 'flatten') {
-        newHeight = height + (target - height) * Math.min(1, brush.strength * 6 * elapsed * weight);
+      } else if (mode === 'flatten' || mode === 'slope') {
+        newHeight =
+          height + ((limits.heightAt?.(i * cellX, j * cellY) ?? target) - height) * Math.min(1, brush.strength * 6 * elapsed * weight);
       } else if (mode === 'smooth') {
         let sum = 0,
           count = 0;

@@ -44,7 +44,9 @@
         "discardTitle": "Alles verwerfen",
         "discard": "Verwerfen",
         "applyTitle": "Als Gruppe ins Modell übernehmen (Enter) – später per Rechtsklick wieder bearbeitbar",
-        "apply": "Übernehmen"
+        "apply": "Übernehmen",
+        "useFence": "Pinsel stoppt am Zaun",
+        "clearFence": "Zaun entfernen"
       },
       "modes": {
         "raise": "Anheben",
@@ -58,7 +60,11 @@
         "rough": "Zerklüften",
         "roughTip": "Unebenheiten für Felsen und Geröll",
         "refine": "Verfeinern",
-        "refineTip": "Ein feineres Raster nur dort, wo du malst, für Details"
+        "refineTip": "Ein feineres Raster nur dort, wo du malst, für Details",
+        "slope": "Gefälle",
+        "slopeTip": "Boden mit gleichmäßigem Gefälle zwischen zwei Höhen: erst eine Linie von einer zur anderen ziehen, dann malen",
+        "fence": "Zaun",
+        "fenceTip": "Linien zeichnen, über die der Pinsel nicht hinauswirkt"
       },
       "layers": {
         "grass": "Ebene",
@@ -69,7 +75,10 @@
       "tool": {
         "start": "Gelände: Wähle ein Rechteck aus oder lege im Fenster ein neues Gelände an.",
         "sculpt": "{mode} – Maustaste halten und ziehen · Umschalt: umkehren · [ ] Pinselgröße · Strg+Z: Pinselstrich zurück · Enter/Esc: Übernehmen",
-        "tooltip": "{mode} · Ø {size} · Höhe {height}"
+        "tooltip": "{mode} · Ø {size} · Höhe {height}",
+        "slope": "Gefälle – ziehe eine Linie von einer Höhe zur anderen, dann male mit dem Pinsel. Umschalt und ziehen: andere Linie.",
+        "fence": "Zaun – ziehe eine Linie auf dem Boden: Der Pinsel wirkt nicht über sie hinaus.",
+        "grade": "Gefälle {percent} %"
       },
       "session": {
         "needsFlatFace": "Gelände geht nur aus einer waagerechten Fläche – z. B. einem Rechteck auf dem Boden.",
@@ -210,6 +219,10 @@
         "status": "Tippe eine Länge: Ecken des Plans, die dichter beieinanderliegen, werden eine. Klick oder Esc beendet.",
         "apiTitle": "Lageplan in Gelände einbetten",
         "apiDescription": "Die Flächen einer Gruppe werden, von oben gesehen, zu Flächen einer Geländegruppe in ihren eigenen Materialien mit harter Kante ringsum, ihre losen Kanten zu Linien darauf; sie ersetzen einen früher eingebetteten Plan und bleiben beim Formen erhalten. Ecken, die dichter als join (Standard 0,05 m) beieinanderliegen, werden eine. null entfernt den Plan. Gibt das Gelände zurück."
+      },
+      "slope": {
+        "apiTitle": "Gefälle auf Gelände",
+        "apiDescription": "Der Boden einer Geländegruppe fällt gleichmäßig zwischen zwei Punkten auf deren Höhen, width breit (Standard 5 m); daneben geht er über side (Standard 2 m) auf seine eigene Höhe zurück. An einem Zaun (fence: eine Linie aus Punkten oder mehrere) hört er auf. Gibt das Gelände zurück."
       }
     }
   }

@@ -44,7 +44,9 @@
         "discardTitle": "Tout abandonner",
         "discard": "Abandonner",
         "applyTitle": "Ajouter au modèle comme groupe (Entrée) – modifiable plus tard par clic droit",
-        "apply": "Appliquer"
+        "apply": "Appliquer",
+        "useFence": "Le pinceau s'arrête à la clôture",
+        "clearFence": "Retirer la clôture"
       },
       "modes": {
         "raise": "Élever",
@@ -58,7 +60,11 @@
         "rough": "Rendre rugueux",
         "roughTip": "Bosses pour rochers et éboulis",
         "refine": "Affiner",
-        "refineTip": "Une grille plus fine seulement là où vous peignez, pour les détails"
+        "refineTip": "Une grille plus fine seulement là où vous peignez, pour les détails",
+        "slope": "Pente",
+        "slopeTip": "Un sol en pente régulière entre deux hauteurs : tracez d'abord une ligne de l'une à l'autre, puis peignez",
+        "fence": "Clôture",
+        "fenceTip": "Tracer des lignes que le pinceau ne dépasse pas"
       },
       "layers": {
         "grass": "Plat",
@@ -69,7 +75,10 @@
       "tool": {
         "start": "Terrain : sélectionnez un rectangle ou créez un nouveau terrain dans la fenêtre.",
         "sculpt": "{mode} – maintenir le bouton de la souris et glisser · Maj : inverser · [ ] taille du pinceau · Ctrl+Z : annuler le trait · Entrée/Échap : appliquer",
-        "tooltip": "{mode} · Ø {size} · hauteur {height}"
+        "tooltip": "{mode} · Ø {size} · hauteur {height}",
+        "slope": "Pente – tracez une ligne d'une hauteur à l'autre, puis peignez. Maj et glisser : une autre ligne.",
+        "fence": "Clôture – tracez une ligne sur le sol : le pinceau n'agit pas au-delà.",
+        "grade": "Pente {percent} %"
       },
       "session": {
         "needsFlatFace": "Le terrain ne fonctionne qu’à partir d’une face horizontale – p. ex. un rectangle au sol.",
@@ -210,6 +219,10 @@
         "status": "Tapez une longueur : les coins du plan plus proches n'en font qu'un. Clic ou Échap termine.",
         "apiTitle": "Intégrer un plan de masse au terrain",
         "apiDescription": "Les faces d'un groupe, vues de dessus, deviennent des surfaces d'un groupe de terrain dans leurs propres matériaux avec une arête nette autour, ses arêtes libres des lignes dessus ; elles remplacent un plan intégré auparavant et restent quand le terrain est modelé. Les coins plus proches que join (0,05 m par défaut) n'en font qu'un. null retire le plan. Renvoie le terrain."
+      },
+      "slope": {
+        "apiTitle": "Pente sur le terrain",
+        "apiDescription": "Le sol d'un groupe de terrain descend régulièrement entre deux points, à leurs hauteurs, sur une largeur width (5 m par défaut) ; à côté, il revient à sa hauteur sur side (2 m par défaut). Il s'arrête à une clôture (fence : une ligne de points ou plusieurs). Renvoie le terrain."
       }
     }
   }

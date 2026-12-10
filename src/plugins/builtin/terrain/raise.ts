@@ -56,3 +56,35 @@ export const quakeHeights = (
   const most = moves.reduce((max, move) => Math.max(max, Math.abs(move)), 0) || 1;
   return heights.map((height, index) => height + (moves[index] / most) * amount);
 };
+
+// ------------------------------------------------------------------ slopes and fences
+type Point2 = [number, number];
+type Point3 = [number, number, number];
+
+/** the height at x, y of an even slope that goes from one point to another – level across it and beyond its ends */
+export const slopeHeight = ([ax, ay, az]: Point3, [bx, by, bz]: Point3, x: number, y: number) => {
+  const dx = bx - ax,
+    dy = by - ay;
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length)) : 0;
+  return az + (bz - az) * t;
+};
+
+/** does the way from one point to another meet a fence (lines of points)? Starting on it does not count. */
+export const crossesFence = ([ax, ay]: Point2, [bx, by]: Point2, fence: Point2[][]) =>
+  fence.some((line) =>
+    line.some(([mx, my], index) => {
+      const next = line[index + 1];
+      if (!next) {
+        return false;
+      }
+      const [dx, dy, ex, ey] = [bx - ax, by - ay, next[0] - mx, next[1] - my];
+      const turn = dx * ey - dy * ex;
+      if (!turn) {
+        return false;
+      }
+      const t = ((mx - ax) * ey - (my - ay) * ex) / turn,
+        along = ((mx - ax) * dy - (my - ay) * dx) / turn;
+      return t > 1e-9 && t <= 1 && along >= 0 && along <= 1;
+    }),
+  );

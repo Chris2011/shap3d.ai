@@ -1,6 +1,6 @@
 <template>
   <div class="mt-2.5 mb-1.25 flex items-center gap-2 s3d-caption text-navy">{{ t('terrain.panel.brush') }}</div>
-  <div class="grid grid-cols-3 gap-0.75">
+  <div class="grid grid-cols-4 gap-0.75">
     <button
       v-for="(mode, i) in MODES"
       :key="mode.id"
@@ -33,21 +33,33 @@
     step="0.05"
     :value-text="`${Math.round(terrainUi.brush.strength * 100)} %`"
   />
+  <div v-if="fenced" class="mt-1.5 flex items-center justify-between gap-2">
+    <S3dCheckbox v-model="terrainUi.useFence">{{ t('terrain.panel.useFence') }}</S3dCheckbox>
+    <S3dButton small @click="setFence()">{{ t('terrain.panel.clearFence') }}</S3dButton>
+  </div>
   <p class="mt-1.5 mb-2 text-[0.6875rem]/[1.4] text-ink-2" v-html="richText(t('terrain.panel.brushHint'))"></p>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+import S3dButton from '../../../../components/ui/S3dButton.vue';
+import S3dCheckbox from '../../../../components/ui/S3dCheckbox.vue';
 import S3dTerrainSlider from './S3dTerrainSlider.vue';
 import { useEditor } from '../../../../components/keys';
 import { richText } from '../../../../utils/safeHtml';
-import { terrainUi } from '../session';
+import { session, setFence, terrainUi } from '../session';
 import type { BrushMode } from '../terrainData';
 import { formatMetres, useTerrainSession } from '../useTerrainSession';
 import { t } from '../../../../i18n';
 
-/** The brush: what it does (keys 1–6), its size and its strength. */
+/** The brush: what it does (keys 1–8), its size and its strength. */
 const editor = useEditor();
 const { maxRadius } = useTerrainSession();
+// the session is no reactive object – its revision says when to look again
+const fenced = computed(() => {
+  void terrainUi.revision;
+  return !!session()?.fence.length;
+});
 /** names and tips: `terrain.modes.<id>` and `terrain.modes.<id>Tip` */
 const MODES: { id: BrushMode; icon: string }[] = [
   { id: 'raise', icon: '▲' },
@@ -56,6 +68,8 @@ const MODES: { id: BrushMode; icon: string }[] = [
   { id: 'flatten', icon: '▬' },
   { id: 'rough', icon: '✶' },
   { id: 'refine', icon: '▦' },
+  { id: 'slope', icon: '◢' },
+  { id: 'fence', icon: '╫' },
 ];
 const modeTitle = (id: BrushMode, index: number) => `${t(`terrain.modes.${id}Tip`)} (${t('terrain.panel.key', { key: index + 1 })})`;
 const setMode = (mode: BrushMode) => {

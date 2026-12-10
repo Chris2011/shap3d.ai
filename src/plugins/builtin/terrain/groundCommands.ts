@@ -10,7 +10,8 @@ import { toVec } from '../../../scripting/points';
 import { PointTool } from '../../../tools/base';
 import { t } from '../../../i18n';
 import { surfaceHeight } from './drape';
-import { quakeHeights } from './raise';
+import { crossesFence, quakeHeights, slopeHeight } from './raise';
+import { gradeRoad } from './road';
 import { stampHeights, type Point2, type StampMode } from './stamp';
 import { rebuild } from './stampCommand';
 import { surfaceGrid, terrainInstance, terrainOf, TERRAIN_PLUGIN, type TerrainData } from './terrainData';
@@ -294,5 +295,40 @@ export const terrainQuake = (
     throw new Error(t('terrain.quake.sizes'));
   }
   rebuild(api.editor, terrain.inst, data, quakeHeights(data.heights, surfaceGrid(data), api.length(amount), spread, opts.seed ?? 1));
+  return terrain;
+};
+
+/**
+ * s3d.terrainSlope – a terrain's ground sloping evenly between two points, at their heights: `width` wide, going back to
+ * its own beside that over `side`, but not beyond a fence (a line of points, or several); returns the terrain
+ */
+export const terrainSlope = (
+  api: ScriptApi,
+  terrain: GroupHandle,
+  from: Pt,
+  to: Pt,
+  opts: { width?: number | string; side?: number | string; fence?: Pt[] | Pt[][] } = {},
+) => {
+  const data = dataOf(terrain);
+  const toTerrain = terrain.inst.matrix.clone().invert();
+  const local = (point: Pt) => toVec(point).applyMatrix4(toTerrain).toArray() as [number, number, number];
+  const [a, b] = [local(from), local(to)];
+  const width = opts.width != null ? api.length(opts.width) : 5,
+    side = opts.side != null ? api.length(opts.side) : 2;
+  // one line of points or several – a point is an array too, of numbers
+  const first = opts.fence?.[0];
+  const several = Array.isArray(first) && typeof first[0] !== 'number';
+  const lines = (opts.fence ? (several ? opts.fence : [opts.fence]) : []) as Pt[][];
+  const fence = lines.map((line) => line.map((point): Point2 => [local(point)[0], local(point)[1]]));
+  const grid = surfaceGrid(data);
+  const heights = gradeRoad(data.heights, grid, [a, b], width / 2, side).map((height, index) => {
+    const x = (index % (data.columns + 1)) * grid.cellX,
+      y = Math.floor(index / (data.columns + 1)) * grid.cellY;
+    // seen from the middle of the slope
+    const along = slopeHeight([a[0], a[1], 0], [b[0], b[1], 1], x, y);
+    const axis: Point2 = [a[0] + (b[0] - a[0]) * along, a[1] + (b[1] - a[1]) * along];
+    return crossesFence(axis, [x, y], fence) ? data.heights[index] : height;
+  });
+  rebuild(api.editor, terrain.inst, data, heights);
   return terrain;
 };

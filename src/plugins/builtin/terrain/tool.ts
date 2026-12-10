@@ -15,8 +15,10 @@ import {
   pushUndo,
   undoStroke,
   canRefineHere,
+  setSlope,
+  setFence,
 } from './session';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 const MODE_COLOR: Record<string, string> = {
   raise: '#2e9b4b',
@@ -25,6 +27,8 @@ const MODE_COLOR: Record<string, string> = {
   flatten: '#8a5300',
   rough: '#7b4bb3',
   refine: '#00838f',
+  slope: '#c0651a',
+  fence: '#d81b60',
 };
 /** name of a brush mode in the current language */
 const modeName = (mode: string) => t(`terrain.modes.${mode}`);
@@ -41,10 +45,16 @@ export class TerrainTool extends Tool {
   private last = 0;
   private raf = 0;
   private leaving = false;
+  /** the line being drawn: the slope brush's, or a piece of fence (grid coordinates and height) */
+  private line: THREE.Vector3[] | null = null;
 
   status() {
     if (!session()) {
       return t('terrain.tool.start');
+    }
+    const { mode } = terrainUi.brush;
+    if (mode === 'fence' || mode === 'slope') {
+      return t(`terrain.tool.${mode}`);
     }
     return t('terrain.tool.sculpt', { mode: modeName(terrainUi.brush.mode) });
   }
@@ -69,6 +79,22 @@ export class TerrainTool extends Tool {
   onMove(pointer: PEvt) {
     this.shift = pointer.shift;
     this.hit = hitTerrain(pointer.x, pointer.y);
+    const end = this.line?.[this.line.length - 1];
+    const here = this.hit && this.place(this.hit);
+    if (!end || !here) {
+      return;
+    }
+    if (terrainUi.brush.mode === 'slope') {
+      this.line = [this.line![0], here];
+    } else if (end.distanceTo(here) > Math.max(session()!.data.width, session()!.data.depth) / 200) {
+      this.line!.push(here);
+    }
+    this.editor.redraw();
+  }
+  /** a point on the terrain as the brush takes it: in the grid's coordinates, at the ground's height */
+  private place(hit: THREE.Vector3) {
+    const { x, y } = toGrid(hit);
+    return new THREE.Vector3(x, y, gridHeight(x, y));
   }
   onDown(pointer: PEvt) {
     if (pointer.button !== 0 || !session()) {
@@ -79,6 +105,12 @@ export class TerrainTool extends Tool {
       return;
     }
     this.shift = pointer.shift;
+    const { mode } = terrainUi.brush;
+    // the slope brush needs a line first – Shift gives it another one
+    if (mode === 'fence' || (mode === 'slope' && (pointer.shift || !session()!.slope))) {
+      this.line = [this.place(this.hit)];
+      return;
+    }
     this.down = true;
     pushUndo();
     const startCell = toGrid(this.hit);
@@ -110,14 +142,26 @@ export class TerrainTool extends Tool {
     this.raf = requestAnimationFrame(loop);
   }
   onUp() {
+    const { line } = this;
+    // a click alone is no line
+    if (line && line.length > 1) {
+      if (terrainUi.brush.mode === 'slope') {
+        setSlope([line[0], line[1]]);
+      } else {
+        setFence(line.map(({ x, y }) => [x, y]));
+      }
+    }
     this.stop();
+    this.editor.refreshStatus();
+    this.editor.redraw();
   }
   private stop() {
     this.down = false;
+    this.line = null;
     cancelAnimationFrame(this.raf);
   }
   busy() {
-    return this.down;
+    return this.down || !!this.line;
   }
   cancel() {
     this.stop();
@@ -153,6 +197,8 @@ export class TerrainTool extends Tool {
       '4': 'flatten',
       '5': 'rough',
       '6': 'refine',
+      '7': 'slope',
+      '8': 'fence',
     };
     if (modes[keyEvent.key]) {
       brush.mode = modes[keyEvent.key];
@@ -163,10 +209,13 @@ export class TerrainTool extends Tool {
   }
 
   draw(overlay: Overlay) {
-    if (!session() || !this.hit) {
+    const brush = terrainUi.brush;
+    if (session()) {
+      this.drawLines(overlay);
+    }
+    if (!session() || !this.hit || brush.mode === 'fence' || this.line) {
       return;
     }
-    const brush = terrainUi.brush;
     const center = toGrid(this.hit);
     let mode = brush.mode;
     if (this.shift && mode === 'raise') {
@@ -205,6 +254,40 @@ export class TerrainTool extends Tool {
           height: this.editor.fmt(gridHeight(center.x, center.y)),
         }),
       );
+    }
+  }
+
+  /** the fence and the slope brush's line, lying on the ground */
+  private drawLines(overlay: Overlay) {
+    const { slope, fence } = session()!;
+    const { mode } = terrainUi.brush;
+    const onGround = (points: { x: number; y: number }[]) =>
+      points.slice(0, -1).flatMap((point, index) => {
+        const next = points[index + 1];
+        const parts = Math.max(1, Math.ceil(Math.hypot(next.x - point.x, next.y - point.y) / (terrainUi.brush.radius / 8)));
+        return Array.from({ length: parts + 1 }, (_, part) => {
+          const x = point.x + ((next.x - point.x) * part) / parts,
+            y = point.y + ((next.y - point.y) * part) / parts;
+          return gridToWorld(x, y, gridHeight(x, y) + 0.04);
+        });
+      });
+    const lines = fence.map((line) => line.map(([x, y]) => ({ x, y })));
+    if (this.line && mode === 'fence') {
+      lines.push(this.line);
+    }
+    for (const line of lines) {
+      overlay.polyline(onGround(line), MODE_COLOR.fence, terrainUi.useFence ? 3 : 1, false, terrainUi.useFence ? undefined : [4, 4]);
+    }
+    const [from, to] = (this.line ?? slope ?? []) as THREE.Vector3[];
+    if (mode === 'slope' && to) {
+      const [start, end] = [from, to].map(({ x, y, z }) => gridToWorld(x, y, z + 0.04));
+      overlay.line(start, end, MODE_COLOR.slope, 3);
+      const screen = overlay.screen(end);
+      const run = Math.hypot(to.x - from.x, to.y - from.y);
+      if (screen && run > 1e-6) {
+        const percent = Math.round((Math.abs(to.z - from.z) / run) * 1000) / 10;
+        overlay.tooltip(screen.x, screen.y, t('terrain.tool.grade', { percent: formatNumber(percent, { maximumFractionDigits: 1 }) }));
+      }
     }
   }
 }

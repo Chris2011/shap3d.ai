@@ -44,7 +44,9 @@
         "discardTitle": "Discard everything",
         "discard": "Discard",
         "applyTitle": "Add to the model as a group (Enter) – editable later with a right-click",
-        "apply": "Apply"
+        "apply": "Apply",
+        "useFence": "Brush stops at the fence",
+        "clearFence": "Remove fence"
       },
       "modes": {
         "raise": "Raise",
@@ -58,7 +60,11 @@
         "rough": "Roughen",
         "roughTip": "Bumps for rocks and scree",
         "refine": "Refine",
-        "refineTip": "A finer grid only where you paint, for details"
+        "refineTip": "A finer grid only where you paint, for details",
+        "slope": "Slope",
+        "slopeTip": "Ground sloping evenly between two heights: first drag a line from one to the other, then paint",
+        "fence": "Fence",
+        "fenceTip": "Draw lines the brush does not reach across"
       },
       "layers": {
         "grass": "Flat",
@@ -69,7 +75,10 @@
       "tool": {
         "start": "Terrain: select a rectangle or create a new terrain in the window.",
         "sculpt": "{mode} – hold the mouse button and drag · Shift: invert · [ ] brush size · Ctrl+Z: undo stroke · Enter/Esc: apply",
-        "tooltip": "{mode} · Ø {size} · height {height}"
+        "tooltip": "{mode} · Ø {size} · height {height}",
+        "slope": "Slope – drag a line from one height to the other; then paint with the brush. Shift and drag: another line.",
+        "fence": "Fence – drag a line on the ground: the brush does not reach across it.",
+        "grade": "Slope {percent} %"
       },
       "session": {
         "needsFlatFace": "Terrain only works from a horizontal face – e.g. a rectangle on the ground.",
@@ -210,6 +219,10 @@
         "status": "Type a length: corners of the plan closer together become one. Click or Esc ends.",
         "apiTitle": "Embed site plan in terrain",
         "apiDescription": "A group's faces, seen from above, become areas of a terrain group in their own materials with a hard edge around each, its loose edges lines on it; they replace a plan embedded before and stay when the terrain is sculpted. Corners closer together than join (default 0.05 m) become one. null takes the plan out. Returns the terrain."
+      },
+      "slope": {
+        "apiTitle": "Slope on terrain",
+        "apiDescription": "The ground of a terrain group slopes evenly between two points at their heights, width wide (default 5 m); beside that it goes back to its own height over side (default 2 m). It stops at a fence: a line of points, or several. Returns the terrain."
       }
     }
   }

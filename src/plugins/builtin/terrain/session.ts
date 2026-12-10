@@ -25,7 +25,8 @@ import {
 import { Entities } from '../../../core/model';
 import { t } from '../../../i18n';
 import { eachTriangle, MAX_CELLS, refineAround } from './drape';
-import { insideMask } from './stamp';
+import { crossesFence, slopeHeight } from './raise';
+import { insideMask, type Point2 } from './stamp';
 
 /** the sculpt tool, as registered by the plugin (plugin id + tool id) */
 export const TERRAIN_TOOL = `${TERRAIN_PLUGIN}.sandbox`;
@@ -47,6 +48,8 @@ export const terrainUi = reactive({
   /** bumped whenever the grid or the settings change (panel re-reads info) */
   revision: 0,
   canUndo: false,
+  /** does the brush stop at the fence? */
+  useFence: true,
   title: '',
 });
 
@@ -63,6 +66,10 @@ interface Session {
   /** existing terrain group being edited – hidden while sculpting */
   inst: Instance | null;
   undo: Grid[];
+  /** the slope brush's line: from one height to another */
+  slope: [THREE.Vector3, THREE.Vector3] | null;
+  /** lines the brush does not reach across */
+  fence: Point2[][];
 }
 let current: Session | null = null;
 export const session = () => current;
@@ -254,7 +261,7 @@ const begin = (
   editor: Editor,
   data: TerrainData,
   origin: THREE.Vector3,
-  extra: { srcFace?: Session['srcFace']; inst?: Instance | null; title: string },
+  extra: { srcFace?: Session['srcFace']; inst?: Instance | null; fence?: Point2[][]; title: string },
 ) => {
   if (current) {
     end();
@@ -268,7 +275,18 @@ const begin = (
   );
   water.renderOrder = 3;
   editor.viewer.helpers.add(mesh, water);
-  current = { editor, data, origin: origin.clone(), mesh, water, srcFace: extra.srcFace ?? null, inst: extra.inst ?? null, undo: [] };
+  current = {
+    editor,
+    data,
+    origin: origin.clone(),
+    mesh,
+    water,
+    srcFace: extra.srcFace ?? null,
+    inst: extra.inst ?? null,
+    undo: [],
+    slope: null,
+    fence: extra.fence ?? [],
+  };
   if (current.inst) {
     current.inst.hidden = true;
     editor.invalidate();
@@ -323,7 +341,16 @@ export const openTerrain = (editor: Editor) => {
     const storedTerrain = instance && terrainOf(instance.definition);
     if (instance && storedTerrain) {
       const origin = new THREE.Vector3().setFromMatrixPosition(editor.contextMatrix.clone().multiply(instance.matrix));
-      begin(editor, storedTerrain, origin, { inst: instance, title: instance.name || instance.definition.name });
+      // edges selected with it are a fence
+      const fence = sel
+        .flatMap(({ kind, id }) => (kind === 'edge' ? [editor.entities.edges.get(id)!] : []))
+        .map((edge) =>
+          [edge.start, edge.end].map((vertex): Point2 => {
+            const { x, y } = editor.entities.positionOf(vertex).clone().applyMatrix4(editor.contextMatrix).sub(origin);
+            return [x, y];
+          }),
+        );
+      begin(editor, storedTerrain, origin, { inst: instance, fence, title: instance.name || instance.definition.name });
       return;
     }
   }
@@ -528,7 +555,26 @@ export const dab = (x: number, y: number, elapsed: number, invert: boolean, targ
     }
     return false;
   }
-  return applyBrush(current.data, terrainUi.brush, x, y, elapsed, invert, target);
+  const { slope, fence } = current;
+  return applyBrush(current.data, terrainUi.brush, x, y, elapsed, invert, target, Math.random, {
+    blocked: terrainUi.useFence && fence.length ? (px, py) => crossesFence([x, y], [px, py], fence) : undefined,
+    heightAt:
+      terrainUi.brush.mode === 'slope' && slope ? (px, py) => slopeHeight(slope[0].toArray(), slope[1].toArray(), px, py) : undefined,
+  });
+};
+/** the slope brush works from here on between these two points (grid coordinates and height) */
+export const setSlope = (slope: [THREE.Vector3, THREE.Vector3]) => {
+  if (current) {
+    current.slope = slope;
+  }
+};
+/** one more line the brush does not reach across; without one, the fence is taken down */
+export const setFence = (line?: Point2[]) => {
+  if (current) {
+    current.fence = line ? [...current.fence, line] : [];
+    terrainUi.revision++;
+    current.editor.redraw();
+  }
 };
 export const stats = () => {
   if (!current) {
