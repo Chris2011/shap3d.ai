@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.16.1](#0161--unreleased) | –          | The context menu stays inside the window                                                                                                                                                   |
 | [0.16.0](#0160--2026-12-08) | 2026-12-08 | Dimensioned sketches, hatch patterns on section cuts, PDF pages as pictures, and scripts and plugins reach booleans, holes, mirror, pattern, shells, rounded edges, sketches and variables |
 | [0.15.0](#0150--2026-12-02) | 2026-12-02 | Huge GLB files come in whole and coarser, and plugins can follow the undo steps                                                                                                            |
 | [0.14.0](#0140--2026-12-01) | 2026-12-01 | Ted M., a companion who explains the tool in hand and answers questions                                                                                                                    |
@@ -36,6 +37,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.16.1] – Unreleased
+
+### Fixed
+
+- **A context menu taller than the window** reached beyond its upper edge, where its first entries could not be clicked: it now stays inside the window and scrolls.
 
 ## [0.16.0] – 2026-12-08
 

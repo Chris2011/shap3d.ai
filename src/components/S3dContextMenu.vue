@@ -1,12 +1,12 @@
 <template>
   <div class="fixed inset-0 z-59" @pointerdown="$emit('close')" @contextmenu.prevent="$emit('close')"></div>
-  <div class="s3d-menu" :style="style" role="menu" @pointerdown.stop>
+  <div class="s3d-menu overflow-y-auto" :style="style" role="menu" @pointerdown.stop @scroll="open = -1">
     <template v-for="(item, i) in items" :key="i">
       <S3dMenuSeparator v-if="item.sep" />
-      <S3dMenuItem v-else :shortcut="item.sc" :submenu="!!item.children" @mouseenter="open = item.children ? i : -1" @click="run(item)">
+      <S3dMenuItem v-else :shortcut="item.sc" :submenu="!!item.children" @mouseenter="hover(i, $event)" @click="run(item)">
         {{ item.label }}
         <template v-if="item.children && open === i" #submenu>
-          <div class="s3d-menu -top-1 ms-0.5" :class="subLeft ? 'right-full me-0.5' : 'left-full'" role="menu">
+          <div class="s3d-menu overflow-y-auto" :style="subStyle" role="menu" @scroll.stop>
             <S3dMenuItem v-for="(child, j) in item.children" :key="j" :shortcut="child.sc" @click.stop="run(child)">{{
               child.label
             }}</S3dMenuItem>
@@ -192,13 +192,24 @@ const items = computed<It[]>(() => {
   return out;
 });
 const { width: viewWidth, height: viewHeight } = useWindowSize();
-const style = computed(() => ({
-  left: Math.min(props.x, viewWidth.value - 240) + 'px',
-  top: Math.min(props.y, viewHeight.value - 30 * items.value.length - 20) + 'px',
-  position: 'fixed' as const,
-}));
-/** submenus open to the left when the menu sits near the right edge */
-const subLeft = computed(() => props.x > viewWidth.value - 480);
+/** a menu `count` entries long starting at `y`, moved up and – when it is taller than the window – scrolling inside it */
+const within = (y: number, count: number) => {
+  const top = Math.max(8, Math.min(y, viewHeight.value - 30 * count - 20));
+  return { position: 'fixed' as const, top: top + 'px', maxHeight: viewHeight.value - top - 8 + 'px' };
+};
+const style = computed(() => ({ left: Math.min(props.x, viewWidth.value - 240) + 'px', ...within(props.y, items.value.length) }));
+/** where the hovered item is: its submenu is placed on the window, as the scrolling menu would cut it off */
+const anchor = ref({ left: 0, right: 0, top: 0 });
+const hover = (index: number, event: MouseEvent) => {
+  open.value = items.value[index].children ? index : -1;
+  anchor.value = (event.currentTarget as HTMLElement).getBoundingClientRect();
+};
+const subStyle = computed(() => {
+  const { left, right, top } = anchor.value;
+  // open to the left when the menu sits near the right edge
+  const side = props.x > viewWidth.value - 480 ? { right: viewWidth.value - left + 2 + 'px' } : { left: right + 2 + 'px' };
+  return { ...side, ...within(top - 4, items.value[open.value]?.children?.length ?? 0) };
+});
 const run = (item: It) => {
   if (item.children) {
     return;
