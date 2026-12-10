@@ -56,7 +56,9 @@
         "flatten": "Ebnen",
         "flattenTip": "Auf die Höhe des Klickpunkts einebnen (Bauplatz, Plateau)",
         "rough": "Zerklüften",
-        "roughTip": "Unebenheiten für Felsen und Geröll"
+        "roughTip": "Unebenheiten für Felsen und Geröll",
+        "refine": "Verfeinern",
+        "refineTip": "Ein feineres Raster nur dort, wo du malst, für Details"
       },
       "layers": {
         "grass": "Ebene",
@@ -132,7 +134,8 @@
         "done": "Das Gelände hat jetzt {columns} × {rows} Zellen.",
         "notTerrain": "Das ist keine Geländegruppe des Gelände-Werkzeugs.",
         "apiTitle": "Gelände: Details hinzufügen",
-        "apiDescription": "Gibt einer Geländegruppe doppelt so viele Zellen je Seite (bis 240), wie SketchUps Details hinzufügen: Die Form bleibt gleich, aber Pinsel, Stempeln und Projizieren arbeiten feiner. Gibt das Gelände zurück."
+        "apiDescription": "Gibt einer Geländegruppe doppelt so viele Zellen je Seite (bis 240), wie SketchUps Details hinzufügen: Die Form bleibt gleich, aber Pinsel, Stempeln und Projizieren arbeiten feiner. Gibt das Gelände zurück. Mit at (einem Punkt) und radius (Standard 5 m) wird nur der Boden dort feiner.",
+        "brushLimit": "Das Raster dieses Geländes ist zu fein für den Verfeinern-Pinsel (höchstens 120 Zellen je Seite)."
       },
       "flip": {
         "entry": "⛰ Kanten drehen",

@@ -56,7 +56,9 @@
         "flatten": "Allanar",
         "flattenTip": "Nivelar a la altura del punto pulsado (solar, meseta)",
         "rough": "Hacer rugoso",
-        "roughTip": "Irregularidades para rocas y pedregales"
+        "roughTip": "Irregularidades para rocas y pedregales",
+        "refine": "Refinar",
+        "refineTip": "Una rejilla más fina solo donde pintas, para detalles"
       },
       "layers": {
         "grass": "Llano",
@@ -132,7 +134,8 @@
         "done": "El terreno tiene ahora {columns} × {rows} celdas.",
         "notTerrain": "No es un grupo de terreno creado con la herramienta de terreno.",
         "apiTitle": "Terreno: añadir detalle",
-        "apiDescription": "Da a un grupo de terreno el doble de celdas por lado (hasta 240), como Añadir detalle de SketchUp: la forma sigue igual, pero el pincel, el estampado y la proyección trabajan más finos. Devuelve el terreno."
+        "apiDescription": "Da a un grupo de terreno el doble de celdas por lado (hasta 240), como Añadir detalle de SketchUp: la forma sigue igual, pero el pincel, el estampado y la proyección trabajan más finos. Devuelve el terreno. Con at (un punto) y radius (5 m por defecto) solo se refina el suelo de ahí.",
+        "brushLimit": "La rejilla de este terreno es demasiado fina para el pincel de refinar (como mucho 120 celdas por lado)."
       },
       "flip": {
         "entry": "⛰ Voltear aristas",

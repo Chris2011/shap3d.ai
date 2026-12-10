@@ -56,7 +56,9 @@
         "flatten": "Flatten",
         "flattenTip": "Level to the height of the clicked point (building plot, plateau)",
         "rough": "Roughen",
-        "roughTip": "Bumps for rocks and scree"
+        "roughTip": "Bumps for rocks and scree",
+        "refine": "Refine",
+        "refineTip": "A finer grid only where you paint, for details"
       },
       "layers": {
         "grass": "Flat",
@@ -132,7 +134,8 @@
         "done": "The terrain now has {columns} × {rows} cells.",
         "notTerrain": "That is no terrain group made by the terrain tool.",
         "apiTitle": "Add detail to terrain",
-        "apiDescription": "Gives a terrain group twice the cells on each side (up to 240), as SketchUp's Add Detail: its shape stays the same, but the brush, stamping and draping work finer. Returns the terrain."
+        "apiDescription": "Gives a terrain group twice the cells on each side (up to 240), as SketchUp's Add Detail: its shape stays the same, but the brush, stamping and draping work finer. Returns the terrain. With at (a point) and radius (default 5 m) only the ground there gets finer.",
+        "brushLimit": "This terrain's grid is too fine for the refine brush (at most 120 cells per side)."
       },
       "flip": {
         "entry": "⛰ Flip edges",

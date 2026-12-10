@@ -56,7 +56,9 @@
         "flatten": "Aplanir",
         "flattenTip": "Niveler à la hauteur du point cliqué (terrain à bâtir, plateau)",
         "rough": "Rendre rugueux",
-        "roughTip": "Bosses pour rochers et éboulis"
+        "roughTip": "Bosses pour rochers et éboulis",
+        "refine": "Affiner",
+        "refineTip": "Une grille plus fine seulement là où vous peignez, pour les détails"
       },
       "layers": {
         "grass": "Plat",
@@ -132,7 +134,8 @@
         "done": "Le terrain a maintenant {columns} × {rows} cellules.",
         "notTerrain": "Ce n'est pas un groupe de terrain créé par l'outil terrain.",
         "apiTitle": "Terrain : ajouter des détails",
-        "apiDescription": "Donne à un groupe de terrain deux fois plus de cellules par côté (jusqu'à 240), comme Ajouter des détails de SketchUp : la forme reste la même, mais le pinceau, l'estampage et le drapage travaillent plus finement. Renvoie le terrain."
+        "apiDescription": "Donne à un groupe de terrain deux fois plus de cellules par côté (jusqu'à 240), comme Ajouter des détails de SketchUp : la forme reste la même, mais le pinceau, l'estampage et le drapage travaillent plus finement. Renvoie le terrain. Avec at (un point) et radius (5 m par défaut), seul le sol à cet endroit s'affine.",
+        "brushLimit": "La grille de ce terrain est trop fine pour le pinceau d'affinage (120 cellules par côté au plus)."
       },
       "flip": {
         "entry": "⛰ Retourner les arêtes",

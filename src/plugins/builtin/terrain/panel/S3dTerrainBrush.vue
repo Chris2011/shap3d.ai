@@ -1,6 +1,6 @@
 <template>
   <div class="mt-2.5 mb-1.25 flex items-center gap-2 s3d-caption text-navy">{{ t('terrain.panel.brush') }}</div>
-  <div class="grid grid-cols-[repeat(5,1fr)] gap-0.75">
+  <div class="grid grid-cols-3 gap-0.75">
     <button
       v-for="(mode, i) in MODES"
       :key="mode.id"
@@ -45,7 +45,7 @@ import type { BrushMode } from '../terrainData';
 import { formatMetres, useTerrainSession } from '../useTerrainSession';
 import { t } from '../../../../i18n';
 
-/** The brush: what it does (keys 1–5), its size and its strength. */
+/** The brush: what it does (keys 1–6), its size and its strength. */
 const editor = useEditor();
 const { maxRadius } = useTerrainSession();
 /** names and tips: `terrain.modes.<id>` and `terrain.modes.<id>Tip` */
@@ -55,6 +55,7 @@ const MODES: { id: BrushMode; icon: string }[] = [
   { id: 'smooth', icon: '≈' },
   { id: 'flatten', icon: '▬' },
   { id: 'rough', icon: '✶' },
+  { id: 'refine', icon: '▦' },
 ];
 const modeTitle = (id: BrushMode, index: number) => `${t(`terrain.modes.${id}Tip`)} (${t('terrain.panel.key', { key: index + 1 })})`;
 const setMode = (mode: BrushMode) => {

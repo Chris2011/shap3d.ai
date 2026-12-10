@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.14.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.15.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Refine brush** (sculpt window, key 6): the grid gets twice as fine only where you paint, so details cost faces only there. The ground keeps its shape; all terrain tools work on it, and _Add detail_ makes the rest fine too. For terrains of up to 120 cells per side.
+- **Scripts**: `s3d.terrainRefine(terrain, { at, radius })` refines around a point.
+
+## [1.14.0] – 2026-12-10 · after Shap3D.ai 0.16.1
 
 ### Added
 

@@ -10,19 +10,19 @@ import type { GroupHandle, ScriptApi, Pt } from '../../../scripting/api';
 import { toVec } from '../../../scripting/points';
 import { PointTool } from '../../../tools/base';
 import { t } from '../../../i18n';
-import { mainDiagonal, toggleFlip } from './drape';
+import { cellAround, mainDiagonal, toggleFlip } from './drape';
 import { rebuild } from './stampCommand';
 import { surfaceGrid, terrainInstance, terrainOf, type TerrainData } from './terrainData';
 
 export const FLIP_TOOL = 'terrain.flip';
 let chosenId: number | null = null;
 
-/** the cell (i, j) under a point in the coordinates the terrain instance sits in – null beside the terrain */
+/** the cell (i, j – in coarse ground the block of 2 × 2) under a point in the coordinates the terrain instance sits in – null beside the terrain */
 const cellAt = (terrain: Instance, data: TerrainData, point: THREE.Vector3) => {
   const local = point.clone().applyMatrix4(terrain.matrix.clone().invert());
   const i = Math.floor(local.x / (data.width / data.columns)),
     j = Math.floor(local.y / (data.depth / data.rows));
-  return i >= 0 && j >= 0 && i < data.columns && j < data.rows ? { i, j } : null;
+  return i >= 0 && j >= 0 && i < data.columns && j < data.rows ? cellAround(surfaceGrid(data), i, j) : null;
 };
 
 /** the terrain with the cells under `points` turned – the same terrain when none lies on it */
@@ -103,9 +103,9 @@ export class FlipTool extends PointTool {
     const toWorld = this.editor.contextMatrix.multiply(chosen!.matrix);
     const corner = (di: number, dj: number) =>
       new THREE.Vector3(
-        (cell.i + di) * grid.cellX,
-        (cell.j + dj) * grid.cellY,
-        grid.heights[(cell.j + dj) * (data.columns + 1) + cell.i + di] + 0.03,
+        (cell.i + di * cell.size) * grid.cellX,
+        (cell.j + dj * cell.size) * grid.cellY,
+        grid.heights[(cell.j + dj * cell.size) * (data.columns + 1) + cell.i + di * cell.size] + 0.03,
       ).applyMatrix4(toWorld);
     const main = [corner(0, 0), corner(1, 1)],
       other = [corner(1, 0), corner(0, 1)];

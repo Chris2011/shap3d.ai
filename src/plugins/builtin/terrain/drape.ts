@@ -14,16 +14,83 @@ export interface DrapeGrid {
   heights: number[];
   /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge") */
   flipped?: ReadonlySet<number>;
+  /**
+   * A grid with fine and coarse ground: the blocks of 2 × 2 cells (block row · columns / 2 + block column) that are
+   * fine. The others are two triangles, as one cell of twice the size – the points between them are not seen.
+   */
+  detail?: ReadonlySet<number>;
   /** the outline the terrain is bounded by: nothing of a line lies beyond it */
   mask?: { edges: [Point2, Point2][]; inside: (point: Point2) => boolean };
 }
 
+type Ground = Pick<DrapeGrid, 'columns' | 'rows' | 'flipped' | 'detail'>;
+type GridPoint = [number, number];
+
+/** is the block that cell i, j lies in coarse – one cell of twice the size? */
+export const isCoarse = (grid: Pick<Ground, 'columns' | 'detail'>, i: number, j: number) =>
+  !!grid.detail && !grid.detail.has(((j >> 1) * grid.columns) / 2 + (i >> 1));
+
+/** the cell that shows at cell i, j: itself, or – in coarse ground – its whole block */
+export const cellAround = (grid: Pick<Ground, 'columns' | 'detail'>, i: number, j: number) =>
+  isCoarse(grid, i, j) ? { i: i & ~1, j: j & ~1, size: 2 } : { i, j, size: 1 };
+
 /**
- * Does cell i, j split along its main diagonal, from (i, j) to (i + 1, j + 1)? The diagonals alternate so ridges don't
- * all run the same way – unless the cell was flipped.
+ * Does the cell i, j (or the coarse block that starts there) split along its main diagonal, up to the right? The
+ * diagonals alternate so ridges don't all run the same way – unless it was flipped.
  */
-export const mainDiagonal = (grid: { columns: number; flipped?: ReadonlySet<number> }, i: number, j: number) =>
-  ((i + j) % 2 === 0) !== !!grid.flipped?.has(j * grid.columns + i);
+export const mainDiagonal = (grid: Pick<Ground, 'columns' | 'flipped' | 'detail'>, i: number, j: number) => {
+  const { size } = cellAround(grid, i, j);
+  return (((i + j) / size) % 2 === 0) !== !!grid.flipped?.has(j * grid.columns + i);
+};
+
+/** the triangles (counter-clockwise, as grid points) that show at cell i, j – of its whole block in coarse ground */
+export const trianglesAt = (grid: Ground, atI: number, atJ: number): [GridPoint, GridPoint, GridPoint][] => {
+  const { i, j, size } = cellAround(grid, atI, atJ);
+  const corners: GridPoint[] = [
+    [i, j],
+    [i + size, j],
+    [i + size, j + size],
+    [i, j + size],
+  ];
+  if (size === 2) {
+    // beside fine ground a side has a point in the middle: then the block is a fan around its own middle
+    const fine = [
+      [i, j - 1],
+      [i + 2, j],
+      [i, j + 2],
+      [i - 1, j],
+    ].map(([ci, cj]) => ci >= 0 && cj >= 0 && ci < grid.columns && cj < grid.rows && !isCoarse(grid, ci, cj));
+    if (fine.some(Boolean)) {
+      const border = corners.flatMap((corner, side): GridPoint[] => {
+        const next = corners[(side + 1) % 4];
+        return fine[side] ? [corner, [(corner[0] + next[0]) / 2, (corner[1] + next[1]) / 2]] : [corner];
+      });
+      return border.map((point, index) => [[i + 1, j + 1], point, border[(index + 1) % border.length]]);
+    }
+  }
+  const [a, b, c, d] = corners;
+  return mainDiagonal(grid, i, j)
+    ? [
+        [a, b, c],
+        [a, c, d],
+      ]
+    : [
+        [a, b, d],
+        [b, c, d],
+      ];
+};
+
+/** all triangles of the ground, one after the other */
+export const eachTriangle = (grid: Ground, use: (a: GridPoint, b: GridPoint, c: GridPoint) => void) => {
+  for (let j = 0; j < grid.rows; j++) {
+    for (let i = 0; i < grid.columns; i++) {
+      const cell = cellAround(grid, i, j);
+      if (cell.i === i && cell.j === j) {
+        trianglesAt(grid, i, j).forEach((triangle) => use(...triangle));
+      }
+    }
+  }
+};
 
 /** the height of the terrain's triangles at x, y (grid coordinates from its corner) – the diagonals as bakeTerrain lays them */
 export const surfaceHeight = (grid: DrapeGrid, x: number, y: number) => {
@@ -31,6 +98,20 @@ export const surfaceHeight = (grid: DrapeGrid, x: number, y: number) => {
     v = Math.max(0, Math.min(grid.rows, y / grid.cellY));
   const i = Math.min(Math.floor(u), grid.columns - 1),
     j = Math.min(Math.floor(v), grid.rows - 1);
+  if (isCoarse(grid, i, j)) {
+    const heightAt = ([pi, pj]: GridPoint) => grid.heights[pj * (grid.columns + 1) + pi];
+    let best = { inside: -Infinity, height: 0 };
+    for (const [a, b, c] of trianglesAt(grid, i, j)) {
+      const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const wa = ((b[0] - u) * (c[1] - v) - (b[1] - v) * (c[0] - u)) / area,
+        wb = ((c[0] - u) * (a[1] - v) - (c[1] - v) * (a[0] - u)) / area;
+      const inside = Math.min(wa, wb, 1 - wa - wb);
+      if (inside > best.inside) {
+        best = { inside, height: wa * heightAt(a) + wb * heightAt(b) + (1 - wa - wb) * heightAt(c) };
+      }
+    }
+    return best.height;
+  }
   const fu = u - i,
     fv = v - j;
   const at = (di: number, dj: number) => grid.heights[(j + dj) * (grid.columns + 1) + i + di];
@@ -165,3 +246,49 @@ export const refineGrid = (grid: DrapeGrid) => {
 /** the flipped cells with cell `cell` (j · columns + i) turned once more – sorted, for the stored grid */
 export const toggleFlip = (flipped: readonly number[] = [], cell: number) =>
   flipped.includes(cell) ? flipped.filter((other) => other !== cell) : [...flipped, cell].sort((a, b) => a - b);
+
+/**
+ * The grid made finer around x, y only: its blocks within `radius` (at least the one there) become fine. The first time,
+ * the whole grid gets twice the cells, all blocks coarse – so nothing looks different. `changed` says whether any block
+ * became fine; null when the grid is too fine for that already.
+ */
+export const refineAround = (grid: DrapeGrid, x: number, y: number, radius: number) => {
+  let { columns, rows, heights } = grid;
+  let flipped = new Set(grid.flipped);
+  const detail = new Set(grid.detail);
+  if (!grid.detail) {
+    if (columns * 2 > MAX_CELLS || rows * 2 > MAX_CELLS) {
+      return null;
+    }
+    // a flipped cell becomes a flipped block
+    flipped = new Set([...flipped].map((cell) => Math.floor(cell / columns) * 4 * columns + (cell % columns) * 2));
+    ({ columns, rows, heights } = refineGrid(grid)!);
+  }
+  const [width, depth] = [grid.columns * grid.cellX, grid.rows * grid.cellY];
+  const [blockX, blockY] = [(2 * width) / columns, (2 * depth) / rows];
+  const [hereI, hereJ] = [Math.floor(x / blockX), Math.floor(y / blockY)];
+  let changed = false;
+  for (let bj = Math.max(0, Math.floor((y - radius) / blockY)); bj < Math.min(rows / 2, (y + radius) / blockY); bj++) {
+    for (let bi = Math.max(0, Math.floor((x - radius) / blockX)); bi < Math.min(columns / 2, (x + radius) / blockX); bi++) {
+      const block = (bj * columns) / 2 + bi;
+      const near = Math.hypot((bi + 0.5) * blockX - x, (bj + 0.5) * blockY - y) <= radius || (bi === hereI && bj === hereJ);
+      if (!near || detail.has(block)) {
+        continue;
+      }
+      const [i, j] = [bi * 2, bj * 2];
+      const corner = j * columns + i;
+      if (flipped.has(corner)) {
+        // fine ground has its own diagonals: the flipped one goes into the height of the point in the middle
+        const at = (pi: number, pj: number) => heights[pj * (columns + 1) + pi];
+        const main = mainDiagonal({ columns, flipped, detail }, i, j);
+        heights = heights.slice();
+        heights[(j + 1) * (columns + 1) + i + 1] = (main ? at(i, j) + at(i + 2, j + 2) : at(i + 2, j) + at(i, j + 2)) / 2;
+        flipped.delete(corner);
+      }
+      detail.add(block);
+      changed = true;
+    }
+  }
+  const sorted = (set: Set<number>) => [...set].sort((a, b) => a - b);
+  return { columns, rows, heights, flipped: sorted(flipped), detail: sorted(detail), changed };
+};

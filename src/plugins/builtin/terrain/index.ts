@@ -58,7 +58,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.14.0',
+  version: '1.15.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -369,7 +369,7 @@ const terrainPlugin: S3dPlugin = {
     context.script.extend('terrainRefine', terrainRefine, {
       category: 'Körper', // i18n-ignore – API category
       title: 'terrain.refine.apiTitle',
-      signature: 's3d.terrainRefine(terrain)',
+      signature: 's3d.terrainRefine(terrain, { at, radius })',
       returns: 'api.returns.gruppe',
       description: 'terrain.refine.apiDescription',
       example:

@@ -19,11 +19,12 @@ import {
   cloneTerrain,
   terrainOf,
   setTerrain,
+  surfaceGrid,
   TERRAIN_PLUGIN,
 } from './terrainData';
 import { Entities } from '../../../core/model';
 import { t } from '../../../i18n';
-import { mainDiagonal } from './drape';
+import { eachTriangle, MAX_CELLS, refineAround } from './drape';
 import { insideMask } from './stamp';
 
 /** the sculpt tool, as registered by the plugin (plugin id + tool id) */
@@ -49,6 +50,8 @@ export const terrainUi = reactive({
   title: '',
 });
 
+/** what the brush changes of a terrain */
+type Grid = Pick<TerrainData, 'heights' | 'columns' | 'rows' | 'detail' | 'flipped'>;
 interface Session {
   editor: Editor;
   data: TerrainData;
@@ -59,7 +62,7 @@ interface Session {
   srcFace: { ents: Entities; id: number } | null;
   /** existing terrain group being edited – hidden while sculpting */
   inst: Instance | null;
-  undo: number[][];
+  undo: Grid[];
 }
 let current: Session | null = null;
 export const session = () => current;
@@ -205,38 +208,28 @@ const buildGeometry = (terrain: TerrainData) => {
     }
   }
   const index: number[] = [];
-  const grid = { columns: terrain.columns, flipped: new Set(terrain.flipped) };
-  for (let j = 0; j < terrain.rows; j++) {
-    for (let i = 0; i < terrain.columns; i++) {
-      if (
-        terrain.mask &&
-        ![
-          [0.5, 0.5],
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ].some(([di, dj]) => insideMask([(i + di) * cellX, (j + dj) * cellY], terrain.mask!))
-      ) {
-        continue;
-      }
-      const indexA = idx(terrain, i, j),
-        indexB = idx(terrain, i + 1, j),
-        indexC = idx(terrain, i + 1, j + 1),
-        indexD = idx(terrain, i, j + 1);
-      if (mainDiagonal(grid, i, j)) {
-        index.push(indexA, indexB, indexC, indexA, indexC, indexD);
-      } else {
-        index.push(indexA, indexB, indexD, indexB, indexC, indexD);
-      }
+  eachTriangle(surfaceGrid(terrain), (...triangle) => {
+    const { mask } = terrain;
+    const middle = [0, 1].map((axis) => triangle.reduce((sum, point) => sum + point[axis] / 3, 0));
+    if (!mask || [...triangle, middle].some(([i, j]) => insideMask([i * cellX, j * cellY], mask))) {
+      index.push(...triangle.map(([i, j]) => idx(terrain, i, j)));
     }
-  }
+  });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
+};
+/** The preview mesh made anew – its grid is another one. */
+const replaceGeometry = () => {
+  if (current) {
+    current.mesh.geometry.dispose();
+    current.mesh.geometry = buildGeometry(current.data);
+    terrainUi.revision++;
+    current.editor.redraw();
+  }
 };
 /** Copy heights into the preview mesh after a brush dab. */
 export const syncGeometry = () => {
@@ -463,7 +456,8 @@ export const pushUndo = () => {
   if (!current) {
     return;
   }
-  current.undo.push(current.data.heights.slice());
+  const { heights, columns, rows, detail, flipped } = current.data;
+  current.undo.push({ heights: heights.slice(), columns, rows, detail, flipped });
   if (current.undo.length > 60) {
     current.undo.shift();
   }
@@ -473,9 +467,16 @@ export const undoStroke = () => {
   if (!current || !current.undo.length) {
     return false;
   }
-  current.data.heights = current.undo.pop()!;
+  const { data } = current;
+  const before = current.undo.pop()!;
+  const sameGrid = before.detail === data.detail;
+  Object.assign(data, before);
   terrainUi.canUndo = current.undo.length > 0;
-  syncGeometry();
+  if (sameGrid) {
+    syncGeometry();
+  } else {
+    replaceGeometry();
+  }
   return true;
 };
 export const generate = (kind: 'hills' | 'mountains' | 'flat') => {
@@ -511,8 +512,20 @@ export const toGrid = (point: THREE.Vector3) =>
 export const gridHeight = (x: number, y: number) => (current ? heightAt(current.data, x, y) : 0);
 export const gridToWorld = (x: number, y: number, z: number) =>
   current ? new THREE.Vector3(current.origin.x + x, current.origin.y + y, current.origin.z + z) : new THREE.Vector3();
+/** can the refine brush make this terrain finer? Not when its whole grid is too fine for twice the cells. */
+export const canRefineHere = () =>
+  !!current && (!!current.data.detail || (current.data.columns * 2 <= MAX_CELLS && current.data.rows * 2 <= MAX_CELLS));
 export const dab = (x: number, y: number, elapsed: number, invert: boolean, target: number) => {
   if (!current) {
+    return false;
+  }
+  if (terrainUi.brush.mode === 'refine') {
+    const finer = refineAround(surfaceGrid(current.data), x, y, terrainUi.brush.radius);
+    if (finer?.changed) {
+      const { columns, rows, heights, flipped, detail } = finer;
+      Object.assign(current.data, { columns, rows, heights, flipped, detail });
+      replaceGeometry();
+    }
     return false;
   }
   return applyBrush(current.data, terrainUi.brush, x, y, elapsed, invert, target);

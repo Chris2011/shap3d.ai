@@ -4,7 +4,7 @@ import type { Model } from '../../../core/document';
 import { libraryMaterial } from '../../../core/materialLibrary';
 import { boundsOf } from './contours';
 import { falloff, valueNoise } from './raise';
-import { drapeLine, mainDiagonal } from './drape';
+import { drapeLine, eachTriangle } from './drape';
 import { clipConvex, insideMask, loopsOf, regionsOf, type Point2 } from './stamp';
 
 /**
@@ -42,6 +42,8 @@ export interface TerrainData {
   water: number | null;
   /** cells (j · columns + i) whose diagonal is turned the other way ("Flip Edge"), sorted */
   flipped?: number[];
+  /** the fine blocks of 2 × 2 cells, the rest being coarse (see DrapeGrid) – missing: every cell is seen */
+  detail?: number[];
   /** outlines (in the terrain's x/y) it is bounded by, inner ones being holes – missing: the whole grid */
   mask?: Point2[][];
   /** the site plan embedded in it, in the terrain's x/y */
@@ -93,6 +95,7 @@ export const surfaceGrid = (terrain: TerrainData) => ({
   cellY: terrain.depth / terrain.rows,
   heights: terrain.heights,
   flipped: new Set(terrain.flipped),
+  detail: terrain.detail && new Set(terrain.detail),
   mask: terrain.mask && {
     edges: terrain.mask.flatMap((loop) => loop.map((point, index): [Point2, Point2] => [point, loop[(index + 1) % loop.length]])),
     inside: (point: Point2) => insideMask(point, terrain.mask!),
@@ -132,7 +135,7 @@ export const classify = (layers: TerrainLayers, height: number, slopeDeg: number
 };
 
 // ------------------------------------------------------------------ brushes
-export type BrushMode = 'raise' | 'lower' | 'smooth' | 'flatten' | 'rough';
+export type BrushMode = 'raise' | 'lower' | 'smooth' | 'flatten' | 'rough' | 'refine';
 export interface Brush {
   mode: BrushMode;
   radius: number;
@@ -325,7 +328,7 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
   // pieces meet without a crack
   const maskTriangles = terrain.mask && planeTriangles(terrain.mask);
   const planTriangles = terrain.plan?.areas.length ? trianglesOfPlan(terrain, terrain.plan) : undefined;
-  const cut = !!maskTriangles || !!planTriangles;
+  const cut = !!maskTriangles || !!planTriangles || !!terrain.detail;
   const vertexId: number[] = new Array((terrain.columns + 1) * (terrain.rows + 1));
   // a ground that is cut makes its points on the way – loose ones would stay in the group
   const lastRow = cut ? -1 : terrain.rows;
@@ -378,18 +381,7 @@ export const bakeTerrain = (ents: Entities, terrain: TerrainData, model: Model):
     return face ? 1 : 0;
   };
   let faces = 0;
-  const grid = { columns: terrain.columns, flipped: new Set(terrain.flipped) };
-  for (let j = 0; j < terrain.rows; j++) {
-    for (let i = 0; i < terrain.columns; i++) {
-      if (mainDiagonal(grid, i, j)) {
-        faces += tri([i, j], [i + 1, j], [i + 1, j + 1]);
-        faces += tri([i, j], [i + 1, j + 1], [i, j + 1]);
-      } else {
-        faces += tri([i, j], [i + 1, j], [i, j + 1]);
-        faces += tri([i + 1, j], [i + 1, j + 1], [i, j + 1]);
-      }
-    }
-  }
+  eachTriangle(surfaceGrid(terrain), (a, b, c) => (faces += tri(a, b, c)));
 
   if (terrain.skirt) {
     let lowest = Infinity;
@@ -502,6 +494,7 @@ export const terrainToJSON = (terrain: TerrainData) => ({
   skirt: terrain.skirt,
   water: terrain.water,
   ...(terrain.flipped?.length ? { flipped: terrain.flipped } : {}),
+  ...(terrain.detail ? { detail: terrain.detail } : {}),
   ...(terrain.mask?.length ? { mask: terrain.mask } : {}),
   ...(terrain.plan ? { plan: terrain.plan } : {}),
 });
@@ -509,6 +502,8 @@ export const terrainFromJSON = (json: any): TerrainData | undefined => {
   if (!json || !Array.isArray(json.heights) || json.heights.length !== (json.columns + 1) * (json.rows + 1)) {
     return undefined;
   }
+  const indices = (value: unknown, count: number): number[] | undefined =>
+    Array.isArray(value) ? value.filter((index: unknown) => Number.isInteger(index) && +index! >= 0 && +index! < count) : undefined;
   const lists = (value: unknown, least: number): Point2[][] =>
     (Array.isArray(value) ? value : []).filter(
       (list: unknown) =>
@@ -532,11 +527,9 @@ export const terrainFromJSON = (json: any): TerrainData | undefined => {
     layers: { ...DEFAULT_LAYERS, ...json.layers },
     skirt: json.skirt ?? true,
     water: json.water ?? null,
-    flipped: Array.isArray(json.flipped)
-      ? json.flipped.filter(
-          (cell: unknown) => Number.isInteger(cell) && (cell as number) >= 0 && (cell as number) < json.columns * json.rows,
-        )
-      : undefined,
+    flipped: indices(json.flipped, json.columns * json.rows),
+    // fine and coarse ground goes by blocks of two cells
+    detail: json.columns % 2 || json.rows % 2 ? undefined : indices(json.detail, (json.columns * json.rows) / 4),
     mask: mask.length ? mask : undefined,
     plan: plan.areas.length || plan.lines.length ? plan : undefined,
   };
@@ -546,6 +539,7 @@ export const cloneTerrain = (terrain: TerrainData): TerrainData => ({
   heights: terrain.heights.slice(),
   layers: { ...terrain.layers },
   flipped: terrain.flipped?.slice(),
+  detail: terrain.detail?.slice(),
 });
 
 /** id of the terrain plugin – its data lives in `definition.pluginData.terrain` */

@@ -14,10 +14,18 @@ import {
   syncGeometry,
   pushUndo,
   undoStroke,
+  canRefineHere,
 } from './session';
 import { t } from '../../../i18n';
 
-const MODE_COLOR: Record<string, string> = { raise: '#2e9b4b', lower: '#c62828', smooth: '#1f6fbf', flatten: '#8a5300', rough: '#7b4bb3' };
+const MODE_COLOR: Record<string, string> = {
+  raise: '#2e9b4b',
+  lower: '#c62828',
+  smooth: '#1f6fbf',
+  flatten: '#8a5300',
+  rough: '#7b4bb3',
+  refine: '#00838f',
+};
 /** name of a brush mode in the current language */
 const modeName = (mode: string) => t(`terrain.modes.${mode}`);
 
@@ -75,6 +83,9 @@ export class TerrainTool extends Tool {
     pushUndo();
     const startCell = toGrid(this.hit);
     this.target = gridHeight(startCell.x, startCell.y);
+    if (terrainUi.brush.mode === 'refine' && !canRefineHere()) {
+      this.editor.toast(t('terrain.refine.brushLimit'));
+    }
     this.last = performance.now();
     const loop = () => {
       if (!this.down) {
@@ -135,7 +146,14 @@ export class TerrainTool extends Tool {
       applyTerrain();
       return true;
     }
-    const modes: Record<string, typeof brush.mode> = { '1': 'raise', '2': 'lower', '3': 'smooth', '4': 'flatten', '5': 'rough' };
+    const modes: Record<string, typeof brush.mode> = {
+      '1': 'raise',
+      '2': 'lower',
+      '3': 'smooth',
+      '4': 'flatten',
+      '5': 'rough',
+      '6': 'refine',
+    };
     if (modes[keyEvent.key]) {
       brush.mode = modes[keyEvent.key];
       this.editor.refreshStatus();

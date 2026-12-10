@@ -93,7 +93,7 @@ const resized = (data: TerrainData, cell: number) => {
   const heights = Array.from({ length: (columns + 1) * (rows + 1) }, (_, index) =>
     surfaceHeight(grid, ((index % (columns + 1)) * data.width) / columns, (Math.floor(index / (columns + 1)) * data.depth) / rows),
   );
-  return { data: { ...data, columns, rows, flipped: undefined }, heights };
+  return { data: { ...data, columns, rows, flipped: undefined, detail: undefined }, heights };
 };
 
 /** the terrain that takes a typed grid size: what it is made from (or the old terrain), and what was made last */
