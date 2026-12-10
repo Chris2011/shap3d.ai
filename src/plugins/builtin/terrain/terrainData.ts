@@ -251,7 +251,7 @@ export const generateHills = (terrain: TerrainData, opts: { height?: number; sca
 };
 
 // ------------------------------------------------------------------ baking into real geometry
-const ensureMat = (model: Model, name: string) => {
+export const ensureMat = (model: Model, name: string) => {
   if (model.materials.some((material) => material.name === name)) {
     return name;
   }

@@ -36,7 +36,7 @@ const addLines = (entities: Entities, lines: Point3[][]) => {
 };
 
 /** the selected terrain and the selected edges, each edge a line of two points */
-const drapeSelection = (editor: Editor) => {
+export const drapeSelection = (editor: Editor) => {
   const selected = editor.selected();
   const terrain = selected
     .flatMap((entityRef) => (entityRef.kind === 'instance' ? [editor.entities.instances.get(entityRef.id)] : []))

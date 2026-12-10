@@ -169,6 +169,16 @@
         "select": "Selecciona un terreno y un contorno cerrado sobre él – un bucle de aristas, caras o un grupo.",
         "apiTitle": "Limitar el terreno a un contorno",
         "apiDescription": "Un grupo de terreno termina en un contorno visto desde arriba: una lista de puntos, varias (las interiores son huecos) o un grupo. Sus alturas se conservan, null lo deja entero. Devuelve el terreno."
+      },
+      "road": {
+        "entry": "⛰ Crear carretera",
+        "command": "Crear carretera en el terreno",
+        "name": "Carretera",
+        "sizes": "Ancho; talud",
+        "select": "Selecciona un terreno y las aristas de un camino sobre él.",
+        "status": "Carretera de {width} de ancho, talud de {side} – escribe otras medidas (6; 2). Clic o Esc termina.",
+        "apiTitle": "Carretera en el terreno",
+        "apiDescription": "Una carretera a lo largo de puntos sobre un grupo de terreno: el suelo queda llano a lo ancho y suavizado a lo largo, y vuelve a su altura en side (2 m por defecto); encima queda un grupo de calzada de ancho width (6 m por defecto). Devuelve la calzada."
       }
     }
   }

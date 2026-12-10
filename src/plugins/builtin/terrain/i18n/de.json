@@ -169,6 +169,16 @@
         "select": "Wähle ein Gelände und einen geschlossenen Umriss darüber – eine Schleife aus Kanten, Flächen oder eine Gruppe.",
         "apiTitle": "Gelände auf Umriss begrenzen",
         "apiDescription": "Eine Geländegruppe endet an einem Umriss von oben gesehen: eine Punktliste, mehrere (innere sind Löcher) oder eine Gruppe. Die Höhen bleiben erhalten, null macht es wieder ganz. Gibt das Gelände zurück."
+      },
+      "road": {
+        "entry": "⛰ Straße anlegen",
+        "command": "Straße auf Gelände anlegen",
+        "name": "Straße",
+        "sizes": "Breite; Rand",
+        "select": "Wähle ein Gelände und die Kanten eines Wegs darüber.",
+        "status": "Straße {width} breit, Böschung daneben {side} – tippe andere Maße (6; 2). Klick oder Esc beendet.",
+        "apiTitle": "Straße auf Gelände",
+        "apiDescription": "Eine Straße entlang von Punkten auf einer Geländegruppe: Der Boden ist quer eben und längs geglättet und geht daneben über side (Standard 2 m) auf seine eigene Höhe zurück; darauf liegt eine Fahrbahn-Gruppe der Breite width (Standard 6 m). Gibt die Fahrbahn zurück."
       }
     }
   }

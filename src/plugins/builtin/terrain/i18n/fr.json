@@ -169,6 +169,16 @@
         "select": "Sélectionnez un terrain et un contour fermé au-dessus – une boucle d'arêtes, des faces ou un groupe.",
         "apiTitle": "Limiter le terrain à un contour",
         "apiDescription": "Un groupe de terrain s'arrête à un contour vu de dessus : une liste de points, plusieurs (les intérieures sont des trous) ou un groupe. Ses hauteurs restent, null le rend entier. Renvoie le terrain."
+      },
+      "road": {
+        "entry": "⛰ Créer une route",
+        "command": "Créer une route sur le terrain",
+        "name": "Route",
+        "sizes": "Largeur; talus",
+        "select": "Sélectionnez un terrain et les arêtes d'un chemin au-dessus.",
+        "status": "Route large de {width}, talus de {side} – tapez d'autres mesures (6; 2). Clic ou Échap termine.",
+        "apiTitle": "Route sur le terrain",
+        "apiDescription": "Une route le long de points sur un groupe de terrain : le sol est plat en travers et lissé en long, et revient à sa hauteur sur side (2 m par défaut) ; un groupe de chaussée de largeur width (6 m par défaut) y est posé. Renvoie la chaussée."
       }
     }
   }

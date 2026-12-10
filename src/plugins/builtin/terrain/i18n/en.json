@@ -169,6 +169,16 @@
         "select": "Select a terrain and a closed outline over it – a loop of edges, faces or a group.",
         "apiTitle": "Bound terrain to outline",
         "apiDescription": "A terrain group ends at an outline seen from above: a list of points, several lists (inner ones are holes) or a group. Its heights stay, so null makes it whole again. Returns the terrain."
+      },
+      "road": {
+        "entry": "⛰ Build road",
+        "command": "Build road on terrain",
+        "name": "Road",
+        "sizes": "Width; side",
+        "select": "Select a terrain and the edges of a path over it.",
+        "status": "Road {width} wide, slope beside it {side} – type other sizes (6; 2). Click or Esc ends.",
+        "apiTitle": "Road on terrain",
+        "apiDescription": "A road along points on a terrain group: the ground is level across it and evened out along it, sloping back to its own height over side (default 2 m); a roadway group of width (default 6 m) lies on it. Returns the roadway."
       }
     }
   }

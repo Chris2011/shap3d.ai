@@ -17,6 +17,7 @@ import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
 import { terrainFromMesh } from './meshCommand';
 import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
+import { RoadTool, startRoad, terrainRoad } from './roadCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -55,7 +56,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.11.0',
+  version: '1.12.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -105,6 +106,18 @@ const terrainPlugin: S3dPlugin = {
       run: (editor) => stampIntoTerrain(editor, 'flare'),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.drape.entry', when: canDrape, run: drapeOntoTerrain });
+    context.tools.register({ id: 'road', name: 'terrain.road.command', icon: 'terrain', create: (editor) => new RoadTool(editor) });
+    // a road needs what draping does: a terrain and edges
+    context.ui.addContextMenuEntry({ label: 'terrain.road.entry', when: canDrape, run: startRoad });
+    context.commands.register({
+      id: 'road',
+      label: 'terrain.road.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'straße weg fahrbahn böschung bankett road path street gelände terrain', // i18n-ignore
+      enabled: canDrape,
+      run: startRoad,
+    });
     context.ui.addContextMenuEntry({ label: 'terrain.mask.entry', when: canMask, run: maskTerrain });
     context.ui.addContextMenuEntry({ label: 'terrain.mask.removeEntry', when: canUnmask, run: unmaskTerrain });
     context.commands.register({
@@ -358,6 +371,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.mask.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 30, 20, { hills: 3, seed: 4 });\ns3d.terrainMask(land, [[3, 3, 0], [26, 1, 0], [28, 12, 0], [16, 18, 0], [5, 15, 0]]);',
+    });
+
+    context.script.extend('terrainRoad', terrainRoad, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.road.apiTitle',
+      signature: 's3d.terrainRoad(terrain, [p1, p2, …], { width, side, material, name })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.road.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 5, seed: 5 });\nconst path = Array.from({ length: 41 }, (_, i) => [i * 1.5, 20 + 10 * Math.sin(i / 8), 0]);\ns3d.terrainRoad(land, path, { width: 4, side: 3 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

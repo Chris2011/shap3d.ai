@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.11.0] – Unreleased · after Shap3D.ai 0.16.0
+## [1.12.0] – Unreleased · after Shap3D.ai 0.16.0
+
+### Added
+
+- **Build road** (context menu with a terrain and the edges of a path selected): the ground is graded along the path – level across the road, evened out along it, and sloping back to its own height beside it – and a roadway with a kerb lies on it, its bends rounded. Width and slope are typed into the measurements box right after (`6; 2`), as often as wanted, still one undo step. A road crossing another takes its height from it.
+- **Scripts**: `s3d.terrainRoad(terrain, [p1, p2, …], { width, side, material, name })`.
+
+## [1.11.0] – 2026-12-10 · after Shap3D.ai 0.16.0
 
 ### Added
 
