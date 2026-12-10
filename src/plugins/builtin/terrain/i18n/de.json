@@ -196,6 +196,17 @@
         "status": "Tippe, wie weit sich der Boden bewegt und wie weit seine Buckel auseinanderliegen (0,5; 5) – jedes Enter ist ein neuer Versuch. Klick oder Esc beendet.",
         "apiTitle": "Gelände zufällig verändern",
         "apiDescription": "Bewegt den Boden einer Geländegruppe zufällig auf und ab, höchstens um amount (Standard 0,5 m), mit Buckeln im Abstand von etwa size (Standard 5 m). Gleicher seed, gleicher Boden. Gibt das Gelände zurück."
+      },
+      "plan": {
+        "entry": "⛰ Lageplan einbetten",
+        "removeEntry": "⛰ Lageplan entfernen",
+        "command": "Lageplan in Gelände einbetten",
+        "join": "Ecken verbinden",
+        "select": "Wähle ein Gelände und einen Plan darüber – Flächen, Kanten oder eine Gruppe.",
+        "done": "Plan eingebettet: {areas} Flächen, {lines} Linien.",
+        "status": "Tippe eine Länge: Ecken des Plans, die dichter beieinanderliegen, werden eine. Klick oder Esc beendet.",
+        "apiTitle": "Lageplan in Gelände einbetten",
+        "apiDescription": "Die Flächen einer Gruppe werden, von oben gesehen, zu Flächen einer Geländegruppe in ihren eigenen Materialien mit harter Kante ringsum, ihre losen Kanten zu Linien darauf; sie ersetzen einen früher eingebetteten Plan und bleiben beim Formen erhalten. Ecken, die dichter als join (Standard 0,05 m) beieinanderliegen, werden eine. null entfernt den Plan. Gibt das Gelände zurück."
       }
     }
   }

@@ -1,7 +1,7 @@
 // Self-check of bounding a terrain by an outline – run with: node scripts/checks/terrainMask.check.mts
 import assert from 'node:assert/strict';
 import { drapeLine } from '../../src/plugins/builtin/terrain/drape.ts';
-import { clipConvex, insideMask, loopsOf, regionsOf, type Point2 } from '../../src/plugins/builtin/terrain/stamp.ts';
+import { clipConvex, insideMask, loopsOf, regionsOf, simplifyLine, type Point2 } from '../../src/plugins/builtin/terrain/stamp.ts';
 
 const square = (x: number, y: number, size: number): Point2[] => [
   [x, y],
@@ -82,6 +82,82 @@ assert.deepEqual(
   [
     [0.5, 2],
     [8, 9.5],
+  ],
+);
+
+// a ring of areas around a yard that touches it at a corner: the yard still counts as a hole
+const touching = regionsOf([
+  square(0, 0, 10),
+  [
+    [0, 0],
+    [5, 2],
+    [2, 5],
+  ],
+]);
+assert.deepEqual(
+  touching.map(({ holes }) => holes.length),
+  [1],
+);
+
+// simplifying: a short side goes, and the area beside it gets the very same corner; a spike goes; a line keeps its ends
+const simplify = simplifyLine(0.1);
+const first = simplify(
+  [
+    [0, 0],
+    [4, 0],
+    [4, 0.05],
+    [4, 4],
+    [0, 4],
+  ],
+  true,
+);
+assert.deepEqual(first, [
+  [0, 0],
+  [4, 0],
+  [4, 4],
+  [0, 4],
+]);
+const second = simplify(
+  [
+    [4, 0.04],
+    [8, 0],
+    [8, 4],
+    [4.02, 4],
+  ],
+  true,
+);
+assert.deepEqual(second[0], [4, 0]);
+assert.deepEqual(second[3], [4, 4]);
+assert.deepEqual(
+  simplifyLine(0)(
+    [
+      [0, 0],
+      [4, 0],
+      [6, 0],
+      [4, 0],
+      [4, 4],
+    ],
+    true,
+  ),
+  [
+    [0, 0],
+    [4, 0],
+    [4, 4],
+  ],
+);
+assert.deepEqual(
+  simplifyLine(0.1)(
+    [
+      [0, 0],
+      [0.01, 0],
+      [1, 0],
+      [1, 0.02],
+    ],
+    false,
+  ),
+  [
+    [0, 0],
+    [1, 0],
   ],
 );
 

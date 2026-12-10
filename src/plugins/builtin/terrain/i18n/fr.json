@@ -196,6 +196,17 @@
         "status": "Tapez de combien le sol bouge et l'écart entre ses bosses (0,5; 5) – chaque Entrée est un nouvel essai. Clic ou Échap termine.",
         "apiTitle": "Varier le terrain au hasard",
         "apiDescription": "Déplace le sol d'un groupe de terrain vers le haut et le bas au hasard, de amount au plus (0,5 m par défaut), avec des bosses espacées d'environ size (5 m par défaut). Même seed, même sol. Renvoie le terrain."
+      },
+      "plan": {
+        "entry": "⛰ Intégrer le plan de masse",
+        "removeEntry": "⛰ Retirer le plan de masse",
+        "command": "Intégrer un plan de masse au terrain",
+        "join": "Joindre les coins",
+        "select": "Sélectionnez un terrain et un plan au-dessus – des faces, des arêtes ou un groupe.",
+        "done": "Plan intégré : {areas} surfaces, {lines} lignes.",
+        "status": "Tapez une longueur : les coins du plan plus proches n'en font qu'un. Clic ou Échap termine.",
+        "apiTitle": "Intégrer un plan de masse au terrain",
+        "apiDescription": "Les faces d'un groupe, vues de dessus, deviennent des surfaces d'un groupe de terrain dans leurs propres matériaux avec une arête nette autour, ses arêtes libres des lignes dessus ; elles remplacent un plan intégré auparavant et restent quand le terrain est modelé. Les coins plus proches que join (0,05 m par défaut) n'en font qu'un. null retire le plan. Renvoie le terrain."
       }
     }
   }

@@ -47,7 +47,7 @@ const maskFrom = (terrain: Instance, data: TerrainData, lines: Point3[][]) => {
 };
 
 /** the one selected terrain and the ids of what else is selected */
-const selection = (editor: Editor) => {
+export const terrainAndOthers = (editor: Editor) => {
   const selected = editor.selected();
   const isTerrain = ({ kind, id }: (typeof selected)[number]) => {
     const instance = kind === 'instance' && editor.entities.instances.get(id);
@@ -59,15 +59,15 @@ const selection = (editor: Editor) => {
     : null;
 };
 
-export const canMask = (editor: Editor) => !!selection(editor)?.others.length;
+export const canMask = (editor: Editor) => !!terrainAndOthers(editor)?.others.length;
 export const canUnmask = (editor: Editor) => {
-  const chosen = selection(editor);
+  const chosen = terrainAndOthers(editor);
   return !!chosen && !chosen.others.length && !!terrainOf(chosen.terrain.definition)!.mask;
 };
 
 /** the selected terrain ends at the selected outline – one undo step */
 export const maskTerrain = (editor: Editor) => {
-  const chosen = selection(editor);
+  const chosen = terrainAndOthers(editor);
   if (!chosen?.others.length) {
     editor.toast(t('terrain.mask.select'));
     return;
@@ -96,7 +96,7 @@ export const maskTerrain = (editor: Editor) => {
 
 /** the selected terrain is whole again – one undo step */
 export const unmaskTerrain = (editor: Editor) => {
-  const terrain = selection(editor)?.terrain;
+  const terrain = terrainAndOthers(editor)?.terrain;
   const data = terrain && terrainOf(terrain.definition);
   if (data) {
     editor.commit('terrain.mask.removeEntry', () => rebuild(editor, terrain, { ...data, mask: undefined }, data.heights));

@@ -196,6 +196,17 @@
         "status": "Type how far the ground moves and how far apart its bumps are (0.5; 5) – every Enter is a new try. Click or Esc ends.",
         "apiTitle": "Vary terrain at random",
         "apiDescription": "Moves a terrain group's ground up and down at random, by amount where it is most (default 0.5 m), with bumps about size apart (default 5 m). The same seed gives the same ground. Returns the terrain."
+      },
+      "plan": {
+        "entry": "⛰ Embed site plan",
+        "removeEntry": "⛰ Remove site plan",
+        "command": "Embed site plan in terrain",
+        "join": "Join corners",
+        "select": "Select a terrain and a plan over it – faces, edges or a group.",
+        "done": "Plan embedded: {areas} areas, {lines} lines.",
+        "status": "Type a length: corners of the plan closer together become one. Click or Esc ends.",
+        "apiTitle": "Embed site plan in terrain",
+        "apiDescription": "A group's faces, seen from above, become areas of a terrain group in their own materials with a hard edge around each, its loose edges lines on it; they replace a plan embedded before and stay when the terrain is sculpted. Corners closer together than join (default 0.05 m) become one. null takes the plan out. Returns the terrain."
       }
     }
   }

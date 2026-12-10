@@ -19,6 +19,7 @@ import { PlateauTool, QuakeTool, canChangeGround, startPlateau, startQuake, terr
 import { terrainFromMesh } from './meshCommand';
 import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
 import { RoadTool, startRoad, terrainRoad } from './roadCommand';
+import { PlanTool, canUnplan, removePlan, startPlan, terrainEmbed } from './planCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -57,7 +58,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.13.0',
+  version: '1.14.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -121,6 +122,19 @@ const terrainPlugin: S3dPlugin = {
     });
     context.ui.addContextMenuEntry({ label: 'terrain.mask.entry', when: canMask, run: maskTerrain });
     context.ui.addContextMenuEntry({ label: 'terrain.mask.removeEntry', when: canUnmask, run: unmaskTerrain });
+    context.tools.register({ id: 'plan', name: 'terrain.plan.command', icon: 'terrain', create: (editor) => new PlanTool(editor) });
+    // a plan needs what bounding does: a terrain and something over it
+    context.ui.addContextMenuEntry({ label: 'terrain.plan.entry', when: canMask, run: startPlan });
+    context.ui.addContextMenuEntry({ label: 'terrain.plan.removeEntry', when: canUnplan, run: removePlan });
+    context.commands.register({
+      id: 'plan',
+      label: 'terrain.plan.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'lageplan einbetten prägen plan flächen grundstück embed imprint site plan gelände terrain', // i18n-ignore
+      enabled: canMask,
+      run: startPlan,
+    });
     context.commands.register({
       id: 'mask',
       label: 'terrain.mask.command',
@@ -427,6 +441,16 @@ const terrainPlugin: S3dPlugin = {
       returns: 'api.returns.gruppe',
       description: 'terrain.quake.apiDescription',
       example: 'const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 0 });\ns3d.terrainQuake(land, 0.8, { size: 6, seed: 2 });',
+    });
+
+    context.script.extend('terrainEmbed', terrainEmbed, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.plan.apiTitle',
+      signature: 's3d.terrainEmbed(terrain, group | null, { join })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.plan.apiDescription',
+      example:
+        "const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 4, seed: 3 });\nconst plan = s3d.group('Plan', (g) => {\n  g.rect([5, 5, 10], 12, 8).material('Asphalt');\n  g.rect([17, 5, 10], 10, 8).material('Sand');\n});\ns3d.terrainEmbed(land, plan);\nplan.hide();",
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

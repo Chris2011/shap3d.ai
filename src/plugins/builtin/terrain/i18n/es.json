@@ -196,6 +196,17 @@
         "status": "Escribe cuánto se mueve el suelo y la distancia entre sus bultos (0,5; 5) – cada Intro es un nuevo intento. Clic o Esc termina.",
         "apiTitle": "Variar el terreno al azar",
         "apiDescription": "Mueve el suelo de un grupo de terreno arriba y abajo al azar, como mucho amount (0,5 m por defecto), con bultos separados unos size (5 m por defecto). El mismo seed da el mismo suelo. Devuelve el terreno."
+      },
+      "plan": {
+        "entry": "⛰ Incrustar plano de situación",
+        "removeEntry": "⛰ Quitar plano de situación",
+        "command": "Incrustar plano de situación en el terreno",
+        "join": "Unir esquinas",
+        "select": "Selecciona un terreno y un plano sobre él – caras, aristas o un grupo.",
+        "done": "Plano incrustado: {areas} áreas, {lines} líneas.",
+        "status": "Escribe una longitud: las esquinas del plano más cercanas se unen en una. Clic o Esc termina.",
+        "apiTitle": "Incrustar plano de situación en el terreno",
+        "apiDescription": "Las caras de un grupo, vistas desde arriba, pasan a ser áreas de un grupo de terreno con sus propios materiales y una arista dura alrededor, sus aristas sueltas líneas sobre él; sustituyen un plano incrustado antes y se conservan al modelar el terreno. Las esquinas más cercanas que join (0,05 m por defecto) se unen en una. null quita el plano. Devuelve el terreno."
       }
     }
   }

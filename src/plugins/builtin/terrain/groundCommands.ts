@@ -27,21 +27,33 @@ const plateauSize = { rise: 0, side: 2 };
 const quakeSize = { amount: 0.5, spread: 5 };
 
 /** what the terrain holds now – to see later whether it is still that */
-const stateOf = (editor: Editor): unknown => terrainInstance(editor.entities, chosenId)?.definition.pluginData?.[TERRAIN_PLUGIN];
-const unchanged = (editor: Editor, label: string, made: unknown) =>
-  made !== undefined && stateOf(editor) === made && editor.ui.undoLabel === label;
+const stateOf = (editor: Editor, id: number | null): unknown =>
+  terrainInstance(editor.entities, id)?.definition.pluginData?.[TERRAIN_PLUGIN];
+/** is what a step of this name `made` of the terrain still what it is? */
+export const unchangedTerrain = (editor: Editor, id: number | null, label: string, made: unknown) =>
+  made !== undefined && stateOf(editor, id) === made && editor.ui.undoLabel === label;
 
-/** changes the chosen terrain's heights in an undo step – in the place of the one before when that `made` what is there */
-const change = (editor: Editor, label: string, made: unknown, heightsOf: (data: TerrainData) => number[]) => {
-  if (unchanged(editor, label, made)) {
+/**
+ * Changes a terrain in an undo step – in the place of the one before when what that `made` is still there. Gives what
+ * it made, for the next time.
+ */
+export const changeTerrain = (
+  editor: Editor,
+  id: number | null,
+  label: string,
+  made: unknown,
+  next: (data: TerrainData) => TerrainData,
+) => {
+  if (unchangedTerrain(editor, id, label, made)) {
     editor.undo();
   }
-  const terrain = terrainInstance(editor.entities, chosenId);
+  const terrain = terrainInstance(editor.entities, id);
   const data = terrain && terrainOf(terrain.definition);
   if (data) {
-    editor.commit(label, () => rebuild(editor, terrain, data, heightsOf(data)));
+    const changed = next(data);
+    editor.commit(label, () => rebuild(editor, terrain, changed, changed.heights));
   }
-  return stateOf(editor);
+  return stateOf(editor, id);
 };
 
 /** the ground level within the rectangle between two corners (the terrain's x/y), at the first one's height */
@@ -162,14 +174,17 @@ export class PlateauTool extends PointTool {
 
   private make() {
     const last = this.last!;
-    last.made = change(this.editor, PLATEAU, last.made, (data) => plateau(data, ...last.corners, plateauSize, 'flare'));
+    last.made = changeTerrain(this.editor, chosenId, PLATEAU, last.made, (data) => ({
+      ...data,
+      heights: plateau(data, ...last.corners, plateauSize, 'flare'),
+    }));
   }
 
   onVcb(text: string) {
     if (!typeSizes(this.editor, text, plateauSize, ([, side]) => side >= 0)) {
       return false;
     }
-    if (this.last && unchanged(this.editor, PLATEAU, this.last.made)) {
+    if (this.last && unchangedTerrain(this.editor, chosenId, PLATEAU, this.last.made)) {
       this.make();
     }
     this.editor.setVcb(sizeText(this.editor, plateauSize));
@@ -218,9 +233,10 @@ export class QuakeTool extends Tool {
 
   private shake() {
     const seed = Math.floor(Math.random() * 1000);
-    this.made = change(this.editor, QUAKE, this.made, (data) =>
-      quakeHeights(data.heights, surfaceGrid(data), quakeSize.amount, quakeSize.spread, seed),
-    );
+    this.made = changeTerrain(this.editor, chosenId, QUAKE, this.made, (data) => ({
+      ...data,
+      heights: quakeHeights(data.heights, surfaceGrid(data), quakeSize.amount, quakeSize.spread, seed),
+    }));
     this.editor.setVcb(sizeText(this.editor, quakeSize));
   }
 

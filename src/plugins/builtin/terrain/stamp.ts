@@ -82,7 +82,7 @@ export const stampHeights = (
   });
 
 // ------------------------------------------------------------------ outlines (bounding a terrain, maskCommand.ts)
-const polygonArea = (polygon: Point2[]) =>
+export const polygonArea = (polygon: Point2[]) =>
   polygon.reduce((sum, [x, y], index) => {
     const [nextX, nextY] = polygon[(index + 1) % polygon.length];
     return sum + (x * nextY - nextX * y) / 2;
@@ -148,13 +148,15 @@ export const insideMask = (point: Point2, mask: Point2[][]) => mask.filter((poly
 
 /** a mask's outlines, each with its holes */
 export const regionsOf = (mask: Point2[][]) => {
-  const around = (loop: Point2[]) => mask.filter((other) => other !== loop && pointInPolygon(loop[0], other));
+  // the middle of a side, not a corner: that is where loops may touch each other
+  const on = ([[ax, ay], [bx, by]]: Point2[]): Point2 => [(ax + bx) / 2, (ay + by) / 2];
+  const around = (loop: Point2[]) => mask.filter((other) => other !== loop && pointInPolygon(on(loop), other));
   const depths = new Map(mask.map((loop) => [loop, around(loop).length]));
   return mask
     .filter((loop) => depths.get(loop)! % 2 === 0)
     .map((outer) => ({
       outer,
-      holes: mask.filter((loop) => depths.get(loop) === depths.get(outer)! + 1 && pointInPolygon(loop[0], outer)),
+      holes: mask.filter((loop) => depths.get(loop) === depths.get(outer)! + 1 && pointInPolygon(on(loop), outer)),
     }));
 };
 
@@ -179,4 +181,41 @@ export const clipConvex = (polygon: [number, number, number][], triangle: Point2
     });
   }
   return points.length >= 3 ? points : [];
+};
+
+/**
+ * Simplifies lines that belong together: corners closer together than `join` become one – the same one in every line, so
+ * areas side by side stay side by side. The function it gives does it to one line or closed loop after the other.
+ */
+export const simplifyLine = (join: number) => {
+  const size = Math.max(join, 1e-5);
+  const cells = new Map<string, Point2[]>();
+  const cornerAt = ([x, y]: Point2): Point2 => {
+    const [i, j] = [Math.floor(x / size), Math.floor(y / size)];
+    for (let di = -1; di <= 1; di++) {
+      for (let dj = -1; dj <= 1; dj++) {
+        const near = cells.get(`${i + di},${j + dj}`)?.find(([px, py]) => Math.hypot(px - x, py - y) < size);
+        if (near) {
+          return near;
+        }
+      }
+    }
+    const corner: Point2 = [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5];
+    cells.set(`${i},${j}`, [...(cells.get(`${i},${j}`) ?? []), corner]);
+    return corner;
+  };
+  return (line: Point2[], closed: boolean) => {
+    let points = line.map(cornerAt);
+    for (let before = -1; before !== points.length;) {
+      before = points.length;
+      const last = points.length - 1;
+      points = points.filter((point, index) => {
+        const previous = points[index ? index - 1 : last],
+          next = points[index < last ? index + 1 : 0];
+        // a corner twice, and – in a loop – a way there and straight back
+        return (index === 0 && !closed) || (point !== previous && !(closed && previous === next && last > 1));
+      });
+    }
+    return points;
+  };
 };

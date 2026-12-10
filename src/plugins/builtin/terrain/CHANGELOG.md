@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.13.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.14.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Embed site plan** (context menu with a terrain and faces, edges or a group over it selected): the plan's faces become areas of the ground in their own materials, with a hard edge around each, and its loose edges lines on it. They are kept with the terrain – sculpting, stamping and bounding keep them – and _Remove site plan_ takes them out. A length typed right after joins the plan's corners that lie closer together.
+- **Scripts**: `s3d.terrainEmbed(terrain, group | null, { join })`.
+
+## [1.13.0] – 2026-12-10 · after Shap3D.ai 0.16.1
 
 ### Added
 
