@@ -179,6 +179,23 @@
         "status": "Carretera de {width} de ancho, talud de {side} – escribe otras medidas (6; 2). Clic o Esc termina.",
         "apiTitle": "Carretera en el terreno",
         "apiDescription": "Una carretera a lo largo de puntos sobre un grupo de terreno: el suelo queda llano a lo ancho y suavizado a lo largo, y vuelve a su altura en side (2 m por defecto); encima queda un grupo de calzada de ancho width (6 m por defecto). Devuelve la calzada."
+      },
+      "plateau": {
+        "entry": "⛰ Crear meseta",
+        "command": "Crear meseta en el terreno",
+        "sizes": "Altura; talud",
+        "first": "Haz clic en la primera esquina de la meseta: su suelo da la altura. Al escribir (1; 2): más alta en, talud al lado.",
+        "second": "Haz clic en la esquina opuesta. Esc descarta la primera.",
+        "apiTitle": "Meseta en el terreno",
+        "apiDescription": "Allana un grupo de terreno en el rectángulo entre dos esquinas, a la altura de la primera o a height; al lado el suelo vuelve a su altura en side (2 m por defecto), mode 'flare' como talud recto, 'blend' suave. Devuelve el terreno."
+      },
+      "quake": {
+        "entry": "⛰ Variar al azar",
+        "command": "Variar el terreno al azar",
+        "sizes": "Altura; tamaño",
+        "status": "Escribe cuánto se mueve el suelo y la distancia entre sus bultos (0,5; 5) – cada Intro es un nuevo intento. Clic o Esc termina.",
+        "apiTitle": "Variar el terreno al azar",
+        "apiDescription": "Mueve el suelo de un grupo de terreno arriba y abajo al azar, como mucho amount (0,5 m por defecto), con bultos separados unos size (5 m por defecto). El mismo seed da el mismo suelo. Devuelve el terreno."
       }
     }
   }

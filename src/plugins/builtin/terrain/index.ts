@@ -15,6 +15,7 @@ import { canDrape, drapeOntoTerrain, terrainDrape } from './drapeCommand';
 import { RaiseTool, canRaise, startRaise, terrainRaise } from './raiseCommand';
 import { canRefine, refineTerrain, terrainRefine } from './refineCommand';
 import { FlipTool, canFlip, startFlip, terrainFlip } from './flipCommand';
+import { PlateauTool, QuakeTool, canChangeGround, startPlateau, startQuake, terrainPlateau, terrainQuake } from './groundCommands';
 import { terrainFromMesh } from './meshCommand';
 import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
 import { RoadTool, startRoad, terrainRoad } from './roadCommand';
@@ -56,7 +57,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.12.0',
+  version: '1.13.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -134,6 +135,33 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addContextMenuEntry({ label: 'terrain.refine.entry', when: canRefine, run: refineTerrain });
     context.tools.register({ id: 'flip', name: 'terrain.flip.command', icon: 'terrain', create: (editor) => new FlipTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.flip.entry', when: canFlip, run: startFlip });
+    context.tools.register({
+      id: 'plateau',
+      name: 'terrain.plateau.command',
+      icon: 'terrain',
+      create: (editor) => new PlateauTool(editor),
+    });
+    context.ui.addContextMenuEntry({ label: 'terrain.plateau.entry', when: canChangeGround, run: startPlateau });
+    context.commands.register({
+      id: 'plateau',
+      label: 'terrain.plateau.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'plateau ebene rechteck bauplatz eben level pad gelände terrain', // i18n-ignore
+      enabled: canChangeGround,
+      run: startPlateau,
+    });
+    context.tools.register({ id: 'quake', name: 'terrain.quake.command', icon: 'terrain', create: (editor) => new QuakeTool(editor) });
+    context.ui.addContextMenuEntry({ label: 'terrain.quake.entry', when: canChangeGround, run: startQuake });
+    context.commands.register({
+      id: 'quake',
+      label: 'terrain.quake.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'zufall beben variation rau quake random noise gelände terrain', // i18n-ignore
+      enabled: canChangeGround,
+      run: startQuake,
+    });
     context.tools.register({ id: 'form', name: 'terrain.form.command', icon: 'terrain', create: (editor) => new FormTool(editor) });
     context.ui.addContextMenuEntry({
       label: 'terrain.form.entry',
@@ -381,6 +409,24 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.road.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 5, seed: 5 });\nconst path = Array.from({ length: 41 }, (_, i) => [i * 1.5, 20 + 10 * Math.sin(i / 8), 0]);\ns3d.terrainRoad(land, path, { width: 4, side: 3 });',
+    });
+
+    context.script.extend('terrainPlateau', terrainPlateau, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.plateau.apiTitle',
+      signature: "s3d.terrainPlateau(terrain, corner, opposite, { height, side, mode: 'flare' | 'blend' })",
+      returns: 'api.returns.gruppe',
+      description: 'terrain.plateau.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 5, seed: 3 });\ns3d.terrainPlateau(land, [12, 10, 0], [26, 20, 0], { side: 4 });',
+    });
+    context.script.extend('terrainQuake', terrainQuake, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.quake.apiTitle',
+      signature: 's3d.terrainQuake(terrain, amount, { size, seed })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.quake.apiDescription',
+      example: 'const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 0 });\ns3d.terrainQuake(land, 0.8, { size: 6, seed: 2 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

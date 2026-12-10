@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Definition, Entities } from '../../../core/model';
 import type { Model } from '../../../core/document';
 import { libraryMaterial } from '../../../core/materialLibrary';
-import { falloff } from './raise';
+import { falloff, valueNoise } from './raise';
 import { mainDiagonal } from './drape';
 import { clipConvex, insideMask, regionsOf, type Point2 } from './stamp';
 
@@ -205,23 +205,6 @@ export const applyBrush = (
 };
 
 // ------------------------------------------------------------------ generators
-const hash = (i: number, j: number, seed: number) => {
-  const wave = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453;
-  return wave - Math.floor(wave);
-};
-const valueNoise = (x: number, y: number, seed: number) => {
-  const i = Math.floor(x),
-    j = Math.floor(y),
-    fracX = x - i,
-    fracY = y - j;
-  const smoothX = fracX * fracX * (3 - 2 * fracX),
-    smoothY = fracY * fracY * (3 - 2 * fracY);
-  const corner00 = hash(i, j, seed),
-    corner10 = hash(i + 1, j, seed),
-    corner01 = hash(i, j + 1, seed),
-    corner11 = hash(i + 1, j + 1, seed);
-  return (corner00 * (1 - smoothX) + corner10 * smoothX) * (1 - smoothY) + (corner01 * (1 - smoothX) + corner11 * smoothX) * smoothY;
-};
 /** Rolling hills / mountains: fractal noise with `height` peak height and `scale` metres per hill. */
 export const generateHills = (terrain: TerrainData, opts: { height?: number; scale?: number; seed?: number; add?: boolean } = {}) => {
   const amplitude = opts.height ?? Math.max(terrain.width, terrain.depth) * 0.15,

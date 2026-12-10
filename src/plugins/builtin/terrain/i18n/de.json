@@ -179,6 +179,23 @@
         "status": "Straße {width} breit, Böschung daneben {side} – tippe andere Maße (6; 2). Klick oder Esc beendet.",
         "apiTitle": "Straße auf Gelände",
         "apiDescription": "Eine Straße entlang von Punkten auf einer Geländegruppe: Der Boden ist quer eben und längs geglättet und geht daneben über side (Standard 2 m) auf seine eigene Höhe zurück; darauf liegt eine Fahrbahn-Gruppe der Breite width (Standard 6 m). Gibt die Fahrbahn zurück."
+      },
+      "plateau": {
+        "entry": "⛰ Plateau anlegen",
+        "command": "Plateau auf Gelände anlegen",
+        "sizes": "Höhe; Rand",
+        "first": "Klicke die erste Ecke des Plateaus: Ihr Boden gibt die Höhe vor. Eintippen (1; 2): höher um, Böschung daneben.",
+        "second": "Klicke die gegenüberliegende Ecke. Esc verwirft die erste.",
+        "apiTitle": "Plateau auf Gelände",
+        "apiDescription": "Ebnet eine Geländegruppe im Rechteck zwischen zwei Ecken, auf der Höhe der ersten oder auf height; daneben geht der Boden über side (Standard 2 m) auf seine eigene Höhe zurück, mode 'flare' als gerade Böschung, 'blend' weich. Gibt das Gelände zurück."
+      },
+      "quake": {
+        "entry": "⛰ Zufällig verändern",
+        "command": "Gelände zufällig verändern",
+        "sizes": "Höhe; Größe",
+        "status": "Tippe, wie weit sich der Boden bewegt und wie weit seine Buckel auseinanderliegen (0,5; 5) – jedes Enter ist ein neuer Versuch. Klick oder Esc beendet.",
+        "apiTitle": "Gelände zufällig verändern",
+        "apiDescription": "Bewegt den Boden einer Geländegruppe zufällig auf und ab, höchstens um amount (Standard 0,5 m), mit Buckeln im Abstand von etwa size (Standard 5 m). Gleicher seed, gleicher Boden. Gibt das Gelände zurück."
       }
     }
   }

@@ -179,6 +179,23 @@
         "status": "Road {width} wide, slope beside it {side} – type other sizes (6; 2). Click or Esc ends.",
         "apiTitle": "Road on terrain",
         "apiDescription": "A road along points on a terrain group: the ground is level across it and evened out along it, sloping back to its own height over side (default 2 m); a roadway group of width (default 6 m) lies on it. Returns the roadway."
+      },
+      "plateau": {
+        "entry": "⛰ Make plateau",
+        "command": "Make plateau on terrain",
+        "sizes": "Height; side",
+        "first": "Click the plateau's first corner: its ground gives the height. Typed (1; 2): higher by, slope beside it.",
+        "second": "Click the opposite corner. Esc drops the first one.",
+        "apiTitle": "Plateau on terrain",
+        "apiDescription": "Levels a terrain group within the rectangle between two corners, at the first one's height or at height; beside it the ground goes back to its own over side (default 2 m), mode 'flare' a straight slope, 'blend' eased. Returns the terrain."
+      },
+      "quake": {
+        "entry": "⛰ Vary at random",
+        "command": "Vary terrain at random",
+        "sizes": "Height; size",
+        "status": "Type how far the ground moves and how far apart its bumps are (0.5; 5) – every Enter is a new try. Click or Esc ends.",
+        "apiTitle": "Vary terrain at random",
+        "apiDescription": "Moves a terrain group's ground up and down at random, by amount where it is most (default 0.5 m), with bumps about size apart (default 5 m). The same seed gives the same ground. Returns the terrain."
       }
     }
   }

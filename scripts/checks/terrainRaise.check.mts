@@ -1,6 +1,6 @@
 // Self-check of raising or lowering a terrain by an exact amount – run with: node scripts/checks/terrainRaise.check.mts
 import assert from 'node:assert/strict';
-import { falloff, raiseHeights } from '../../src/plugins/builtin/terrain/raise.ts';
+import { falloff, quakeHeights, raiseHeights } from '../../src/plugins/builtin/terrain/raise.ts';
 
 const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
 
@@ -20,5 +20,17 @@ near(at(up, 0, 0), 3);
 assert.equal(flat[60], 3); // a new array, the old one stays
 // lowered the same way
 near(at(raiseHeights(flat, grid, 5, 5, 4, -1.5), 5, 5), 1.5);
+
+// a quake: by the amount where it is most, both up and down, smooth from one grid point to the next; one seed, one ground
+const fine = { columns: 100, cellX: 0.5, cellY: 0.5 };
+const still = new Array(101 * 81).fill(3);
+const shaken = quakeHeights(still, fine, 0.5, 10, 7);
+const [lowest, highest] = [Math.min(...shaken) - 3, Math.max(...shaken) - 3];
+near(Math.max(-lowest, highest), 0.5);
+assert.ok(lowest < -0.1 && highest > 0.1);
+assert.ok(shaken.every((height, index) => index % 101 === 100 || Math.abs(height - shaken[index + 1]) < 0.2));
+assert.deepEqual(quakeHeights(still, fine, 0.5, 10, 7), shaken);
+assert.notDeepEqual(quakeHeights(still, fine, 0.5, 10, 8), shaken);
+assert.deepEqual(quakeHeights(still, fine, 0, 10, 7), still);
 
 console.log('terrainRaise ok');

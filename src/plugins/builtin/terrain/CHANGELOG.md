@@ -1,6 +1,14 @@
 # Changelog – Terrain
 
-## [1.12.0] – Unreleased · after Shap3D.ai 0.16.0
+## [1.13.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Make plateau** (context menu of a selected terrain): two clicks span a rectangle, level at the height of the ground under the first one, with a slope beside it. Height and slope are typed into the measurements box (`1; 2`), before or right after.
+- **Vary at random** (context menu of a selected terrain): the ground moves up and down at random. How far and how far apart its bumps are is typed (`0.5; 5`); every Enter is a new try, still one undo step.
+- **Scripts**: `s3d.terrainPlateau(terrain, corner, opposite, { height, side, mode })` and `s3d.terrainQuake(terrain, amount, { size, seed })`.
+
+## [1.12.0] – 2026-12-10 · after Shap3D.ai 0.16.0
 
 ### Added
 

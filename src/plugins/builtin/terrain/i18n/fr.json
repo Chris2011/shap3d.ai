@@ -179,6 +179,23 @@
         "status": "Route large de {width}, talus de {side} – tapez d'autres mesures (6; 2). Clic ou Échap termine.",
         "apiTitle": "Route sur le terrain",
         "apiDescription": "Une route le long de points sur un groupe de terrain : le sol est plat en travers et lissé en long, et revient à sa hauteur sur side (2 m par défaut) ; un groupe de chaussée de largeur width (6 m par défaut) y est posé. Renvoie la chaussée."
+      },
+      "plateau": {
+        "entry": "⛰ Créer un plateau",
+        "command": "Créer un plateau sur le terrain",
+        "sizes": "Hauteur; talus",
+        "first": "Cliquez le premier coin du plateau : son sol donne la hauteur. À taper (1; 2) : plus haut de, talus à côté.",
+        "second": "Cliquez le coin opposé. Échap annule le premier.",
+        "apiTitle": "Plateau sur le terrain",
+        "apiDescription": "Aplanit un groupe de terrain dans le rectangle entre deux coins, à la hauteur du premier ou à height ; à côté, le sol revient à sa hauteur sur side (2 m par défaut), mode 'flare' en pente droite, 'blend' en douceur. Renvoie le terrain."
+      },
+      "quake": {
+        "entry": "⛰ Varier au hasard",
+        "command": "Varier le terrain au hasard",
+        "sizes": "Hauteur; taille",
+        "status": "Tapez de combien le sol bouge et l'écart entre ses bosses (0,5; 5) – chaque Entrée est un nouvel essai. Clic ou Échap termine.",
+        "apiTitle": "Varier le terrain au hasard",
+        "apiDescription": "Déplace le sol d'un groupe de terrain vers le haut et le bas au hasard, de amount au plus (0,5 m par défaut), avec des bosses espacées d'environ size (5 m par défaut). Même seed, même sol. Renvoie le terrain."
       }
     }
   }
