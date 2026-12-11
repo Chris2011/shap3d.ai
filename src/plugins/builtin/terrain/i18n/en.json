@@ -255,6 +255,17 @@
         "name": "Aerial photo",
         "apiTitle": "Lay material on terrain",
         "apiDescription": "Lays a material on a terrain group, the ground's layers off: a group or component gives its material – a picture lies on from straight above, where it lies over the terrain; a material's name (a picture: stretched over the whole terrain). Returns the terrain."
+      },
+      "place": {
+        "command": "Add location",
+        "status": "Type the place as copied from a map – latitude, longitude; size of the square (default 1 km), e.g. 47.42, 10.98; 2km",
+        "vcb": "Lat, lon; size",
+        "loading": "Fetching the ground heights…",
+        "offline": "The ground heights could not be fetched – is there a connection to the internet?",
+        "bad": "Latitude −85…85, longitude −180…180 and a size of 10 m … 20 km, please.",
+        "done": "The ground is here – its zero is {base} m above sea. Heights: {credit}",
+        "apiTitle": "Terrain of a place",
+        "apiDescription": "Fetches the ground around a latitude/longitude (degrees, as copied from a map) from the open Terrain Tiles and makes it a terrain group: a square of size (default 1000 m), its centre on the origin, north along green, heights over its lowest point. Sets the model's latitude for the sun. Needs the internet. Returns the terrain."
       }
     }
   }

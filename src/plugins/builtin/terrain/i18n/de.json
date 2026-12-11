@@ -255,6 +255,17 @@
         "name": "Luftbild",
         "apiTitle": "Material aufs Gelände",
         "apiDescription": "Legt ein Material auf eine Geländegruppe, die Schichten des Bodens aus: eine Gruppe oder Komponente gibt ihr Material – ein Bild liegt von genau oben auf, dort, wo es über dem Gelände liegt; oder der Name eines Materials (ein Bild: über das ganze Gelände gezogen). Gibt das Gelände zurück."
+      },
+      "place": {
+        "command": "Ort hinzufügen",
+        "status": "Ort eintippen, wie von einer Karte kopiert – Breite, Länge; Größe des Quadrats (Standard 1 km), z. B. 47.42, 10.98; 2km",
+        "vcb": "Breite, Länge; Größe",
+        "loading": "Geländehöhen werden geladen…",
+        "offline": "Die Geländehöhen kamen nicht an – besteht eine Verbindung zum Internet?",
+        "bad": "Bitte Breite −85…85, Länge −180…180 und eine Größe von 10 m … 20 km.",
+        "done": "Das Gelände ist da – seine Null liegt {base} m über dem Meer. Höhen: {credit}",
+        "apiTitle": "Gelände eines Orts",
+        "apiDescription": "Lädt das Gelände um eine Breite/Länge (Grad, wie von einer Karte kopiert) aus den offenen Terrain Tiles und macht daraus eine Geländegruppe: ein Quadrat der Größe size (Standard 1000 m), die Mitte im Ursprung, Norden entlang Grün, Höhen über seinem tiefsten Punkt. Setzt den Breitengrad des Modells für die Sonne. Braucht das Internet. Gibt das Gelände zurück."
       }
     }
   }

@@ -32,6 +32,7 @@ import { PlanTool, canUnplan, removePlan, startPlan, terrainEmbed } from './plan
 import { ScatterTool, canScatter, startScatter, terrainScatter } from './scatterCommand';
 import { FlyTool, canView, isTopView, startFlight, terrainView, toggleTopView } from './viewCommands';
 import { canPhoto, startPhoto, terrainPhoto } from './photoCommand';
+import { PLACE_TOOL, PlaceTool, terrainAt } from './placeCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -70,7 +71,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.19.0',
+  version: '1.20.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -186,6 +187,16 @@ const terrainPlugin: S3dPlugin = {
       create: (editor) => new ScatterTool(editor),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.scatter.entry', when: canScatter, run: startScatter });
+    context.tools.register({ id: 'place', name: 'terrain.place.command', icon: 'terrain', create: (editor) => new PlaceTool(editor) });
+    context.commands.register({
+      id: 'place',
+      label: 'terrain.place.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords:
+        'ort hinzufügen geo koordinaten breite länge karte höhen add location geolocation coordinates map elevation gelände terrain', // i18n-ignore
+      run: (editor) => editor.setTool(PLACE_TOOL),
+    });
     context.ui.addContextMenuEntry({ label: 'terrain.photo.entry', when: canPhoto, run: startPhoto });
     context.commands.register({
       id: 'photo',
@@ -550,6 +561,15 @@ const terrainPlugin: S3dPlugin = {
       returns: 'api.returns.gruppe',
       description: 'terrain.photo.apiDescription',
       example: "const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 4, seed: 2 });\ns3d.terrainPhoto(land, 'Gras');",
+    });
+
+    context.script.extend('terrainAt', terrainAt, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.place.apiTitle',
+      signature: 's3d.terrainAt(lat, lon, { size, name })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.place.apiDescription',
+      example: '// the Zugspitze, 3 km round\ns3d.terrainAt(47.4211, 10.9863, { size: 3000 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

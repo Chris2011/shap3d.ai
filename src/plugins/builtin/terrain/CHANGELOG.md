@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.19.0] – Unreleased · after Shap3D.ai 0.17.0
+## [1.20.0] – Unreleased · after Shap3D.ai 0.17.0
+
+### Added
+
+- **Add location** (command palette): type a latitude and longitude as copied from a map, and the size of the square – the ground there comes in as a terrain from the open Terrain Tiles (Mapzen, AWS Open Data: SRTM, Copernicus DEM and national surveys), its centre on the origin, north along green, the model's latitude set for the sun. The terrain keeps where it is on earth. Needs the internet; the place's coordinates are sent to the tile server.
+- **Scripts**: `s3d.terrainAt(lat, lon, { size, name })`.
+
+## [1.19.0] – 2026-12-11
 
 ### Added
 

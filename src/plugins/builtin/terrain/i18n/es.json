@@ -255,6 +255,17 @@
         "name": "Foto aérea",
         "apiTitle": "Material sobre el terreno",
         "apiDescription": "Pone un material sobre un grupo de terreno, sin las capas del suelo: un grupo o componente da su material – una imagen se pone justo desde arriba, donde está sobre el terreno; o el nombre de un material (una imagen: estirada sobre todo el terreno). Devuelve el terreno."
+      },
+      "place": {
+        "command": "Añadir ubicación",
+        "status": "Escribe el lugar copiado de un mapa – latitud, longitud; tamaño del cuadrado (1 km por defecto), p. ej. 47.42, 10.98; 2km",
+        "vcb": "Lat, lon; tamaño",
+        "loading": "Cargando las alturas del terreno…",
+        "offline": "Las alturas no llegaron – ¿hay conexión a Internet?",
+        "bad": "Latitud −85…85, longitud −180…180 y un tamaño de 10 m … 20 km, por favor.",
+        "done": "El terreno está aquí – su cero está a {base} m sobre el mar. Alturas: {credit}",
+        "apiTitle": "Terreno de un lugar",
+        "apiDescription": "Carga el terreno alrededor de una latitud/longitud (grados, copiados de un mapa) desde los Terrain Tiles abiertos y lo convierte en un grupo de terreno: un cuadrado de tamaño size (1000 m por defecto), su centro en el origen, el norte a lo largo del verde, alturas sobre su punto más bajo. Fija la latitud del modelo para el sol. Necesita Internet. Devuelve el terreno."
       }
     }
   }

@@ -48,6 +48,8 @@ export interface TerrainData {
   mask?: Point2[][];
   /** the site plan embedded in it, in the terrain's x/y */
   plan?: TerrainPlan;
+  /** where on earth it is: the centre's latitude/longitude, and the height (m above sea) its zero stands for */
+  geo?: { lat: number; lon: number; base: number };
 }
 export interface TerrainPlan {
   /** areas side by side: outline, holes, and the material – missing: the ground's own */
@@ -500,6 +502,7 @@ export const terrainToJSON = (terrain: TerrainData) => ({
   ...(terrain.detail ? { detail: terrain.detail } : {}),
   ...(terrain.mask?.length ? { mask: terrain.mask } : {}),
   ...(terrain.plan ? { plan: terrain.plan } : {}),
+  ...(terrain.geo ? { geo: terrain.geo } : {}),
 });
 export const terrainFromJSON = (json: any): TerrainData | undefined => {
   if (!json || !Array.isArray(json.heights) || json.heights.length !== (json.columns + 1) * (json.rows + 1)) {
@@ -535,6 +538,9 @@ export const terrainFromJSON = (json: any): TerrainData | undefined => {
     detail: json.columns % 2 || json.rows % 2 ? undefined : indices(json.detail, (json.columns * json.rows) / 4),
     mask: mask.length ? mask : undefined,
     plan: plan.areas.length || plan.lines.length ? plan : undefined,
+    geo: [json.geo?.lat, json.geo?.lon, json.geo?.base].every(Number.isFinite)
+      ? { lat: json.geo.lat, lon: json.geo.lon, base: json.geo.base }
+      : undefined,
   };
 };
 export const cloneTerrain = (terrain: TerrainData): TerrainData => ({
