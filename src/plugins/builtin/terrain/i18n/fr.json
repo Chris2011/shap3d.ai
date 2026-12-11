@@ -246,6 +246,15 @@
         "select": "Sélectionnez un terrain à regarder.",
         "apiTitle": "Vue sur le terrain",
         "apiDescription": "Oriente la vue vers un groupe de terrain : view 'top' vu exactement de dessus, en parallèle, comme un plan ; 'around' de côté depuis une direction en degrés (0 = depuis l'est, 225 par défaut = depuis le sud-ouest), aussi haut qu'il est large. Renvoie le terrain."
+      },
+      "photo": {
+        "entry": "⛰ Photo aérienne / matériau sur le terrain…",
+        "command": "Poser une image sur le terrain",
+        "noMaterial": "L'objet sélectionné avec le terrain n'a pas de matériau.",
+        "flat": "L'image est posée sur la tranche – vue de dessus, elle n'a pas de surface.",
+        "name": "Photo aérienne",
+        "apiTitle": "Matériau sur le terrain",
+        "apiDescription": "Pose un matériau sur un groupe de terrain, sans les couches du sol : un groupe ou un composant donne son matériau – une image est posée exactement de dessus, là où elle se trouve au-dessus du terrain ; ou le nom d'un matériau (une image : étirée sur tout le terrain). Renvoie le terrain."
       }
     }
   }

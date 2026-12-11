@@ -31,6 +31,7 @@ import { RoadTool, startRoad, terrainRoad } from './roadCommand';
 import { PlanTool, canUnplan, removePlan, startPlan, terrainEmbed } from './planCommand';
 import { ScatterTool, canScatter, startScatter, terrainScatter } from './scatterCommand';
 import { FlyTool, canView, isTopView, startFlight, terrainView, toggleTopView } from './viewCommands';
+import { canPhoto, startPhoto, terrainPhoto } from './photoCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -69,7 +70,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.18.0',
+  version: '1.19.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -185,6 +186,16 @@ const terrainPlugin: S3dPlugin = {
       create: (editor) => new ScatterTool(editor),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.scatter.entry', when: canScatter, run: startScatter });
+    context.ui.addContextMenuEntry({ label: 'terrain.photo.entry', when: canPhoto, run: startPhoto });
+    context.commands.register({
+      id: 'photo',
+      label: 'terrain.photo.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'luftbild foto bild material übertragen drapieren aerial photo image drape material gelände terrain', // i18n-ignore
+      enabled: canPhoto,
+      run: startPhoto,
+    });
     context.ui.addContextMenuEntry({ label: 'terrain.view.topEntry', when: canView, run: toggleTopView });
     context.commands.register({
       id: 'topView',
@@ -530,6 +541,15 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.view.apiDescription',
       example:
         "const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 6, seed: 2 });\ns3d.terrainView(land, { view: 'around', angle: 135 });",
+    });
+
+    context.script.extend('terrainPhoto', terrainPhoto, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.photo.apiTitle',
+      signature: 's3d.terrainPhoto(terrain, source)',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.photo.apiDescription',
+      example: "const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 4, seed: 2 });\ns3d.terrainPhoto(land, 'Gras');",
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

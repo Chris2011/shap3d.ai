@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.18.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.19.0] – Unreleased · after Shap3D.ai 0.17.0
+
+### Added
+
+- **Aerial photo / material onto terrain** (context menu of a terrain): a picture file is laid on from straight above, stretched over the whole terrain; a picture selected together with the terrain lies where it lies over it, cut in as an area of the site plan, and is hidden; any other thing selected with it gives its material to the ground. One undo step – the ground's own layers come back with auto texture in its settings.
+- **Scripts**: `s3d.terrainPhoto(terrain, source)`.
+
+## [1.18.0] – 2026-12-11
 
 ### Added
 

@@ -246,6 +246,15 @@
         "select": "Select one terrain to look at.",
         "apiTitle": "View on terrain",
         "apiDescription": "Turns the view to a terrain group: view 'top' from straight above, parallel, as a plan; 'around' from the side at a compass angle in degrees (0 = from the east, default 225 = from the south-west), as high as it is wide. Returns the terrain."
+      },
+      "photo": {
+        "entry": "⛰ Aerial photo / material onto terrain…",
+        "command": "Lay picture on terrain",
+        "noMaterial": "The thing selected with the terrain has no material.",
+        "flat": "The picture lies on its edge – it has no area seen from above.",
+        "name": "Aerial photo",
+        "apiTitle": "Lay material on terrain",
+        "apiDescription": "Lays a material on a terrain group, the ground's layers off: a group or component gives its material – a picture lies on from straight above, where it lies over the terrain; a material's name (a picture: stretched over the whole terrain). Returns the terrain."
       }
     }
   }

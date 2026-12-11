@@ -246,6 +246,15 @@
         "select": "Wähle ein Gelände, das du ansehen willst.",
         "apiTitle": "Ansicht aufs Gelände",
         "apiDescription": "Richtet die Ansicht auf eine Geländegruppe: view 'top' von genau oben, parallel, wie ein Plan; 'around' von der Seite aus einer Himmelsrichtung in Grad (0 = von Osten, Standard 225 = von Südwesten), so hoch, wie es breit ist. Gibt das Gelände zurück."
+      },
+      "photo": {
+        "entry": "⛰ Luftbild / Material aufs Gelände…",
+        "command": "Bild aufs Gelände legen",
+        "noMaterial": "Das mit dem Gelände gewählte Objekt hat kein Material.",
+        "flat": "Das Bild steht hochkant – von oben gesehen hat es keine Fläche.",
+        "name": "Luftbild",
+        "apiTitle": "Material aufs Gelände",
+        "apiDescription": "Legt ein Material auf eine Geländegruppe, die Schichten des Bodens aus: eine Gruppe oder Komponente gibt ihr Material – ein Bild liegt von genau oben auf, dort, wo es über dem Gelände liegt; oder der Name eines Materials (ein Bild: über das ganze Gelände gezogen). Gibt das Gelände zurück."
       }
     }
   }
