@@ -223,6 +223,18 @@
       "slope": {
         "apiTitle": "Pendiente en el terreno",
         "apiDescription": "El suelo de un grupo de terreno baja de manera uniforme entre dos puntos, a sus alturas, con un ancho width (5 m por defecto); al lado vuelve a su altura en side (2 m por defecto). Se detiene en una valla (fence: una línea de puntos o varias). Devuelve el terreno."
+      },
+      "scatter": {
+        "entry": "⛰ Esparcir árboles…",
+        "command": "Esparcir sobre el terreno",
+        "sizes": "Pincel; distancia",
+        "group": "Esparcido",
+        "tree": "Árbol",
+        "select": "Selecciona un terreno – y, para esparcir algo distinto de árboles, grupos o componentes con él.",
+        "noRoom": "Ahí no hay sitio para esparcir nada.",
+        "status": "Pinta sobre el terreno para esparcir; Mayús borra. Al escribir (5; 4): radio del pincel, distancia entre cosas. [ ] tamaño del pincel. Esc termina.",
+        "apiTitle": "Esparcir sobre el terreno",
+        "apiDescription": "Esparce grupos – o árboles sencillos con null – sobre un grupo de terreno, girados y escalados un poco al azar, cada uno sobre el suelo: por todas partes o en un radio radius (5 m por defecto) de un punto at, más ralo hacia el borde. Distancia mínima spacing (4 m por defecto), no bajo el agua ni más allá de su límite. El mismo seed da los mismos sitios. Devuelve el grupo que los contiene."
       }
     }
   }

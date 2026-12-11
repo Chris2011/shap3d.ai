@@ -26,6 +26,7 @@ import { Entities } from '../../../core/model';
 import { t } from '../../../i18n';
 import { eachTriangle, MAX_CELLS, refineAround } from './drape';
 import { crossesFence, slopeHeight } from './raise';
+import { settleScattered } from './scattered';
 import { insideMask, type Point2 } from './stamp';
 
 /** the sculpt tool, as registered by the plugin (plugin id + tool id) */
@@ -416,6 +417,7 @@ export const applyTerrain = (switchTool = true) => {
         const def = active.inst.definition;
         def.entities = ents;
         setTerrain(def, data);
+        settleScattered(editor.entities, active.inst);
         made = active.inst;
       } else {
         const def = editor.model.newDefinition(editor.model.uniqueDefName(t('terrain.plugin.toolName')), false, ents);

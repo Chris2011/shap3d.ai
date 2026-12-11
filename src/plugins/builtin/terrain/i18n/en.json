@@ -223,6 +223,18 @@
       "slope": {
         "apiTitle": "Slope on terrain",
         "apiDescription": "The ground of a terrain group slopes evenly between two points at their heights, width wide (default 5 m); beside that it goes back to its own height over side (default 2 m). It stops at a fence: a line of points, or several. Returns the terrain."
+      },
+      "scatter": {
+        "entry": "⛰ Scatter trees…",
+        "command": "Scatter over terrain",
+        "sizes": "Brush; distance",
+        "group": "Scattered",
+        "tree": "Tree",
+        "select": "Select a terrain – and, to scatter something else than trees, groups or components with it.",
+        "noRoom": "There is no room to scatter anything there.",
+        "status": "Paint over the terrain to scatter; Shift wipes away. Typed (5; 4): the brush's radius, the distance between things. [ ] brush size. Esc ends.",
+        "apiTitle": "Scatter over terrain",
+        "apiDescription": "Scatters groups – or simple trees for null – over a terrain group, turned and sized a little at random, each standing on the ground: all over it, or within radius (default 5 m) of a point at, thinning out towards the rim. At least spacing apart (default 4 m), not under water or beyond its boundary. The same seed gives the same places. Returns the group that holds them."
       }
     }
   }

@@ -29,6 +29,7 @@ import { terrainFromMesh } from './meshCommand';
 import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './maskCommand';
 import { RoadTool, startRoad, terrainRoad } from './roadCommand';
 import { PlanTool, canUnplan, removePlan, startPlan, terrainEmbed } from './planCommand';
+import { ScatterTool, canScatter, startScatter, terrainScatter } from './scatterCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -67,7 +68,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.16.0',
+  version: '1.17.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -176,6 +177,22 @@ const terrainPlugin: S3dPlugin = {
     });
     context.tools.register({ id: 'quake', name: 'terrain.quake.command', icon: 'terrain', create: (editor) => new QuakeTool(editor) });
     context.ui.addContextMenuEntry({ label: 'terrain.quake.entry', when: canChangeGround, run: startQuake });
+    context.tools.register({
+      id: 'scatter',
+      name: 'terrain.scatter.command',
+      icon: 'terrain',
+      create: (editor) => new ScatterTool(editor),
+    });
+    context.ui.addContextMenuEntry({ label: 'terrain.scatter.entry', when: canScatter, run: startScatter });
+    context.commands.register({
+      id: 'scatter',
+      label: 'terrain.scatter.command',
+      group: 'edit',
+      icon: 'terrain',
+      keywords: 'streuen bäume pflanzen wald pinsel scatter trees plants brush gelände terrain', // i18n-ignore
+      enabled: canScatter,
+      run: startScatter,
+    });
     context.commands.register({
       id: 'quake',
       label: 'terrain.quake.command',
@@ -470,6 +487,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.slope.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 40, 30, { hills: 3, seed: 3 });\ns3d.terrainSlope(land, [8, 15, 0.5], [32, 15, 4], { width: 6, side: 3, fence: [[0, 18, 0], [40, 18, 0]] });',
+    });
+
+    context.script.extend('terrainScatter', terrainScatter, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.scatter.apiTitle',
+      signature: 's3d.terrainScatter(terrain, group | [groups] | null, { at, radius, spacing, seed })',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.scatter.apiDescription',
+      example:
+        'const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 5, seed: 3 });\ns3d.terrainScatter(land, null, { at: [20, 20, 0], radius: 12, spacing: 3 });',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session

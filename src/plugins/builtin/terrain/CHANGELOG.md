@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.16.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.17.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Scatter brush** (context menu of a terrain): paint simple trees over it – or the groups and components selected with it – turned and sized a little at random, thinning out towards the brush's rim; Shift wipes them away. The brush's radius and the distance between things are typed (`5; 4`). Nothing stands under water or beyond the terrain's boundary. They are kept in a group beside the terrain, can be painted on later, and stay on the ground when that changes.
+- **Scripts**: `s3d.terrainScatter(terrain, group | [groups] | null, { at, radius, spacing, seed })`.
+
+## [1.16.0] – 2026-12-11 · after Shap3D.ai 0.16.1
 
 ### Added
 

@@ -8,6 +8,7 @@ import type { Editor } from '../../../engine/editor';
 import type { GroupHandle, ScriptApi, Pt } from '../../../scripting/api';
 import { t } from '../../../i18n';
 import { convexHull, stampHeights, type StampMode } from './stamp';
+import { settleScattered } from './scattered';
 import { bakeTerrain, cellSize, setTerrain, terrainOf, type TerrainData } from './terrainData';
 
 type Point2 = [number, number];
@@ -67,6 +68,7 @@ export const rebuild = (editor: Editor, instance: Instance, data: TerrainData, h
   bakeTerrain(entities, changed, editor.model);
   instance.definition.entities = entities;
   setTerrain(instance.definition, changed);
+  settleScattered(editor.entities, instance);
 };
 
 /** the selected terrain and the selected footprint (another group or a face) */

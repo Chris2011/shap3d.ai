@@ -223,6 +223,18 @@
       "slope": {
         "apiTitle": "Pente sur le terrain",
         "apiDescription": "Le sol d'un groupe de terrain descend régulièrement entre deux points, à leurs hauteurs, sur une largeur width (5 m par défaut) ; à côté, il revient à sa hauteur sur side (2 m par défaut). Il s'arrête à une clôture (fence : une ligne de points ou plusieurs). Renvoie le terrain."
+      },
+      "scatter": {
+        "entry": "⛰ Disperser des arbres…",
+        "command": "Disperser sur le terrain",
+        "sizes": "Pinceau; distance",
+        "group": "Dispersé",
+        "tree": "Arbre",
+        "select": "Sélectionnez un terrain – et, pour disperser autre chose que des arbres, des groupes ou composants avec lui.",
+        "noRoom": "Il n'y a pas de place pour disperser à cet endroit.",
+        "status": "Peignez sur le terrain pour disperser ; Maj efface. À taper (5; 4) : rayon du pinceau, distance entre les objets. [ ] taille du pinceau. Échap termine.",
+        "apiTitle": "Disperser sur le terrain",
+        "apiDescription": "Disperse des groupes – ou de simples arbres pour null – sur un groupe de terrain, un peu tournés et mis à l'échelle au hasard, chacun posé sur le sol : partout, ou dans un rayon radius (5 m par défaut) autour d'un point at, plus clairsemé vers le bord. Distance minimale spacing (4 m par défaut), ni sous l'eau ni au-delà de sa limite. Même seed, mêmes places. Renvoie le groupe qui les contient."
       }
     }
   }
