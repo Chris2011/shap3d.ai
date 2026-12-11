@@ -235,6 +235,17 @@
         "status": "Paint over the terrain to scatter; Shift wipes away. Typed (5; 4): the brush's radius, the distance between things. [ ] brush size. Esc ends.",
         "apiTitle": "Scatter over terrain",
         "apiDescription": "Scatters groups – or simple trees for null – over a terrain group, turned and sized a little at random, each standing on the ground: all over it, or within radius (default 5 m) of a point at, thinning out towards the rim. At least spacing apart (default 4 m), not under water or beyond its boundary. The same seed gives the same places. Returns the group that holds them."
+      },
+      "view": {
+        "topEntry": "⛰ Plan from above on/off",
+        "top": "Terrain from above",
+        "flyEntry": "⛰ Fly around",
+        "fly": "Fly around terrain",
+        "round": "Seconds per round",
+        "flying": "Flying round the terrain – one round in {seconds} s, type others. A click stays here, Esc goes back.",
+        "select": "Select one terrain to look at.",
+        "apiTitle": "View on terrain",
+        "apiDescription": "Turns the view to a terrain group: view 'top' from straight above, parallel, as a plan; 'around' from the side at a compass angle in degrees (0 = from the east, default 225 = from the south-west), as high as it is wide. Returns the terrain."
       }
     }
   }

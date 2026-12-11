@@ -235,6 +235,17 @@
         "status": "Pinta sobre el terreno para esparcir; Mayús borra. Al escribir (5; 4): radio del pincel, distancia entre cosas. [ ] tamaño del pincel. Esc termina.",
         "apiTitle": "Esparcir sobre el terreno",
         "apiDescription": "Esparce grupos – o árboles sencillos con null – sobre un grupo de terreno, girados y escalados un poco al azar, cada uno sobre el suelo: por todas partes o en un radio radius (5 m por defecto) de un punto at, más ralo hacia el borde. Distancia mínima spacing (4 m por defecto), no bajo el agua ni más allá de su límite. El mismo seed da los mismos sitios. Devuelve el grupo que los contiene."
+      },
+      "view": {
+        "topEntry": "⛰ Vista en planta sí/no",
+        "top": "Terreno desde arriba",
+        "flyEntry": "⛰ Vuelo alrededor",
+        "fly": "Volar alrededor del terreno",
+        "round": "Segundos por vuelta",
+        "flying": "Volando alrededor del terreno – una vuelta en {seconds} s, escribe otra. Un clic se queda aquí, Esc vuelve.",
+        "select": "Selecciona un terreno para mirarlo.",
+        "apiTitle": "Vista del terreno",
+        "apiDescription": "Orienta la vista a un grupo de terreno: view 'top' desde justo arriba, en paralelo, como un plano; 'around' de lado desde un rumbo en grados (0 = desde el este, 225 por defecto = desde el suroeste), tan alto como ancho. Devuelve el terreno."
       }
     }
   }

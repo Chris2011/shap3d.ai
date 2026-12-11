@@ -1,6 +1,14 @@
 # Changelog – Terrain
 
-## [1.17.0] – Unreleased · after Shap3D.ai 0.16.1
+## [1.18.0] – Unreleased · after Shap3D.ai 0.16.1
+
+### Added
+
+- **Plan from above** (context menu of a terrain, also in the command palette): the terrain from straight above, parallel, as a plan – the same entry goes back to the view before.
+- **Fly around** (context menu of a terrain): the camera flies round and round it; the seconds for a round are typed. A click stays where it is, Esc goes back to the view before.
+- **Scripts**: `s3d.terrainView(terrain, { view: 'top' | 'around', angle })`.
+
+## [1.17.0] – 2026-12-11 · after Shap3D.ai 0.16.1
 
 ### Added
 

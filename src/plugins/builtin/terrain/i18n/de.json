@@ -235,6 +235,17 @@
         "status": "Male übers Gelände, um zu streuen; Umschalt wischt weg. Eintippen (5; 4): Radius des Pinsels, Abstand der Dinge. [ ] Pinselgröße. Esc beendet.",
         "apiTitle": "Auf Gelände streuen",
         "apiDescription": "Streut Gruppen – bei null einfache Bäume – über eine Geländegruppe, zufällig etwas gedreht und skaliert, jede auf dem Boden: überall oder im Umkreis radius (Standard 5 m) um einen Punkt at, zum Rand hin lichter. Mindestabstand spacing (Standard 4 m), nicht unter Wasser und nicht jenseits der Begrenzung. Gleicher seed, gleiche Plätze. Gibt die Gruppe mit allem Gestreuten zurück."
+      },
+      "view": {
+        "topEntry": "⛰ Draufsicht an/aus",
+        "top": "Gelände von oben",
+        "flyEntry": "⛰ Rundflug",
+        "fly": "Rundflug ums Gelände",
+        "round": "Sekunden je Runde",
+        "flying": "Rundflug ums Gelände – eine Runde in {seconds} s, andere eintippen. Klick bleibt hier, Esc geht zurück.",
+        "select": "Wähle ein Gelände, das du ansehen willst.",
+        "apiTitle": "Ansicht aufs Gelände",
+        "apiDescription": "Richtet die Ansicht auf eine Geländegruppe: view 'top' von genau oben, parallel, wie ein Plan; 'around' von der Seite aus einer Himmelsrichtung in Grad (0 = von Osten, Standard 225 = von Südwesten), so hoch, wie es breit ist. Gibt das Gelände zurück."
       }
     }
   }

@@ -235,6 +235,17 @@
         "status": "Peignez sur le terrain pour disperser ; Maj efface. À taper (5; 4) : rayon du pinceau, distance entre les objets. [ ] taille du pinceau. Échap termine.",
         "apiTitle": "Disperser sur le terrain",
         "apiDescription": "Disperse des groupes – ou de simples arbres pour null – sur un groupe de terrain, un peu tournés et mis à l'échelle au hasard, chacun posé sur le sol : partout, ou dans un rayon radius (5 m par défaut) autour d'un point at, plus clairsemé vers le bord. Distance minimale spacing (4 m par défaut), ni sous l'eau ni au-delà de sa limite. Même seed, mêmes places. Renvoie le groupe qui les contient."
+      },
+      "view": {
+        "topEntry": "⛰ Vue en plan oui/non",
+        "top": "Terrain vu de dessus",
+        "flyEntry": "⛰ Survol",
+        "fly": "Survoler le terrain",
+        "round": "Secondes par tour",
+        "flying": "Survol du terrain – un tour en {seconds} s, tapez une autre valeur. Un clic reste ici, Échap revient.",
+        "select": "Sélectionnez un terrain à regarder.",
+        "apiTitle": "Vue sur le terrain",
+        "apiDescription": "Oriente la vue vers un groupe de terrain : view 'top' vu exactement de dessus, en parallèle, comme un plan ; 'around' de côté depuis une direction en degrés (0 = depuis l'est, 225 par défaut = depuis le sud-ouest), aussi haut qu'il est large. Renvoie le terrain."
       }
     }
   }

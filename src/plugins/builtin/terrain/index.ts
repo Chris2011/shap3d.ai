@@ -30,6 +30,7 @@ import { canMask, canUnmask, maskTerrain, terrainMask, unmaskTerrain } from './m
 import { RoadTool, startRoad, terrainRoad } from './roadCommand';
 import { PlanTool, canUnplan, removePlan, startPlan, terrainEmbed } from './planCommand';
 import { ScatterTool, canScatter, startScatter, terrainScatter } from './scatterCommand';
+import { FlyTool, canView, isTopView, startFlight, terrainView, toggleTopView } from './viewCommands';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -68,7 +69,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.17.0',
+  version: '1.18.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -184,6 +185,28 @@ const terrainPlugin: S3dPlugin = {
       create: (editor) => new ScatterTool(editor),
     });
     context.ui.addContextMenuEntry({ label: 'terrain.scatter.entry', when: canScatter, run: startScatter });
+    context.ui.addContextMenuEntry({ label: 'terrain.view.topEntry', when: canView, run: toggleTopView });
+    context.commands.register({
+      id: 'topView',
+      label: 'terrain.view.top',
+      group: 'camera',
+      icon: 'terrain',
+      keywords: 'draufsicht von oben lageplan parallel plan top view gelände terrain', // i18n-ignore
+      enabled: canView,
+      checked: isTopView,
+      run: toggleTopView,
+    });
+    context.tools.register({ id: 'fly', name: 'terrain.view.fly', icon: 'terrain', create: (editor) => new FlyTool(editor) });
+    context.ui.addContextMenuEntry({ label: 'terrain.view.flyEntry', when: (editor) => canView(editor) && !isTopView(), run: startFlight });
+    context.commands.register({
+      id: 'fly',
+      label: 'terrain.view.fly',
+      group: 'camera',
+      icon: 'terrain',
+      keywords: 'rundflug umkreisen drehen fly around orbit turntable gelände terrain', // i18n-ignore
+      enabled: canView,
+      run: startFlight,
+    });
     context.commands.register({
       id: 'scatter',
       label: 'terrain.scatter.command',
@@ -497,6 +520,16 @@ const terrainPlugin: S3dPlugin = {
       description: 'terrain.scatter.apiDescription',
       example:
         'const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 5, seed: 3 });\ns3d.terrainScatter(land, null, { at: [20, 20, 0], radius: 12, spacing: 3 });',
+    });
+
+    context.script.extend('terrainView', terrainView, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.view.apiTitle',
+      signature: "s3d.terrainView(terrain, { view: 'top' | 'around', angle })",
+      returns: 'api.returns.gruppe',
+      description: 'terrain.view.apiDescription',
+      example:
+        "const land = s3d.terrain([0, 0, 0], 60, 40, { hills: 6, seed: 2 });\ns3d.terrainView(land, { view: 'around', angle: 135 });",
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session
