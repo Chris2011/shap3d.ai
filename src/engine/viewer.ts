@@ -15,6 +15,7 @@ import {
   mapTile,
   releaseImageTextures,
   textureTile,
+  textureAxes,
   tileUv,
   onImageTextureLoad,
   type TextureTile,
@@ -22,7 +23,6 @@ import {
 import type { MaterialDef } from '../core/document';
 import { loadEnvironment, type LoadedEnvironment } from './environment';
 import { applySurface, materialShader, shaderHasRoughness, shaderSize, surfaceSetup, type SurfaceSetup } from './surfaceShaders';
-import { planeBasis } from '../core/geometry';
 import { theme, onThemeChange } from '../theme';
 import { meshView } from './meshView';
 import { measureView } from './measureView';
@@ -962,7 +962,7 @@ export class Viewer {
         }
         target = pbrBucket;
         tile = colorTile ?? ({ ...mapTile(fitted(mdef)), map: undefined } as unknown as TextureTile);
-        const basis = planeBasis(normal);
+        const basis = textureAxes(mdef, normal);
         texU = basis.basisU;
         texV = basis.basisV;
       } else if ((tile = textureTile(mdef && fitted(mdef)))) {
@@ -974,7 +974,7 @@ export class Viewer {
           textured.set(key, textureBucket);
         }
         target = textureBucket;
-        const basis = planeBasis(normal);
+        const basis = textureAxes(mdef, normal);
         texU = basis.basisU;
         texV = basis.basisV;
       }

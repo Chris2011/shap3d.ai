@@ -18,6 +18,8 @@ export interface MaterialDef {
   textureOffset?: [number, number];
   /** turn of the texture on a face (degrees) */
   textureRotation?: number;
+  /** 'top': laid on from straight above, like an aerial photo – its x/y the model's, whatever a face leans */
+  projection?: 'top';
   /** a surface shader registered by a plugin (e.g. "shaders.wood") – drawn instead of colour and texture while the plugin is on */
   shader?: string;
   /** the shader's parameters (numbers, colours as "#rrggbb") – missing ones take the shader's defaults */

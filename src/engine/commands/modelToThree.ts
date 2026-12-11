@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
 import type { Entities } from '../../core/model';
-import { textureTile, tileUv } from '../../core/textures';
-import { planeBasis } from '../../core/geometry';
+import { textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 
 /** Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures. */
@@ -86,7 +85,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         material = getMat(name, frontColor, tile.map);
         const uvs: number[] = [];
         for (const face of faces) {
-          const { basisU, basisV } = planeBasis(face.normal);
+          const { basisU, basisV } = textureAxes(definition, face.normal);
           for (const point of face.points) {
             uvs.push(...tileUv(tile, point, basisU, basisV));
           }

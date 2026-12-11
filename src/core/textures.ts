@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { localized } from '../i18n';
 import type { MaterialDef } from './document';
+import { planeBasis } from './geometry';
 
 /** Procedural textures (drawn on a canvas, tinted with the material colour). */
 const TEXTURE_KINDS = [
@@ -366,6 +367,11 @@ export const textureTile = (material: TexturedMaterial | undefined): TextureTile
     sin: Math.sin(angle),
   };
 };
+
+const TOP_AXES = { basisU: new THREE.Vector3(1, 0, 0), basisV: new THREE.Vector3(0, 1, 0) };
+/** the axes a material's texture lies along on a face: the face's own plane, or the ground's for one laid from above */
+export const textureAxes = (material: Pick<MaterialDef, 'projection'> | undefined, normal: THREE.Vector3) =>
+  material?.projection === 'top' ? TOP_AXES : planeBasis(normal);
 
 /** texture coordinates of a point on a face with the axes `basisU`, `basisV` (planar mapping, like SketchUp) */
 export const tileUv = (tile: TextureTile, point: THREE.Vector3, basisU: THREE.Vector3, basisV: THREE.Vector3): [number, number] => {

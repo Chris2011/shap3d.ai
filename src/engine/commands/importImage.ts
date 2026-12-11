@@ -16,7 +16,7 @@ export const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'pdf'];
 export const IMAGE_WIDTH = 1;
 
 /** a material name not taken yet: the file's name, else with a number */
-const freeMaterialName = (editor: Editor, base: string) => {
+export const freeMaterialName = (editor: Editor, base: string) => {
   const taken = new Set(editor.model.materials.map((material) => material.name));
   let name = base;
   for (let number = 2; taken.has(name); number++) {
