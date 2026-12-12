@@ -258,14 +258,15 @@
       },
       "place": {
         "command": "Añadir ubicación",
-        "status": "Escribe el lugar copiado de un mapa – latitud, longitud; tamaño del cuadrado (1 km por defecto), p. ej. 47.42, 10.98; 2km",
-        "vcb": "Lat, lon; tamaño",
+        "status": "Escribe una dirección o el lugar copiado de un mapa – latitud, longitud; luego el tamaño del cuadrado (1 km por defecto), p. ej. Marienplatz, Múnich; 500m o 47.42, 10.98; 2km",
+        "vcb": "Dirección o lat, lon; tamaño",
         "loading": "Cargando las alturas del terreno…",
         "offline": "Las alturas no llegaron – ¿hay conexión a Internet?",
         "bad": "Latitud −85…85, longitud −180…180 y un tamaño de 10 m … 20 km, por favor.",
-        "done": "El terreno está aquí – su cero está a {base} m sobre el mar. Alturas: {credit}",
+        "done": "{name} – el terreno está aquí, su cero a {base} m sobre el mar. Alturas: {credit}",
         "apiTitle": "Terreno de un lugar",
-        "apiDescription": "Carga el terreno alrededor de una latitud/longitud (grados, copiados de un mapa) desde los Terrain Tiles abiertos y lo convierte en un grupo de terreno: un cuadrado de tamaño size (1000 m por defecto), su centro en el origen, el norte a lo largo del verde, alturas sobre su punto más bajo. Fija la latitud del modelo para el sol. Necesita Internet. Devuelve el terreno."
+        "apiDescription": "Carga el terreno alrededor de una latitud/longitud (grados, copiados de un mapa) desde los Terrain Tiles abiertos y lo convierte en un grupo de terreno: un cuadrado de tamaño size (1000 m por defecto), su centro en el origen, el norte a lo largo del verde, alturas sobre su punto más bajo. Fija la latitud del modelo para el sol. Necesita Internet. Devuelve el terreno. En lugar de latitud y longitud puede ir primero una dirección: s3d.terrainAt('Marienplatz, Múnich', { size: 500 }) – buscada con Nominatim de OpenStreetMap.",
+        "notFound": "OpenStreetMap no conoce «{query}» – prueba con la ciudad o escribe latitud y longitud."
       },
       "map": {
         "photoEntry": "⛰ Imagen satelital del lugar",

@@ -258,14 +258,15 @@
       },
       "place": {
         "command": "Ort hinzufügen",
-        "status": "Ort eintippen, wie von einer Karte kopiert – Breite, Länge; Größe des Quadrats (Standard 1 km), z. B. 47.42, 10.98; 2km",
-        "vcb": "Breite, Länge; Größe",
+        "status": "Adresse oder Ort eintippen, wie von einer Karte kopiert – Breite, Länge; dann die Größe des Quadrats (Standard 1 km), z. B. Marienplatz, München; 500m oder 47.42, 10.98; 2km",
+        "vcb": "Adresse oder Breite, Länge; Größe",
         "loading": "Geländehöhen werden geladen…",
         "offline": "Die Geländehöhen kamen nicht an – besteht eine Verbindung zum Internet?",
         "bad": "Bitte Breite −85…85, Länge −180…180 und eine Größe von 10 m … 20 km.",
-        "done": "Das Gelände ist da – seine Null liegt {base} m über dem Meer. Höhen: {credit}",
+        "done": "{name} – das Gelände ist da, seine Null liegt {base} m über dem Meer. Höhen: {credit}",
         "apiTitle": "Gelände eines Orts",
-        "apiDescription": "Lädt das Gelände um eine Breite/Länge (Grad, wie von einer Karte kopiert) aus den offenen Terrain Tiles und macht daraus eine Geländegruppe: ein Quadrat der Größe size (Standard 1000 m), die Mitte im Ursprung, Norden entlang Grün, Höhen über seinem tiefsten Punkt. Setzt den Breitengrad des Modells für die Sonne. Braucht das Internet. Gibt das Gelände zurück."
+        "apiDescription": "Lädt das Gelände um eine Breite/Länge (Grad, wie von einer Karte kopiert) aus den offenen Terrain Tiles und macht daraus eine Geländegruppe: ein Quadrat der Größe size (Standard 1000 m), die Mitte im Ursprung, Norden entlang Grün, Höhen über seinem tiefsten Punkt. Setzt den Breitengrad des Modells für die Sonne. Braucht das Internet. Gibt das Gelände zurück. Statt Breite und Länge darf zuerst eine Adresse kommen: s3d.terrainAt('Marienplatz, München', { size: 500 }) – gesucht mit Nominatim von OpenStreetMap.",
+        "notFound": "OpenStreetMap kennt „{query}“ nicht – mit dem Ort dazu versuchen oder Breite und Länge eintippen."
       },
       "map": {
         "photoEntry": "⛰ Satellitenbild des Orts",

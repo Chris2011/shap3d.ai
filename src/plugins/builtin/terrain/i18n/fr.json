@@ -258,14 +258,15 @@
       },
       "place": {
         "command": "Ajouter un lieu",
-        "status": "Tapez le lieu copié d'une carte – latitude, longitude ; taille du carré (1 km par défaut), p. ex. 47.42, 10.98; 2km",
-        "vcb": "Lat, long ; taille",
+        "status": "Tapez une adresse ou le lieu copié d'une carte – latitude, longitude ; puis la taille du carré (1 km par défaut), p. ex. Marienplatz, Munich; 500m ou 47.42, 10.98; 2km",
+        "vcb": "Adresse ou lat, long ; taille",
         "loading": "Chargement des altitudes…",
         "offline": "Les altitudes ne sont pas arrivées – y a-t-il une connexion à Internet ?",
         "bad": "Latitude −85…85, longitude −180…180 et une taille de 10 m … 20 km, s'il vous plaît.",
-        "done": "Le terrain est là – son zéro est à {base} m au-dessus de la mer. Altitudes : {credit}",
+        "done": "{name} – le terrain est là, son zéro à {base} m au-dessus de la mer. Altitudes : {credit}",
         "apiTitle": "Terrain d'un lieu",
-        "apiDescription": "Charge le terrain autour d'une latitude/longitude (degrés, copiés d'une carte) depuis les Terrain Tiles ouvertes et en fait un groupe de terrain : un carré de taille size (1000 m par défaut), centré sur l'origine, le nord le long du vert, les altitudes au-dessus de son point le plus bas. Règle la latitude du modèle pour le soleil. Nécessite Internet. Renvoie le terrain."
+        "apiDescription": "Charge le terrain autour d'une latitude/longitude (degrés, copiés d'une carte) depuis les Terrain Tiles ouvertes et en fait un groupe de terrain : un carré de taille size (1000 m par défaut), centré sur l'origine, le nord le long du vert, les altitudes au-dessus de son point le plus bas. Règle la latitude du modèle pour le soleil. Nécessite Internet. Renvoie le terrain. Au lieu de la latitude et de la longitude, une adresse peut venir en premier : s3d.terrainAt('Marienplatz, Munich', { size: 500 }) – cherchée avec Nominatim d'OpenStreetMap.",
+        "notFound": "OpenStreetMap ne connaît pas « {query} » – essayez avec la ville ou tapez latitude et longitude."
       },
       "map": {
         "photoEntry": "⛰ Image satellite du lieu",

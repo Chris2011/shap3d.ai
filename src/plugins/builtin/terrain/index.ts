@@ -73,7 +73,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.22.1',
+  version: '1.23.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -571,10 +571,11 @@ const terrainPlugin: S3dPlugin = {
     context.script.extend('terrainAt', terrainAt, {
       category: 'Körper', // i18n-ignore – API category
       title: 'terrain.place.apiTitle',
-      signature: 's3d.terrainAt(lat, lon, { size, name })',
+      signature: "s3d.terrainAt(lat, lon, { size, name }) · s3d.terrainAt('address', { size, name })",
       returns: 'api.returns.gruppe',
       description: 'terrain.place.apiDescription',
-      example: '// the Zugspitze, 3 km round\ns3d.terrainAt(47.4211, 10.9863, { size: 3000 });',
+      example:
+        "// the Zugspitze, 3 km round\ns3d.terrainAt(47.4211, 10.9863, { size: 3000 });\n// or by its address\ns3d.terrainAt('Marienplatz, München', { size: 500 });",
     });
 
     context.script.extend('terrainMap', terrainMap, {

@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.22.1] – Unreleased · after Shap3D.ai 0.17.1
+## [1.23.0] – Unreleased · after Shap3D.ai 0.17.1
+
+### Added
+
+- **Add location by address**: type an address – „Marienplatz, München; 500m“ – instead of latitude and longitude; it is looked up with OpenStreetMap's Nominatim (one request, the address is sent there), and the place found is named when the ground has come.
+- **Scripts**: `s3d.terrainAt('address', { size, name })`.
+
+## [1.22.1] – 2026-12-12
 
 ### Fixed
 

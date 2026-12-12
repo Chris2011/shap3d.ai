@@ -1,16 +1,17 @@
-// Add location: type a latitude/longitude (as copied from a map) and the size of the square – the ground there comes in
-// as a terrain from the open Terrain Tiles (Mapzen/AWS, from SRTM, Copernicus and national surveys), its centre at the
+// Add location: type an address (found with OpenStreetMap's Nominatim) or a latitude/longitude (as copied from a map)
+// and the size of the square – the ground there comes in as a terrain from the open Terrain Tiles (Mapzen/AWS, from SRTM, Copernicus and national surveys), its centre at the
 // origin, north along green; the model's latitude follows for the sun. One undo step. s3d.terrainAt() for scripts.
 import { parseLength } from '../../../core/units';
 import { Tool, type Editor } from '../../../engine/editor';
 import type { ScriptApi } from '../../../scripting/api';
-import { t } from '../../../i18n';
+import { language, t } from '../../../i18n';
 import { TILE, heightsOfSquare, squareAround, zoomFor, type Tiles } from './geo';
 import { addTerrainGroup } from './meshCommand';
 import { bakeTerrain, newTerrain, setTerrain, type TerrainData } from './terrainData';
 
 export const PLACE_TOOL = 'terrain.place';
 const LABEL = 'terrain.place.command';
+const ADDRESS_URL = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=';
 const TILE_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
 /** where the heights come from – to be named with them */
 const CREDIT = 'Terrain Tiles: Mapzen, AWS Open Data (SRTM, Copernicus DEM, …)'; // i18n-ignore – source name
@@ -23,10 +24,42 @@ export const parsePlace = (text: string, units: Parameters<typeof parseLength>[1
     return null;
   }
   const [lat, lon] = [Number(numbers[1]), Number(numbers[2])];
-  const metres = size?.trim() ? parseLength(size, units) : 1000;
-  return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 && metres != null && metres >= 10 && metres <= 20000
-    ? { lat, lon, size: metres }
-    : null;
+  const metres = sizeOf(size, units);
+  return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 && metres != null ? { lat, lon, size: metres } : null;
+};
+
+const sizeOf = (text: string | undefined, units: Parameters<typeof parseLength>[1]) => {
+  const metres = text?.trim() ? parseLength(text, units) : 1000;
+  return metres != null && metres >= 10 && metres <= 20000 ? metres : null;
+};
+
+/** an address and the size from "Marienplatz, München; 500m" – null when it is no words or the size is wrong */
+export const parseAddress = (text: string, units: Parameters<typeof parseLength>[1] = 'm') => {
+  const [query, size] = text.split(';');
+  const metres = sizeOf(size, units);
+  return query.trim().length >= 3 && /\p{L}/u.test(query) && metres != null ? { query: query.trim(), size: metres } : null;
+};
+
+/** where an address is (OpenStreetMap's Nominatim, one request – its rules allow one a second) – an error when nowhere */
+export const findAddress = async (query: string) => {
+  const response = await fetch(ADDRESS_URL + encodeURIComponent(query), { headers: { 'Accept-Language': language.value } }).catch(
+    () => null,
+  );
+  if (!response?.ok) {
+    throw new Error(t('terrain.place.offline'));
+  }
+  const [found] = ((await response.json()) ?? []) as { lat: string; lon: string; display_name: string }[];
+  if (!found || Math.abs(Number(found.lat)) > 85) {
+    throw new Error(t('terrain.place.notFound', { query }));
+  }
+  return { lat: Number(found.lat), lon: Number(found.lon), name: found.display_name };
+};
+
+/** a place typed or given: coordinates as they are, an address looked up first – the terrain and where it is */
+type Place = { size: number } & ({ lat: number; lon: number } | { query: string });
+const fetchPlace = async (place: Place) => {
+  const where = 'query' in place ? await findAddress(place.query) : { ...place, name: `${place.lat}, ${place.lon}` };
+  return { data: await terrainOfPlace(where.lat, where.lon, place.size), name: where.name };
 };
 
 /** a tile – asked up to three times with a pause, a tile server drops a request now and then; null when it does not come */
@@ -104,21 +137,22 @@ export class PlaceTool extends Tool {
   }
 
   onVcb(text: string) {
-    const place = parsePlace(text, this.editor.model.settings.units);
+    const { units } = this.editor.model.settings;
+    const place: Place | null = parsePlace(text, units) ?? parseAddress(text, units);
     if (!place || this.loading) {
       return false;
     }
     this.loading = true;
     this.editor.refreshStatus();
-    terrainOfPlace(place.lat, place.lon, place.size)
-      .then((data) => {
+    fetchPlace(place)
+      .then(({ data, name }) => {
         this.editor.commit(LABEL, () => {
           addTerrainGroup(this.editor, data, [-place.size / 2, -place.size / 2, 0]);
-          placeModel(this.editor, place.lat);
+          placeModel(this.editor, data.geo!.lat);
         });
         this.editor.setTool('select');
         this.editor.zoomExtents();
-        this.editor.toast(t('terrain.place.done', { base: Math.round(data.geo!.base), credit: CREDIT }));
+        this.editor.toast(t('terrain.place.done', { name, base: Math.round(data.geo!.base), credit: CREDIT }));
       })
       .catch((error: Error) => this.editor.toast(error.message))
       .finally(() => {
@@ -130,18 +164,24 @@ export class PlaceTool extends Tool {
 }
 
 /** places fetched for scripts – a script asks again once they are here (retryAfter) and finds them, or why not */
-const fetched = new Map<string, Promise<TerrainData>>();
-const ready = new Map<string, TerrainData | Error>();
+const fetched = new Map<string, Promise<{ data: TerrainData }>>();
+const ready = new Map<string, { data: TerrainData } | Error>();
 
-/** s3d.terrainAt – the ground around a latitude/longitude as a terrain group, centred on the origin; returns it */
-export const terrainAt = (api: ScriptApi, lat: number, lon: number, opts: { size?: number | string; name?: string } = {}) => {
+type AtOptions = { size?: number | string; name?: string };
+/**
+ * s3d.terrainAt – the ground around a latitude/longitude, or around an address, as a terrain group centred on the
+ * origin; returns it
+ */
+export const terrainAt = (api: ScriptApi, lat: number | string, lon?: number | AtOptions, more: AtOptions = {}) => {
+  const opts = typeof lat === 'string' ? ((lon as AtOptions | undefined) ?? {}) : more;
   const size = opts.size != null ? api.length(opts.size) : 1000;
-  const place = parsePlace(`${lat}, ${lon}; ${size}`);
+  const place: Place | null = typeof lat === 'string' ? parseAddress(`${lat}; ${size}`) : parsePlace(`${lat}, ${lon}; ${size}`);
   if (!place) {
     throw new Error(t('terrain.place.bad'));
   }
-  const key = `${place.lat},${place.lon},${place.size}`;
-  const data = ready.get(key);
+  const key = 'query' in place ? `${place.query};${place.size}` : `${place.lat},${place.lon},${place.size}`;
+  const found = ready.get(key);
+  const data = found instanceof Error ? found : found?.data;
   if (data instanceof Error) {
     // the next run tries again
     ready.delete(key);
@@ -151,7 +191,7 @@ export const terrainAt = (api: ScriptApi, lat: number, lon: number, opts: { size
   if (!data) {
     let loading = fetched.get(key);
     if (!loading) {
-      loading = terrainOfPlace(place.lat, place.lon, place.size);
+      loading = fetchPlace(place);
       fetched.set(key, loading);
       loading.then(
         (done) => ready.set(key, done),
@@ -169,6 +209,6 @@ export const terrainAt = (api: ScriptApi, lat: number, lon: number, opts: { size
     },
   );
   setTerrain(group.inst.definition, data);
-  placeModel(api.editor, place.lat);
+  placeModel(api.editor, data.geo!.lat);
   return group.move([-place.size / 2, -place.size / 2, 0]);
 };
