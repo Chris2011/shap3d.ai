@@ -266,6 +266,18 @@
         "done": "The ground is here – its zero is {base} m above sea. Heights: {credit}",
         "apiTitle": "Terrain of a place",
         "apiDescription": "Fetches the ground around a latitude/longitude (degrees, as copied from a map) from the open Terrain Tiles and makes it a terrain group: a square of size (default 1000 m), its centre on the origin, north along green, heights over its lowest point. Sets the model's latitude for the sun. Needs the internet. Returns the terrain."
+      },
+      "map": {
+        "photoEntry": "⛰ Satellite picture of the place",
+        "mapEntry": "⛰ Map of the place",
+        "command": "Picture of the place",
+        "photoName": "Satellite picture",
+        "mapName": "Map",
+        "loading": "Fetching the picture of the place…",
+        "done": "The picture lies on the ground. Source: {credit}",
+        "notPlaced": "This terrain was not made with Add location – it has no place on earth.",
+        "apiTitle": "Picture of a place on terrain",
+        "apiDescription": "Lays the picture of a terrain made with s3d.terrainAt on it from above: 'photo' (default) the satellite picture (Sentinel-2 cloudless 2016 by EOX, CC BY 4.0, about 10 m a pixel), 'map' the OpenStreetMap map (© OpenStreetMap contributors, ODbL) – name the source with the picture. Needs the internet. Returns the terrain."
       }
     }
   }

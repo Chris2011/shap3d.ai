@@ -266,6 +266,18 @@
         "done": "El terreno está aquí – su cero está a {base} m sobre el mar. Alturas: {credit}",
         "apiTitle": "Terreno de un lugar",
         "apiDescription": "Carga el terreno alrededor de una latitud/longitud (grados, copiados de un mapa) desde los Terrain Tiles abiertos y lo convierte en un grupo de terreno: un cuadrado de tamaño size (1000 m por defecto), su centro en el origen, el norte a lo largo del verde, alturas sobre su punto más bajo. Fija la latitud del modelo para el sol. Necesita Internet. Devuelve el terreno."
+      },
+      "map": {
+        "photoEntry": "⛰ Imagen satelital del lugar",
+        "mapEntry": "⛰ Mapa del lugar",
+        "command": "Imagen del lugar",
+        "photoName": "Imagen satelital",
+        "mapName": "Mapa",
+        "loading": "Cargando la imagen del lugar…",
+        "done": "La imagen está sobre el terreno. Fuente: {credit}",
+        "notPlaced": "Este terreno no se hizo con Añadir ubicación – no tiene lugar en la Tierra.",
+        "apiTitle": "Imagen de un lugar sobre el terreno",
+        "apiDescription": "Pone desde arriba la imagen de un terreno hecho con s3d.terrainAt: 'photo' (por defecto) la imagen satelital (Sentinel-2 cloudless 2016 de EOX, CC BY 4.0, unos 10 m por píxel), 'map' el mapa de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) – cita la fuente con la imagen. Necesita Internet. Devuelve el terreno."
       }
     }
   }

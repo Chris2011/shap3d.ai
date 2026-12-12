@@ -83,3 +83,26 @@ export const heightsOfSquare = (tiles: Tiles, pixelAt: (i: number, j: number) =>
   }
   return heights;
 };
+
+/**
+ * the picture of the square of `size` metres around the place from map tiles: the deepest zoom up to `maxZoom` whose
+ * picture is at most `limit` pixels a side, the tiles, and where each goes on the picture (north at the top)
+ */
+export const pictureOfSquare = (lat: number, lon: number, size: number, maxZoom: number, limit = 2048) => {
+  let zoom = maxZoom;
+  while (zoom > 0 && size / metresPerPixel(lat, zoom) > limit) {
+    zoom--;
+  }
+  const [centreX, centreY] = pixelOf(lat, lon, zoom);
+  const side = size / metresPerPixel(lat, zoom);
+  const west = centreX - side / 2,
+    north = centreY - side / 2;
+  const last = 2 ** zoom - 1;
+  const tiles: { x: number; y: number; left: number; top: number }[] = [];
+  for (let y = Math.max(0, Math.floor(north / TILE)); y <= Math.min(last, Math.floor((north + side) / TILE)); y++) {
+    for (let x = Math.floor(west / TILE); x <= Math.floor((west + side) / TILE); x++) {
+      tiles.push({ x: ((x % 2 ** zoom) + 2 ** zoom) % 2 ** zoom, y, left: x * TILE - west, top: y * TILE - north });
+    }
+  }
+  return { zoom, side: Math.max(1, Math.round(side)), tiles };
+};

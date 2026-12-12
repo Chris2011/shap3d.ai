@@ -5,6 +5,7 @@ import {
   heightAtPixel,
   heightsOfSquare,
   metresPerPixel,
+  pictureOfSquare,
   pixelOf,
   squareAround,
   terrarium,
@@ -68,3 +69,14 @@ if (span > 0) {
 assert.ok(Number.isNaN(heightAtPixel(new Map(), 10, 10)));
 
 console.log('terrainGeo ok');
+
+// a picture of the square: no bigger than asked, the tiles covering it from corner to corner
+const picture = pictureOfSquare(47.4, 11, 3000, 17, 1024);
+assert.ok(picture.side <= 1024 && picture.side > 512, `${picture.side}`);
+assert.ok(picture.zoom <= 17 && picture.tiles.length <= 36);
+assert.ok(picture.tiles.some(({ left, top }) => left <= 0 && top <= 0));
+assert.ok(picture.tiles.some(({ left, top }) => left + TILE >= picture.side && top + TILE >= picture.side));
+assert.ok(picture.tiles.every(({ x, y }) => x >= 0 && y >= 0 && x < 2 ** picture.zoom));
+// shallow zoom when the source has no deeper tiles
+assert.ok(pictureOfSquare(47.4, 11, 100, 13).side < 100 / metresPerPixel(47.4, 15));
+console.log('terrainGeo picture ok');

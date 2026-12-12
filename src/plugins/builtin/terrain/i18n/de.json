@@ -266,6 +266,18 @@
         "done": "Das Gelände ist da – seine Null liegt {base} m über dem Meer. Höhen: {credit}",
         "apiTitle": "Gelände eines Orts",
         "apiDescription": "Lädt das Gelände um eine Breite/Länge (Grad, wie von einer Karte kopiert) aus den offenen Terrain Tiles und macht daraus eine Geländegruppe: ein Quadrat der Größe size (Standard 1000 m), die Mitte im Ursprung, Norden entlang Grün, Höhen über seinem tiefsten Punkt. Setzt den Breitengrad des Modells für die Sonne. Braucht das Internet. Gibt das Gelände zurück."
+      },
+      "map": {
+        "photoEntry": "⛰ Satellitenbild des Orts",
+        "mapEntry": "⛰ Karte des Orts",
+        "command": "Bild des Orts",
+        "photoName": "Satellitenbild",
+        "mapName": "Karte",
+        "loading": "Bild des Orts wird geladen…",
+        "done": "Das Bild liegt auf dem Gelände. Quelle: {credit}",
+        "notPlaced": "Dieses Gelände entstand nicht mit „Ort hinzufügen“ – es hat keinen Ort auf der Erde.",
+        "apiTitle": "Bild eines Orts aufs Gelände",
+        "apiDescription": "Legt das Bild eines mit s3d.terrainAt gemachten Geländes von oben darauf: 'photo' (Standard) das Satellitenbild (Sentinel-2 cloudless 2016 von EOX, CC BY 4.0, etwa 10 m je Pixel), 'map' die OpenStreetMap-Karte (© OpenStreetMap-Mitwirkende, ODbL) – die Quelle beim Bild nennen. Braucht das Internet. Gibt das Gelände zurück."
       }
     }
   }

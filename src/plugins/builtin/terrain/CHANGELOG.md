@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.20.0] – Unreleased · after Shap3D.ai 0.17.0
+## [1.21.0] – Unreleased · after Shap3D.ai 0.17.0
+
+### Added
+
+- **Satellite picture / map of the place** (context menu of a terrain made with Add location): the satellite picture (Sentinel-2 cloudless 2016 by EOX, CC BY 4.0, about 10 m a pixel) or the OpenStreetMap map (© OpenStreetMap contributors, ODbL) of its square, laid on from above. The source is named when it has come. Needs the internet; the place's tiles are fetched from those servers.
+- **Scripts**: `s3d.terrainMap(terrain, 'photo' | 'map')`.
+
+## [1.20.0] – 2026-12-11
 
 ### Added
 

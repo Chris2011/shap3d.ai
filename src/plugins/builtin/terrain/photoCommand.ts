@@ -35,7 +35,7 @@ const sourceOf = (terrain: Instance, source: Instance) => {
 };
 
 /** the ground in the material: a picture from above over the rectangle (x, y, width, depth), anything else as it is */
-const layOn = (editor: Editor, terrain: Instance, from: MaterialDef, [x, y, width, depth]: number[]) => {
+export const layOn = (editor: Editor, terrain: Instance, from: MaterialDef, [x, y, width, depth]: number[]) => {
   let name = from.name;
   if (from.image) {
     name = freeMaterialName(editor, from.name);
