@@ -15,7 +15,7 @@ set -euo pipefail
 url='http://localhost:5173'
 width=1600
 height=900
-shots='hero,night,scripts,terrain,mesh,measure,palette,tour,convert,plugins,text3d,translations'
+shots='hero,night,scripts,terrain,mesh,measure,palette,tour,convert,plugins,text3d,translations,place'
 query=''
 out=''
 name=''
@@ -57,6 +57,7 @@ wait_for() {
     script) echo 120 ;;
     convert | plugins) echo 90 ;;
     text3d | translations) echo 60 ;;
+    place) echo 180 ;;
     *) if [[ "$query" == *package=* ]]; then echo 120; else echo 30; fi ;;
   esac
 }

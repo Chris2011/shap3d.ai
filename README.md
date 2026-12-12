@@ -41,6 +41,23 @@
 - **Remote control** – REST API, Swagger UI and an MCP server for AI agents such as Claude Code. [Remote API](docs/wiki/remote-api.md)
 - **Dark mode with a night scene** and the interface in English, German, French, Spanish or Arabic. [Languages](docs/wiki/languages.md)
 
+## In pictures
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/wiki/ai.md"><img src="docs/screenshots/night.png" alt="The local AI assistant builds a house from one sentence – in the night scene"></a><br><b>Local AI copilot</b> – one sentence, a model, the script behind it</td>
+    <td width="50%"><a href="docs/wiki/features.md"><img src="docs/screenshots/place.png" alt="Munich's Marienplatz: real ground heights, the OpenStreetMap map and its buildings as blocks"></a><br><b>Add location</b> – real ground, map or satellite picture and the buildings of any place</td>
+  </tr>
+  <tr>
+    <td><a href="plugins/noise"><img src="plugins/noise/docs/noise-hillcity.png" alt="A procedural hill town with streets, façades, trees and terrain"></a><br><b>Procedural generation</b> – terrain, nature, whole towns with façades</td>
+    <td><a href="plugins/layout"><img src="plugins/layout/docs/layout.png" alt="A LayOut sheet with perspective, elevations and plan of a garden house and a title block"></a><br><b>Plan sheets</b> – live views, dimensions and a title block, printed as PDF</td>
+  </tr>
+  <tr>
+    <td><a href="docs/wiki/scripting.md"><img src="docs/screenshots/scripts.png" alt="The script editor with the s3d API reference next to the model"></a><br><b>Scripting</b> – the <code>s3d</code> API with code completion and a reference</td>
+    <td><a href="docs/wiki/features.md#command-palette"><img src="docs/screenshots/palette.png" alt="The command palette over a landscape, finding views"></a><br><b>Command palette</b> – every tool, command, material and object one search away</td>
+  </tr>
+</table>
+
 ## Quick start
 
 Requirements: **Node.js 20.19+ or 22.12+** and a current Chromium, Firefox or Safari.

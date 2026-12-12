@@ -7,7 +7,7 @@ param(
   [string]$Url = 'http://localhost:5173',
   [int]$Width = 1600,
   [int]$Height = 900,
-  [string[]]$Shots = @('hero', 'night', 'scripts', 'terrain', 'mesh', 'measure', 'palette', 'tour', 'convert', 'plugins', 'text3d', 'translations'),
+  [string[]]$Shots = @('hero', 'night', 'scripts', 'terrain', 'mesh', 'measure', 'palette', 'tour', 'convert', 'plugins', 'text3d', 'translations', 'place'),
   [string]$Query = '',
   [string]$Out = '',
   [string]$Name = ''
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 # driven over the DevTools protocol instead (scripts/capture-shot.mjs, needs Node.js 22) and photographed as soon as the
 # scene reports itself ready (document.body.dataset.shotReady) - at most this many seconds. Every scene that installs a
 # package waits like that.
-$WaitForReady = @{ script = 120; convert = 90; plugins = 90; text3d = 60; translations = 60 }
+$WaitForReady = @{ script = 120; convert = 90; plugins = 90; text3d = 60; translations = 60; place = 180 }
 # -File passes "palette,tour" as one string
 $Shots = $Shots -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 if ($Name -and $Shots.Count -ne 1) { throw '-Name needs exactly one shot' }

@@ -9,7 +9,7 @@
  * see runStep) then uses what is on screen.
  */
 import type { Editor } from './engine/editor';
-import { runScript } from './scripting/api';
+import { runScript, runScriptAsync } from './scripting/api';
 import { findCommand } from './engine/commands';
 import { EXAMPLES } from './scripting/examples';
 import { setTheme, setScene } from './theme';
@@ -261,6 +261,22 @@ s3d.wedge([5.4, 2.1, 0], 1.6, 1, 0.8, { material: 'Beton' });`,
     openTerrain(editor);
     generate('mountains');
     cam(editor, [-10, -16, 15], [12, 9, 1]);
+  },
+  async place(editor) {
+    // Add location: Munich's Marienplatz – ground heights, the OpenStreetMap map and its buildings (needs the internet)
+    setTheme('light');
+    setScene('day');
+    empty(editor);
+    const result = await runScriptAsync(
+      editor,
+      `const square = s3d.terrainAt(48.1374, 11.5755, { size: 500, name: 'Marienplatz' });
+s3d.terrainMap(square, 'map');
+s3d.terrainBuildings(square);`,
+    );
+    if (!result.ok) {
+      console.error('shot script failed', result.error);
+    }
+    cam(editor, [-330, -430, 360], [0, 30, 0]);
   },
   async mesh(editor) {
     setTheme('dark');
