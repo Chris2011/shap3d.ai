@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.17.1](#0171--unreleased) | –          | Big models seen from afar no longer show what lies behind their faces                                                                                                                      |
 | [0.17.0](#0170--unreleased) | –          | Materials laid on from above, like an aerial photo on a terrain                                                                                                                            |
 | [0.16.1](#0161--unreleased) | –          | The context menu stays inside the window                                                                                                                                                   |
 | [0.16.0](#0160--2026-12-08) | 2026-12-08 | Dimensioned sketches, hatch patterns on section cuts, PDF pages as pictures, and scripts and plugins reach booleans, holes, mirror, pattern, shells, rounded edges, sketches and variables |
@@ -38,6 +39,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.17.1] – Unreleased
+
+### Fixed
+
+- **Big models from afar**: seen from a few hundred metres or more, faces lying behind others shone through in dark patches – on a large terrain its earth base showed through the ground. The depth of the view now grows with the distance to what is looked at; close up nothing changes.
 
 ## [0.17.0] – Unreleased
 

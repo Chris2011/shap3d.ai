@@ -53,6 +53,15 @@ export class CameraRig {
     this.ortho.near = -distance * 50;
     this.ortho.far = distance * 50 + 10000;
     this.ortho.updateProjectionMatrix();
+    // the depth buffer's steps grow with distance² / near: a fixed 1 cm near plane let a big terrain's base shine
+    // through its ground from a kilometre away – near grows with the distance, close up it stays 1 cm
+    const near = THREE.MathUtils.clamp(distance / 1000, 0.01, 10),
+      far = Math.max(20000, distance * 100);
+    if (near !== this.persp.near || far !== this.persp.far) {
+      this.persp.near = near;
+      this.persp.far = far;
+      this.persp.updateProjectionMatrix();
+    }
     this.ortho.updateMatrixWorld();
     this.persp.updateMatrixWorld();
   }
