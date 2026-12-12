@@ -4,7 +4,7 @@ import * as vueRuntime from 'vue';
 import { defineConfig, type Plugin } from 'vite';
 
 // Builds the installable plugin folder dist/: plugin.js (src/ as one ES module, components and texts included),
-// README, the body data (assets/makehuman.s3dh, from tools/convert.mjs), its notice and a package.json that tells
+// README, the body data (assets/*.s3dh, from tools/convert.mjs), its notice and a package.json that tells
 // Shap3D.ai which file to start. Install it in Shap3D.ai via
 // Plugins › Load plugin folder… › dist.
 
@@ -47,6 +47,7 @@ const packageFiles = (): Plugin => ({
       this.emitFile({ type: 'asset', fileName, source });
     };
     emit('makehuman.s3dh', readFileSync('assets/makehuman.s3dh'));
+    emit('details.s3dh', readFileSync('assets/details.s3dh'));
     emit('README.md', readFileSync('README.md'));
     emit('THIRD-PARTY-NOTICES.md', readFileSync('THIRD-PARTY-NOTICES.md'));
     const { name, version, description, license } = manifest;

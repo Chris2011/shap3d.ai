@@ -1,7 +1,7 @@
 <template>
   <div class="s3d-hm">
     <p v-if="!ready" class="s3d-hm-hint">{{ error || t('humans.panel.loading') }}</p>
-    <template v-if="selected && values">
+    <template v-if="selected && store">
       <div class="s3d-hm-heading">{{ selected.definition.name }}</div>
       <label v-for="field in FIELDS" :key="field" class="s3d-hm-field">
         <span>{{ t(`humans.fields.${field}`) }}</span>
@@ -10,7 +10,7 @@
           min="0"
           max="1"
           step="0.01"
-          :value="values[field]"
+          :value="store.values[field]"
           :aria-label="t(`humans.fields.${field}`)"
           @change="change({ [field]: Number(($event.target as HTMLInputElement).value) })"
         />
@@ -24,19 +24,56 @@
           min="0"
           max="1"
           step="0.01"
-          :value="values[origin]"
+          :value="store.values[origin]"
           :aria-label="t(`humans.fields.${origin}`)"
           @change="changeOrigin(origin, Number(($event.target as HTMLInputElement).value))"
         />
-        <output>{{ Math.round(values[origin] * 100) }} %</output>
+        <output>{{ Math.round(store.values[origin] * 100) }} %</output>
       </label>
+
+      <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
+      <div class="s3d-hm-row">
+        <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
+          <option v-for="entry in TABS" :key="entry.tab" :value="entry.tab">{{ t(`humans.tabs.${slug(entry.tab)}`) }}</option>
+        </select>
+        <label class="s3d-hm-check"><input v-model="symmetric" type="checkbox" /> {{ t('humans.panel.symmetry') }}</label>
+      </div>
+      <details v-for="group in groups" :key="group.group" class="s3d-hm-group" :open="openGroup === group.group">
+        <summary @click.prevent="openGroup = openGroup === group.group ? '' : group.group">
+          {{ t(`humans.groups.${slug(group.group)}`) }}
+          <span v-if="changedIn(group)" class="s3d-hm-dot" :title="t('humans.panel.changed')">●</span>
+        </summary>
+        <template v-if="openGroup === group.group">
+          <label v-for="slider in group.sliders" :key="slider.mod" class="s3d-hm-field">
+            <span :title="slider.mod">{{ labelOf(slider) }}</span>
+            <input
+              type="range"
+              :min="rangeOf(slider.mod)[0]"
+              :max="rangeOf(slider.mod)[1]"
+              step="0.01"
+              :value="valueOf(slider.mod)"
+              :aria-label="labelOf(slider)"
+              @change="changeDetail(slider.mod, Number(($event.target as HTMLInputElement).value))"
+              @dblclick="changeDetail(slider.mod, defaultOf(slider.mod))"
+            />
+            <output>{{ Math.round(valueOf(slider.mod) * 100) }} %</output>
+          </label>
+        </template>
+      </details>
+      <div class="s3d-hm-buttons">
+        <button class="s3d-btn" :disabled="!Object.keys(store.modifiers ?? {}).length" @click="resetDetails">
+          {{ t('humans.panel.reset') }}
+        </button>
+        <button class="s3d-btn" @click="saveMhm">{{ t('humans.panel.saveMhm') }}</button>
+      </div>
     </template>
     <p v-else class="s3d-hm-hint">{{ t('humans.panel.select') }}</p>
     <div class="s3d-hm-buttons">
       <button class="s3d-btn" :disabled="!ready" @click="add(false)">{{ t('humans.panel.add') }}</button>
-      <button class="s3d-btn" :disabled="!ready" @click="selected && values ? change(randomValues()) : add(true)">
+      <button class="s3d-btn" :disabled="!ready" @click="selected && store ? change(randomValues()) : add(true)">
         {{ t('humans.panel.random') }}
       </button>
+      <button class="s3d-btn" :disabled="!ready" @click="pickMhm">{{ t('humans.panel.openMhm') }}</button>
     </div>
     <p v-if="error && ready" class="s3d-hm-hint s3d-hm-error">{{ error }}</p>
     <p class="s3d-hm-hint">{{ t('humans.panel.credit') }}</p>
@@ -45,11 +82,12 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { humanDataReady, humanOf, loadHumanData } from './build';
+import { TABS, humanDataReady, humanOf, loadHumanData } from './build';
+import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
 
-/** Humans: the selected one's sliders, and buttons for a new one. A slider shapes the human again when let go. */
+/** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
 // shortcut: the body is shaped when a slider is let go, not while it moves – a live preview needs the mesh moved in place
 const context = pluginContext();
 const editor = context.editor;
@@ -61,6 +99,10 @@ loadHumanData().then(
   () => (ready.value = true),
   (failure: Error) => (error.value = failure.message),
 );
+const tab = ref(TABS[0].tab);
+const openGroup = ref('');
+/** a slider on one side moves its mirror on the other side too – as in MakeHuman */
+const symmetric = ref(true);
 
 // the selection and the model are not reactive – the editor bumps ui.selRev and ui.revision
 const selected = computed(() => {
@@ -70,13 +112,29 @@ const selected = computed(() => {
   const instance = selection.length === 1 && selection[0].kind === 'instance' ? editor.entities.instances.get(selection[0].id) : undefined;
   return instance && humanOf(instance) ? instance : undefined;
 });
-const values = computed(() => {
+const store = computed(() => {
   void editor.ui.revision;
-  return selected.value && humanOf(selected.value)?.values;
+  return selected.value && humanOf(selected.value);
 });
+const groups = computed(() => TABS.find((entry) => entry.tab === tab.value)?.groups ?? []);
+
+/** the key a text of MakeHuman's lists has among the plugin's messages */
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+const labelOf = (slider: { mod: string; label: string }) => {
+  // asymmetry: "asym/asym-eye-3-l|r" → "Eye 3"
+  const asym = slider.mod.match(/^asym\/asymm?-([a-z]+)-(\d+)-l\|r$/);
+  return asym ? `${t(`humans.asym.${asym[1]}`)} ${asym[2]}` : t(`humans.sliders.${slug(slider.label)}`);
+};
+const valueOf = (mod: string) => store.value?.modifiers?.[mod] ?? defaultOf(mod);
+const changedIn = (group: (typeof TABS)[number]['groups'][number]) =>
+  group.sliders.some(({ mod }) => Math.abs(valueOf(mod) - defaultOf(mod)) > 1e-6);
 
 const shown = (field: (typeof FIELDS)[number]) => {
-  const value = values.value![field];
+  const value = store.value!.values[field];
   if (field === 'age') {
     return t('humans.panel.years', { years: Math.round(yearsOf(value)) });
   }
@@ -89,11 +147,11 @@ const shown = (field: (typeof FIELDS)[number]) => {
 const run = (code: string) => {
   const result = context.script.run(code);
   error.value = result.ok ? '' : (result.error ?? '');
-  return result.ok;
+  return result;
 };
 
 /** values changed: the human is shaped again (one undo step), the selection stays on it */
-const change = (changed: Partial<HumanValues>) => {
+const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number> }) => {
   const instance = selected.value!;
   run(`s3d.humanRebuild(${instance.id}, ${JSON.stringify(changed)});`);
   editor.select([{ kind: 'instance', id: instance.id }]);
@@ -101,7 +159,7 @@ const change = (changed: Partial<HumanValues>) => {
 
 /** one origin moved: the others make room in proportion, so the three keep adding up to one */
 const changeOrigin = (origin: (typeof ORIGINS)[number], share: number) => {
-  const current = values.value!;
+  const current = store.value!.values;
   const others = ORIGINS.filter((name) => name !== origin);
   const rest = others.reduce((total, name) => total + current[name], 0);
   const next: Partial<HumanValues> = { [origin]: share };
@@ -111,13 +169,50 @@ const changeOrigin = (origin: (typeof ORIGINS)[number], share: number) => {
   change(next);
 };
 
+/** a detail slider moved (a double click sets it back) – with symmetry its mirror too */
+const changeDetail = (mod: string, value: number) => {
+  const mirror = symmetric.value ? mirrorOf(mod) : null;
+  change({ modifiers: { [mod]: value, ...(mirror ? { [mirror]: value } : {}) } });
+};
+/** every detail slider back to its default */
+const resetDetails = () =>
+  change({ modifiers: Object.fromEntries(Object.keys(store.value!.modifiers ?? {}).map((mod) => [mod, defaultOf(mod)])) });
+
 /** a new human at the origin – the default one or a random one – selected */
 const add = (random: boolean) => {
-  if (run(`s3d.human(${random ? JSON.stringify(randomValues()) : '{}'});`)) {
-    const made = [...editor.entities.instances.values()].pop();
-    if (made) {
-      editor.select([{ kind: 'instance', id: made.id }]);
-    }
+  if (run(`s3d.human(${random ? JSON.stringify(randomValues()) : '{}'});`).ok) {
+    selectNewest();
   }
+};
+const selectNewest = () => {
+  const made = [...editor.entities.instances.values()].pop();
+  if (made) {
+    editor.select([{ kind: 'instance', id: made.id }]);
+  }
+};
+
+/** a MakeHuman .mhm file from the disk becomes a new human */
+const pickMhm = () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.mhm';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (file && run(`s3d.humanMhm(${JSON.stringify(await file.text())});`).ok) {
+      selectNewest();
+    }
+  };
+  input.click();
+};
+/** the selected human as an .mhm file, downloaded */
+const saveMhm = () => {
+  const instance = selected.value!;
+  const name = instance.name || instance.definition.name;
+  const text = toMhm(name, store.value!.values, store.value!.modifiers ?? {});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  link.download = `${name.replace(/[^\w\-äöüÄÖÜß ]+/g, '_')}.mhm`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 };
 </script>

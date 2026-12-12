@@ -12,7 +12,13 @@ const CSS = `
 .s3d-hm-field output { font-size: 0.75rem; text-align: end; font-variant-numeric: tabular-nums; }
 .s3d-hm-hint { margin: 0; font-size: 0.75rem; color: var(--s3d-text-2); }
 .s3d-hm-error { color: var(--s3d-danger, #e03131); }
-.s3d-hm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
+.s3d-hm-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.25rem; }
+.s3d-hm-row { display: flex; gap: 0.5rem; align-items: center; }
+.s3d-hm-row select { flex: 1; min-width: 0; }
+.s3d-hm-check { display: flex; gap: 0.25rem; align-items: center; font-size: 0.75rem; color: var(--s3d-text-2); white-space: nowrap; }
+.s3d-hm-group summary { cursor: pointer; padding: 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: var(--s3d-text); }
+.s3d-hm-group[open] { padding-bottom: 0.25rem; border-bottom: 1px solid var(--s3d-border, #dee2e6); }
+.s3d-hm-dot { color: var(--s3d-accent, #1c7ed6); font-size: 0.6rem; margin-inline-start: 0.25rem; }
 `;
 
 /** adds the styles; returns a function that removes them again */

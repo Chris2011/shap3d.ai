@@ -73,15 +73,15 @@ export const ageOf = (years: number) => {
   return 1;
 };
 
-type Weights = Record<string, number>;
+export type Weights = Record<string, number>;
 /** a value between three points: min below 0.5, average at it, max above */
-const threeWay = (value: number, low: string, mid: string, high: string): Weights =>
+export const threeWay = (value: number, low: string, mid: string, high: string): Weights =>
   value < 0.5 ? { [low]: 1 - value / 0.5, [mid]: value / 0.5 } : { [mid]: 1 - (value - 0.5) / 0.5, [high]: (value - 0.5) / 0.5 };
 /** a value that moves away from the base on either side: low below 0.5, high above, nothing at 0.5 */
 const twoWay = (value: number, low: string, high: string): Weights =>
   value < 0.5 ? { [low]: (0.5 - value) / 0.5 } : value > 0.5 ? { [high]: (value - 0.5) / 0.5 } : {};
 
-const ageWeights = (age: number): Weights =>
+export const ageWeights = (age: number): Weights =>
   age < 0.1875
     ? { baby: 1 - age / 0.1875, child: age / 0.1875 }
     : age < 0.5
@@ -89,7 +89,7 @@ const ageWeights = (age: number): Weights =>
       : { young: 1 - (age - 0.5) / 0.5, old: (age - 0.5) / 0.5 };
 
 /** every combination of the weights' keys, joined by "-", with the product of their weights */
-const combine = (...parts: Weights[]): Weights =>
+export const combine = (...parts: Weights[]): Weights =>
   parts.reduce<Weights>(
     (sum, part) =>
       Object.fromEntries(

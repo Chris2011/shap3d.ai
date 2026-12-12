@@ -1,9 +1,9 @@
-// Humans for Shap3D.ai (a rebuild of MPFB, step 1): a whole person in one click from MakeHuman's CC0 base mesh and
-// macro targets – gender, age, muscle, weight, height, proportions and origin on sliders, a random one, and
-// s3d.human() / s3d.humanRebuild() for scripts. No MakeHuman code – its data formats only.
+// Humans for Shap3D.ai (a rebuild of MPFB, steps 1–2): a whole person in one click from MakeHuman's CC0 base mesh and
+// targets – gender, age, muscle, weight, height, proportions and origin on sliders, a random one, 313 detail sliders
+// of face, body and limbs, MakeHuman's .mhm files, and s3d.human() / s3d.humanRebuild() / s3d.humanMhm() for scripts. No MakeHuman code – its data formats only.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
-import { human, humanRebuild, loadHumanData } from './build';
+import { human, humanMhm, humanRebuild, humanToMhm, loadHumanData } from './build';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
@@ -12,7 +12,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.0.0',
+  version: '1.1.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -26,15 +26,28 @@ const humansPlugin: S3dPlugin = {
     context.panels.register({ id: 'panel', label: 'humans.plugin.name', component: S3dHumansPanel, icon: 'person' });
     context.script.extend('human', human, {
       category: 'Plugins',
-      signature: 's3d.human({ gender, age | years, muscle, weight, height, proportions, african, asian, caucasian }, { at, name })',
+      signature:
+        's3d.human({ gender, age | years, muscle, weight, height, proportions, african, asian, caucasian, modifiers }, { at, name })',
       description: 'humans.script.human',
       example: 's3d.human({ gender: 1, years: 40, muscle: 0.7, height: 0.8 }, { at: [0, 0, 0] });',
     });
     context.script.extend('humanRebuild', humanRebuild, {
       category: 'Plugins',
-      signature: 's3d.humanRebuild(instanceId, { gender, age | years, … })',
+      signature: 's3d.humanRebuild(instanceId, { gender, age | years, …, modifiers })',
       description: 'humans.script.rebuild',
       example: 'const person = s3d.human({});\ns3d.humanRebuild(person.inst.id, { weight: 0.8 });',
+    });
+    context.script.extend('humanMhm', humanMhm, {
+      category: 'Plugins',
+      signature: 's3d.humanMhm(text, { at, name })',
+      description: 'humans.script.mhm',
+      example: "s3d.humanMhm('version v1.1.1\\nmodifier macrodetails/Gender 1.000000\\nmodifier head/head-age-decr|incr 0.500000');",
+    });
+    context.script.extend('humanToMhm', humanToMhm, {
+      category: 'Plugins',
+      signature: 's3d.humanToMhm(instanceId)',
+      description: 'humans.script.toMhm',
+      example: 'const person = s3d.human({ years: 60 });\nconsole.log(s3d.humanToMhm(person.inst.id));',
     });
   },
 };

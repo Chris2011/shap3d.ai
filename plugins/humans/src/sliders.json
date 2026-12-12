@@ -1,0 +1,1539 @@
+[
+  {
+    "tab": "Face",
+    "groups": [
+      {
+        "group": "head shape",
+        "sliders": [
+          {
+            "mod": "head/head-age-decr|incr",
+            "label": "Head age"
+          },
+          {
+            "mod": "head/head-fat-decr|incr",
+            "label": "Head fat"
+          },
+          {
+            "mod": "head/head-angle-in|out",
+            "label": "Head angle"
+          },
+          {
+            "mod": "head/head-oval",
+            "label": "Head oval"
+          },
+          {
+            "mod": "head/head-round",
+            "label": "Head round"
+          },
+          {
+            "mod": "head/head-rectangular",
+            "label": "Head rectangular"
+          },
+          {
+            "mod": "head/head-square",
+            "label": "Head square"
+          },
+          {
+            "mod": "head/head-triangular",
+            "label": "Head triangular"
+          },
+          {
+            "mod": "head/head-invertedtriangular",
+            "label": "Head invertedtriangular"
+          },
+          {
+            "mod": "head/head-diamond",
+            "label": "Head diamond"
+          },
+          {
+            "mod": "head/head-back-scale-depth-decr|incr",
+            "label": "Scale depth of parietal side"
+          }
+        ]
+      },
+      {
+        "group": "head size",
+        "sliders": [
+          {
+            "mod": "head/head-scale-depth-decr|incr",
+            "label": "Scale depth"
+          },
+          {
+            "mod": "head/head-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "head/head-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "head/head-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "head/head-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "head/head-trans-backward|forward",
+            "label": "Move depth"
+          }
+        ]
+      },
+      {
+        "group": "forehead",
+        "sliders": [
+          {
+            "mod": "forehead/forehead-trans-backward|forward",
+            "label": "Forehead bulge"
+          },
+          {
+            "mod": "forehead/forehead-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "forehead/forehead-nubian-decr|incr",
+            "label": "Cranic shape"
+          },
+          {
+            "mod": "forehead/forehead-temple-decr|incr",
+            "label": "Temple bulge"
+          }
+        ]
+      },
+      {
+        "group": "eyebrows",
+        "sliders": [
+          {
+            "mod": "eyebrows/eyebrows-trans-backward|forward",
+            "label": "Eyebrows bulge"
+          },
+          {
+            "mod": "eyebrows/eyebrows-angle-down|up",
+            "label": "Eyebrows angle"
+          },
+          {
+            "mod": "eyebrows/eyebrows-trans-down|up",
+            "label": "Move vert"
+          }
+        ]
+      },
+      {
+        "group": "neck",
+        "sliders": [
+          {
+            "mod": "neck/neck-double-decr|incr",
+            "label": "Double neck"
+          },
+          {
+            "mod": "neck/neck-scale-depth-decr|incr",
+            "label": "Scale depth"
+          },
+          {
+            "mod": "neck/neck-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "neck/neck-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "neck/neck-trans-in|out",
+            "label": "Move horizontally."
+          },
+          {
+            "mod": "neck/neck-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "neck/neck-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "neck/neck-back-scale-depth-decr|incr",
+            "label": "Scale depth of nape"
+          }
+        ]
+      },
+      {
+        "group": "right eye",
+        "sliders": [
+          {
+            "mod": "eyes/r-eye-bag-decr|incr",
+            "label": "Eye bag volume"
+          },
+          {
+            "mod": "eyes/r-eye-bag-in|out",
+            "label": "Eye bag distorsion"
+          },
+          {
+            "mod": "eyes/r-eye-bag-height-decr|incr",
+            "label": "Eye bag height"
+          },
+          {
+            "mod": "eyes/r-eye-eyefold-angle-down|up",
+            "label": "Eyefold angle"
+          },
+          {
+            "mod": "eyes/r-eye-epicanthus-in|out",
+            "label": "Eye epicanthus"
+          },
+          {
+            "mod": "eyes/r-eye-eyefold-concave|convex",
+            "label": "Eyefold volume"
+          },
+          {
+            "mod": "eyes/r-eye-eyefold-down|up",
+            "label": "Eyefold position"
+          },
+          {
+            "mod": "eyes/r-eye-height1-decr|incr",
+            "label": "Scale height 1"
+          },
+          {
+            "mod": "eyes/r-eye-height2-decr|incr",
+            "label": "Scale height 2"
+          },
+          {
+            "mod": "eyes/r-eye-height3-decr|incr",
+            "label": "Scale height 3"
+          },
+          {
+            "mod": "eyes/r-eye-push1-in|out",
+            "label": "Move outer corner horiz."
+          },
+          {
+            "mod": "eyes/r-eye-push2-in|out",
+            "label": "Move inner corner horiz."
+          },
+          {
+            "mod": "eyes/r-eye-trans-in|out",
+            "label": "Move eye horizontally"
+          },
+          {
+            "mod": "eyes/r-eye-trans-down|up",
+            "label": "Move eye vertically"
+          },
+          {
+            "mod": "eyes/r-eye-scale-decr|incr",
+            "label": "Scale eye"
+          },
+          {
+            "mod": "eyes/r-eye-corner1-down|up",
+            "label": "Move outer corner vert."
+          },
+          {
+            "mod": "eyes/r-eye-corner2-down|up",
+            "label": "Move inner corner vert."
+          }
+        ]
+      },
+      {
+        "group": "left eye",
+        "sliders": [
+          {
+            "mod": "eyes/l-eye-bag-decr|incr",
+            "label": "Eye bag volume"
+          },
+          {
+            "mod": "eyes/l-eye-bag-in|out",
+            "label": "Eye bag distorsion"
+          },
+          {
+            "mod": "eyes/l-eye-bag-height-decr|incr",
+            "label": "Eye bag height"
+          },
+          {
+            "mod": "eyes/l-eye-eyefold-angle-down|up",
+            "label": "Eyefold angle"
+          },
+          {
+            "mod": "eyes/l-eye-epicanthus-in|out",
+            "label": "Eye epicanthus"
+          },
+          {
+            "mod": "eyes/l-eye-eyefold-concave|convex",
+            "label": "Eyefold volume"
+          },
+          {
+            "mod": "eyes/l-eye-eyefold-down|up",
+            "label": "Eyefold position"
+          },
+          {
+            "mod": "eyes/l-eye-height1-decr|incr",
+            "label": "Scale height 1"
+          },
+          {
+            "mod": "eyes/l-eye-height2-decr|incr",
+            "label": "Scale height 2"
+          },
+          {
+            "mod": "eyes/l-eye-height3-decr|incr",
+            "label": "Scale height 3"
+          },
+          {
+            "mod": "eyes/l-eye-push1-in|out",
+            "label": "Move outer corner horiz."
+          },
+          {
+            "mod": "eyes/l-eye-push2-in|out",
+            "label": "Move inner corner horiz."
+          },
+          {
+            "mod": "eyes/l-eye-trans-in|out",
+            "label": "Move eye horizontally"
+          },
+          {
+            "mod": "eyes/l-eye-trans-down|up",
+            "label": "Move eye vertically"
+          },
+          {
+            "mod": "eyes/l-eye-scale-decr|incr",
+            "label": "Scale eye"
+          },
+          {
+            "mod": "eyes/l-eye-corner1-down|up",
+            "label": "Move outer corner vert."
+          },
+          {
+            "mod": "eyes/l-eye-corner2-down|up",
+            "label": "Move inner corner vert."
+          }
+        ]
+      },
+      {
+        "group": "nose size",
+        "sliders": [
+          {
+            "mod": "nose/nose-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "nose/nose-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "nose/nose-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "nose/nose-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "nose/nose-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "nose/nose-scale-depth-decr|incr",
+            "label": "Scale depth"
+          }
+        ]
+      },
+      {
+        "group": "nose size details",
+        "sliders": [
+          {
+            "mod": "nose/nose-nostrils-width-decr|incr",
+            "label": "Scale nostrils width"
+          },
+          {
+            "mod": "nose/nose-point-width-decr|incr",
+            "label": "Scale tip width"
+          },
+          {
+            "mod": "nose/nose-base-down|up",
+            "label": "Move base vert."
+          },
+          {
+            "mod": "nose/nose-width1-decr|incr",
+            "label": "Scale width 1"
+          },
+          {
+            "mod": "nose/nose-width2-decr|incr",
+            "label": "Scale width 2"
+          },
+          {
+            "mod": "nose/nose-width3-decr|incr",
+            "label": "Scale width 3"
+          }
+        ]
+      },
+      {
+        "group": "nose features",
+        "sliders": [
+          {
+            "mod": "nose/nose-compression-compress|uncompress",
+            "label": "Nose compression"
+          },
+          {
+            "mod": "nose/nose-curve-concave|convex",
+            "label": "Nose curve"
+          },
+          {
+            "mod": "nose/nose-greek-decr|incr",
+            "label": "Nose greek"
+          },
+          {
+            "mod": "nose/nose-hump-decr|incr",
+            "label": "Nose hump"
+          },
+          {
+            "mod": "nose/nose-volume-decr|incr",
+            "label": "Nose volume"
+          },
+          {
+            "mod": "nose/nose-nostrils-angle-down|up",
+            "label": "Nose nostrils angle"
+          },
+          {
+            "mod": "nose/nose-point-down|up",
+            "label": "Move tip vertically"
+          },
+          {
+            "mod": "nose/nose-septumangle-decr|incr",
+            "label": "Septum Angle"
+          },
+          {
+            "mod": "nose/nose-flaring-decr|incr",
+            "label": "Scale nostrils flaring"
+          }
+        ]
+      },
+      {
+        "group": "mouth size",
+        "sliders": [
+          {
+            "mod": "mouth/mouth-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "mouth/mouth-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "mouth/mouth-scale-depth-decr|incr",
+            "label": "Scale depth"
+          },
+          {
+            "mod": "mouth/mouth-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "mouth/mouth-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "mouth/mouth-trans-backward|forward",
+            "label": "Move depth"
+          }
+        ]
+      },
+      {
+        "group": "mouth size details",
+        "sliders": [
+          {
+            "mod": "mouth/mouth-lowerlip-height-decr|incr",
+            "label": "Scale lowerlip height"
+          },
+          {
+            "mod": "mouth/mouth-lowerlip-width-decr|incr",
+            "label": "Scale lowerlip width"
+          },
+          {
+            "mod": "mouth/mouth-upperlip-height-decr|incr",
+            "label": "Scale upperlip height"
+          },
+          {
+            "mod": "mouth/mouth-upperlip-width-decr|incr",
+            "label": "Scale upperlip width"
+          },
+          {
+            "mod": "mouth/mouth-cupidsbow-width-decr|incr",
+            "label": "Cupid's bow width"
+          }
+        ]
+      },
+      {
+        "group": "mouth features",
+        "sliders": [
+          {
+            "mod": "mouth/mouth-dimples-in|out",
+            "label": "Dimples"
+          },
+          {
+            "mod": "mouth/mouth-laugh-lines-in|out",
+            "label": "Laugh-lines"
+          },
+          {
+            "mod": "mouth/mouth-lowerlip-ext-down|up",
+            "label": "Lowerlip curved shape"
+          },
+          {
+            "mod": "mouth/mouth-angles-down|up",
+            "label": "Move corners vert."
+          },
+          {
+            "mod": "mouth/mouth-lowerlip-middle-down|up",
+            "label": "Scale middle lowerlip"
+          },
+          {
+            "mod": "mouth/mouth-lowerlip-volume-decr|incr",
+            "label": "Scale lowerlip volume"
+          },
+          {
+            "mod": "mouth/mouth-philtrum-volume-decr|incr",
+            "label": "Scale philtrum volume"
+          },
+          {
+            "mod": "mouth/mouth-upperlip-volume-decr|incr",
+            "label": "Scale upperlip volume"
+          },
+          {
+            "mod": "mouth/mouth-upperlip-ext-down|up",
+            "label": "Upperlip curved shape"
+          },
+          {
+            "mod": "mouth/mouth-upperlip-middle-down|up",
+            "label": "Scale middle upperlip"
+          },
+          {
+            "mod": "mouth/mouth-cupidsbow-decr|incr",
+            "label": "Cupid's bow shape"
+          }
+        ]
+      },
+      {
+        "group": "right ear",
+        "sliders": [
+          {
+            "mod": "ears/r-ear-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "ears/r-ear-scale-decr|incr",
+            "label": "Scale ear"
+          },
+          {
+            "mod": "ears/r-ear-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "ears/r-ear-scale-vert-decr|incr",
+            "label": "Scale height"
+          },
+          {
+            "mod": "ears/r-ear-lobe-decr|incr",
+            "label": "Scale lobe"
+          },
+          {
+            "mod": "ears/r-ear-shape-pointed|triangle",
+            "label": "Ear shape (pointed-triangle)"
+          },
+          {
+            "mod": "ears/r-ear-rot-backward|forward",
+            "label": "Ear rotation"
+          },
+          {
+            "mod": "ears/r-ear-shape-square|round",
+            "label": "Ear shape (squared-round)"
+          },
+          {
+            "mod": "ears/r-ear-scale-depth-decr|incr",
+            "label": "Scale width"
+          },
+          {
+            "mod": "ears/r-ear-wing-decr|incr",
+            "label": "Ear wing-shaped"
+          },
+          {
+            "mod": "ears/r-ear-flap-decr|incr",
+            "label": "Ear flapped"
+          }
+        ]
+      },
+      {
+        "group": "left ear",
+        "sliders": [
+          {
+            "mod": "ears/l-ear-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "ears/l-ear-scale-decr|incr",
+            "label": "Scale ear"
+          },
+          {
+            "mod": "ears/l-ear-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "ears/l-ear-scale-vert-decr|incr",
+            "label": "Scale height"
+          },
+          {
+            "mod": "ears/l-ear-lobe-decr|incr",
+            "label": "Scale lobe"
+          },
+          {
+            "mod": "ears/l-ear-shape-pointed|triangle",
+            "label": "Ear shape (pointed-triangle)"
+          },
+          {
+            "mod": "ears/l-ear-rot-backward|forward",
+            "label": "Ear rotation"
+          },
+          {
+            "mod": "ears/l-ear-shape-square|round",
+            "label": "Ear shape (squared-round)"
+          },
+          {
+            "mod": "ears/l-ear-scale-depth-decr|incr",
+            "label": "Scale width"
+          },
+          {
+            "mod": "ears/l-ear-wing-decr|incr",
+            "label": "Ear wing-shaped"
+          },
+          {
+            "mod": "ears/l-ear-flap-decr|incr",
+            "label": "Ear flapped"
+          }
+        ]
+      },
+      {
+        "group": "chin/jaw",
+        "sliders": [
+          {
+            "mod": "chin/chin-jaw-drop-decr|incr",
+            "label": "Tone of side chin"
+          },
+          {
+            "mod": "chin/chin-cleft-decr|incr",
+            "label": "Cleft chin"
+          },
+          {
+            "mod": "chin/chin-prominent-decr|incr",
+            "label": "Scale chin prominence"
+          },
+          {
+            "mod": "chin/chin-width-decr|incr",
+            "label": "Scale chin width"
+          },
+          {
+            "mod": "chin/chin-height-decr|incr",
+            "label": "Scale chin height"
+          },
+          {
+            "mod": "chin/chin-bones-decr|incr",
+            "label": "Scale chin angular"
+          },
+          {
+            "mod": "chin/chin-prognathism-decr|incr",
+            "label": "Scale chin prognathism"
+          }
+        ]
+      },
+      {
+        "group": "left cheek",
+        "sliders": [
+          {
+            "mod": "cheek/l-cheek-volume-decr|incr",
+            "label": "Cheek outer volume"
+          },
+          {
+            "mod": "cheek/l-cheek-bones-decr|incr",
+            "label": "Scale cheek prominence"
+          },
+          {
+            "mod": "cheek/l-cheek-inner-decr|incr",
+            "label": "Cheek inner volume"
+          },
+          {
+            "mod": "cheek/l-cheek-trans-down|up",
+            "label": "Move vertically"
+          }
+        ]
+      },
+      {
+        "group": "right cheek",
+        "sliders": [
+          {
+            "mod": "cheek/r-cheek-volume-decr|incr",
+            "label": "Cheek outer volume"
+          },
+          {
+            "mod": "cheek/r-cheek-bones-decr|incr",
+            "label": "Scale cheek prominence"
+          },
+          {
+            "mod": "cheek/r-cheek-inner-decr|incr",
+            "label": "Cheek inner volume"
+          },
+          {
+            "mod": "cheek/r-cheek-trans-down|up",
+            "label": "Move vertically"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Torso",
+    "groups": [
+      {
+        "group": "Torso",
+        "sliders": [
+          {
+            "mod": "torso/torso-scale-depth-decr|incr",
+            "label": "Scale depth"
+          },
+          {
+            "mod": "torso/torso-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "torso/torso-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "torso/torso-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "torso/torso-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "torso/torso-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "torso/torso-vshape-decr|incr",
+            "label": "Scale cone-shape"
+          },
+          {
+            "mod": "torso/torso-muscle-dorsi-decr|incr",
+            "label": "Dorsi muscle"
+          },
+          {
+            "mod": "torso/torso-muscle-pectoral-decr|incr",
+            "label": "Pectoral muscle"
+          }
+        ]
+      },
+      {
+        "group": "Hip",
+        "sliders": [
+          {
+            "mod": "hip/hip-scale-depth-decr|incr",
+            "label": "Scale depth"
+          },
+          {
+            "mod": "hip/hip-scale-horiz-decr|incr",
+            "label": "Scale horizontally"
+          },
+          {
+            "mod": "hip/hip-scale-vert-decr|incr",
+            "label": "Scale vertically"
+          },
+          {
+            "mod": "hip/hip-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "hip/hip-trans-down|up",
+            "label": "Move vertically"
+          },
+          {
+            "mod": "hip/hip-trans-backward|forward",
+            "label": "Move depth"
+          },
+          {
+            "mod": "hip/hip-waist-down|up",
+            "label": "Waist vertical position"
+          }
+        ]
+      },
+      {
+        "group": "Stomach",
+        "sliders": [
+          {
+            "mod": "stomach/stomach-tone-decr|incr",
+            "label": "Muscular tone"
+          },
+          {
+            "mod": "stomach/stomach-pregnant-decr|incr",
+            "label": "Pregnancy shape"
+          },
+          {
+            "mod": "stomach/stomach-navel-in|out",
+            "label": "Navel bump"
+          },
+          {
+            "mod": "stomach/stomach-navel-down|up",
+            "label": "Navel position"
+          }
+        ]
+      },
+      {
+        "group": "Buttocks",
+        "sliders": [
+          {
+            "mod": "buttocks/buttocks-volume-decr|incr",
+            "label": "Buttocks volume"
+          }
+        ]
+      },
+      {
+        "group": "Pelvis",
+        "sliders": [
+          {
+            "mod": "pelvis/pelvis-tone-decr|incr",
+            "label": "Pelvis muscular tone"
+          },
+          {
+            "mod": "pelvis/bulge-decr|incr",
+            "label": "Genital volume"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Arms and Legs",
+    "groups": [
+      {
+        "group": "right hand",
+        "sliders": [
+          {
+            "mod": "armslegs/r-hand-fingers-distance-decr|incr",
+            "label": "Fingers distance"
+          },
+          {
+            "mod": "armslegs/r-hand-fingers-diameter-decr|incr",
+            "label": "Fingers diameter"
+          },
+          {
+            "mod": "armslegs/r-hand-fingers-length-decr|incr",
+            "label": "Fingers length"
+          },
+          {
+            "mod": "armslegs/r-hand-scale-decr|incr",
+            "label": "Scale hand"
+          },
+          {
+            "mod": "armslegs/r-hand-trans-in|out",
+            "label": "Hand position"
+          }
+        ]
+      },
+      {
+        "group": "left hand",
+        "sliders": [
+          {
+            "mod": "armslegs/l-hand-fingers-distance-decr|incr",
+            "label": "Fingers distance"
+          },
+          {
+            "mod": "armslegs/l-hand-fingers-diameter-decr|incr",
+            "label": "Fingers diameter"
+          },
+          {
+            "mod": "armslegs/l-hand-fingers-length-decr|incr",
+            "label": "Fingers length"
+          },
+          {
+            "mod": "armslegs/l-hand-scale-decr|incr",
+            "label": "Scale hand"
+          },
+          {
+            "mod": "armslegs/l-hand-trans-in|out",
+            "label": "Hand position"
+          }
+        ]
+      },
+      {
+        "group": "right foot",
+        "sliders": [
+          {
+            "mod": "armslegs/r-foot-scale-decr|incr",
+            "label": "Scale foot"
+          },
+          {
+            "mod": "armslegs/r-foot-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "armslegs/r-foot-trans-backward|forward",
+            "label": "Move depth"
+          }
+        ]
+      },
+      {
+        "group": "left foot",
+        "sliders": [
+          {
+            "mod": "armslegs/l-foot-scale-decr|incr",
+            "label": "Scale foot"
+          },
+          {
+            "mod": "armslegs/l-foot-trans-in|out",
+            "label": "Move horizontally"
+          },
+          {
+            "mod": "armslegs/l-foot-trans-backward|forward",
+            "label": "Move depth"
+          }
+        ]
+      },
+      {
+        "group": "left shoulder",
+        "sliders": [
+          {
+            "mod": "armslegs/l-upperarm-shoulder-muscle-decr|incr",
+            "label": "Shoulder muscle mass"
+          }
+        ]
+      },
+      {
+        "group": "right shoulder",
+        "sliders": [
+          {
+            "mod": "armslegs/r-upperarm-shoulder-muscle-decr|incr",
+            "label": "Shoulder muscle mass"
+          }
+        ]
+      },
+      {
+        "group": "right arm",
+        "sliders": [
+          {
+            "mod": "armslegs/r-lowerarm-scale-depth-decr|incr",
+            "label": "Lowerarm thickness 1"
+          },
+          {
+            "mod": "armslegs/r-lowerarm-scale-horiz-decr|incr",
+            "label": "Lowerarm length"
+          },
+          {
+            "mod": "armslegs/r-lowerarm-scale-vert-decr|incr",
+            "label": "Lowerarm thickness 2"
+          },
+          {
+            "mod": "armslegs/r-lowerarm-fat-decr|incr",
+            "label": "Lowerarm skinny-fat"
+          },
+          {
+            "mod": "armslegs/r-lowerarm-muscle-decr|incr",
+            "label": "Lowerarm muscles"
+          },
+          {
+            "mod": "armslegs/r-upperarm-scale-depth-decr|incr",
+            "label": "Upperarm thickness 1"
+          },
+          {
+            "mod": "armslegs/r-upperarm-scale-horiz-decr|incr",
+            "label": "Upperarm length"
+          },
+          {
+            "mod": "armslegs/r-upperarm-scale-vert-decr|incr",
+            "label": "Upperarm thickness 2"
+          },
+          {
+            "mod": "armslegs/r-upperarm-fat-decr|incr",
+            "label": "Upperarm skinny-fat"
+          },
+          {
+            "mod": "armslegs/r-upperarm-muscle-decr|incr",
+            "label": "Upperarm muscles"
+          }
+        ]
+      },
+      {
+        "group": "left arm",
+        "sliders": [
+          {
+            "mod": "armslegs/l-lowerarm-scale-depth-decr|incr",
+            "label": "Lowerarm thickness 1"
+          },
+          {
+            "mod": "armslegs/l-lowerarm-scale-horiz-decr|incr",
+            "label": "Lowerarm length"
+          },
+          {
+            "mod": "armslegs/l-lowerarm-scale-vert-decr|incr",
+            "label": "Lowerarm thickness 2"
+          },
+          {
+            "mod": "armslegs/l-lowerarm-fat-decr|incr",
+            "label": "Lowerarm skinny-fat"
+          },
+          {
+            "mod": "armslegs/l-lowerarm-muscle-decr|incr",
+            "label": "Lowerarm muscles"
+          },
+          {
+            "mod": "armslegs/l-upperarm-scale-depth-decr|incr",
+            "label": "Upperarm thickness 1"
+          },
+          {
+            "mod": "armslegs/l-upperarm-scale-horiz-decr|incr",
+            "label": "Upperarm length"
+          },
+          {
+            "mod": "armslegs/l-upperarm-scale-vert-decr|incr",
+            "label": "Upperarm thickness 2"
+          },
+          {
+            "mod": "armslegs/l-upperarm-fat-decr|incr",
+            "label": "Upperarm skinny-fat"
+          },
+          {
+            "mod": "armslegs/l-upperarm-muscle-decr|incr",
+            "label": "Upperarm muscles"
+          }
+        ]
+      },
+      {
+        "group": "right leg",
+        "sliders": [
+          {
+            "mod": "armslegs/r-leg-valgus-decr|incr",
+            "label": "Move knee horizontally"
+          },
+          {
+            "mod": "armslegs/r-lowerleg-scale-depth-decr|incr",
+            "label": "Lowerleg scale depth"
+          },
+          {
+            "mod": "armslegs/r-lowerleg-scale-horiz-decr|incr",
+            "label": "Lowerleg scale horizontally"
+          },
+          {
+            "mod": "armslegs/r-lowerleg-fat-decr|incr",
+            "label": "Lowerleg skinny-fat"
+          },
+          {
+            "mod": "armslegs/r-lowerleg-muscle-decr|incr",
+            "label": "Lowerleg muscle"
+          },
+          {
+            "mod": "armslegs/r-upperleg-scale-depth-decr|incr",
+            "label": "Upperleg scale depth"
+          },
+          {
+            "mod": "armslegs/r-upperleg-scale-horiz-decr|incr",
+            "label": "Upperleg scale horizontally"
+          },
+          {
+            "mod": "armslegs/r-upperleg-scale-vert-decr|incr",
+            "label": "Move knee vertically"
+          },
+          {
+            "mod": "armslegs/r-upperleg-fat-decr|incr",
+            "label": "Upperleg skinny-fat"
+          },
+          {
+            "mod": "armslegs/r-upperleg-muscle-decr|incr",
+            "label": "Upperleg muscle"
+          }
+        ]
+      },
+      {
+        "group": "left leg",
+        "sliders": [
+          {
+            "mod": "armslegs/l-leg-valgus-decr|incr",
+            "label": "Move knee horizontally"
+          },
+          {
+            "mod": "armslegs/l-lowerleg-scale-depth-decr|incr",
+            "label": "Lowerleg scale depth"
+          },
+          {
+            "mod": "armslegs/l-lowerleg-scale-horiz-decr|incr",
+            "label": "Lowerleg scale horizontally"
+          },
+          {
+            "mod": "armslegs/l-lowerleg-fat-decr|incr",
+            "label": "Lowerleg skinny-fat"
+          },
+          {
+            "mod": "armslegs/l-lowerleg-muscle-decr|incr",
+            "label": "Lowerleg muscle"
+          },
+          {
+            "mod": "armslegs/l-upperleg-scale-depth-decr|incr",
+            "label": "Upperleg scale depth"
+          },
+          {
+            "mod": "armslegs/l-upperleg-scale-horiz-decr|incr",
+            "label": "Upperleg scale horizontally"
+          },
+          {
+            "mod": "armslegs/l-upperleg-scale-vert-decr|incr",
+            "label": "Move knee vertically"
+          },
+          {
+            "mod": "armslegs/l-upperleg-fat-decr|incr",
+            "label": "Upperleg skinny-fat"
+          },
+          {
+            "mod": "armslegs/l-upperleg-muscle-decr|incr",
+            "label": "Upperleg muscle"
+          }
+        ]
+      },
+      {
+        "group": "legs",
+        "sliders": [
+          {
+            "mod": "armslegs/upperlegs-height-decr|incr",
+            "label": "Upperlegs height"
+          },
+          {
+            "mod": "armslegs/lowerlegs-height-decr|incr",
+            "label": "Lowerlegs height"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Gender",
+    "groups": [
+      {
+        "group": "Breast",
+        "sliders": [
+          {
+            "mod": "breast/BreastSize",
+            "label": "Breast size"
+          },
+          {
+            "mod": "breast/BreastFirmness",
+            "label": "Breast firmness"
+          },
+          {
+            "mod": "breast/breast-trans-down|up",
+            "label": "Vertical position"
+          },
+          {
+            "mod": "breast/breast-dist-decr|incr",
+            "label": "Horizontal distance"
+          },
+          {
+            "mod": "breast/breast-point-decr|incr",
+            "label": "Pointiness"
+          },
+          {
+            "mod": "breast/breast-volume-vert-down|up",
+            "label": "Breast Volume"
+          },
+          {
+            "mod": "breast/nipple-size-decr|incr",
+            "label": "Nipple size"
+          },
+          {
+            "mod": "breast/nipple-point-decr|incr",
+            "label": "Nipple point"
+          }
+        ]
+      },
+      {
+        "group": "Genitals",
+        "sliders": [
+          {
+            "mod": "genitals/penis-length-decr|incr",
+            "label": "Penis length"
+          },
+          {
+            "mod": "genitals/penis-circ-decr|incr",
+            "label": "Penis circumference"
+          },
+          {
+            "mod": "genitals/penis-testicles-decr|incr",
+            "label": "Testicles size"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Measure",
+    "groups": [
+      {
+        "group": "Neck",
+        "sliders": [
+          {
+            "mod": "measure/measure-neck-circ-decr|incr",
+            "label": "Neck circum"
+          },
+          {
+            "mod": "measure/measure-neck-height-decr|incr",
+            "label": "Neck height"
+          }
+        ]
+      },
+      {
+        "group": "Upper arm",
+        "sliders": [
+          {
+            "mod": "measure/measure-upperarm-circ-decr|incr",
+            "label": "Upper arm circum"
+          },
+          {
+            "mod": "measure/measure-upperarm-length-decr|incr",
+            "label": "Upperarm length"
+          }
+        ]
+      },
+      {
+        "group": "Lower arm",
+        "sliders": [
+          {
+            "mod": "measure/measure-lowerarm-length-decr|incr",
+            "label": "Lowerarm length"
+          },
+          {
+            "mod": "measure/measure-wrist-circ-decr|incr",
+            "label": "Wrist circum"
+          }
+        ]
+      },
+      {
+        "group": "Torso",
+        "sliders": [
+          {
+            "mod": "measure/measure-frontchest-dist-decr|incr",
+            "label": "Front chest dist"
+          },
+          {
+            "mod": "measure/measure-bust-circ-decr|incr",
+            "label": "Bust circum"
+          },
+          {
+            "mod": "measure/measure-underbust-circ-decr|incr",
+            "label": "Underbust circum"
+          },
+          {
+            "mod": "measure/measure-waist-circ-decr|incr",
+            "label": "Waist circum"
+          },
+          {
+            "mod": "measure/measure-napetowaist-dist-decr|incr",
+            "label": "Nape to waist"
+          },
+          {
+            "mod": "measure/measure-waisttohip-dist-decr|incr",
+            "label": "Waist to hip"
+          },
+          {
+            "mod": "measure/measure-shoulder-dist-decr|incr",
+            "label": "Shoulder dist"
+          }
+        ]
+      },
+      {
+        "group": "Hips",
+        "sliders": [
+          {
+            "mod": "measure/measure-hips-circ-decr|incr",
+            "label": "Hips circum"
+          }
+        ]
+      },
+      {
+        "group": "Upper leg",
+        "sliders": [
+          {
+            "mod": "measure/measure-upperleg-height-decr|incr",
+            "label": "Upperleg height"
+          },
+          {
+            "mod": "measure/measure-thigh-circ-decr|incr",
+            "label": "Thigh circ."
+          }
+        ]
+      },
+      {
+        "group": "Knee",
+        "sliders": [
+          {
+            "mod": "measure/measure-knee-circ-decr|incr",
+            "label": "Knee circ."
+          }
+        ]
+      },
+      {
+        "group": "Lower leg",
+        "sliders": [
+          {
+            "mod": "measure/measure-lowerleg-height-decr|incr",
+            "label": "Lowerleg height"
+          },
+          {
+            "mod": "measure/measure-calf-circ-decr|incr",
+            "label": "Calf circum"
+          }
+        ]
+      },
+      {
+        "group": "Ankle",
+        "sliders": [
+          {
+            "mod": "measure/measure-ankle-circ-decr|incr",
+            "label": "Ankle circum"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Body shapes",
+    "groups": [
+      {
+        "group": "Female body shapes",
+        "sliders": [
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-apple",
+            "label": "Elvs Female Apple"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-diamond",
+            "label": "Elvs Female Diamond"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-full-hourglass",
+            "label": "Elvs Female Full Hourglass"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-neat-hourglass",
+            "label": "Elvs Female Neat Hourglass"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-invert-triangle",
+            "label": "Elvs Female Inverted Triangle"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-lean-column",
+            "label": "Elvs Female Lean Column"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-rectangle",
+            "label": "Elvs Female Rectangle"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-triangle",
+            "label": "Elvs Female Triangle"
+          }
+        ]
+      },
+      {
+        "group": "Female hormonal components",
+        "sliders": [
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-adrenal",
+            "label": "Elvs Female Adrenal"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-liver",
+            "label": "Elvs Female Liver"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-ovary",
+            "label": "Elvs Female Ovary"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-fem-thyroid",
+            "label": "Elvs Female Thyroid"
+          }
+        ]
+      },
+      {
+        "group": "Male body shapes",
+        "sliders": [
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-apple",
+            "label": "Elvs Male Apple"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-rectangle",
+            "label": "Elvs Male Rectangle"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-lean-column",
+            "label": "Elvs Male Lean Column"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-triangle",
+            "label": "Elvs Male Triangle"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-invert-triangle",
+            "label": "Elvs Male Inverted Triangle"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-trapezoid",
+            "label": "Elvs Male Trapezoid"
+          }
+        ]
+      },
+      {
+        "group": "Male hormonal components",
+        "sliders": [
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-adrenal",
+            "label": "Elvs Male Adrenal"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-liver",
+            "label": "Elvs Male Liver"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-gonadal",
+            "label": "Elvs Male Gonadal"
+          },
+          {
+            "mod": "bodyshapes/bodyshapes-elvs-man-thyroid",
+            "label": "Elvs Male Thyroid"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Asymmetry",
+    "groups": [
+      {
+        "group": "Asymmetry",
+        "sliders": [
+          {
+            "mod": "asym/asym-brown-1-l|r",
+            "label": "Asym brown 1"
+          },
+          {
+            "mod": "asym/asym-brown-2-l|r",
+            "label": "Asym brown 2"
+          },
+          {
+            "mod": "asym/asym-cheek-1-l|r",
+            "label": "Asym cheek 1"
+          },
+          {
+            "mod": "asym/asym-cheek-2-l|r",
+            "label": "Asym cheek 2"
+          },
+          {
+            "mod": "asym/asym-ear-1-l|r",
+            "label": "Asym ear 1"
+          },
+          {
+            "mod": "asym/asym-ear-2-l|r",
+            "label": "Asym ear 2"
+          },
+          {
+            "mod": "asym/asym-ear-3-l|r",
+            "label": "Asym ear 3"
+          },
+          {
+            "mod": "asym/asym-ear-4-l|r",
+            "label": "Asym ear 4"
+          },
+          {
+            "mod": "asym/asym-eye-1-l|r",
+            "label": "Asym eye 1"
+          },
+          {
+            "mod": "asym/asym-eye-2-l|r",
+            "label": "Asym eye 2"
+          },
+          {
+            "mod": "asym/asym-eye-3-l|r",
+            "label": "Asym eye 3"
+          },
+          {
+            "mod": "asym/asym-eye-4-l|r",
+            "label": "Asym eye 4"
+          },
+          {
+            "mod": "asym/asym-eye-5-l|r",
+            "label": "Asym eye 5"
+          },
+          {
+            "mod": "asym/asym-eye-6-l|r",
+            "label": "Asym eye 6"
+          },
+          {
+            "mod": "asym/asym-eye-7-l|r",
+            "label": "Asym eye 7"
+          },
+          {
+            "mod": "asym/asym-eye-8-l|r",
+            "label": "Asym eye 8"
+          },
+          {
+            "mod": "asym/asym-jaw-1-l|r",
+            "label": "Asym jaw 1"
+          },
+          {
+            "mod": "asym/asym-jaw-2-l|r",
+            "label": "Asym jaw 2"
+          },
+          {
+            "mod": "asym/asym-jaw-3-l|r",
+            "label": "Asym jaw 3"
+          },
+          {
+            "mod": "asym/asym-mouth-1-l|r",
+            "label": "Asym mouth 1"
+          },
+          {
+            "mod": "asym/asym-mouth-2-l|r",
+            "label": "Asym mouth 2"
+          },
+          {
+            "mod": "asym/asym-nose-1-l|r",
+            "label": "Asym nose 1"
+          },
+          {
+            "mod": "asym/asym-nose-2-l|r",
+            "label": "Asym nose 2"
+          },
+          {
+            "mod": "asym/asym-nose-3-l|r",
+            "label": "Asym nose 3"
+          },
+          {
+            "mod": "asym/asym-nose-4-l|r",
+            "label": "Asym nose 4"
+          },
+          {
+            "mod": "asym/asym-temple-1-l|r",
+            "label": "Asym temple 1"
+          },
+          {
+            "mod": "asym/asym-temple-2-l|r",
+            "label": "Asym temple 2"
+          },
+          {
+            "mod": "asym/asym-top-1-l|r",
+            "label": "Asym top 1"
+          },
+          {
+            "mod": "asym/asym-top-2-l|r",
+            "label": "Asym top 2"
+          },
+          {
+            "mod": "asym/asymm-breast-1-l|r",
+            "label": "Asymm breast 1"
+          },
+          {
+            "mod": "asym/asymm-trunk-1-l|r",
+            "label": "Asymm trunk 1"
+          }
+        ]
+      }
+    ]
+  }
+]

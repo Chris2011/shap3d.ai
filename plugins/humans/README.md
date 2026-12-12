@@ -10,6 +10,8 @@ _Plugins › Humans…_
 
 - **Add human** places the average person at the origin, **Random human** a random grown-up – or, with a human selected, shapes that one at random.
 - **Select** a human: the panel shows its sliders – gender (0 % female … 100 % male), age in years (1 … 90), muscle, weight, height, proportions – and the shares of its origins, which always add up to 100 %.
+- **Details**: all 313 of MakeHuman's detail sliders – face, torso, arms and legs, breast and genitals, measures, body shapes and asymmetry – by tab and group. **Symmetric** moves a slider's mirror on the other side too; a double click sets a slider back.
+- **.mhm**: _Open .mhm…_ makes a human from a MakeHuman file, _Save .mhm_ writes the selected one (its body; clothes, skin and eyes follow with later steps).
 - Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
 
 ## Scripts
@@ -17,15 +19,17 @@ _Plugins › Humans…_
 ```js
 const man = s3d.human({ gender: 1, years: 40, muscle: 0.7, height: 0.8 }, { at: [0, 0, 0] });
 const child = s3d.human({ gender: 0, years: 8 }, { at: [1, 0, 0] });
-s3d.humanRebuild(man.inst.id, { weight: 0.8 });
+s3d.humanRebuild(man.inst.id, { weight: 0.8, modifiers: { 'nose/nose-hump-decr|incr': 0.6 } });
+const copy = s3d.humanMhm(s3d.humanToMhm(man.inst.id), { at: [2, 0, 0] });
 ```
 
-Each value is 0 … 1, 0.5 the average; `years` stands for `age`. The origins `african`, `asian` and `caucasian` are shares.
+Each value is 0 … 1, 0.5 the average; `years` stands for `age`. The origins `african`, `asian` and `caucasian` are shares. `modifiers` holds detail sliders by MakeHuman's names (as in `src/sliders.json`): −1 … 1 for a pair like `nose/nose-hump-decr|incr`, 0 … 1 for a single one.
 
 ## The data
 
 `assets/makehuman.s3dh` holds MakeHuman's base mesh (hm08, its 13,380 body vertices) and all 348 macro targets – the
-universal ones and those for origin, height and proportions – in metres, packed small (about 14 MB). It is made by
+universal ones and those for origin, height and proportions – in metres, packed small (about 14 MB); `assets/details.s3dh`
+the 809 targets of the detail sliders (1.3 MB), `src/sliders.json` their list. They are made by
 `tools/convert.mjs` from a checkout of [makehumancommunity/makehuman](https://github.com/makehumancommunity/makehuman)
 (see the comment at its top). Both are CC0 – see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
