@@ -1,5 +1,6 @@
 // A place on earth as ground heights: the open "Terrain Tiles" (Mapzen/AWS, terrarium PNGs in Web Mercator) read for a
-// square around a latitude/longitude. Pure numbers – the fetching is in placeCommand.ts.
+// square around a latitude/longitude – and OpenStreetMap's buildings in a placed terrain's metres. Pure numbers, no
+// imports (the checks run them in node) – the fetching is in placeCommand.ts, mapCommand.ts and buildingsCommand.ts.
 
 /** pixels along one side of a tile */
 export const TILE = 256;
@@ -105,4 +106,91 @@ export const pictureOfSquare = (lat: number, lon: number, size: number, maxZoom:
     }
   }
   return { zoom, side: Math.max(1, Math.round(side)), tiles };
+};
+
+// ------------------------------------------------------------------ OpenStreetMap buildings
+type Point2 = [number, number];
+/** a zoom deep enough that its pixels are a fine ruler */
+const ZOOM = 20;
+
+/** the latitude/longitude at a world-map pixel (the inverse of pixelOf) */
+export const latLonOf = (px: number, py: number, zoom: number): [number, number] => {
+  const size = TILE * 2 ** zoom;
+  return [(Math.atan(Math.sinh(Math.PI * (1 - (2 * py) / size))) * 180) / Math.PI, (px / size) * 360 - 180];
+};
+
+/**
+ * The square of `size` metres around a place: its south, west, north, east (degrees, for the query) and a function
+ * from latitude/longitude to metres east/north of its south-west corner (the terrain's x/y)
+ */
+export const squareOf = (lat: number, lon: number, size: number) => {
+  const [centreX, centreY] = pixelOf(lat, lon, ZOOM);
+  const perPixel = metresPerPixel(lat, ZOOM);
+  const half = size / 2 / perPixel;
+  const [north, west] = latLonOf(centreX - half, centreY - half, ZOOM),
+    [south, east] = latLonOf(centreX + half, centreY + half, ZOOM);
+  const toLocal = (pointLat: number, pointLon: number): Point2 => {
+    const [px, py] = pixelOf(pointLat, pointLon, ZOOM);
+    return [(px - centreX) * perPixel + size / 2, (centreY - py) * perPixel + size / 2];
+  };
+  return { bounds: [south, west, north, east] as const, toLocal };
+};
+
+/** the Overpass query for the buildings (outlines with their tags) in the bounds */
+export const buildingsQuery = ([south, west, north, east]: readonly number[]) =>
+  `[out:json][timeout:25];way["building"](${[south, west, north, east].map((value) => value.toFixed(6)).join(',')});out tags geom;`;
+
+/** how high a building is (m): its height tag, else its levels (3 m each, and the roof's), else `fallback` */
+export const heightOf = (tags: Record<string, string> | undefined, fallback = 6) => {
+  const height = parseFloat((tags?.height ?? '').replace(',', '.'));
+  if (height > 0) {
+    // "40 ft" – the other units are rare enough
+    return /ft|'/.test(tags!.height) ? height * 0.3048 : height;
+  }
+  const levels = parseFloat(tags?.['building:levels'] ?? ''),
+    roof = parseFloat(tags?.['roof:levels'] ?? '');
+  return levels > 0 ? (levels + (roof > 0 ? roof : 0)) * 3 : fallback;
+};
+
+const signedArea = (ring: Point2[]) =>
+  ring.reduce((sum, [x, y], k) => {
+    const [nx, ny] = ring[(k + 1) % ring.length];
+    return sum + x * ny - nx * y;
+  }, 0) / 2;
+
+export interface OsmBuilding {
+  /** counter-clockwise seen from above, not closed */
+  ring: Point2[];
+  height: number;
+  name?: string;
+}
+
+/**
+ * The buildings of an Overpass answer lying wholly on the square (0…size) – in metres, counter-clockwise, without the
+ * repeated first point; slivers left out
+ */
+// shortcut: buildings made of several outlines (multipolygon relations, courtyards) are left out – take them in when asked
+export const buildingsFrom = (answer: unknown, toLocal: (lat: number, lon: number) => Point2, size: number): OsmBuilding[] => {
+  const elements = (answer as { elements?: unknown[] })?.elements;
+  const buildings: OsmBuilding[] = [];
+  for (const element of Array.isArray(elements) ? elements : []) {
+    const { geometry, tags } = (element ?? {}) as { geometry?: { lat: number; lon: number }[]; tags?: Record<string, string> };
+    if (!Array.isArray(geometry) || geometry.length < 4) {
+      continue;
+    }
+    let ring = geometry.map(({ lat, lon }) => toLocal(lat, lon));
+    const [first, last] = [ring[0], ring[ring.length - 1]];
+    if (Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6) {
+      ring = ring.slice(0, -1);
+    }
+    if (ring.length < 3 || ring.some(([x, y]) => !(x >= 0 && y >= 0 && x <= size && y <= size))) {
+      continue;
+    }
+    const area = signedArea(ring);
+    if (Math.abs(area) < 1) {
+      continue;
+    }
+    buildings.push({ ring: area > 0 ? ring : ring.reverse(), height: heightOf(tags), ...(tags?.name ? { name: tags.name } : {}) });
+  }
+  return buildings;
 };

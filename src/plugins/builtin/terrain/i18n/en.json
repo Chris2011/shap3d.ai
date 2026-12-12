@@ -278,6 +278,18 @@
         "notPlaced": "This terrain was not made with Add location – it has no place on earth.",
         "apiTitle": "Picture of a place on terrain",
         "apiDescription": "Lays the picture of a terrain made with s3d.terrainAt on it from above: 'photo' (default) the satellite picture (Sentinel-2 cloudless 2016 by EOX, CC BY 4.0, about 10 m a pixel), 'map' the OpenStreetMap map (© OpenStreetMap contributors, ODbL) – name the source with the picture. Needs the internet. Returns the terrain."
+      },
+      "buildings": {
+        "entry": "⛰ Buildings of the place (OpenStreetMap)",
+        "command": "Buildings of the place",
+        "loading": "Fetching the buildings from OpenStreetMap…",
+        "busy": "OpenStreetMap is busy just now – try again in a minute.",
+        "none": "OpenStreetMap has no buildings on this square.",
+        "done": "{count} buildings stand on the ground. Source: {credit}",
+        "group": "Buildings (OpenStreetMap)",
+        "one": "Building",
+        "apiTitle": "Buildings of a place",
+        "apiDescription": "Fetches the buildings on a terrain made with s3d.terrainAt from OpenStreetMap (© OpenStreetMap contributors, ODbL – name the source) and builds them as simple blocks: outline pushed up to the height tag, else 3 m a level, else 6 m, standing on the ground. Buildings across the terrain's edge and those of several outlines are left out. Needs the internet. Returns the group of buildings."
       }
     }
   }

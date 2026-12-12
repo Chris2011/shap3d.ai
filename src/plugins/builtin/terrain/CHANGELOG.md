@@ -1,6 +1,13 @@
 # Changelog – Terrain
 
-## [1.21.0] – Unreleased · after Shap3D.ai 0.17.0
+## [1.22.0] – Unreleased · after Shap3D.ai 0.17.1
+
+### Added
+
+- **Buildings of the place** (context menu of a terrain made with Add location): the buildings on its square from OpenStreetMap (© OpenStreetMap contributors, ODbL) as simple blocks – each outline pushed up to its height tag, else 3 m a level, else 6 m, standing on the ground with its foot sunk in. One group of groups, named like the buildings. Buildings across the terrain's edge and those made of several outlines are left out. Needs the internet; the square's bounds are sent to the Overpass API.
+- **Scripts**: `s3d.terrainBuildings(terrain)`.
+
+## [1.21.0] – 2026-12-11
 
 ### Added
 

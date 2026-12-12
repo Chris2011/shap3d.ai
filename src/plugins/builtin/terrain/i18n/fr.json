@@ -278,6 +278,18 @@
         "notPlaced": "Ce terrain n'a pas été créé avec Ajouter un lieu – il n'a pas de lieu sur la Terre.",
         "apiTitle": "Image d'un lieu sur le terrain",
         "apiDescription": "Pose de dessus l'image d'un terrain créé avec s3d.terrainAt : 'photo' (par défaut) l'image satellite (Sentinel-2 cloudless 2016 par EOX, CC BY 4.0, environ 10 m par pixel), 'map' la carte OpenStreetMap (© contributeurs OpenStreetMap, ODbL) – citez la source avec l'image. Nécessite Internet. Renvoie le terrain."
+      },
+      "buildings": {
+        "entry": "⛰ Bâtiments du lieu (OpenStreetMap)",
+        "command": "Bâtiments du lieu",
+        "loading": "Chargement des bâtiments depuis OpenStreetMap…",
+        "busy": "OpenStreetMap est occupé en ce moment – réessayez dans une minute.",
+        "none": "OpenStreetMap n'a pas de bâtiments sur ce carré.",
+        "done": "{count} bâtiments sont posés sur le terrain. Source : {credit}",
+        "group": "Bâtiments (OpenStreetMap)",
+        "one": "Bâtiment",
+        "apiTitle": "Bâtiments d'un lieu",
+        "apiDescription": "Charge les bâtiments d'un terrain créé avec s3d.terrainAt depuis OpenStreetMap (© contributeurs OpenStreetMap, ODbL – citez la source) et les construit en blocs simples : contour extrudé à la hauteur du tag, sinon 3 m par niveau, sinon 6 m, posés sur le sol. Les bâtiments à cheval sur le bord et ceux à plusieurs contours sont omis. Nécessite Internet. Renvoie le groupe de bâtiments."
       }
     }
   }

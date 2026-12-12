@@ -278,6 +278,18 @@
         "notPlaced": "Este terreno no se hizo con Añadir ubicación – no tiene lugar en la Tierra.",
         "apiTitle": "Imagen de un lugar sobre el terreno",
         "apiDescription": "Pone desde arriba la imagen de un terreno hecho con s3d.terrainAt: 'photo' (por defecto) la imagen satelital (Sentinel-2 cloudless 2016 de EOX, CC BY 4.0, unos 10 m por píxel), 'map' el mapa de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) – cita la fuente con la imagen. Necesita Internet. Devuelve el terreno."
+      },
+      "buildings": {
+        "entry": "⛰ Edificios del lugar (OpenStreetMap)",
+        "command": "Edificios del lugar",
+        "loading": "Cargando los edificios de OpenStreetMap…",
+        "busy": "OpenStreetMap está ocupado ahora – inténtalo de nuevo en un minuto.",
+        "none": "OpenStreetMap no tiene edificios en este cuadrado.",
+        "done": "{count} edificios están sobre el terreno. Fuente: {credit}",
+        "group": "Edificios (OpenStreetMap)",
+        "one": "Edificio",
+        "apiTitle": "Edificios de un lugar",
+        "apiDescription": "Carga los edificios de un terreno hecho con s3d.terrainAt desde OpenStreetMap (© colaboradores de OpenStreetMap, ODbL – cita la fuente) y los construye como bloques simples: contorno extruido a la altura de la etiqueta, si no 3 m por planta, si no 6 m, sobre el suelo. Se omiten los edificios que cruzan el borde y los de varios contornos. Necesita Internet. Devuelve el grupo de edificios."
       }
     }
   }

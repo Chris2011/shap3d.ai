@@ -34,6 +34,7 @@ import { FlyTool, canView, isTopView, startFlight, terrainView, toggleTopView } 
 import { canPhoto, startPhoto, terrainPhoto } from './photoCommand';
 import { PLACE_TOOL, PlaceTool, terrainAt } from './placeCommand';
 import { canMap, startMap, terrainMap } from './mapCommand';
+import { startBuildings, terrainBuildings } from './buildingsCommand';
 import { FormTool, canForm, canResize, importCloud, startForm, terrainFromLines, terrainFromPoints } from './formCommand';
 import { t } from '../../../i18n';
 import {
@@ -72,7 +73,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.21.0',
+  version: '1.22.0',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',
@@ -201,6 +202,7 @@ const terrainPlugin: S3dPlugin = {
     context.ui.addContextMenuEntry({ label: 'terrain.photo.entry', when: canPhoto, run: startPhoto });
     context.ui.addContextMenuEntry({ label: 'terrain.map.photoEntry', when: canMap, run: (editor) => startMap(editor, 'photo') });
     context.ui.addContextMenuEntry({ label: 'terrain.map.mapEntry', when: canMap, run: (editor) => startMap(editor, 'map') });
+    context.ui.addContextMenuEntry({ label: 'terrain.buildings.entry', when: canMap, run: startBuildings });
     context.commands.register({
       id: 'photo',
       label: 'terrain.photo.command',
@@ -582,6 +584,15 @@ const terrainPlugin: S3dPlugin = {
       returns: 'api.returns.gruppe',
       description: 'terrain.map.apiDescription',
       example: "const land = s3d.terrainAt(47.4211, 10.9863, { size: 3000 });\ns3d.terrainMap(land, 'photo');",
+    });
+
+    context.script.extend('terrainBuildings', terrainBuildings, {
+      category: 'Körper', // i18n-ignore – API category
+      title: 'terrain.buildings.apiTitle',
+      signature: 's3d.terrainBuildings(terrain)',
+      returns: 'api.returns.gruppe',
+      description: 'terrain.buildings.apiDescription',
+      example: 'const land = s3d.terrainAt(48.1374, 11.5755, { size: 600 });\ns3d.terrainBuildings(land);',
     });
 
     // switching the plugin off in the middle of sculpting drops the unsaved session
