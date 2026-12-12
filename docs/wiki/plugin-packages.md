@@ -178,6 +178,21 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/parametric/dist`.
 
 Details in [its README](../../plugins/parametric/README.md).
 
+## The humans plugin
+
+The package in [`plugins/humans/`](../../plugins/humans) makes a whole person in one click – a rebuild of MPFB (MakeHuman for Blender), step 1. MakeHuman's base mesh and its 348 macro targets (CC0) come packed with it (`assets/makehuman.s3dh`, about 14 MB); gender, age, muscle, weight, height, proportions and the shares of three origins sit on sliders, and a slider let go shapes the person again as one undo step. A random grown-up is one click too, `s3d.human()` and `s3d.humanRebuild()` do it from scripts. No MakeHuman code, only its data formats. No dependencies of its own; built like the others:
+
+```sh
+cd plugins/humans
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
+
+![Humans: four people of different gender, age, build and origin; the panel with the sliders of the selected woman](../../plugins/humans/docs/humans.png)
+
+Details in [its README](../../plugins/humans/README.md).
+
 ## The freeform plugin
 
 The package in [`plugins/freeform/`](../../plugins/freeform) makes subdivision bodies: a box, cylinder or sphere as a control cage, smoothed by Catmull-Clark (written for the package) to a level from 0 (the cage) to 4. The cage stays with the group, so the level can change later; _To mesh_ lets it go. `s3d.freeform()`, `s3d.freeformLevel()` and `s3d.freeformToMesh()` for scripts.

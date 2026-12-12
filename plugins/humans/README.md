@@ -1,0 +1,44 @@
+# Humans for Shap3D.ai
+
+A whole person in one click – built from MakeHuman's base mesh and its macro targets, both CC0. Gender, age, muscle, weight, height, proportions and origin sit on sliders; a slider let go shapes the person again, as one undo step. A rebuild of [MPFB](https://extensions.blender.org/add-ons/mpfb/) (MakeHuman for Blender), step 1: written from MakeHuman's documented file formats, without its code.
+
+![Humans: four people of different gender, age, build and origin side by side; the panel with the sliders of the selected one](docs/humans.png)
+
+## Use
+
+_Plugins › Humans…_
+
+- **Add human** places the average person at the origin, **Random human** a random grown-up – or, with a human selected, shapes that one at random.
+- **Select** a human: the panel shows its sliders – gender (0 % female … 100 % male), age in years (1 … 90), muscle, weight, height, proportions – and the shares of its origins, which always add up to 100 %.
+- Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
+
+## Scripts
+
+```js
+const man = s3d.human({ gender: 1, years: 40, muscle: 0.7, height: 0.8 }, { at: [0, 0, 0] });
+const child = s3d.human({ gender: 0, years: 8 }, { at: [1, 0, 0] });
+s3d.humanRebuild(man.inst.id, { weight: 0.8 });
+```
+
+Each value is 0 … 1, 0.5 the average; `years` stands for `age`. The origins `african`, `asian` and `caucasian` are shares.
+
+## The data
+
+`assets/makehuman.s3dh` holds MakeHuman's base mesh (hm08, its 13,380 body vertices) and all 348 macro targets – the
+universal ones and those for origin, height and proportions – in metres, packed small (about 14 MB). It is made by
+`tools/convert.mjs` from a checkout of [makehumancommunity/makehuman](https://github.com/makehumancommunity/makehuman)
+(see the comment at its top). Both are CC0 – see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Build
+
+```bash
+cd plugins/humans
+npm run build
+```
+
+Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
+
+## Next steps
+
+Detail sliders, the asset library, skins and eyes, clothes and hair, proxies, rig and weights, poses and export – see
+the plan in the repository.

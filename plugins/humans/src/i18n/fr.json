@@ -1,0 +1,45 @@
+{
+  "code": "fr",
+  "name": "Français",
+  "dir": "ltr",
+  "messages": {
+    "humans": {
+      "plugin": {
+        "name": "Humains",
+        "description": "Une personne entière en un clic à partir du maillage de base CC0 de MakeHuman – genre, âge, muscles, poids, taille, proportions et origine en curseurs, ou au hasard. s3d.human() pour les scripts."
+      },
+      "panel": {
+        "loading": "Lecture des données du corps…",
+        "select": "Sélectionnez un humain pour le modeler – ou ajoutez-en un :",
+        "add": "Ajouter un humain",
+        "random": "Humain au hasard",
+        "origin": "Origine",
+        "years": "{years} ans",
+        "male": "{percent} % masculin",
+        "credit": "Corps : maillage de base et cibles MakeHuman (CC0)."
+      },
+      "fields": {
+        "gender": "Genre",
+        "age": "Âge",
+        "muscle": "Muscles",
+        "weight": "Poids",
+        "height": "Taille",
+        "proportions": "Proportions",
+        "african": "Africaine",
+        "asian": "Asiatique",
+        "caucasian": "Européenne"
+      },
+      "errors": {
+        "noData": "Les données du corps manquent dans le paquet – reconstruisez-le (npm run build).",
+        "loading": "Les données du corps sont encore en lecture…",
+        "notHuman": "Ce n'est pas un humain de ce plugin."
+      },
+      "script": {
+        "human": "Un humain en groupe, debout sur le sol et regardant vers −y, à partir des valeurs macro de MakeHuman : chacune 0…1 (0,5 = moyenne ; gender 0 féminin … 1 masculin ; age 0 = 1 an, 0,5 = 25, 1 = 90 – ou years à la place), les origines african, asian et caucasian en parts. Options : at (les pieds), name. Renvoie le groupe.",
+        "rebuild": "Remodèle l'humain d'une instance avec de nouvelles valeurs – les autres restent, toutes les copies suivent ; renvoie les valeurs utilisées."
+      },
+      "name": "Humain",
+      "skin": "Peau"
+    }
+  }
+}

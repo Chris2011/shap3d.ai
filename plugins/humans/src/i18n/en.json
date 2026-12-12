@@ -1,0 +1,45 @@
+{
+  "code": "en",
+  "name": "English",
+  "dir": "ltr",
+  "messages": {
+    "humans": {
+      "plugin": {
+        "name": "Humans",
+        "description": "A whole person in one click from MakeHuman's CC0 base mesh – gender, age, muscle, weight, height, proportions and origin on sliders, or a random one. s3d.human() for scripts."
+      },
+      "panel": {
+        "loading": "Reading the body data…",
+        "select": "Select a human to shape it – or add one:",
+        "add": "Add human",
+        "random": "Random human",
+        "origin": "Origin",
+        "years": "{years} years",
+        "male": "{percent} % male",
+        "credit": "Body: MakeHuman base mesh and targets (CC0)."
+      },
+      "fields": {
+        "gender": "Gender",
+        "age": "Age",
+        "muscle": "Muscle",
+        "weight": "Weight",
+        "height": "Height",
+        "proportions": "Proportions",
+        "african": "African",
+        "asian": "Asian",
+        "caucasian": "European"
+      },
+      "errors": {
+        "noData": "The body data is missing from the plugin package – build it again (npm run build).",
+        "loading": "The body data is still being read…",
+        "notHuman": "That is not a human of this plugin."
+      },
+      "script": {
+        "human": "A human as a group, standing on the ground and facing −y, from MakeHuman's macro values: each 0…1 (0.5 is average; gender 0 female … 1 male; age 0 = 1 year, 0.5 = 25, 1 = 90 – or years instead), the origins african, asian and caucasian as shares. Options: at (the feet), name. Returns the group.",
+        "rebuild": "Shapes the human of an instance again with new values – the rest are kept, every copy follows; returns the values used."
+      },
+      "name": "Human",
+      "skin": "Skin"
+    }
+  }
+}

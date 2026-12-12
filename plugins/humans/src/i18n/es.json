@@ -1,0 +1,45 @@
+{
+  "code": "es",
+  "name": "Español",
+  "dir": "ltr",
+  "messages": {
+    "humans": {
+      "plugin": {
+        "name": "Humanos",
+        "description": "Una persona completa con un clic a partir de la malla base CC0 de MakeHuman – género, edad, músculo, peso, altura, proporciones y origen con deslizadores, o una al azar. s3d.human() para scripts."
+      },
+      "panel": {
+        "loading": "Leyendo los datos del cuerpo…",
+        "select": "Selecciona un humano para darle forma – o añade uno:",
+        "add": "Añadir humano",
+        "random": "Humano al azar",
+        "origin": "Origen",
+        "years": "{years} años",
+        "male": "{percent} % masculino",
+        "credit": "Cuerpo: malla base y targets de MakeHuman (CC0)."
+      },
+      "fields": {
+        "gender": "Género",
+        "age": "Edad",
+        "muscle": "Músculo",
+        "weight": "Peso",
+        "height": "Altura",
+        "proportions": "Proporciones",
+        "african": "Africano",
+        "asian": "Asiático",
+        "caucasian": "Europeo"
+      },
+      "errors": {
+        "noData": "Faltan los datos del cuerpo en el paquete – vuelve a construirlo (npm run build).",
+        "loading": "Los datos del cuerpo aún se están leyendo…",
+        "notHuman": "Eso no es un humano de este plugin."
+      },
+      "script": {
+        "human": "Un humano como grupo, de pie en el suelo y mirando hacia −y, a partir de los valores macro de MakeHuman: cada uno 0…1 (0,5 es la media; gender 0 femenino … 1 masculino; age 0 = 1 año, 0,5 = 25, 1 = 90 – o years en su lugar), los orígenes african, asian y caucasian como proporciones. Opciones: at (los pies), name. Devuelve el grupo.",
+        "rebuild": "Vuelve a dar forma al humano de una instancia con nuevos valores – los demás se mantienen, todas las copias siguen; devuelve los valores usados."
+      },
+      "name": "Humano",
+      "skin": "Piel"
+    }
+  }
+}

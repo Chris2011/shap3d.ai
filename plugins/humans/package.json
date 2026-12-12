@@ -1,0 +1,44 @@
+{
+  "name": "s3d-plugin-humans",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Humans for Shap3D.ai: a whole person in one click from MakeHuman's CC0 base mesh – gender, age, muscle, weight, height, proportions and origin on sliders.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p .",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "i18n": "node ../../scripts/i18n.mjs check --package .",
+    "test": "node --test test/*.test.ts"
+  },
+  "lint-staged": {
+    "src/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "src/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "shap3d": {
+    "id": "humans",
+    "name": "Humans",
+    "main": "plugin.js"
+  },
+  "portal": {
+    "thumbnail": "docs/humans.png",
+    "icon": "docs/icon.svg"
+  },
+  "screenshots": [
+    {
+      "name": "humans",
+      "file": "demo.js",
+      "command": "humans.panel.open",
+      "camera": "-0.6,-8.2,1.7",
+      "target": "2.4,0,0.85",
+      "step": ["wait:1500"]
+    }
+  ]
+}
