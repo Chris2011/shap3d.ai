@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { Readable } from 'node:stream';
 import { convertBridge } from './tools/convertBridge.ts';
+import { assetProxy } from './tools/assetProxy.ts';
 import { remoteApi } from './src/plugins/builtin/remote/server/index.ts';
 import { refusal } from './tools/requestGuard.ts';
 import { CONTENT_SECURITY_POLICY } from './tools/contentSecurityPolicy.ts';
@@ -88,7 +89,7 @@ const securityPolicy = (): Plugin => ({
 export default defineConfig({
   // the app's version – plugins may name the oldest one they work with (shap3d.minAppVersion)
   define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? JSON.parse(readFileSync('package.json', 'utf8')).version) },
-  plugins: [vue(), tailwindcss(), aiProxy(), convertBridge(), remoteApi(), securityPolicy()],
+  plugins: [vue(), tailwindcss(), aiProxy(), convertBridge(), assetProxy(), remoteApi(), securityPolicy()],
   // Tauri (desktop app): keep its output visible, never switch ports, and don't watch the Rust side
   clearScreen: false,
   server: { strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },

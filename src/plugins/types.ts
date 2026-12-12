@@ -345,6 +345,15 @@ export interface PluginContext {
      */
     onOpenInstance: (listener: (instance: Instance) => boolean) => Disposer;
   };
+  /** reaching files on other servers */
+  net: {
+    /**
+     * fetch() that also reaches servers without CORS headers the app's local service allows (dev and preview server,
+     * tools/assetProxy.ts – e.g. MakeHuman's community assets): it asks the server directly first, then through the
+     * service. Throws when neither answers
+     */
+    fetch: (url: string) => Promise<Response>;
+  };
   /** JSON storage, namespaced per plugin */
   storage: {
     get: <T>(key: string, fallback: T) => T;

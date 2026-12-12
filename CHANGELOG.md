@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.18.0](#0180--unreleased) | –          | Plugins reach files on servers without CORS through the app's local service                                                                                                                |
 | [0.17.1](#0171--unreleased) | –          | Big models seen from afar no longer show what lies behind their faces                                                                                                                      |
 | [0.17.0](#0170--unreleased) | –          | Materials laid on from above, like an aerial photo on a terrain                                                                                                                            |
 | [0.16.1](#0161--unreleased) | –          | The context menu stays inside the window                                                                                                                                                   |
@@ -39,6 +40,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.18.0] – Unreleased
+
+### Added
+
+- **Plugins fetch from servers without CORS**: `context.net.fetch(url)` asks the server directly first, then through the app's local service (dev and preview server, `/__asset_proxy`), which lets only listed servers through – for now MakeHuman's community assets _(Humans 1.2.0)_. Only from the app itself, redirects only within the list, files up to 200 MB.
 
 ## [0.17.1] – Unreleased
 

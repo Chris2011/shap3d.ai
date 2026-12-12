@@ -524,6 +524,7 @@
         "panelNeedsComponent": "اللوحة «{id}» تحتاج إلى component أو mount",
         "scriptExists": "s3d.{name} موجود بالفعل",
         "assetMissing": "الملف «{path}» مفقود في حزمة الإضافة",
+        "netFailed": "تعذّر الوصول إلى «{url}» – يحتاج ذلك عبر الإنترنت إلى الخدمة المحلية للتطبيق (npm run dev أو preview).",
         "importerNeedsHandler": "المستورد يحتاج إلى import أو loadScene",
         "importerExists": "يوجد بالفعل استيراد إضافة لـ ‎.{ext}",
         "noExport": "الوحدة لا تصدّر أي إضافة (export default { … }‏)",

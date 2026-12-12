@@ -524,6 +524,7 @@
         "panelNeedsComponent": "El panel «{id}» necesita component o mount",
         "scriptExists": "s3d.{name} ya existe",
         "assetMissing": "Falta el archivo «{path}» en el paquete del plugin",
+        "netFailed": "No se pudo acceder a «{url}» – en línea hace falta el servicio local de la aplicación (npm run dev o preview).",
         "importerNeedsHandler": "Un importador necesita import o loadScene",
         "importerExists": "Ya existe una importación de plugin para .{ext}",
         "noExport": "El módulo no exporta ningún plugin (export default { … })",

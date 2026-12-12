@@ -470,6 +470,21 @@ export const createPluginContext = (
       },
     },
 
+    net: {
+      fetch: async (url) => {
+        const direct = await fetch(url).catch(() => null);
+        if (direct?.ok) {
+          return direct;
+        }
+        // no CORS headers (or no answer): through the app's local service, which only lets listed servers through
+        const relayed = await fetch(`/__asset_proxy?url=${encodeURIComponent(url)}`).catch(() => null);
+        if (relayed?.ok) {
+          return relayed;
+        }
+        throw new Error(t('plugins.errors.netFailed', { url }));
+      },
+    },
+
     storage: {
       get: (key, fallback) => {
         try {

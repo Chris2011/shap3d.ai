@@ -1165,6 +1165,7 @@
         "scriptExists": "",
         "scriptExists#en": "s3d.{name} already exists",
         "assetMissing": "",
+        "netFailed": "",
         "assetMissing#en": "File “{path}” is missing in the plugin package",
         "importerNeedsHandler": "",
         "importerNeedsHandler#en": "An importer needs import or loadScene",

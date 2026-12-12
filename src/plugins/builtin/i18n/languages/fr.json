@@ -524,6 +524,7 @@
         "panelNeedsComponent": "Le panneau « {id} » nécessite component ou mount",
         "scriptExists": "s3d.{name} existe déjà",
         "assetMissing": "Le fichier « {path} » manque dans le paquet du plugin",
+        "netFailed": "« {url} » est injoignable – en ligne, il faut le service local de l'application (npm run dev ou preview).",
         "importerNeedsHandler": "Un importateur nécessite import ou loadScene",
         "importerExists": "Il existe déjà un import de plugin pour .{ext}",
         "noExport": "Le module n’exporte aucun plugin (export default { … })",
