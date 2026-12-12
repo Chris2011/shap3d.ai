@@ -1,87 +1,99 @@
 <template>
   <div class="s3d-hm">
-    <p v-if="!ready" class="s3d-hm-hint">{{ error || t('humans.panel.loading') }}</p>
-    <template v-if="selected && store">
-      <div class="s3d-hm-heading">{{ selected.definition.name }}</div>
-      <label v-for="field in FIELDS" :key="field" class="s3d-hm-field">
-        <span>{{ t(`humans.fields.${field}`) }}</span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="store.values[field]"
-          :aria-label="t(`humans.fields.${field}`)"
-          @change="change({ [field]: Number(($event.target as HTMLInputElement).value) })"
-        />
-        <output>{{ shown(field) }}</output>
-      </label>
-      <div class="s3d-hm-heading">{{ t('humans.panel.origin') }}</div>
-      <label v-for="origin in ORIGINS" :key="origin" class="s3d-hm-field">
-        <span>{{ t(`humans.fields.${origin}`) }}</span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="store.values[origin]"
-          :aria-label="t(`humans.fields.${origin}`)"
-          @change="changeOrigin(origin, Number(($event.target as HTMLInputElement).value))"
-        />
-        <output>{{ Math.round(store.values[origin] * 100) }} %</output>
-      </label>
-
-      <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
-      <div class="s3d-hm-row">
-        <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
-          <option v-for="entry in TABS" :key="entry.tab" :value="entry.tab">{{ t(`humans.tabs.${slug(entry.tab)}`) }}</option>
-        </select>
-        <label class="s3d-hm-check"><input v-model="symmetric" type="checkbox" /> {{ t('humans.panel.symmetry') }}</label>
-      </div>
-      <details v-for="group in groups" :key="group.group" class="s3d-hm-group" :open="openGroup === group.group">
-        <summary @click.prevent="openGroup = openGroup === group.group ? '' : group.group">
-          {{ t(`humans.groups.${slug(group.group)}`) }}
-          <span v-if="changedIn(group)" class="s3d-hm-dot" :title="t('humans.panel.changed')">●</span>
-        </summary>
-        <template v-if="openGroup === group.group">
-          <label v-for="slider in group.sliders" :key="slider.mod" class="s3d-hm-field">
-            <span :title="slider.mod">{{ labelOf(slider) }}</span>
-            <input
-              type="range"
-              :min="rangeOf(slider.mod)[0]"
-              :max="rangeOf(slider.mod)[1]"
-              step="0.01"
-              :value="valueOf(slider.mod)"
-              :aria-label="labelOf(slider)"
-              @change="changeDetail(slider.mod, Number(($event.target as HTMLInputElement).value))"
-              @dblclick="changeDetail(slider.mod, defaultOf(slider.mod))"
-            />
-            <output>{{ Math.round(valueOf(slider.mod) * 100) }} %</output>
-          </label>
-        </template>
-      </details>
-      <div class="s3d-hm-buttons">
-        <button class="s3d-btn" :disabled="!Object.keys(store.modifiers ?? {}).length" @click="resetDetails">
-          {{ t('humans.panel.reset') }}
-        </button>
-        <button class="s3d-btn" @click="saveMhm">{{ t('humans.panel.saveMhm') }}</button>
-      </div>
-    </template>
-    <p v-else class="s3d-hm-hint">{{ t('humans.panel.select') }}</p>
-    <div class="s3d-hm-buttons">
-      <button class="s3d-btn" :disabled="!ready" @click="add(false)">{{ t('humans.panel.add') }}</button>
-      <button class="s3d-btn" :disabled="!ready" @click="selected && store ? change(randomValues()) : add(true)">
-        {{ t('humans.panel.random') }}
+    <div class="s3d-hm-switch" role="tablist">
+      <button role="tab" class="s3d-btn" :aria-selected="view === 'human'" :class="{ on: view === 'human' }" @click="view = 'human'">
+        {{ t('humans.panel.human') }}
       </button>
-      <button class="s3d-btn" :disabled="!ready" @click="pickMhm">{{ t('humans.panel.openMhm') }}</button>
+      <button role="tab" class="s3d-btn" :aria-selected="view === 'library'" :class="{ on: view === 'library' }" @click="view = 'library'">
+        {{ t('humans.panel.library') }}
+      </button>
     </div>
-    <p v-if="error && ready" class="s3d-hm-hint s3d-hm-error">{{ error }}</p>
-    <p class="s3d-hm-hint">{{ t('humans.panel.credit') }}</p>
+    <S3dHumansLibrary v-if="view === 'library'" />
+    <template v-else>
+      <p v-if="!ready" class="s3d-hm-hint">{{ error || t('humans.panel.loading') }}</p>
+      <template v-if="selected && store">
+        <div class="s3d-hm-heading">{{ selected.definition.name }}</div>
+        <label v-for="field in FIELDS" :key="field" class="s3d-hm-field">
+          <span>{{ t(`humans.fields.${field}`) }}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            :value="store.values[field]"
+            :aria-label="t(`humans.fields.${field}`)"
+            @change="change({ [field]: Number(($event.target as HTMLInputElement).value) })"
+          />
+          <output>{{ shown(field) }}</output>
+        </label>
+        <div class="s3d-hm-heading">{{ t('humans.panel.origin') }}</div>
+        <label v-for="origin in ORIGINS" :key="origin" class="s3d-hm-field">
+          <span>{{ t(`humans.fields.${origin}`) }}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            :value="store.values[origin]"
+            :aria-label="t(`humans.fields.${origin}`)"
+            @change="changeOrigin(origin, Number(($event.target as HTMLInputElement).value))"
+          />
+          <output>{{ Math.round(store.values[origin] * 100) }} %</output>
+        </label>
+
+        <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
+        <div class="s3d-hm-row">
+          <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
+            <option v-for="entry in TABS" :key="entry.tab" :value="entry.tab">{{ t(`humans.tabs.${slug(entry.tab)}`) }}</option>
+          </select>
+          <label class="s3d-hm-check"><input v-model="symmetric" type="checkbox" /> {{ t('humans.panel.symmetry') }}</label>
+        </div>
+        <details v-for="group in groups" :key="group.group" class="s3d-hm-group" :open="openGroup === group.group">
+          <summary @click.prevent="openGroup = openGroup === group.group ? '' : group.group">
+            {{ t(`humans.groups.${slug(group.group)}`) }}
+            <span v-if="changedIn(group)" class="s3d-hm-dot" :title="t('humans.panel.changed')">●</span>
+          </summary>
+          <template v-if="openGroup === group.group">
+            <label v-for="slider in group.sliders" :key="slider.mod" class="s3d-hm-field">
+              <span :title="slider.mod">{{ labelOf(slider) }}</span>
+              <input
+                type="range"
+                :min="rangeOf(slider.mod)[0]"
+                :max="rangeOf(slider.mod)[1]"
+                step="0.01"
+                :value="valueOf(slider.mod)"
+                :aria-label="labelOf(slider)"
+                @change="changeDetail(slider.mod, Number(($event.target as HTMLInputElement).value))"
+                @dblclick="changeDetail(slider.mod, defaultOf(slider.mod))"
+              />
+              <output>{{ Math.round(valueOf(slider.mod) * 100) }} %</output>
+            </label>
+          </template>
+        </details>
+        <div class="s3d-hm-buttons">
+          <button class="s3d-btn" :disabled="!Object.keys(store.modifiers ?? {}).length" @click="resetDetails">
+            {{ t('humans.panel.reset') }}
+          </button>
+          <button class="s3d-btn" @click="saveMhm">{{ t('humans.panel.saveMhm') }}</button>
+        </div>
+      </template>
+      <p v-else class="s3d-hm-hint">{{ t('humans.panel.select') }}</p>
+      <div class="s3d-hm-buttons">
+        <button class="s3d-btn" :disabled="!ready" @click="add(false)">{{ t('humans.panel.add') }}</button>
+        <button class="s3d-btn" :disabled="!ready" @click="selected && store ? change(randomValues()) : add(true)">
+          {{ t('humans.panel.random') }}
+        </button>
+        <button class="s3d-btn" :disabled="!ready" @click="pickMhm">{{ t('humans.panel.openMhm') }}</button>
+      </div>
+      <p v-if="error && ready" class="s3d-hm-hint s3d-hm-error">{{ error }}</p>
+      <p class="s3d-hm-hint">{{ t('humans.panel.credit') }}</p>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import S3dHumansLibrary from './S3dHumansLibrary.vue';
 import { TABS, humanDataReady, humanOf, loadHumanData } from './build';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
@@ -99,6 +111,7 @@ loadHumanData().then(
   () => (ready.value = true),
   (failure: Error) => (error.value = failure.message),
 );
+const view = ref<'human' | 'library'>('human');
 const tab = ref(TABS[0].tab);
 const openGroup = ref('');
 /** a slider on one side moves its mirror on the other side too – as in MakeHuman */

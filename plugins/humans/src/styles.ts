@@ -18,6 +18,14 @@ const CSS = `
 .s3d-hm-check { display: flex; gap: 0.25rem; align-items: center; font-size: 0.75rem; color: var(--s3d-text-2); white-space: nowrap; }
 .s3d-hm-group summary { cursor: pointer; padding: 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: var(--s3d-text); }
 .s3d-hm-group[open] { padding-bottom: 0.25rem; border-bottom: 1px solid var(--s3d-border, #dee2e6); }
+.s3d-hm-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
+.s3d-hm-switch .on { background: var(--s3d-accent, #1c7ed6); color: #fff; }
+.s3d-hm-kind { max-width: 8rem; }
+.s3d-hm-assets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.s3d-hm-asset { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 0.5rem; align-items: center; }
+.s3d-hm-asset img { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 0.25rem; background: var(--s3d-surface-2, #f1f3f5); }
+.s3d-hm-asset-title { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s3d-hm-asset-actions { display: flex; gap: 0.25rem; align-items: center; }
 .s3d-hm-dot { color: var(--s3d-accent, #1c7ed6); font-size: 0.6rem; margin-inline-start: 0.25rem; }
 `;
 

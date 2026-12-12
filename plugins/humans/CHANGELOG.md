@@ -4,7 +4,18 @@
 
 Nothing yet.
 
-## [1.1.0] – Unreleased · Shap3D.ai 0.17.1
+## [1.2.0] – Unreleased · needs Shap3D.ai 0.18.0
+
+### Added
+
+- **Library** (second tab of the panel): **Search online** reads MakeHuman's community index (about 3,400 assets) and searches it by title, category, author and description, by kind – clothes, hair, eyebrows, eyelashes, eyes, teeth, tongue, skins, materials, targets, poses, expressions, proxies, rigs, models – with their pictures, licence and author. **Download** keeps an asset with all its files in the browser (IndexedDB) – usable offline from then on. Nothing is fetched without a click; the files come through the app's local service, as MakeHuman's servers send no CORS headers.
+- **Load zip… / Load folder…**: asset packs, a MakeHuman installation's `data` folder or own work come into the library – one asset per main file (`.mhclo`, `.mhmat`, `.target`, `.proxy`, `.mhskel`, `.bvh`, `.mhpose`, `.mhm`) with the mesh, material and pictures it names; licence, author and name from its own lines. More than 200 MB asks first.
+- **My library**: the kept assets with picture, kind, licence and author; a model (`.mhm`) becomes a human with one click; ✕ removes an asset (files another asset shares stay).
+- `s3d.humanLibrary(kind?)` lists the kept assets for scripts.
+
+Clothes, skins and the other assets are put on the human in the next steps.
+
+## [1.1.0] – 2026-12-12 · Shap3D.ai 0.17.1
 
 ### Added
 

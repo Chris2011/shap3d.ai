@@ -22,7 +22,9 @@
         "changed": "changed",
         "reset": "Reset details",
         "saveMhm": "Save .mhm",
-        "openMhm": "Open .mhm…"
+        "openMhm": "Open .mhm…",
+        "human": "Human",
+        "library": "Library"
       },
       "fields": {
         "gender": "Gender",
@@ -44,7 +46,8 @@
         "human": "A human as a group, standing on the ground and facing −y, from MakeHuman's macro values: each 0…1 (0.5 is average; gender 0 female … 1 male; age 0 = 1 year, 0.5 = 25, 1 = 90 – or years instead), the origins african, asian and caucasian as shares. Options: at (the feet), name. Returns the group.",
         "rebuild": "Shapes the human of an instance again with new values – the rest are kept, every copy follows; returns the values used.",
         "mhm": "A human from the text of a MakeHuman .mhm file: its name, macros and detail sliders (clothes, skin and the rest come with later steps). Options: at, name. Returns the group.",
-        "toMhm": "The human of an instance as the text of an .mhm file that MakeHuman and MPFB open."
+        "toMhm": "The human of an instance as the text of an .mhm file that MakeHuman and MPFB open.",
+        "library": "The assets kept in the library (of a kind, if given): id, title, kind, category, author, licence and the names of their files. Online search and loading zips or folders are in the panel."
       },
       "name": "Human",
       "skin": "Skin",
@@ -304,6 +307,47 @@
         "waist_to_hip": "Waist to hip",
         "waist_vertical_position": "Waist vertical position",
         "wrist_circum": "Wrist circum"
+      },
+      "kinds": {
+        "clothes": "Clothes",
+        "hair": "Hair",
+        "eyebrows": "Eyebrows",
+        "eyelashes": "Eyelashes",
+        "eyes": "Eyes",
+        "teeth": "Teeth",
+        "tongue": "Tongue",
+        "skin": "Skins",
+        "material": "Materials",
+        "target": "Targets",
+        "pose": "Poses",
+        "expression": "Expressions",
+        "proxy": "Proxies",
+        "rig": "Rigs",
+        "model": "Models"
+      },
+      "library": {
+        "search": "Search assets",
+        "kind": "Kind",
+        "allKinds": "All kinds",
+        "online": "Search online",
+        "refresh": "Read the index anew",
+        "openZip": "Load zip…",
+        "openFolder": "Load folder…",
+        "loadingIndex": "Reading MakeHuman's asset index (about 4 MB)…",
+        "downloading": "Downloading “{title}”…",
+        "removing": "Removing…",
+        "importing": "Reading the files…",
+        "askLarge": "{count} files with {megabytes} MB – keep them all in the library?",
+        "imported": "{count} assets came into the library.",
+        "mine": "My library ({count})",
+        "empty": "Nothing yet – search online and download, or load a zip or folder (an asset pack, a MakeHuman installation's data folder).",
+        "community": "MakeHuman community ({count} shown)",
+        "get": "Download",
+        "remove": "Remove from the library",
+        "asHuman": "As human",
+        "noLicense": "licence unknown",
+        "by": "by {author}",
+        "credit": "Assets: MakeHuman community (makehumancommunity.org) – CC0 or CC-BY; CC-BY ones need their author named where you use them."
       }
     }
   }

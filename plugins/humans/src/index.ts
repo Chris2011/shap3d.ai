@@ -4,6 +4,7 @@
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
 import { human, humanMhm, humanRebuild, humanToMhm, loadHumanData } from './build';
+import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
@@ -12,7 +13,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -48,6 +49,12 @@ const humansPlugin: S3dPlugin = {
       signature: 's3d.humanToMhm(instanceId)',
       description: 'humans.script.toMhm',
       example: 'const person = s3d.human({ years: 60 });\nconsole.log(s3d.humanToMhm(person.inst.id));',
+    });
+    context.script.extend('humanLibrary', humanLibrary, {
+      category: 'Plugins',
+      signature: "s3d.humanLibrary(kind?: 'clothes' | 'hair' | 'skin' | 'target' | 'pose' | 'model' | …)",
+      description: 'humans.script.library',
+      example: "for (const asset of s3d.humanLibrary('hair')) console.log(asset.title, asset.license, asset.author);",
     });
   },
 };

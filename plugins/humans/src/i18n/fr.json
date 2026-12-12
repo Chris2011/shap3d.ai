@@ -22,7 +22,9 @@
         "changed": "modifié",
         "reset": "Réinitialiser les détails",
         "saveMhm": "Enregistrer .mhm",
-        "openMhm": "Ouvrir .mhm…"
+        "openMhm": "Ouvrir .mhm…",
+        "human": "Humain",
+        "library": "Bibliothèque"
       },
       "fields": {
         "gender": "Genre",
@@ -44,7 +46,8 @@
         "human": "Un humain en groupe, debout sur le sol et regardant vers −y, à partir des valeurs macro de MakeHuman : chacune 0…1 (0,5 = moyenne ; gender 0 féminin … 1 masculin ; age 0 = 1 an, 0,5 = 25, 1 = 90 – ou years à la place), les origines african, asian et caucasian en parts. Options : at (les pieds), name. Renvoie le groupe.",
         "rebuild": "Remodèle l'humain d'une instance avec de nouvelles valeurs – les autres restent, toutes les copies suivent ; renvoie les valeurs utilisées.",
         "mhm": "Un humain à partir du texte d'un fichier .mhm de MakeHuman : nom, macros et curseurs de détail (vêtements, peau et le reste viendront plus tard). Options : at, name. Renvoie le groupe.",
-        "toMhm": "L'humain d'une instance comme texte d'un fichier .mhm que MakeHuman et MPFB ouvrent."
+        "toMhm": "L'humain d'une instance comme texte d'un fichier .mhm que MakeHuman et MPFB ouvrent.",
+        "library": "Les ressources de la bibliothèque (d'un type, s'il est donné) : id, titre, type, catégorie, auteur, licence et noms de leurs fichiers. La recherche en ligne et le chargement de zips ou de dossiers sont dans le panneau."
       },
       "name": "Humain",
       "skin": "Peau",
@@ -304,6 +307,47 @@
         "waist_to_hip": "Taille à hanche",
         "waist_vertical_position": "Hauteur de la taille",
         "wrist_circum": "Tour de poignet"
+      },
+      "kinds": {
+        "clothes": "Vêtements",
+        "hair": "Cheveux",
+        "eyebrows": "Sourcils",
+        "eyelashes": "Cils",
+        "eyes": "Yeux",
+        "teeth": "Dents",
+        "tongue": "Langue",
+        "skin": "Peaux",
+        "material": "Matériaux",
+        "target": "Cibles",
+        "pose": "Poses",
+        "expression": "Expressions",
+        "proxy": "Proxys",
+        "rig": "Squelettes",
+        "model": "Modèles"
+      },
+      "library": {
+        "search": "Chercher des ressources",
+        "kind": "Type",
+        "allKinds": "Tous les types",
+        "online": "Chercher en ligne",
+        "refresh": "Relire l'index",
+        "openZip": "Charger un zip…",
+        "openFolder": "Charger un dossier…",
+        "loadingIndex": "Lecture de l'index des ressources MakeHuman (environ 4 Mo)…",
+        "downloading": "Téléchargement de « {title} »…",
+        "removing": "Suppression…",
+        "importing": "Lecture des fichiers…",
+        "askLarge": "{count} fichiers, {megabytes} Mo – tout garder dans la bibliothèque ?",
+        "imported": "{count} ressources sont dans la bibliothèque.",
+        "mine": "Ma bibliothèque ({count})",
+        "empty": "Encore vide – cherchez en ligne et téléchargez, ou chargez un zip ou un dossier (un pack de ressources, le dossier data d'une installation MakeHuman).",
+        "community": "Communauté MakeHuman ({count} affichées)",
+        "get": "Télécharger",
+        "remove": "Retirer de la bibliothèque",
+        "asHuman": "Comme humain",
+        "noLicense": "licence inconnue",
+        "by": "par {author}",
+        "credit": "Ressources : communauté MakeHuman (makehumancommunity.org) – CC0 ou CC-BY ; pour CC-BY, citez l'auteur là où vous les utilisez."
       }
     }
   }
