@@ -73,7 +73,7 @@ const onlyLines = (editor: Editor) => {
 const terrainPlugin: S3dPlugin = {
   id: TERRAIN_PLUGIN,
   name: 'terrain.plugin.name',
-  version: '1.22.0',
+  version: '1.22.1',
   author: 'Shap3D.ai',
   icon: 'terrain',
   description: 'terrain.plugin.description',

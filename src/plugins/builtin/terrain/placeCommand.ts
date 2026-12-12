@@ -29,6 +29,20 @@ export const parsePlace = (text: string, units: Parameters<typeof parseLength>[1
     : null;
 };
 
+/** a tile – asked up to three times with a pause, a tile server drops a request now and then; null when it does not come */
+export const fetchTile = async (url: string) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) {
+      await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+    }
+    const response = await fetch(url).catch(() => null);
+    if (response?.ok) {
+      return response;
+    }
+  }
+  return null;
+};
+
 /** the tiles' pixels – an error when one does not come */
 const fetchTiles = async (tiles: [number, number][], zoom: number): Promise<Tiles> => {
   const found: Tiles = new Map();
@@ -38,8 +52,8 @@ const fetchTiles = async (tiles: [number, number][], zoom: number): Promise<Tile
     tiles.map(async ([x, y]) => {
       // round the date line
       const wrapped = ((x % 2 ** zoom) + 2 ** zoom) % 2 ** zoom;
-      const response = await fetch(`${TILE_URL}${zoom}/${wrapped}/${y}.png`).catch(() => null);
-      if (!response?.ok) {
+      const response = await fetchTile(`${TILE_URL}${zoom}/${wrapped}/${y}.png`);
+      if (!response) {
         throw new Error(t('terrain.place.offline'));
       }
       const bitmap = await createImageBitmap(await response.blob());

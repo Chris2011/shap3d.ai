@@ -1,6 +1,12 @@
 # Changelog – Terrain
 
-## [1.22.0] – Unreleased · after Shap3D.ai 0.17.1
+## [1.22.1] – Unreleased · after Shap3D.ai 0.17.1
+
+### Fixed
+
+- Ground heights and pictures of a place: a tile the server drops is asked for up to twice more instead of failing the whole place.
+
+## [1.22.0] – 2026-12-12
 
 ### Added
 

@@ -7,6 +7,7 @@ import type { GroupHandle, ScriptApi } from '../../../scripting/api';
 import { t } from '../../../i18n';
 import { TILE, pictureOfSquare } from './geo';
 import { layOn } from './photoCommand';
+import { fetchTile } from './placeCommand';
 import { terrainInstance, terrainOf } from './terrainData';
 
 export type MapKind = 'photo' | 'map';
@@ -35,8 +36,8 @@ const pictureOf = async (lat: number, lon: number, size: number, kind: MapKind) 
   const context = canvas.getContext('2d')!;
   await Promise.all(
     tiles.map(async ({ x, y, left, top }) => {
-      const response = await fetch(source.url(zoom, x, y)).catch(() => null);
-      if (!response?.ok) {
+      const response = await fetchTile(source.url(zoom, x, y));
+      if (!response) {
         throw new Error(t('terrain.place.offline'));
       }
       context.drawImage(await createImageBitmap(await response.blob()), left, top, TILE, TILE);
