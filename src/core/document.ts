@@ -372,6 +372,7 @@ export class Model implements DefinitionRegistry {
         backMaterial: face.backMaterial,
         tag: face.tag,
         hidden: face.hidden || undefined,
+        uv: face.uv?.map((value) => Math.round(value * 1e5) / 1e5),
       })),
       instances: [...entities.instances.values()].map((instance) => ({
         id: instance.id,
@@ -526,7 +527,13 @@ export class Model implements DefinitionRegistry {
         entities.createFaceRaw(
           face.outer,
           face.holes ?? [],
-          { material: face.material, backMaterial: face.backMaterial, tag: face.tag, hidden: face.hidden || undefined },
+          {
+            material: face.material,
+            backMaterial: face.backMaterial,
+            tag: face.tag,
+            hidden: face.hidden || undefined,
+            uv: Array.isArray(face.uv) && face.uv.every(Number.isFinite) ? face.uv : undefined,
+          },
           seen(face.id),
         );
       }

@@ -157,6 +157,11 @@ export interface PluginMesh {
   faces: number[][];
   /** optional material name per face (same order as `faces`; null = no material) */
   faceMaterials?: (string | null)[];
+  /**
+   * optional texture coordinates per face (same order as `faces`): u, v for each of its corners after another – a
+   * picture is then laid on as they say, not flat. Kept by `meshes.build` and `meshes.add`; `prepare` leaves them out
+   */
+  faceUvs?: (number[] | null)[];
 }
 
 /** colour (CSS, e.g. "#ff0000") and opacity 0–1 of a material – optionally drawn with a shader (materials.registerShader) */

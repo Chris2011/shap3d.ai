@@ -82,11 +82,17 @@ const buildPluginMesh = (entities: Entities, mesh: PluginMesh | PreparedMesh, op
     ? unpackInto(entities, mesh)
     : buildMesh(
         entities,
-        { verts: mesh.vertices.map(([x, y, z]) => new THREE.Vector3(x, y, z)), faces: mesh.faces, materials: mesh.faceMaterials },
+        {
+          verts: mesh.vertices.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+          faces: mesh.faces,
+          materials: mesh.faceMaterials,
+          uvs: mesh.faceUvs,
+        },
         { fit: false, yUp: false, scale: options.scale ?? 1, smooth: options.smooth ?? 20 },
       );
 
 /** Turns plugin meshes into faces in one worker, so big ones do not stop the app. */
+// shortcut: texture coordinates (faceUvs) are not packed for the worker – add them to the job when a plugin needs them prepared
 const preparePluginMeshes = (list: { mesh: PluginMesh; options?: PluginMeshOptions }[]): Promise<PreparedMesh[]> => {
   const materialNames = [...new Set(list.flatMap(({ mesh }) => (mesh.faceMaterials ?? []).filter((name): name is string => !!name)))];
   const materialIndex = new Map(materialNames.map((name, index) => [name, index]));

@@ -989,7 +989,9 @@ export class Viewer {
           target.frontColors.push(color.r, color.g, color.b);
           target.backColors.push(backColor.r, backColor.g, backColor.b);
           if (tile && texU && texV) {
-            target.uvs.push(...tileUv(tile, point, texU, texV));
+            const corner = tri[i + k];
+            // the face's own texture coordinates (from a file or a plugin), else laid on flat
+            target.uvs.push(...(face.uv ? [face.uv[corner * 2], face.uv[corner * 2 + 1]] : tileUv(tile, point, texU, texV)));
           }
         }
         target.triangles.push(face.id);

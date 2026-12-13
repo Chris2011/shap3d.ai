@@ -277,6 +277,8 @@ export const shaderSwatchUrl = (material: ShadedMaterial): string => {
 export interface BakeFace {
   points: THREE.Vector3[];
   normal: THREE.Vector3;
+  /** the face's own texture coordinates at `points` (u, v after another), if it has any */
+  uv?: number[];
 }
 
 export interface BakedSurface {

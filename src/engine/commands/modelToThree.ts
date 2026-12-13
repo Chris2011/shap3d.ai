@@ -48,7 +48,11 @@ export const modelToThree = (editor: Editor): THREE.Group => {
       const tri = ents.faceTriangles(face);
       const pts = [...face.outer, ...face.holes.flat()].map((vertex) => ents.positionOf(vertex));
       const faces = byMat.get(key) ?? [];
-      faces.push({ points: tri.map((i) => pts[i]), normal: ents.faceNormal(face) });
+      faces.push({
+        points: tri.map((i) => pts[i]),
+        normal: ents.faceNormal(face),
+        ...(face.uv ? { uv: tri.flatMap((i) => [face.uv![i * 2], face.uv![i * 2 + 1]]) } : {}),
+      });
       byMat.set(key, faces);
     }
     for (const [materialKey, faces] of byMat) {
@@ -85,6 +89,10 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         material = getMat(name, frontColor, tile.map);
         const uvs: number[] = [];
         for (const face of faces) {
+          if (face.uv) {
+            uvs.push(...face.uv);
+            continue;
+          }
           const { basisU, basisV } = textureAxes(definition, face.normal);
           for (const point of face.points) {
             uvs.push(...tileUv(tile, point, basisU, basisV));

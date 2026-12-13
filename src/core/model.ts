@@ -49,6 +49,11 @@ export interface Face {
   backMaterial?: string;
   tag?: string;
   hidden?: boolean;
+  /**
+   * texture coordinates per corner, u and v after another, in the order of `[...outer, ...holes.flat()]` – a picture
+   * laid on as a file brought it (glTF, OBJ, FBX, a plugin's mesh); missing: laid on flat (planar, SketchUp-like)
+   */
+  uv?: number[];
 }
 
 export interface Instance {
@@ -454,8 +459,13 @@ export class Entities {
   }
 
   createFaceRaw(outer: number[], holes: number[][] = [], props: Partial<Face> = {}, id = newId()): Face | null {
+    const corners = outer.length + holes.reduce((sum, hole) => sum + hole.length, 0);
     outer = this.cleanLoop(outer);
     holes = holes.map((hole) => this.cleanLoop(hole)).filter((hole) => hole.length >= 3);
+    // texture coordinates belong to the corners as given – a loop cleaned of a corner drops them (laid on flat then)
+    if (props.uv && (props.uv.length !== corners * 2 || outer.length + holes.reduce((sum, hole) => sum + hole.length, 0) !== corners)) {
+      props = { ...props, uv: undefined };
+    }
     if (outer.length < 3) {
       return null;
     }
@@ -518,6 +528,20 @@ export class Entities {
   }
 
   reverseFace(face: Face) {
+    if (face.uv) {
+      // the texture coordinates turn with their corners, loop by loop
+      const pairs: number[][] = [];
+      for (let k = 0; k < face.uv.length; k += 2) {
+        pairs.push([face.uv[k], face.uv[k + 1]]);
+      }
+      let at = 0;
+      const turned: number[][] = [];
+      for (const loop of [face.outer, ...face.holes]) {
+        turned.push(...pairs.slice(at, at + loop.length).reverse());
+        at += loop.length;
+      }
+      face.uv = turned.flat();
+    }
     face.outer.reverse();
     face.holes.forEach((hole) => hole.reverse());
   }
@@ -1217,6 +1241,9 @@ export class Entities {
       const faces = this.facesOfEdge(edge.id);
       if (
         faces.length === 2 &&
+        // texture coordinates are a face's own – merged, they would no longer fit the corners
+        !faces[0].uv &&
+        !faces[1].uv &&
         faces[0].material === faces[1].material &&
         faces[0].backMaterial === faces[1].backMaterial &&
         // opposite normals too: slivers folded over by rounding in the file would pinch the outline
@@ -2029,7 +2056,7 @@ export class Entities {
       const face = this.createFaceRaw(
         faceData.outer.map(mapVertex),
         faceData.holes.map((hole) => hole.map(mapVertex)),
-        { material: faceData.material, backMaterial: faceData.backMaterial, tag: faceData.tag },
+        { material: faceData.material, backMaterial: faceData.backMaterial, tag: faceData.tag, uv: faceData.uv },
       );
       if (face) {
         if (flip) {
@@ -2110,7 +2137,7 @@ export class Entities {
         ent.createFaceRaw(
           face.outer.map(mapVertex),
           face.holes.map((hole) => hole.map(mapVertex)),
-          { material: face.material, backMaterial: face.backMaterial, tag: face.tag },
+          { material: face.material, backMaterial: face.backMaterial, tag: face.tag, uv: face.uv },
         );
       }
     }

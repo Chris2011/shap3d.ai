@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.19.0](#0190--unreleased) | –          | Faces carry texture coordinates – a picture lies on as a file or plugin says                                                                                                               |
 | [0.18.0](#0180--unreleased) | –          | Plugins reach files on servers without CORS through the app's local service                                                                                                                |
 | [0.17.1](#0171--unreleased) | –          | Big models seen from afar no longer show what lies behind their faces                                                                                                                      |
 | [0.17.0](#0170--unreleased) | –          | Materials laid on from above, like an aerial photo on a terrain                                                                                                                            |
@@ -40,6 +41,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.19.0] – Unreleased
+
+### Added
+
+- **Texture coordinates on faces**: a face can carry its own texture coordinates per corner (`uv`), and a picture then lies on as they say instead of flat – one picture wrapped once round a body, seams where they belong. They are saved with the model, kept when faces are copied, moved or mirrored, turned with a face that is reversed, and written to glTF and GLB. Plugins give them with `faceUvs` in `meshes.build` and `meshes.add`; faces that carry them are not merged with their neighbours. Where an edit cuts a face's corners, it is laid on flat again. Reading them from glTF, OBJ and FBX files follows.
 
 ## [0.18.0] – Unreleased
 

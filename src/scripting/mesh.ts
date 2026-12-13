@@ -13,6 +13,8 @@ export interface ObjMesh {
   faces: number[][];
   /** optional material name per face (same order as `faces`) */
   materials?: (string | null | undefined)[];
+  /** optional texture coordinates per face: u, v for each of its corners after another */
+  uvs?: (number[] | null | undefined)[];
 }
 export interface MeshOptions {
   /** largest side in metres (default 1) */
@@ -73,12 +75,16 @@ export const buildMesh = (ents: Entities, mesh: ObjMesh, opts: MeshOptions = {})
     if (faceIndices.some((i) => !(i >= 0 && i < ids.length))) {
       continue;
     }
-    const loop = faceIndices.map((i) => ids[i]).filter((x, i, all) => x !== all[(i + 1) % all.length]);
+    const kept = faceIndices.map((i) => ids[i]).map((x, i, all) => x !== all[(i + 1) % all.length]);
+    const loop = faceIndices.map((i) => ids[i]).filter((_, i) => kept[i]);
     if (new Set(loop).size < 3) {
       continue;
     }
     const material = mesh.materials?.[faceNumber] ?? undefined;
-    if (ents.createFaceRaw(loop, [], material ? { material } : {})) {
+    const given = mesh.uvs?.[faceNumber];
+    // the corners' texture coordinates, without those of corners that fell together
+    const uv = given?.length === faceIndices.length * 2 ? given.filter((_, k) => kept[k >> 1]) : undefined;
+    if (ents.createFaceRaw(loop, [], { ...(material ? { material } : {}), ...(uv ? { uv } : {}) })) {
       made++;
     }
   }
