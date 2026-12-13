@@ -24,7 +24,16 @@
         "saveMhm": ".mhm speichern",
         "openMhm": ".mhm öffnen…",
         "human": "Mensch",
-        "library": "Bibliothek"
+        "library": "Bibliothek",
+        "look": "Aussehen",
+        "skin": "Haut",
+        "skinFromOrigin": "Farbe der Herkunft",
+        "eyes": "Augen",
+        "makeup": "Make-up",
+        "addMakeup": "Make-up hinzufügen…",
+        "removeMakeup": "Diese Ebene entfernen",
+        "lookFromLibrary": "Häute, Augen und Make-up kommen aus der Bibliothek (Reiter Bibliothek).",
+        "mixing": "Bilder werden gemischt…"
       },
       "fields": {
         "gender": "Geschlecht",
@@ -47,7 +56,8 @@
         "rebuild": "Formt den Menschen einer Instanz mit neuen Werten neu – die übrigen bleiben, alle Kopien folgen; gibt die verwendeten Werte zurück.",
         "mhm": "Ein Mensch aus dem Text einer MakeHuman-.mhm-Datei: Name, Makros und Detail-Regler (Kleidung, Haut und der Rest kommen in späteren Schritten). Optionen: at, name. Gibt die Gruppe zurück.",
         "toMhm": "Der Mensch einer Instanz als Text einer .mhm-Datei, die MakeHuman und MPFB öffnen.",
-        "library": "Die Assets in der Bibliothek (einer Art, falls angegeben): id, Titel, Art, Kategorie, Urheber, Lizenz und die Namen ihrer Dateien. Online-Suche und das Laden von Zips oder Ordnern sind im Panel."
+        "library": "Die Assets in der Bibliothek (einer Art, falls angegeben): id, Titel, Art, Kategorie, Urheber, Lizenz und die Namen ihrer Dateien. Online-Suche und das Laden von Zips oder Ordnern sind im Panel.",
+        "look": "Setzt Haut, Augen und Make-up eines Menschen: skin – eine Haut aus der Bibliothek (ihre id, siehe s3d.humanLibrary('skin')), fehlt sie, die Farbe der Herkunft; eyes – eine Farbe oder Augen aus der Bibliothek; makeup – Bilder aus der Bibliothek über der Haut, je 0 … 1 stark. Der Rest des Aussehens bleibt. Gibt das Aussehen zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
@@ -348,7 +358,17 @@
         "noLicense": "Lizenz unbekannt",
         "by": "von {author}",
         "credit": "Assets: MakeHuman-Community (makehumancommunity.org) – CC0 oder CC-BY; bei CC-BY den Urheber nennen, wo du sie verwendest."
-      }
+      },
+      "eyeColours": {
+        "brown": "Braun",
+        "blue": "Blau",
+        "green": "Grün",
+        "grey": "Grau",
+        "hazel": "Haselnuss",
+        "amber": "Bernstein",
+        "dark": "Dunkelbraun"
+      },
+      "eyes": "Augen"
     }
   }
 }

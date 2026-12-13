@@ -48,6 +48,11 @@ const packageFiles = (): Plugin => ({
     };
     emit('makehuman.s3dh', readFileSync('assets/makehuman.s3dh'));
     emit('details.s3dh', readFileSync('assets/details.s3dh'));
+    emit('helpers.s3dh', readFileSync('assets/helpers.s3dh'));
+    emit('map.s3dh', readFileSync('assets/map.s3dh'));
+    for (const name of ['high-poly.mhclo', 'high-poly.obj', 'brown.mhmat', 'brown_eye.png']) {
+      emit(`eyes/${name}`, readFileSync(`assets/eyes/${name}`));
+    }
     emit('README.md', readFileSync('README.md'));
     emit('THIRD-PARTY-NOTICES.md', readFileSync('THIRD-PARTY-NOTICES.md'));
     const { name, version, description, license } = manifest;

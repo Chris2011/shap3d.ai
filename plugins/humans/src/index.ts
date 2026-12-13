@@ -3,7 +3,7 @@
 // of face, body and limbs, MakeHuman's .mhm files, and s3d.human() / s3d.humanRebuild() / s3d.humanMhm() for scripts. No MakeHuman code – its data formats only.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
-import { human, humanMhm, humanRebuild, humanToMhm, loadHumanData } from './build';
+import { human, humanLook, humanMhm, humanRebuild, humanToMhm, loadHumanData } from './build';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
@@ -13,7 +13,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -55,6 +55,13 @@ const humansPlugin: S3dPlugin = {
       signature: "s3d.humanLibrary(kind?: 'clothes' | 'hair' | 'skin' | 'target' | 'pose' | 'model' | …)",
       description: 'humans.script.library',
       example: "for (const asset of s3d.humanLibrary('hair')) console.log(asset.title, asset.license, asset.author);",
+    });
+    context.script.extend('humanLook', humanLook, {
+      category: 'Plugins',
+      signature:
+        "s3d.humanLook(instanceId, { skin, eyes: 'blue' | 'green' | 'grey' | 'hazel' | 'amber' | 'dark' | 'brown' | libraryId, makeup: [{ id, strength }] })",
+      description: 'humans.script.look',
+      example: "const person = s3d.human({ years: 30 });\ns3d.humanLook(person.inst.id, { eyes: 'green' });",
     });
   },
 };

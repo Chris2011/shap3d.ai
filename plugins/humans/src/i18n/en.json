@@ -24,7 +24,16 @@
         "saveMhm": "Save .mhm",
         "openMhm": "Open .mhm…",
         "human": "Human",
-        "library": "Library"
+        "library": "Library",
+        "look": "Look",
+        "skin": "Skin",
+        "skinFromOrigin": "Colour of the origins",
+        "eyes": "Eyes",
+        "makeup": "Make-up",
+        "addMakeup": "Add make-up…",
+        "removeMakeup": "Remove this layer",
+        "lookFromLibrary": "Skins, eyes and make-up come from the library (tab Library).",
+        "mixing": "Mixing the pictures…"
       },
       "fields": {
         "gender": "Gender",
@@ -47,7 +56,8 @@
         "rebuild": "Shapes the human of an instance again with new values – the rest are kept, every copy follows; returns the values used.",
         "mhm": "A human from the text of a MakeHuman .mhm file: its name, macros and detail sliders (clothes, skin and the rest come with later steps). Options: at, name. Returns the group.",
         "toMhm": "The human of an instance as the text of an .mhm file that MakeHuman and MPFB open.",
-        "library": "The assets kept in the library (of a kind, if given): id, title, kind, category, author, licence and the names of their files. Online search and loading zips or folders are in the panel."
+        "library": "The assets kept in the library (of a kind, if given): id, title, kind, category, author, licence and the names of their files. Online search and loading zips or folders are in the panel.",
+        "look": "Sets skin, eyes and make-up of a human: skin – a skin from the library (its id, see s3d.humanLibrary('skin')), missing for the colour of its origins; eyes – a colour or eyes from the library; makeup – pictures from the library laid over the skin, each 0 … 1 strong. The rest of its look stays. Returns the look."
       },
       "name": "Human",
       "skin": "Skin",
@@ -348,7 +358,17 @@
         "noLicense": "licence unknown",
         "by": "by {author}",
         "credit": "Assets: MakeHuman community (makehumancommunity.org) – CC0 or CC-BY; CC-BY ones need their author named where you use them."
-      }
+      },
+      "eyeColours": {
+        "brown": "Brown",
+        "blue": "Blue",
+        "green": "Green",
+        "grey": "Grey",
+        "hazel": "Hazel",
+        "amber": "Amber",
+        "dark": "Dark brown"
+      },
+      "eyes": "Eyes"
     }
   }
 }

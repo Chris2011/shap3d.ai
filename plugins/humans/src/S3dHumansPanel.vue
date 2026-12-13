@@ -41,6 +41,68 @@
           <output>{{ Math.round(store.values[origin] * 100) }} %</output>
         </label>
 
+        <div class="s3d-hm-heading">{{ t('humans.panel.look') }}</div>
+        <label class="s3d-hm-field s3d-hm-wide">
+          <span>{{ t('humans.panel.skin') }}</span>
+          <select
+            class="s3d-input"
+            :value="store.look?.skin ?? ''"
+            :disabled="busy"
+            @change="changeLook({ skin: ($event.target as HTMLSelectElement).value || undefined })"
+          >
+            <option value="">{{ t('humans.panel.skinFromOrigin') }}</option>
+            <option v-for="entry in skins" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+          </select>
+        </label>
+        <label class="s3d-hm-field s3d-hm-wide">
+          <span>{{ t('humans.panel.eyes') }}</span>
+          <select
+            class="s3d-input"
+            :value="store.look?.eyes ?? 'brown'"
+            :disabled="busy"
+            @change="changeLook({ eyes: ($event.target as HTMLSelectElement).value })"
+          >
+            <option v-for="colour in Object.keys(EYE_COLOURS)" :key="colour" :value="colour">{{ t(`humans.eyeColours.${colour}`) }}</option>
+            <option v-for="entry in eyeAssets" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+          </select>
+        </label>
+        <div class="s3d-hm-hint">{{ t('humans.panel.makeup') }}</div>
+        <label v-for="(layer, index) in store.look?.makeup ?? []" :key="layer.id" class="s3d-hm-field">
+          <span :title="titleOf(layer.id)">{{ titleOf(layer.id) }}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            :value="layer.strength"
+            :disabled="busy"
+            :aria-label="titleOf(layer.id)"
+            @change="setMakeup(index, Number(($event.target as HTMLInputElement).value))"
+          />
+          <button
+            class="s3d-btn"
+            :aria-label="t('humans.panel.removeMakeup')"
+            :title="t('humans.panel.removeMakeup')"
+            :disabled="busy"
+            @click="setMakeup(index, 0)"
+          >
+            ✕
+          </button>
+        </label>
+        <select
+          v-if="pictures.length"
+          class="s3d-input"
+          value=""
+          :disabled="busy"
+          :aria-label="t('humans.panel.addMakeup')"
+          @change="addMakeup(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">{{ t('humans.panel.addMakeup') }}</option>
+          <option v-for="entry in pictures" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+        </select>
+        <p v-else class="s3d-hm-hint">{{ t('humans.panel.lookFromLibrary') }}</p>
+        <p v-if="busy" class="s3d-hm-hint">{{ t('humans.panel.mixing') }}</p>
+
         <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
         <div class="s3d-hm-row">
           <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
@@ -94,7 +156,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import S3dHumansLibrary from './S3dHumansLibrary.vue';
-import { TABS, humanDataReady, humanOf, loadHumanData } from './build';
+import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook } from './build';
+import { libraryState } from './library';
+import { EYE_COLOURS, type Look } from './look';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
@@ -157,6 +221,46 @@ const shown = (field: (typeof FIELDS)[number]) => {
   return `${Math.round(value * 100)} %`;
 };
 
+// ---- the look: skins, eyes and make-up come from the library
+const library = libraryState();
+const skins = computed(() => library.stored.filter((entry) => entry.kind === 'skin'));
+const eyeAssets = computed(() =>
+  library.stored.filter((entry) => entry.kind === 'eyes' && Object.keys(entry.files).some((name) => /\.(png|jpe?g)$/i.test(name))),
+);
+/** what can be laid on as make-up: library assets with a picture */
+const pictures = computed(() =>
+  library.stored.filter(
+    (entry) => ['skin', 'material'].includes(entry.kind) && Object.keys(entry.files).some((name) => /\.(png|jpe?g)$/i.test(name)),
+  ),
+);
+const titleOf = (id: string) => library.stored.find((entry) => entry.id === id)?.title ?? id;
+const busy = ref(false);
+/** the look changed: its pictures are mixed first (a moment), then the human is built again */
+const changeLook = async (changed: Look) => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    await prepareHumanLook(store.value!, changed);
+    change({ look: changed } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
+const setMakeup = (index: number, strength: number) => {
+  const makeup = (store.value?.look?.makeup ?? [])
+    .map((layer, at) => (at === index ? { ...layer, strength } : layer))
+    .filter((layer) => layer.strength > 0);
+  changeLook({ makeup });
+};
+const addMakeup = (id: string) => {
+  if (id) {
+    changeLook({ makeup: [...(store.value?.look?.makeup ?? []), { id, strength: 0.6 }] });
+  }
+};
+
 const run = (code: string) => {
   const result = context.script.run(code);
   error.value = result.ok ? '' : (result.error ?? '');
@@ -164,7 +268,7 @@ const run = (code: string) => {
 };
 
 /** values changed: the human is shaped again (one undo step), the selection stays on it */
-const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number> }) => {
+const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look }) => {
   const instance = selected.value!;
   run(`s3d.humanRebuild(${instance.id}, ${JSON.stringify(changed)});`);
   editor.select([{ kind: 'instance', id: instance.id }]);

@@ -4,7 +4,18 @@
 
 Nothing yet.
 
-## [1.2.0] – Unreleased · needs Shap3D.ai 0.18.0
+## [1.3.0] – Unreleased · needs Shap3D.ai 0.19.0
+
+### Added
+
+- **Eyes**: every human has MakeHuman's eyes, fitted into its head – they follow every slider. Their clear cornea is left out (it is see-through in the picture), which also keeps them light.
+- **Look** in the panel: **Skin** – the colour of the origins, or a skin from the library (an `.mhmat` with its pictures and normal map, laid on by the body's texture coordinates); **Eyes** – brown, blue, green, grey, hazel, amber or dark brown (MakeHuman's eye, its iris coloured), or eyes from the library; **Make-up** – pictures from the library laid over the skin, each with its strength. One undo step each; humans with the same look share its material.
+- **Texture coordinates** of the body and the eyes from MakeHuman's meshes, so skins from the community fit.
+- `.mhmat` materials read (colour, opacity, shininess, diffuse and normal map).
+- `s3d.humanLook(id, { skin, eyes, makeup })`, and `look` in `s3d.human` / `s3d.humanRebuild`.
+- `tools/convert.mjs` also writes `assets/helpers.s3dh` (the helper meshes eyes, eyelashes, teeth, tongue and hair are fitted to, 0.4 MB), `assets/map.s3dh` (MakeHuman's vertex numbers and the body's texture coordinates, 0.25 MB) and copies MakeHuman's high-poly eye with its brown material to `assets/eyes/`.
+
+## [1.2.0] – 2026-12-13 · needs Shap3D.ai 0.18.0
 
 ### Added
 

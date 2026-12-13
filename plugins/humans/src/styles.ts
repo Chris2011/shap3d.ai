@@ -26,6 +26,7 @@ const CSS = `
 .s3d-hm-asset img { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 0.25rem; background: var(--s3d-surface-2, #f1f3f5); }
 .s3d-hm-asset-title { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s3d-hm-asset-actions { display: flex; gap: 0.25rem; align-items: center; }
+.s3d-hm-wide { grid-template-columns: 6.5rem 1fr; }
 .s3d-hm-dot { color: var(--s3d-accent, #1c7ed6); font-size: 0.6rem; margin-inline-start: 0.25rem; }
 `;
 

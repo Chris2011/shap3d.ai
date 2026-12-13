@@ -24,7 +24,16 @@
         "saveMhm": "Guardar .mhm",
         "openMhm": "Abrir .mhm…",
         "human": "Humano",
-        "library": "Biblioteca"
+        "library": "Biblioteca",
+        "look": "Aspecto",
+        "skin": "Piel",
+        "skinFromOrigin": "Color de los orígenes",
+        "eyes": "Ojos",
+        "makeup": "Maquillaje",
+        "addMakeup": "Añadir maquillaje…",
+        "removeMakeup": "Quitar esta capa",
+        "lookFromLibrary": "Pieles, ojos y maquillaje vienen de la biblioteca (pestaña Biblioteca).",
+        "mixing": "Mezclando las imágenes…"
       },
       "fields": {
         "gender": "Género",
@@ -47,7 +56,8 @@
         "rebuild": "Vuelve a dar forma al humano de una instancia con nuevos valores – los demás se mantienen, todas las copias siguen; devuelve los valores usados.",
         "mhm": "Un humano a partir del texto de un archivo .mhm de MakeHuman: nombre, macros y deslizadores de detalle (ropa, piel y lo demás llegan en pasos posteriores). Opciones: at, name. Devuelve el grupo.",
         "toMhm": "El humano de una instancia como texto de un archivo .mhm que abren MakeHuman y MPFB.",
-        "library": "Los recursos de la biblioteca (de un tipo, si se indica): id, título, tipo, categoría, autor, licencia y nombres de sus archivos. La búsqueda en línea y la carga de zips o carpetas están en el panel."
+        "library": "Los recursos de la biblioteca (de un tipo, si se indica): id, título, tipo, categoría, autor, licencia y nombres de sus archivos. La búsqueda en línea y la carga de zips o carpetas están en el panel.",
+        "look": "Fija la piel, los ojos y el maquillaje de un humano: skin – una piel de la biblioteca (su id, ver s3d.humanLibrary('skin')), sin ella el color de sus orígenes; eyes – un color u ojos de la biblioteca; makeup – imágenes de la biblioteca sobre la piel, cada una 0 … 1. El resto del aspecto se mantiene. Devuelve el aspecto."
       },
       "name": "Humano",
       "skin": "Piel",
@@ -348,7 +358,17 @@
         "noLicense": "licencia desconocida",
         "by": "de {author}",
         "credit": "Recursos: comunidad MakeHuman (makehumancommunity.org) – CC0 o CC-BY; con CC-BY nombra al autor donde los uses."
-      }
+      },
+      "eyeColours": {
+        "brown": "Marrón",
+        "blue": "Azul",
+        "green": "Verde",
+        "grey": "Gris",
+        "hazel": "Avellana",
+        "amber": "Ámbar",
+        "dark": "Marrón oscuro"
+      },
+      "eyes": "Ojos"
     }
   }
 }

@@ -60,8 +60,8 @@ export const readHumanData = (buffer: ArrayBuffer): HumanData => {
   return { positions, triangles, targets };
 };
 
-/** the base mesh moved by the targets as far as their weights say – the feet on z = 0 */
-export const shapeHuman = (data: HumanData, weights: Record<string, number>) => {
+/** the vertices moved by the targets as far as their weights say, nothing lifted */
+export const shapeVertices = (data: HumanData, weights: Record<string, number>) => {
   const positions = data.positions.slice();
   for (const [name, weight] of Object.entries(weights)) {
     const target = data.targets.get(name);
@@ -76,14 +76,65 @@ export const shapeHuman = (data: HumanData, weights: Record<string, number>) => 
       positions[vertex + 2] += offsets[k * 3 + 2] * weight;
     }
   }
+  return positions;
+};
+
+/** the lowest point of shaped vertices – where the feet are */
+export const lowestOf = (positions: Float32Array) => {
   let lowest = Infinity;
   for (let k = 2; k < positions.length; k += 3) {
     lowest = Math.min(lowest, positions[k]);
   }
+  return lowest;
+};
+
+/** shaped vertices lifted (or lowered) by `by` along z */
+export const lift = (positions: Float32Array, by: number) => {
   for (let k = 2; k < positions.length; k += 3) {
-    positions[k] -= lowest;
+    positions[k] += by;
   }
   return positions;
+};
+
+/** the base mesh moved by the targets as far as their weights say – the feet on z = 0 */
+export const shapeHuman = (data: HumanData, weights: Record<string, number>) => {
+  const positions = shapeVertices(data, weights);
+  return lift(positions, -lowestOf(positions));
+};
+
+export interface HumanMap {
+  /** MakeHuman's number of each body vertex, and of each helper vertex */
+  body: Uint16Array;
+  helpers: Uint16Array;
+  /** u, v per corner of each body triangle */
+  uvs: Float32Array;
+}
+
+/** assets/map.s3dh (see tools/convert.mjs) */
+export const readHumanMap = (buffer: ArrayBuffer): HumanMap => {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'S3DM' || view.getUint32(4, true) !== 1) {
+    throw new Error('not a human map file'); // i18n-ignore – programming error
+  }
+  let at = 8;
+  const numbers = () => {
+    const count = view.getUint32(at, true);
+    const list = new Uint16Array(count);
+    for (let k = 0; k < count; k++) {
+      list[k] = view.getUint16(at + 4 + k * 2, true);
+    }
+    at += 4 + count * 2;
+    return list;
+  };
+  const body = numbers();
+  const helpers = numbers();
+  const triangles = view.getUint32(at, true);
+  const uvs = new Float32Array(triangles * 6);
+  for (let k = 0; k < uvs.length; k++) {
+    uvs[k] = view.getFloat32(at + 4 + k * 4, true);
+  }
+  return { body, helpers, uvs };
 };
 
 /** the file's bytes unpacked (gzip) – in the browser and in node 18+ */

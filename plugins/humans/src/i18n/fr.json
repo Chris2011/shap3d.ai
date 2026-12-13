@@ -24,7 +24,16 @@
         "saveMhm": "Enregistrer .mhm",
         "openMhm": "Ouvrir .mhm…",
         "human": "Humain",
-        "library": "Bibliothèque"
+        "library": "Bibliothèque",
+        "look": "Apparence",
+        "skin": "Peau",
+        "skinFromOrigin": "Couleur des origines",
+        "eyes": "Yeux",
+        "makeup": "Maquillage",
+        "addMakeup": "Ajouter un maquillage…",
+        "removeMakeup": "Retirer ce calque",
+        "lookFromLibrary": "Peaux, yeux et maquillage viennent de la bibliothèque (onglet Bibliothèque).",
+        "mixing": "Mélange des images…"
       },
       "fields": {
         "gender": "Genre",
@@ -47,7 +56,8 @@
         "rebuild": "Remodèle l'humain d'une instance avec de nouvelles valeurs – les autres restent, toutes les copies suivent ; renvoie les valeurs utilisées.",
         "mhm": "Un humain à partir du texte d'un fichier .mhm de MakeHuman : nom, macros et curseurs de détail (vêtements, peau et le reste viendront plus tard). Options : at, name. Renvoie le groupe.",
         "toMhm": "L'humain d'une instance comme texte d'un fichier .mhm que MakeHuman et MPFB ouvrent.",
-        "library": "Les ressources de la bibliothèque (d'un type, s'il est donné) : id, titre, type, catégorie, auteur, licence et noms de leurs fichiers. La recherche en ligne et le chargement de zips ou de dossiers sont dans le panneau."
+        "library": "Les ressources de la bibliothèque (d'un type, s'il est donné) : id, titre, type, catégorie, auteur, licence et noms de leurs fichiers. La recherche en ligne et le chargement de zips ou de dossiers sont dans le panneau.",
+        "look": "Règle la peau, les yeux et le maquillage d'un humain : skin – une peau de la bibliothèque (son id, voir s3d.humanLibrary('skin')), absente pour la couleur de ses origines ; eyes – une couleur ou des yeux de la bibliothèque ; makeup – des images de la bibliothèque posées sur la peau, chacune 0 … 1. Le reste de l'apparence est conservé. Renvoie l'apparence."
       },
       "name": "Humain",
       "skin": "Peau",
@@ -348,7 +358,17 @@
         "noLicense": "licence inconnue",
         "by": "par {author}",
         "credit": "Ressources : communauté MakeHuman (makehumancommunity.org) – CC0 ou CC-BY ; pour CC-BY, citez l'auteur là où vous les utilisez."
-      }
+      },
+      "eyeColours": {
+        "brown": "Marron",
+        "blue": "Bleu",
+        "green": "Vert",
+        "grey": "Gris",
+        "hazel": "Noisette",
+        "amber": "Ambre",
+        "dark": "Brun foncé"
+      },
+      "eyes": "Yeux"
     }
   }
 }

@@ -1,19 +1,26 @@
 // Building humans: s3d.human() makes one from the macro values and the detail sliders, s3d.humanRebuild() – the script
 // the panel runs when a slider moves – shapes it again in the same group. Both run inside a script, so a change is one
 // undo step. The values live on the group's definition (plugin data), like the terrain's grid. s3d.humanMhm() and
-// s3d.humanToMhm() read and write MakeHuman's .mhm files.
+// s3d.humanToMhm() read and write MakeHuman's .mhm files, s3d.humanLook() sets skin, eyes and make-up.
 import type { Entities, Instance } from '../../../src/core/model';
 import type { GroupHandle, Pt, ScriptApi } from '../../../src/scripting/api';
-import { readHumanData, shapeHuman, unpack, type HumanData } from './data';
+import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack, type HumanData, type HumanMap } from './data';
 import { detailWeights, fromMhm, keepModifiers, toMhm, type Modifiers } from './details';
 import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
+import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
+import { fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
 import SLIDERS from './sliders.json';
+import { libraryState } from './library';
 import { pluginContext, t } from './runtime';
+
+const libraryStoredIds = () => libraryState().stored.map((entry) => entry.id);
 
 export interface HumanStore {
   values: HumanValues;
   /** the detail sliders that are not at their default */
   modifiers?: Modifiers;
+  /** skin, eyes and make-up */
+  look?: Look;
 }
 
 /** every detail slider by tab and group, as MakeHuman lists them (src/sliders.json, made by tools/convert.mjs) */
@@ -24,14 +31,57 @@ export const KNOWN = new Set(TABS.flatMap(({ groups }) => groups.flatMap(({ slid
 export const humanOf = (instance: Instance) => pluginContext().data.get<HumanStore>(instance.definition);
 
 // ---------------------------------------------------------------- the body data, read once
-let data: HumanData | null = null;
+interface BodyData {
+  body: HumanData;
+  /** the helper meshes clothes, eyes and body parts are fitted to */
+  helpers: HumanData;
+  map: HumanMap;
+  /** the eye mesh – its clear cornea left out: the picture is see-through there, and drawn opaque it would hide the eye */
+  eyes: { mhclo: Mhclo; mesh: ObjMesh };
+}
+
+/** the faces of a mesh whose picture is not see-through at their middle */
+const opaqueFaces = async (mesh: ObjMesh, picture: Blob) => {
+  const bitmap = await createImageBitmap(picture);
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(bitmap, 0, 0);
+  const { data: pixels, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+  const keep = mesh.faces.map((_, face) => {
+    const uv = mesh.faceUvs[face];
+    if (!uv) {
+      return true;
+    }
+    let u = 0,
+      v = 0;
+    for (let k = 0; k < uv.length; k += 2) {
+      u += uv[k];
+      v += uv[k + 1];
+    }
+    const corners = uv.length / 2;
+    const x = Math.min(width - 1, Math.max(0, Math.floor((u / corners) * width)));
+    const y = Math.min(height - 1, Math.max(0, Math.floor((1 - v / corners) * height)));
+    return pixels[(y * width + x) * 4 + 3] > 127;
+  });
+  return { ...mesh, faces: mesh.faces.filter((_, face) => keep[face]), faceUvs: mesh.faceUvs.filter((_, face) => keep[face]) };
+};
+let data: BodyData | null = null;
 let failed: Error | null = null;
-let loading: Promise<HumanData> | null = null;
+let loading: Promise<BodyData> | null = null;
 /** starts reading the body data (some MB, unpacked in the browser) – the same promise every time */
 export const loadHumanData = () =>
   (loading ??= (async () => {
-    const [body, details] = ['makehuman.s3dh', 'details.s3dh'].map((file) => pluginContext().assets.blob(file));
-    if (!body || !details) {
+    const files = [
+      'makehuman.s3dh',
+      'details.s3dh',
+      'helpers.s3dh',
+      'map.s3dh',
+      'eyes/high-poly.mhclo',
+      'eyes/high-poly.obj',
+      'eyes/brown_eye.png',
+    ];
+    const [body, details, helpers, map, mhclo, obj, eyePicture] = files.map((file) => pluginContext().assets.blob(file));
+    if (!body || !details || !helpers || !map || !mhclo || !obj || !eyePicture) {
       throw new Error(t('humans.errors.noData'));
     }
     const read = readHumanData(await unpack(body));
@@ -39,7 +89,15 @@ export const loadHumanData = () =>
     for (const [name, target] of readHumanData(await unpack(details)).targets) {
       read.targets.set(name, target);
     }
-    return (data = read);
+    const ready: BodyData = {
+      body: read,
+      helpers: readHumanData(await unpack(helpers)),
+      map: readHumanMap(await unpack(map)),
+      eyes: { mhclo: parseMhclo(await mhclo.text()), mesh: await opaqueFaces(parseObjMesh(await obj.text()), eyePicture) },
+    };
+    // the brown eyes everyone starts with
+    await prepareLook({}, '#000000');
+    return (data = ready);
   })().catch((error: Error) => {
     failed = error;
     throw error;
@@ -68,35 +126,98 @@ export const skinOf = (values: HumanValues) => {
   return '#' + [0, 1, 2].map((k) => channel(k).toString(16).padStart(2, '0')).join('');
 };
 
-/** the shaped body into `entities`, smooth, in its skin */
-const buildBody = (entities: Entities, values: HumanValues, modifiers: Modifiers) => {
-  const body = dataNow();
-  const positions = shapeHuman(body, { ...targetWeights(values), ...detailWeights(modifiers, values) });
-  const context = pluginContext();
+/** a material of the look into the model (made ahead by prepareLook) – the plain colour when it has no pictures */
+const materialOf = (api: ScriptApi, name: string, colour: string) => {
+  const { model } = api.editor;
+  if (!model.material(name)) {
+    model.materials.push(madeMaterial(name) ?? { name, color: colour, opacity: 1 });
+  }
+  return name;
+};
+
+/** a look's pictures must be mixed before the build – a script waits for them (retryAfter) and runs again */
+const lookNow = (look: Look, colour: string) => {
+  if (!lookReady(look, colour)) {
+    const error = new Error(t('humans.errors.loading')) as Error & { retryAfter?: Promise<unknown> };
+    error.retryAfter = prepareLook(look, colour);
+    throw error;
+  }
+};
+
+/** the shaped body and its eyes into `entities`, smooth, in its skin – the body's pictures lie on by its UVs */
+const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modifiers: Modifiers, look: Look) => {
+  const { body, helpers, map, eyes } = dataNow();
   const colour = skinOf(values);
-  const skin = context.materials.ensure(`${t('humans.skin')} ${colour}`, { color: colour });
+  lookNow(look, colour);
+  const weights = { ...targetWeights(values), ...detailWeights(modifiers, values) };
+  const positions = shapeVertices(body, weights);
+  const helperPositions = shapeVertices(helpers, weights);
+  // the feet on z = 0, the helpers lifted with the body
+  const by = -lowestOf(positions);
+  lift(positions, by);
+  lift(helperPositions, by);
+  const context = pluginContext();
+  const skin = materialOf(api, skinName(look, colour), colour);
   const vertices: [number, number, number][] = [];
   for (let k = 0; k < positions.length; k += 3) {
     vertices.push([positions[k], positions[k + 1], positions[k + 2]]);
   }
   const faces: number[][] = [];
+  const faceUvs: number[][] = [];
   for (let k = 0; k < body.triangles.length; k += 3) {
     faces.push([body.triangles[k], body.triangles[k + 1], body.triangles[k + 2]]);
+    faceUvs.push(Array.from(map.uvs.subarray(k * 2, k * 2 + 6)));
   }
-  context.meshes.build(entities, { vertices, faces, faceMaterials: faces.map(() => skin) }, { smooth: 60 });
+  context.meshes.build(entities, { vertices, faces, faceMaterials: faces.map(() => skin), faceUvs }, { smooth: 60 });
+  // the eyes, fitted to the helpers round the eye balls
+  const where = new Map<number, [number, number, number]>();
+  map.body.forEach((old, k) => where.set(old, vertices[k]));
+  map.helpers.forEach((old, k) => where.set(old, [helperPositions[k * 3], helperPositions[k * 3 + 1], helperPositions[k * 3 + 2]]));
+  const eyeMaterial = materialOf(api, eyeName(look), '#ffffff');
+  context.meshes.build(
+    entities,
+    {
+      vertices: fitProxy(eyes.mhclo, (index) => where.get(index)),
+      faces: eyes.mesh.faces,
+      faceMaterials: eyes.mesh.faces.map(() => eyeMaterial),
+      faceUvs: eyes.mesh.faceUvs,
+    },
+    { smooth: 60 },
+  );
 };
 
 /** values given to a script: 0…1 each, or `years` for the age; `modifiers` the detail sliders by name */
-type GivenValues = Partial<Record<keyof HumanValues, number>> & { years?: number; modifiers?: Record<string, number> };
+type GivenValues = Partial<Record<keyof HumanValues, number>> & { years?: number; modifiers?: Record<string, number>; look?: Look };
+
+/** a look as given – library ids that are not kept and unknown eye colours left out */
+const keepLook = (given: Look | undefined): Look => {
+  const stored = new Set(libraryStoredIds());
+  const look: Look = {};
+  if (given?.skin && stored.has(given.skin)) {
+    look.skin = given.skin;
+  }
+  if (given?.eyes && (given.eyes in EYE_COLOURS || stored.has(given.eyes)) && given.eyes !== 'brown') {
+    look.eyes = given.eyes;
+  }
+  const makeup = (given?.makeup ?? [])
+    .filter(({ id, strength }) => stored.has(id) && Number(strength) > 0)
+    .map(({ id, strength }) => ({ id, strength: Math.min(1, Number(strength)) }));
+  if (makeup.length) {
+    look.makeup = makeup;
+  }
+  return look;
+};
 const fromScript = (given: GivenValues = {}) => valuesOf({ ...given, ...(given.years != null ? { age: ageOf(given.years) } : {}) });
 
 /** s3d.human – a human group standing at `at` (default the origin), facing −y; returns it */
 export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; name?: string } = {}): GroupHandle => {
   const values = fromScript(given);
   const modifiers = keepModifiers(given.modifiers, KNOWN);
+  const look = keepLook(given.look);
   dataNow();
-  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(inner.ents, values, modifiers));
-  pluginContext().data.set(group.inst.definition, { values, modifiers } satisfies HumanStore);
+  lookNow(look, skinOf(values));
+  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(api, inner.ents, values, modifiers, look));
+  pluginContext().data.set(group.inst.definition, { values, modifiers, look } satisfies HumanStore);
   return opts.at ? group.move(opts.at) : group;
 };
 
@@ -129,12 +250,14 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   }
   const values = fromScript({ ...store.values, ...given });
   const modifiers = keepModifiers({ ...store.modifiers, ...given.modifiers }, KNOWN);
-  const fresh = api.group(instance.definition.name, (inner) => buildBody(inner.ents, values, modifiers));
+  const look = keepLook(given.look ? { ...store.look, ...given.look } : store.look);
+  lookNow(look, skinOf(values));
+  const fresh = api.group(instance.definition.name, (inner) => buildBody(api, inner.ents, values, modifiers, look));
   // the new body goes into the human's own definition: it keeps its place, its name and its copies
   instance.definition.entities = fresh.inst.definition.entities;
   api.ents.instances.delete(fresh.inst.id);
   api.editor.model.definitions.delete(fresh.inst.definition.id);
-  pluginContext().data.set(instance.definition, { values, modifiers } satisfies HumanStore);
+  pluginContext().data.set(instance.definition, { values, modifiers, look } satisfies HumanStore);
   return values;
 };
 
@@ -147,3 +270,13 @@ export const humanToMhm = (api: ScriptApi, id: number): string => {
   }
   return toMhm(instance.name || instance.definition.name, store.values, store.modifiers ?? {});
 };
+
+/** s3d.humanLook – skin, eyes and make-up of the human of instance `id` (the rest of its look kept); returns the look */
+export const humanLook = (api: ScriptApi, id: number, look: Look = {}): Look => {
+  humanRebuild(api, id, { look });
+  const instance = findInstance(api.editor.model.root, id);
+  return (instance && humanOf(instance)?.look) ?? {};
+};
+
+/** the look's materials made ahead – the panel calls it before it runs the script */
+export const prepareHumanLook = (store: HumanStore, look: Look) => prepareLook(keepLook({ ...store.look, ...look }), skinOf(store.values));

@@ -4,7 +4,7 @@
 s3d.clear();
 s3d.editor.model.name = 'Menschen';
 const woman = s3d.human(
-  { gender: 0, years: 30, muscle: 0.5, weight: 0.45, height: 0.45, african: 0.15, asian: 0.15, caucasian: 0.7 },
+  { gender: 0, years: 30, muscle: 0.5, weight: 0.45, height: 0.45, african: 0.15, asian: 0.15, caucasian: 0.7, look: { eyes: 'green' } },
   { at: [0, 0, 0] },
 );
 s3d.human({ gender: 1, years: 28, muscle: 0.8, weight: 0.55, height: 0.62, african: 0.8, asian: 0.1, caucasian: 0.1 }, { at: [1.2, 0, 0] });

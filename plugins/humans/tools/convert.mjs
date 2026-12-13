@@ -15,6 +15,12 @@
  *   assets/details.s3dh   – the targets of the detail sliders: face, torso, arms and legs, breast, measures, body
  *                           shapes and asymmetry, named "<folder>/<file>" (e.g. "head/head-age-decr")
  *   src/sliders.json      – those sliders by tab and group, as MakeHuman's slider files list them, with their labels
+ *   assets/helpers.s3dh   – the helper meshes clothes and body parts are fitted to (eyes, eyelashes, teeth, tongue, hair,
+ *                           genitals): their vertices and every target restricted to them, layout as below
+ *   assets/map.s3dh       – "S3DM", u32 version, u32 n, u16 × n MakeHuman numbers of the body's vertices, u32 m,
+ *                           u16 × m those of the helpers' vertices, u32 t, f32 × 6 × t texture coordinates of the body's
+ *                           triangles (u, v per corner)
+ *   assets/eyes/…         – MakeHuman's high-poly eye (.mhclo + .obj) and its brown material, as they are
  *
  * Only the body's vertices are kept (the helpers – joints, tights, hair – come with later steps), numbered anew.
  * Layout (little endian), see src/data.ts:
@@ -46,17 +52,31 @@ const turn = (x, y, z) => [x / 10, -z / 10, y / 10];
 // ---- the base mesh: every vertex (targets count them all), the faces of the body only
 const vertices = [];
 const triangles = [];
+/** texture coordinates of the file, and those of each body triangle's corners */
+const textureCoordinates = [];
+const triangleUvs = [];
+/** the vertices of the helper meshes kept (MakeHuman numbers) */
+const HELPERS = /^helper-(l-eye|r-eye|[lr]-eyelashes-\d|upper-teeth|lower-teeth|tongue|hair|genital)$/;
+const helperVertices = new Set();
 let group = '';
 for (const line of readFileSync(join(data, '3dobjs', 'base.obj'), 'utf8').split('\n')) {
   const parts = line.trim().split(/\s+/);
   if (parts[0] === 'v') {
     vertices.push(turn(...parts.slice(1, 4).map(Number)));
+  } else if (parts[0] === 'vt') {
+    textureCoordinates.push([Number(parts[1]), Number(parts[2])]);
   } else if (parts[0] === 'g') {
     group = parts[1] ?? '';
   } else if (parts[0] === 'f' && group === 'body') {
     const corners = parts.slice(1).map((corner) => Number(corner.split('/')[0]) - 1);
+    const uvs = parts.slice(1).map((corner) => textureCoordinates[Number(corner.split('/')[1]) - 1] ?? [0, 0]);
     for (let k = 1; k < corners.length - 1; k++) {
       triangles.push([corners[0], corners[k], corners[k + 1]]);
+      triangleUvs.push([...uvs[0], ...uvs[k], ...uvs[k + 1]]);
+    }
+  } else if (parts[0] === 'f' && HELPERS.test(group)) {
+    for (const corner of parts.slice(1)) {
+      helperVertices.add(Number(corner.split('/')[0]) - 1);
     }
   }
 }
@@ -71,7 +91,7 @@ if (bodyVertices.length > 65535) {
 
 // ---- targets: the offsets of the body vertices they move, quantized per target
 const MIN_OFFSET = 5e-5; // 0.05 mm – smaller ones are left out
-const readTarget = (path, name) => {
+const readTarget = (path, name, numbering = renumber) => {
   const indices = [];
   const offsets = [];
   for (const line of readFileSync(path, 'utf8').split('\n')) {
@@ -80,7 +100,7 @@ const readTarget = (path, name) => {
       continue;
     }
     const offset = turn(...parts.slice(1, 4).map(Number));
-    const index = renumber.get(Number(parts[0]));
+    const index = numbering.get(Number(parts[0]));
     if (index !== undefined && offset.some((value) => Math.abs(value) >= MIN_OFFSET)) {
       indices.push(index);
       offsets.push(offset);
@@ -230,3 +250,53 @@ write(
 writeFileSync(join(here, 'src', 'sliders.json'), JSON.stringify(tabs, null, 1) + '\n');
 const count = tabs.reduce((sum, { groups }) => sum + groups.reduce((n, entry) => n + entry.sliders.length, 0), 0);
 console.log(`src/sliders.json: ${tabs.length} tabs, ${count} sliders`);
+
+// ---- the helper meshes: their vertices and every target restricted to them
+const helperList = [...helperVertices].filter((old) => !renumber.has(old)).sort((a, b) => a - b);
+const helperNumbering = new Map(helperList.map((old, index) => [old, index]));
+const allTargets = [
+  ...macroFiles.map(([folder, name]) => [join(macroDir, folder, name), name.replace(/\.target$/, '')]),
+  ...wanted.map((name) => [join(targetsDir, `${name}.target`), name]),
+];
+write(
+  join(here, 'assets', 'helpers.s3dh'),
+  helperList.map((old) => vertices[old]),
+  [],
+  allTargets.map(([path, name]) => readTarget(path, name, helperNumbering)).filter((target) => target.indices.length),
+);
+
+// ---- the map: MakeHuman's numbers of the kept vertices, and the body's texture coordinates
+{
+  const size = 4 + 4 + 4 + used.length * 2 + 4 + helperList.length * 2 + 4 + triangleUvs.length * 24;
+  const buffer = Buffer.alloc(size);
+  let at = buffer.write('S3DM', 0, 'ascii');
+  at = buffer.writeUInt32LE(1, at);
+  at = buffer.writeUInt32LE(used.length, at);
+  for (const old of used) {
+    at = buffer.writeUInt16LE(old, at);
+  }
+  at = buffer.writeUInt32LE(helperList.length, at);
+  for (const old of helperList) {
+    at = buffer.writeUInt16LE(old, at);
+  }
+  at = buffer.writeUInt32LE(triangleUvs.length, at);
+  for (const uvs of triangleUvs) {
+    for (const value of uvs) {
+      at = buffer.writeFloatLE(value, at);
+    }
+  }
+  if (at !== size) {
+    throw new Error(`map: wrote ${at} of ${size} bytes`);
+  }
+  writeFileSync(join(here, 'assets', 'map.s3dh'), gzipSync(buffer, { level: 9 }));
+  console.log(
+    `map.s3dh: ${used.length} body and ${helperList.length} helper vertices, ${triangleUvs.length} triangles with texture coordinates`,
+  );
+}
+
+// ---- the eyes as MakeHuman has them
+mkdirSync(join(here, 'assets', 'eyes'), { recursive: true });
+for (const file of ['high-poly/high-poly.mhclo', 'high-poly/high-poly.obj', 'materials/brown.mhmat', 'materials/brown_eye.png']) {
+  writeFileSync(join(here, 'assets', 'eyes', file.split('/').pop()), readFileSync(join(data, 'eyes', file)));
+}
+console.log('assets/eyes: high-poly eyes, brown material');

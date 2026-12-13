@@ -14,6 +14,12 @@ _Plugins › Humans…_
 - **.mhm**: _Open .mhm…_ makes a human from a MakeHuman file, _Save .mhm_ writes the selected one (its body; clothes, skin and eyes follow with later steps).
 - Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
 
+## Look
+
+- **Skin**: the colour of the origins, or a skin from the library – its pictures lie on by the body's texture coordinates, its normal map gives the pores.
+- **Eyes**: MakeHuman's eyes, fitted into the head and following every slider; brown, blue, green, grey, hazel, amber or dark brown, or eyes from the library.
+- **Make-up**: pictures from the library laid over the skin, each with its strength.
+
 ## Library
 
 The panel's second tab. **Search online** reads MakeHuman's community index – about 3,400 clothes, hair, skins, eyes, targets, poses, proxies, rigs and models, each with its picture, licence (CC0 or CC-BY) and author – and **Download** keeps one with all its files in the browser, offline from then on. **Load zip…** and **Load folder…** take asset packs, the `data` folder of a MakeHuman installation or own files in MakeHuman's formats. A model (`.mhm`) from the library becomes a human with one click; clothes, skins and the rest are put on in the next steps.
@@ -28,6 +34,7 @@ const child = s3d.human({ gender: 0, years: 8 }, { at: [1, 0, 0] });
 s3d.humanRebuild(man.inst.id, { weight: 0.8, modifiers: { 'nose/nose-hump-decr|incr': 0.6 } });
 const copy = s3d.humanMhm(s3d.humanToMhm(man.inst.id), { at: [2, 0, 0] });
 for (const asset of s3d.humanLibrary('hair')) console.log(asset.title, asset.license, asset.author);
+s3d.humanLook(man.inst.id, { eyes: 'blue', skin: s3d.humanLibrary('skin')[0]?.id });
 ```
 
 Each value is 0 … 1, 0.5 the average; `years` stands for `age`. The origins `african`, `asian` and `caucasian` are shares. `modifiers` holds detail sliders by MakeHuman's names (as in `src/sliders.json`): −1 … 1 for a pair like `nose/nose-hump-decr|incr`, 0 … 1 for a single one.
