@@ -173,7 +173,10 @@ void main(){
   ${surface?.reliefCall ? `n = ${surface.reliefCall('vS3dWorld', 'n')};` : ''}
   float f = clamp(dark + light * max(dot(n, lightDir), 0.0), 0.0, 1.0);
   #ifdef USE_SU_MAP
-  vec3 base = texture2D(map, vSuUv).rgb;
+  vec4 texel = texture2D(map, vSuUv);
+  // a picture's see-through parts are cut out – leaves, hair cards, lace
+  if (texel.a < 0.5) discard;
+  vec3 base = texel.rgb;
   #elif defined(USE_S3D_SURFACE)
   vec3 base = ${surface?.surfaceCall('vColor.rgb') ?? 'vColor.rgb'};
   #else
@@ -820,6 +823,8 @@ export class Viewer {
       material = new Mat({
         vertexColors: !setup.map,
         map: setup.map ?? null,
+        // a picture's see-through parts are cut out, as in the plain shading
+        ...(setup.map ? { alphaTest: 0.5 } : {}),
         polygonOffset: true,
         polygonOffsetFactor: FACE_OFFSET_FACTOR,
         polygonOffsetUnits: FACE_OFFSET_UNITS,

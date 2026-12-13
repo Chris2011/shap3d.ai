@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.20.0](#0200--unreleased) | –          | See-through parts of pictures are cut out – hair, leaves, lace                                                                                                                             |
 | [0.19.0](#0190--unreleased) | –          | Faces carry texture coordinates – a picture lies on as a file or plugin says                                                                                                               |
 | [0.18.0](#0180--unreleased) | –          | Plugins reach files on servers without CORS through the app's local service                                                                                                                |
 | [0.17.1](#0171--unreleased) | –          | Big models seen from afar no longer show what lies behind their faces                                                                                                                      |
@@ -41,6 +42,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.20.0] – Unreleased
+
+### Added
+
+- **See-through pictures**: where a material's picture is see-through (a PNG with transparency), the face is cut out there – hair cards, leaves, lace and fences look as they should instead of filling their whole rectangle. Pictures without transparency look as before _(Humans 1.4.0)_.
 
 ## [0.19.0] – Unreleased
 
