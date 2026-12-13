@@ -108,13 +108,16 @@ export interface HumanMap {
   helpers: Uint16Array;
   /** u, v per corner of each body triangle */
   uvs: Float32Array;
+  /** the tights helper hung on the body: per vertex its MakeHuman number, three body vertices, weights and offset */
+  tights: { index: number; corners: [number, number, number]; weights: [number, number, number]; offset: [number, number, number] }[];
 }
 
 /** assets/map.s3dh (see tools/convert.mjs) */
 export const readHumanMap = (buffer: ArrayBuffer): HumanMap => {
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
-  if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'S3DM' || view.getUint32(4, true) !== 1) {
+  const version = view.getUint32(4, true);
+  if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'S3DM' || version < 1 || version > 2) {
     throw new Error('not a human map file'); // i18n-ignore – programming error
   }
   let at = 8;
@@ -134,7 +137,18 @@ export const readHumanMap = (buffer: ArrayBuffer): HumanMap => {
   for (let k = 0; k < uvs.length; k++) {
     uvs[k] = view.getFloat32(at + 4 + k * 4, true);
   }
-  return { body, helpers, uvs };
+  at += 4 + uvs.length * 4;
+  const tights: HumanMap['tights'] = [];
+  for (let count = version >= 2 ? view.getUint32(at, true) : 0, k = 0, entry = at + 4; k < count; k++, entry += 32) {
+    const floats = [0, 1, 2, 3, 4, 5].map((n) => view.getFloat32(entry + 8 + n * 4, true));
+    tights.push({
+      index: view.getUint16(entry, true),
+      corners: [view.getUint16(entry + 2, true), view.getUint16(entry + 4, true), view.getUint16(entry + 6, true)],
+      weights: [floats[0], floats[1], floats[2]],
+      offset: [floats[3], floats[4], floats[5]],
+    });
+  }
+  return { body, helpers, uvs, tights };
 };
 
 /** the file's bytes unpacked (gzip) – in the browser and in node 18+ */

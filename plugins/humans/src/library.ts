@@ -153,6 +153,19 @@ export const importFiles = (files: File[]) =>
     return entries.length;
   });
 
+/**
+ * The path of a kept asset's colour picture when its material names one the download does not have – the community's
+ * site renames uploaded pictures (frenchbobblonde.png comes as frenchbob1.png): its picture that is neither the
+ * preview nor a normal, bump or specular map
+ */
+export const colourPicturePath = (entry: AssetEntry) =>
+  Object.entries(entry.files).find(
+    ([name, path]) =>
+      /\.(png|jpe?g)$/i.test(name) &&
+      path !== entry.picture &&
+      !/normal|bump|spec|disp|rough|metal|alpha|_ao\b|thumb|render|mhgui/i.test(name),
+  )?.[1];
+
 /** a kept file's text (an .mhm, an .mhclo …) */
 export const storedText = async (path: string) => (await pluginContext().storage.files.get(path))?.text();
 

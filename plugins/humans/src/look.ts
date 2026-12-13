@@ -3,7 +3,7 @@
 // over the skin, each with its strength). Pictures are read and mixed ahead (prepareLook) – the build, which runs in a
 // script, then finds them made.
 import type { MaterialDef } from '../../../src/core/document';
-import { libraryState } from './library';
+import { colourPicturePath, libraryState } from './library';
 import { fileNameOf, parseMhmat } from './proxy';
 import { pluginContext, t } from './runtime';
 
@@ -81,13 +81,19 @@ const fileOf = async (id: string, name: string) => {
     )?.[1];
   return path ? pluginContext().storage.files.get(path) : undefined;
 };
-/** the library asset's picture to lay on: its material's diffuse picture, else its first picture */
+/** a library asset's colour picture when its material's one is missing (see colourPicturePath) */
+const colourPictureOf = async (id: string) => {
+  const entry = libraryState().stored.find((other) => other.id === id);
+  const path = entry && colourPicturePath(entry);
+  return path ? pluginContext().storage.files.get(path) : undefined;
+};
+/** the library asset's picture to lay on: its material's diffuse picture, else its colour picture */
 const pictureOf = async (id: string) => {
   const mhmat = await fileOf(id, '.mhmat');
   const read = mhmat ? parseMhmat(await mhmat.text()) : undefined;
   return {
     read,
-    picture: (read?.diffuse && (await fileOf(id, fileNameOf(read.diffuse)))) || (await fileOf(id, '.png')) || (await fileOf(id, '.jpg')),
+    picture: (read?.diffuse && (await fileOf(id, fileNameOf(read.diffuse)))) || (await colourPictureOf(id)),
   };
 };
 const titleOf = (id: string) => libraryState().stored.find((entry) => entry.id === id)?.title ?? id;

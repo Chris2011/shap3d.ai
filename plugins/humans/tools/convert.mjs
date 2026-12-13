@@ -15,11 +15,13 @@
  *   assets/details.s3dh   – the targets of the detail sliders: face, torso, arms and legs, breast, measures, body
  *                           shapes and asymmetry, named "<folder>/<file>" (e.g. "head/head-age-decr")
  *   src/sliders.json      – those sliders by tab and group, as MakeHuman's slider files list them, with their labels
- *   assets/helpers.s3dh   – the helper meshes clothes and body parts are fitted to (eyes, eyelashes, teeth, tongue, hair,
- *                           genitals): their vertices and every target restricted to them, layout as below
- *   assets/map.s3dh       – "S3DM", u32 version, u32 n, u16 × n MakeHuman numbers of the body's vertices, u32 m,
+ *   assets/helpers.s3dh   – the helper meshes clothes and body parts are fitted to (tights, skirt, eyes, eyelashes, teeth,
+ *                           tongue, hair, genitals): their vertices and every target restricted to them, layout as below
+ *   assets/map.s3dh       – "S3DM", u32 version 2, u32 n, u16 × n MakeHuman numbers of the body's vertices, u32 m,
  *                           u16 × m those of the helpers' vertices, u32 t, f32 × 6 × t texture coordinates of the body's
- *                           triangles (u, v per corner)
+ *                           triangles (u, v per corner), u32 h, then per vertex of the tights helper: u16 its MakeHuman
+ *                           number, u16 × 3 body vertices, f32 × 3 weights, f32 × 3 offset (m) – the tights hug the body,
+ *                           so they hang on its nearest triangle instead of carrying every target
  *   assets/eyes/…         – MakeHuman's high-poly eye (.mhclo + .obj) and its brown material, as they are
  *
  * Only the body's vertices are kept (the helpers – joints, tights, hair – come with later steps), numbered anew.
@@ -56,8 +58,9 @@ const triangles = [];
 const textureCoordinates = [];
 const triangleUvs = [];
 /** the vertices of the helper meshes kept (MakeHuman numbers) */
-const HELPERS = /^helper-(l-eye|r-eye|[lr]-eyelashes-\d|upper-teeth|lower-teeth|tongue|hair|genital)$/;
+const HELPERS = /^helper-(?!tights$)/;
 const helperVertices = new Set();
+const tightsVertices = new Set();
 let group = '';
 for (const line of readFileSync(join(data, '3dobjs', 'base.obj'), 'utf8').split('\n')) {
   const parts = line.trim().split(/\s+/);
@@ -77,6 +80,10 @@ for (const line of readFileSync(join(data, '3dobjs', 'base.obj'), 'utf8').split(
   } else if (parts[0] === 'f' && HELPERS.test(group)) {
     for (const corner of parts.slice(1)) {
       helperVertices.add(Number(corner.split('/')[0]) - 1);
+    }
+  } else if (parts[0] === 'f' && group === 'helper-tights') {
+    for (const corner of parts.slice(1)) {
+      tightsVertices.add(Number(corner.split('/')[0]) - 1);
     }
   }
 }
@@ -247,7 +254,7 @@ write(
   [],
   wanted.map((name) => readTarget(join(targetsDir, `${name}.target`), name)),
 );
-writeFileSync(join(here, 'src', 'sliders.json'), JSON.stringify(tabs, null, 1) + '\n');
+writeFileSync(join(here, 'src', 'sliders.json'), JSON.stringify(tabs, null, 2) + '\n');
 const count = tabs.reduce((sum, { groups }) => sum + groups.reduce((n, entry) => n + entry.sliders.length, 0), 0);
 console.log(`src/sliders.json: ${tabs.length} tabs, ${count} sliders`);
 
@@ -265,12 +272,105 @@ write(
   allTargets.map(([path, name]) => readTarget(path, name, helperNumbering)).filter((target) => target.indices.length),
 );
 
-// ---- the map: MakeHuman's numbers of the kept vertices, and the body's texture coordinates
+// ---- the tights on the body: each vertex on its nearest body triangle (barycentric weights) and the offset from it
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** the nearest point of a triangle to p, as weights of its corners (Ericson, Real-Time Collision Detection 5.1.5) */
+const closestWeights = (p, a, b, c) => {
+  const ab = sub3(b, a),
+    ac = sub3(c, a),
+    ap = sub3(p, a);
+  const d1 = dot3(ab, ap),
+    d2 = dot3(ac, ap);
+  if (d1 <= 0 && d2 <= 0) {
+    return [1, 0, 0];
+  }
+  const bp = sub3(p, b),
+    d3 = dot3(ab, bp),
+    d4 = dot3(ac, bp);
+  if (d3 >= 0 && d4 <= d3) {
+    return [0, 1, 0];
+  }
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+    const v = d1 / (d1 - d3);
+    return [1 - v, v, 0];
+  }
+  const cp = sub3(p, c),
+    d5 = dot3(ab, cp),
+    d6 = dot3(ac, cp);
+  if (d6 >= 0 && d5 <= d6) {
+    return [0, 0, 1];
+  }
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+    const w = d2 / (d2 - d6);
+    return [1 - w, 0, w];
+  }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+    return [0, 1 - w, w];
+  }
+  const denom = 1 / (va + vb + vc),
+    v = vb * denom,
+    w = vc * denom;
+  return [1 - v - w, v, w];
+};
+// body triangles by grid cell of their corners, so each tights vertex looks only nearby
+const CELL = 0.03;
+const cellKey = (p) => `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)},${Math.floor(p[2] / CELL)}`;
+const byCell = new Map();
+bodyTriangles.forEach((triangle, index) => {
+  for (const corner of triangle) {
+    const key = cellKey(bodyVertices[corner]);
+    byCell.set(key, [...(byCell.get(key) ?? []), index]);
+  }
+});
+const tightsList = [...tightsVertices].filter((old) => !renumber.has(old) && !helperVertices.has(old)).sort((a, b) => a - b);
+const tightsHangs = tightsList.map((old) => {
+  const p = vertices[old];
+  const [cx, cy, cz] = p.map((value) => Math.floor(value / CELL));
+  let best = null;
+  for (let reach = 1; !best && reach < 8; reach++) {
+    const seen = new Set();
+    for (let x = cx - reach; x <= cx + reach; x++) {
+      for (let y = cy - reach; y <= cy + reach; y++) {
+        for (let z = cz - reach; z <= cz + reach; z++) {
+          for (const index of byCell.get(`${x},${y},${z}`) ?? []) {
+            if (seen.has(index)) {
+              continue;
+            }
+            seen.add(index);
+            const [a, b, c] = bodyTriangles[index];
+            const weights = closestWeights(p, bodyVertices[a], bodyVertices[b], bodyVertices[c]);
+            const at = [0, 1, 2].map(
+              (k) => weights[0] * bodyVertices[a][k] + weights[1] * bodyVertices[b][k] + weights[2] * bodyVertices[c][k],
+            );
+            const distance = Math.hypot(...sub3(p, at));
+            if (!best || distance < best.distance) {
+              best = { corners: [a, b, c], weights, offset: sub3(p, at), distance };
+            }
+          }
+        }
+      }
+    }
+  }
+  if (!best) {
+    throw new Error(`no body triangle near tights vertex ${old}`);
+  }
+  return { old, ...best };
+});
+console.log(
+  `tights: ${tightsHangs.length} vertices hung on the body, farthest ${Math.max(...tightsHangs.map((hang) => hang.distance)).toFixed(4)} m`,
+);
+
+// ---- the map: MakeHuman's numbers of the kept vertices, the body's texture coordinates and the tights
 {
-  const size = 4 + 4 + 4 + used.length * 2 + 4 + helperList.length * 2 + 4 + triangleUvs.length * 24;
+  const size = 4 + 4 + 4 + used.length * 2 + 4 + helperList.length * 2 + 4 + triangleUvs.length * 24 + 4 + tightsHangs.length * 32;
   const buffer = Buffer.alloc(size);
   let at = buffer.write('S3DM', 0, 'ascii');
-  at = buffer.writeUInt32LE(1, at);
+  at = buffer.writeUInt32LE(2, at);
   at = buffer.writeUInt32LE(used.length, at);
   for (const old of used) {
     at = buffer.writeUInt16LE(old, at);
@@ -282,6 +382,16 @@ write(
   at = buffer.writeUInt32LE(triangleUvs.length, at);
   for (const uvs of triangleUvs) {
     for (const value of uvs) {
+      at = buffer.writeFloatLE(value, at);
+    }
+  }
+  at = buffer.writeUInt32LE(tightsHangs.length, at);
+  for (const { old, corners, weights, offset } of tightsHangs) {
+    at = buffer.writeUInt16LE(old, at);
+    for (const corner of corners) {
+      at = buffer.writeUInt16LE(corner, at);
+    }
+    for (const value of [...weights, ...offset]) {
       at = buffer.writeFloatLE(value, at);
     }
   }

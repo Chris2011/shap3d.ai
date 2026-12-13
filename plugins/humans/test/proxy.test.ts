@@ -19,6 +19,9 @@ test('.mhclo: header, scales and both kinds of vertex lines', () => {
   assert.equal(read.refs.length, 2);
   assert.deepEqual(read.refs[0], { v: [14666, 14666, 14666], w: [1, 0, 0], d: [0, 0, 0] });
   assert.deepEqual(read.refs[1].w, [0.6, 0.1, 0.3]);
+  assert.deepEqual(read.deleteVerts, [1, 2]);
+  assert.deepEqual(parseMhclo('z_depth 30\ndelete_verts\n5 - 7 9\n').deleteVerts, [5, 6, 7, 9]);
+  assert.equal(parseMhclo('z_depth 30\n').zDepth, 30);
 });
 
 test('.obj: vertices, faces and their texture coordinates', () => {
@@ -79,4 +82,35 @@ test('the eyes sit in the head, both sides alike, and follow a smaller body', as
   const child = place({ age: ageOf(6) });
   const childMiddle = (Math.min(...child.points.map(([, , z]) => z)) + Math.max(...child.points.map(([, , z]) => z))) / 2;
   assert.ok(childMiddle < middle - 0.3 && childMiddle > child.top - 0.2);
+});
+
+test('the tights hang on the body: close to it, and with it when it grows heavier', async () => {
+  const body = readHumanData(await unpacked('makehuman.s3dh'));
+  const map = readHumanMap(await unpacked('map.s3dh'));
+  assert.ok(map.tights.length > 2000);
+  assert.ok(map.tights.every(({ weights }) => Math.abs(weights[0] + weights[1] + weights[2] - 1) < 1e-4));
+  const hang = (values: Parameters<typeof valuesOf>[0]) => {
+    const shaped = shapeVertices(body, targetWeights(valuesOf(values)));
+    return map.tights.map(({ corners, weights, offset }) =>
+      [0, 1, 2].map((axis) => offset[axis] + corners.reduce((sum, corner, k) => sum + shaped[corner * 3 + axis] * weights[k], 0)),
+    );
+  };
+  const plain = hang({});
+  const heavy = hang({ weight: 1 });
+  // the hips: the band 0.85 … 0.95 m up, the arms (far out sideways) left out – lifted like the body (feet on z = 0)
+  const lowest = (values: Parameters<typeof valuesOf>[0]) => {
+    const shaped = shapeVertices(body, targetWeights(valuesOf(values)));
+    return lowestOf(shaped);
+  };
+  const plainLowest = lowest({}),
+    heavyLowest = lowest({ weight: 1 });
+  const widthOf = (points: number[][], floor: number) => {
+    const band = points.filter(([x, , z]) => z - floor > 0.85 && z - floor < 0.95 && Math.abs(x) < 0.3);
+    return Math.max(...band.map(([x]) => x)) - Math.min(...band.map(([x]) => x));
+  };
+  assert.ok(
+    widthOf(heavy, heavyLowest) > widthOf(plain, plainLowest) + 0.02,
+    `${widthOf(plain, plainLowest)} → ${widthOf(heavy, heavyLowest)}`,
+  );
+  assert.ok(map.tights.every(({ offset }) => Math.hypot(...offset) < 0.03));
 });

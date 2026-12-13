@@ -14,6 +14,10 @@ _Plugins › Humans…_
 - **.mhm**: _Open .mhm…_ makes a human from a MakeHuman file, _Save .mhm_ writes the selected one (its body; clothes, skin and eyes follow with later steps).
 - Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
 
+## Clothes, hair and body parts
+
+Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, hats … – is put on with one choice and taken off with ✕. It is fitted to the body and follows every slider; the skin it covers is left out. See-through parts of hair cards are cut out.
+
 ## Look
 
 - **Skin**: the colour of the origins, or a skin from the library – its pictures lie on by the body's texture coordinates, its normal map gives the pores.
@@ -35,6 +39,13 @@ s3d.humanRebuild(man.inst.id, { weight: 0.8, modifiers: { 'nose/nose-hump-decr|i
 const copy = s3d.humanMhm(s3d.humanToMhm(man.inst.id), { at: [2, 0, 0] });
 for (const asset of s3d.humanLibrary('hair')) console.log(asset.title, asset.license, asset.author);
 s3d.humanLook(man.inst.id, { eyes: 'blue', skin: s3d.humanLibrary('skin')[0]?.id });
+s3d.humanWear(
+  man.inst.id,
+  s3d
+    .humanLibrary('hair')
+    .slice(0, 1)
+    .map((asset) => asset.id),
+);
 ```
 
 Each value is 0 … 1, 0.5 the average; `years` stands for `age`. The origins `african`, `asian` and `caucasian` are shares. `modifiers` holds detail sliders by MakeHuman's names (as in `src/sliders.json`): −1 … 1 for a pair like `nose/nose-hump-decr|incr`, 0 … 1 for a single one.

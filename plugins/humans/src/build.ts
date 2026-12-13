@@ -1,7 +1,8 @@
 // Building humans: s3d.human() makes one from the macro values and the detail sliders, s3d.humanRebuild() – the script
 // the panel runs when a slider moves – shapes it again in the same group. Both run inside a script, so a change is one
 // undo step. The values live on the group's definition (plugin data), like the terrain's grid. s3d.humanMhm() and
-// s3d.humanToMhm() read and write MakeHuman's .mhm files, s3d.humanLook() sets skin, eyes and make-up.
+// s3d.humanToMhm() read and write MakeHuman's .mhm files, s3d.humanLook() sets skin, eyes and make-up, s3d.humanWear()
+// what it wears.
 import type { Entities, Instance } from '../../../src/core/model';
 import type { GroupHandle, Pt, ScriptApi } from '../../../src/scripting/api';
 import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack, type HumanData, type HumanMap } from './data';
@@ -10,6 +11,7 @@ import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
 import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
 import { fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
 import SLIDERS from './sliders.json';
+import { garmentOf, garmentReady, prepareGarment, wearable } from './wear';
 import { libraryState } from './library';
 import { pluginContext, t } from './runtime';
 
@@ -21,6 +23,8 @@ export interface HumanStore {
   modifiers?: Modifiers;
   /** skin, eyes and make-up */
   look?: Look;
+  /** what it wears – clothes, hair, eyebrows, eyelashes … (library ids) */
+  clothes?: string[];
 }
 
 /** every detail slider by tab and group, as MakeHuman lists them (src/sliders.json, made by tools/convert.mjs) */
@@ -144,9 +148,37 @@ const lookNow = (look: Look, colour: string) => {
   }
 };
 
-/** the shaped body and its eyes into `entities`, smooth, in its skin – the body's pictures lie on by its UVs */
-const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modifiers: Modifiers, look: Look) => {
+/** what it wears must be read before the build – a script waits for it (retryAfter) and runs again */
+const clothesNow = (clothes: string[]) => {
+  const missing = clothes.filter((id) => !garmentReady(id));
+  if (missing.length) {
+    const error = new Error(t('humans.errors.loading')) as Error & { retryAfter?: Promise<unknown> };
+    error.retryAfter = Promise.all(missing.map(prepareGarment));
+    throw error;
+  }
+};
+
+/** a mesh built into `entities` with its edges soft, and hidden at its rim – clothes and hair cards draw no lines */
+const buildQuiet = (entities: Entities, build: () => void) => {
+  const before = new Set(entities.edges.keys());
+  build();
+  for (const edge of entities.edges.values()) {
+    if (!before.has(edge.id)) {
+      edge.soft = true;
+      edge.hidden = entities.facesOfEdge(edge.id).length < 2 || undefined;
+    }
+  }
+};
+
+/**
+ * The shaped body, its eyes and what it wears into `entities`, smooth – the body's pictures lie on by its UVs, the body's
+ * faces under clothes are left out
+ */
+const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modifiers: Modifiers, look: Look, clothes: string[] = []) => {
   const { body, helpers, map, eyes } = dataNow();
+  clothesNow(clothes);
+  const garments = clothes.map((id) => garmentOf(id)!).sort((a, b) => a.mhclo.zDepth - b.mhclo.zDepth);
+  const covered = new Set(garments.flatMap((garment) => garment.mhclo.deleteVerts));
   const colour = skinOf(values);
   lookNow(look, colour);
   const weights = { ...targetWeights(values), ...detailWeights(modifiers, values) };
@@ -165,7 +197,12 @@ const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modi
   const faces: number[][] = [];
   const faceUvs: number[][] = [];
   for (let k = 0; k < body.triangles.length; k += 3) {
-    faces.push([body.triangles[k], body.triangles[k + 1], body.triangles[k + 2]]);
+    const triangle = [body.triangles[k], body.triangles[k + 1], body.triangles[k + 2]];
+    // under clothes that cover it, the skin would poke through
+    if (covered.size && triangle.some((vertex) => covered.has(map.body[vertex]))) {
+      continue;
+    }
+    faces.push(triangle);
     faceUvs.push(Array.from(map.uvs.subarray(k * 2, k * 2 + 6)));
   }
   context.meshes.build(entities, { vertices, faces, faceMaterials: faces.map(() => skin), faceUvs }, { smooth: 60 });
@@ -173,6 +210,16 @@ const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modi
   const where = new Map<number, [number, number, number]>();
   map.body.forEach((old, k) => where.set(old, vertices[k]));
   map.helpers.forEach((old, k) => where.set(old, [helperPositions[k * 3], helperPositions[k * 3 + 1], helperPositions[k * 3 + 2]]));
+  // the tights hang on the body's triangles
+  for (const { index, corners, weights: shares, offset } of map.tights) {
+    const point: [number, number, number] = [offset[0], offset[1], offset[2]];
+    corners.forEach((corner, k) => {
+      point[0] += vertices[corner][0] * shares[k];
+      point[1] += vertices[corner][1] * shares[k];
+      point[2] += vertices[corner][2] * shares[k];
+    });
+    where.set(index, point);
+  }
   const eyeMaterial = materialOf(api, eyeName(look), '#ffffff');
   context.meshes.build(
     entities,
@@ -184,10 +231,39 @@ const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modi
     },
     { smooth: 60 },
   );
+  // what it wears, fitted the same way, the lower layers first
+  for (const garment of garments) {
+    if (!api.editor.model.material(garment.material.name)) {
+      api.editor.model.materials.push(garment.material);
+    }
+    buildQuiet(entities, () =>
+      context.meshes.build(
+        entities,
+        {
+          vertices: fitProxy(garment.mhclo, (index) => where.get(index)),
+          faces: garment.mesh.faces,
+          faceMaterials: garment.mesh.faces.map(() => garment.material.name),
+          faceUvs: garment.mesh.faceUvs,
+        },
+        { smooth: 180 },
+      ),
+    );
+  }
 };
 
 /** values given to a script: 0…1 each, or `years` for the age; `modifiers` the detail sliders by name */
-type GivenValues = Partial<Record<keyof HumanValues, number>> & { years?: number; modifiers?: Record<string, number>; look?: Look };
+type GivenValues = Partial<Record<keyof HumanValues, number>> & {
+  years?: number;
+  modifiers?: Record<string, number>;
+  look?: Look;
+  clothes?: string[];
+};
+
+/** clothes as given – only what the library has and can be worn, each once */
+const keepClothes = (given: string[] | undefined) => {
+  const known = new Set(wearable().map((entry) => entry.id));
+  return [...new Set((Array.isArray(given) ? given : []).filter((id) => known.has(id)))];
+};
 
 /** a look as given – library ids that are not kept and unknown eye colours left out */
 const keepLook = (given: Look | undefined): Look => {
@@ -214,10 +290,12 @@ export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; 
   const values = fromScript(given);
   const modifiers = keepModifiers(given.modifiers, KNOWN);
   const look = keepLook(given.look);
+  const clothes = keepClothes(given.clothes);
   dataNow();
   lookNow(look, skinOf(values));
-  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(api, inner.ents, values, modifiers, look));
-  pluginContext().data.set(group.inst.definition, { values, modifiers, look } satisfies HumanStore);
+  clothesNow(clothes);
+  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes));
+  pluginContext().data.set(group.inst.definition, { values, modifiers, look, clothes } satisfies HumanStore);
   return opts.at ? group.move(opts.at) : group;
 };
 
@@ -251,13 +329,15 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   const values = fromScript({ ...store.values, ...given });
   const modifiers = keepModifiers({ ...store.modifiers, ...given.modifiers }, KNOWN);
   const look = keepLook(given.look ? { ...store.look, ...given.look } : store.look);
+  const clothes = keepClothes(given.clothes ?? store.clothes);
   lookNow(look, skinOf(values));
-  const fresh = api.group(instance.definition.name, (inner) => buildBody(api, inner.ents, values, modifiers, look));
+  clothesNow(clothes);
+  const fresh = api.group(instance.definition.name, (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes));
   // the new body goes into the human's own definition: it keeps its place, its name and its copies
   instance.definition.entities = fresh.inst.definition.entities;
   api.ents.instances.delete(fresh.inst.id);
   api.editor.model.definitions.delete(fresh.inst.definition.id);
-  pluginContext().data.set(instance.definition, { values, modifiers, look } satisfies HumanStore);
+  pluginContext().data.set(instance.definition, { values, modifiers, look, clothes } satisfies HumanStore);
   return values;
 };
 
@@ -280,3 +360,10 @@ export const humanLook = (api: ScriptApi, id: number, look: Look = {}): Look => 
 
 /** the look's materials made ahead – the panel calls it before it runs the script */
 export const prepareHumanLook = (store: HumanStore, look: Look) => prepareLook(keepLook({ ...store.look, ...look }), skinOf(store.values));
+
+/** s3d.humanWear – what the human of instance `id` wears, as a list of library ids (replacing the old one); returns it */
+export const humanWear = (api: ScriptApi, id: number, clothes: string[] = []): string[] => {
+  humanRebuild(api, id, { clothes: Array.isArray(clothes) ? clothes : [] });
+  const instance = findInstance(api.editor.model.root, id);
+  return (instance && humanOf(instance)?.clothes) ?? [];
+};

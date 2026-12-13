@@ -4,7 +4,16 @@
 
 Nothing yet.
 
-## [1.3.0] – Unreleased · needs Shap3D.ai 0.19.0
+## [1.4.0] – Unreleased · needs Shap3D.ai 0.20.0
+
+### Added
+
+- **Clothes, hair and body parts** (panel, _Clothes, hair and body parts_): anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, tongue, hats … – is put on with one choice and taken off with ✕. Each piece is fitted to the body and follows every slider; the skin under it (its `delete_verts`) is left out, so nothing pokes through and fewer faces are drawn. Layers go on in their order (`z_depth`), their edges stay soft and draw no lines; see-through parts of hair cards are cut out (Shap3D.ai 0.20.0).
+- Pictures whose name the material gives but the download does not have (the community's site renames uploads) are found among the asset's other pictures.
+- `s3d.humanWear(id, [libraryId, …])`, and `clothes` in `s3d.human` / `s3d.humanRebuild`.
+- `tools/convert.mjs`: all helper meshes but the tights in `assets/helpers.s3dh` (now 2 MB, with the skirt); the tights – a copy of the body most clothes hang on – hang on the body's nearest triangles in `assets/map.s3dh` (format 2), instead of 6.6 MB of targets.
+
+## [1.3.0] – 2026-12-13 · needs Shap3D.ai 0.19.0
 
 ### Added
 

@@ -33,7 +33,11 @@
         "addMakeup": "Ajouter un maquillage…",
         "removeMakeup": "Retirer ce calque",
         "lookFromLibrary": "Peaux, yeux et maquillage viennent de la bibliothèque (onglet Bibliothèque).",
-        "mixing": "Mélange des images…"
+        "mixing": "Mélange des images…",
+        "clothes": "Vêtements, cheveux et parties du corps",
+        "putOn": "Mettre…",
+        "takeOff": "Enlever",
+        "clothesFromLibrary": "Vêtements, cheveux, sourcils, cils, dents et plus viennent de la bibliothèque (onglet Bibliothèque)."
       },
       "fields": {
         "gender": "Genre",
@@ -49,7 +53,11 @@
       "errors": {
         "noData": "Les données du corps manquent dans le paquet – reconstruisez-le (npm run build).",
         "loading": "Les données du corps sont encore en lecture…",
-        "notHuman": "Ce n'est pas un humain de ce plugin."
+        "notHuman": "Ce n'est pas un humain de ce plugin.",
+        "notInLibrary": "Cette ressource n'est pas dans la bibliothèque.",
+        "noMhclo": "« {title} » n'a pas de .mhclo – il ne peut pas être porté.",
+        "noMesh": "Le maillage de « {title} » manque.",
+        "meshMismatch": "Le .mhclo et le maillage de « {title} » ne correspondent pas."
       },
       "script": {
         "human": "Un humain en groupe, debout sur le sol et regardant vers −y, à partir des valeurs macro de MakeHuman : chacune 0…1 (0,5 = moyenne ; gender 0 féminin … 1 masculin ; age 0 = 1 an, 0,5 = 25, 1 = 90 – ou years à la place), les origines african, asian et caucasian en parts. Options : at (les pieds), name. Renvoie le groupe.",
@@ -57,7 +65,8 @@
         "mhm": "Un humain à partir du texte d'un fichier .mhm de MakeHuman : nom, macros et curseurs de détail (vêtements, peau et le reste viendront plus tard). Options : at, name. Renvoie le groupe.",
         "toMhm": "L'humain d'une instance comme texte d'un fichier .mhm que MakeHuman et MPFB ouvrent.",
         "library": "Les ressources de la bibliothèque (d'un type, s'il est donné) : id, titre, type, catégorie, auteur, licence et noms de leurs fichiers. La recherche en ligne et le chargement de zips ou de dossiers sont dans le panneau.",
-        "look": "Règle la peau, les yeux et le maquillage d'un humain : skin – une peau de la bibliothèque (son id, voir s3d.humanLibrary('skin')), absente pour la couleur de ses origines ; eyes – une couleur ou des yeux de la bibliothèque ; makeup – des images de la bibliothèque posées sur la peau, chacune 0 … 1. Le reste de l'apparence est conservé. Renvoie l'apparence."
+        "look": "Règle la peau, les yeux et le maquillage d'un humain : skin – une peau de la bibliothèque (son id, voir s3d.humanLibrary('skin')), absente pour la couleur de ses origines ; eyes – une couleur ou des yeux de la bibliothèque ; makeup – des images de la bibliothèque posées sur la peau, chacune 0 … 1. Le reste de l'apparence est conservé. Renvoie l'apparence.",
+        "wear": "Habille un humain de vêtements, cheveux, sourcils, cils, dents … de la bibliothèque – une liste d'ids (s3d.humanLibrary) qui remplace ce qu'il portait. Chaque pièce est ajustée au corps et suit tous les curseurs ; la peau dessous est omise. Renvoie la liste."
       },
       "name": "Humain",
       "skin": "Peau",

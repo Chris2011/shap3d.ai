@@ -33,7 +33,11 @@
         "addMakeup": "Make-up hinzufügen…",
         "removeMakeup": "Diese Ebene entfernen",
         "lookFromLibrary": "Häute, Augen und Make-up kommen aus der Bibliothek (Reiter Bibliothek).",
-        "mixing": "Bilder werden gemischt…"
+        "mixing": "Bilder werden gemischt…",
+        "clothes": "Kleidung, Haare und Körperteile",
+        "putOn": "Anziehen…",
+        "takeOff": "Ausziehen",
+        "clothesFromLibrary": "Kleidung, Haare, Brauen, Wimpern, Zähne und mehr kommen aus der Bibliothek (Reiter Bibliothek)."
       },
       "fields": {
         "gender": "Geschlecht",
@@ -49,7 +53,11 @@
       "errors": {
         "noData": "Im Plugin-Paket fehlen die Körperdaten – neu bauen (npm run build).",
         "loading": "Die Körperdaten werden noch gelesen…",
-        "notHuman": "Das ist kein Mensch dieses Plugins."
+        "notHuman": "Das ist kein Mensch dieses Plugins.",
+        "notInLibrary": "Dieses Asset ist nicht in der Bibliothek.",
+        "noMhclo": "„{title}“ hat keine .mhclo – es lässt sich nicht anziehen.",
+        "noMesh": "Das Netz von „{title}“ fehlt.",
+        "meshMismatch": ".mhclo und Netz von „{title}“ passen nicht zusammen."
       },
       "script": {
         "human": "Ein Mensch als Gruppe, auf dem Boden stehend und nach −y blickend, aus den Makro-Werten von MakeHuman: je 0…1 (0,5 ist Durchschnitt; gender 0 weiblich … 1 männlich; age 0 = 1 Jahr, 0,5 = 25, 1 = 90 – oder stattdessen years), die Herkunft african, asian und caucasian als Anteile. Optionen: at (die Füße), name. Gibt die Gruppe zurück.",
@@ -57,7 +65,8 @@
         "mhm": "Ein Mensch aus dem Text einer MakeHuman-.mhm-Datei: Name, Makros und Detail-Regler (Kleidung, Haut und der Rest kommen in späteren Schritten). Optionen: at, name. Gibt die Gruppe zurück.",
         "toMhm": "Der Mensch einer Instanz als Text einer .mhm-Datei, die MakeHuman und MPFB öffnen.",
         "library": "Die Assets in der Bibliothek (einer Art, falls angegeben): id, Titel, Art, Kategorie, Urheber, Lizenz und die Namen ihrer Dateien. Online-Suche und das Laden von Zips oder Ordnern sind im Panel.",
-        "look": "Setzt Haut, Augen und Make-up eines Menschen: skin – eine Haut aus der Bibliothek (ihre id, siehe s3d.humanLibrary('skin')), fehlt sie, die Farbe der Herkunft; eyes – eine Farbe oder Augen aus der Bibliothek; makeup – Bilder aus der Bibliothek über der Haut, je 0 … 1 stark. Der Rest des Aussehens bleibt. Gibt das Aussehen zurück."
+        "look": "Setzt Haut, Augen und Make-up eines Menschen: skin – eine Haut aus der Bibliothek (ihre id, siehe s3d.humanLibrary('skin')), fehlt sie, die Farbe der Herkunft; eyes – eine Farbe oder Augen aus der Bibliothek; makeup – Bilder aus der Bibliothek über der Haut, je 0 … 1 stark. Der Rest des Aussehens bleibt. Gibt das Aussehen zurück.",
+        "wear": "Zieht einem Menschen Kleidung, Haare, Brauen, Wimpern, Zähne … aus der Bibliothek an – eine Liste von Bibliotheks-ids (s3d.humanLibrary), die das Bisherige ersetzt. Jedes Teil wird an den Körper angepasst und folgt jedem Regler; die Haut darunter fällt weg. Gibt die Liste zurück."
       },
       "name": "Mensch",
       "skin": "Haut",

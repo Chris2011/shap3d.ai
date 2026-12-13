@@ -103,6 +103,36 @@
         <p v-else class="s3d-hm-hint">{{ t('humans.panel.lookFromLibrary') }}</p>
         <p v-if="busy" class="s3d-hm-hint">{{ t('humans.panel.mixing') }}</p>
 
+        <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
+        <ul v-if="store.clothes?.length" class="s3d-hm-assets">
+          <li v-for="id in store.clothes" :key="id" class="s3d-hm-worn">
+            <span class="s3d-hm-asset-title" :title="titleOf(id)">{{ titleOf(id) }}</span>
+            <button
+              class="s3d-btn"
+              :aria-label="t('humans.panel.takeOff')"
+              :title="t('humans.panel.takeOff')"
+              :disabled="busy"
+              @click="wear(store.clothes.filter((other) => other !== id))"
+            >
+              ✕
+            </button>
+          </li>
+        </ul>
+        <select
+          v-if="toWear.length"
+          class="s3d-input"
+          value=""
+          :disabled="busy"
+          :aria-label="t('humans.panel.putOn')"
+          @change="putOn(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">{{ t('humans.panel.putOn') }}</option>
+          <option v-for="entry in toWear" :key="entry.id" :value="entry.id">
+            {{ t(`humans.kinds.${entry.kind}`) }} · {{ entry.title }}
+          </option>
+        </select>
+        <p v-else class="s3d-hm-hint">{{ t('humans.panel.clothesFromLibrary') }}</p>
+
         <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
         <div class="s3d-hm-row">
           <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
@@ -159,6 +189,7 @@ import S3dHumansLibrary from './S3dHumansLibrary.vue';
 import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook } from './build';
 import { libraryState } from './library';
 import { EYE_COLOURS, type Look } from './look';
+import { prepareGarment, wearable } from './wear';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
@@ -249,6 +280,33 @@ const changeLook = async (changed: Look) => {
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
 };
+/** what can still be put on: wearable library assets not worn yet */
+const toWear = computed(() => {
+  void library.stored.length;
+  return wearable().filter((entry) => !store.value?.clothes?.includes(entry.id));
+});
+/** what it wears changed: the new pieces are read first, then the human is built again */
+const wear = async (clothes: string[]) => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    for (const id of clothes) {
+      await prepareGarment(id);
+    }
+    change({ clothes } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
+const putOn = (id: string) => {
+  if (id) {
+    wear([...(store.value?.clothes ?? []), id]);
+  }
+};
+
 const setMakeup = (index: number, strength: number) => {
   const makeup = (store.value?.look?.makeup ?? [])
     .map((layer, at) => (at === index ? { ...layer, strength } : layer))
@@ -268,7 +326,7 @@ const run = (code: string) => {
 };
 
 /** values changed: the human is shaped again (one undo step), the selection stays on it */
-const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look }) => {
+const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look; clothes?: string[] }) => {
   const instance = selected.value!;
   run(`s3d.humanRebuild(${instance.id}, ${JSON.stringify(changed)});`);
   editor.select([{ kind: 'instance', id: instance.id }]);

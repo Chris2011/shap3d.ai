@@ -13,6 +13,10 @@ export interface Mhclo {
   scales: Partial<Record<'x' | 'y' | 'z', [number, number, number]>>;
   /** per proxy vertex: three base vertices (MakeHuman numbers), their weights and an offset in MakeHuman's units */
   refs: { v: Vec; w: Vec; d: Vec }[];
+  /** the base mesh's vertices it covers (MakeHuman numbers) – the body's faces on them are hidden while it is worn */
+  deleteVerts: number[];
+  /** layer order: higher goes over lower (underwear 0 … coat 100) */
+  zDepth: number;
 }
 
 const KEYS = ['name', 'obj_file', 'material'] as const;
@@ -22,14 +26,29 @@ export const parseMhclo = (text: string): Mhclo => {
   const head: Record<string, string> = {};
   const scales: Mhclo['scales'] = {};
   const refs: Mhclo['refs'] = [];
-  let inVerts = false;
+  const deleteVerts: number[] = [];
+  let section = '';
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim();
     if (!line) {
       continue;
     }
     const parts = line.split(/\s+/);
-    if (inVerts) {
+    if (section === 'delete') {
+      // numbers and ranges "100 - 200"
+      const numbers = line.replace(/\s*-\s*/g, '-').split(/\s+/);
+      if (numbers.every((entry) => /^\d+(-\d+)?$/.test(entry))) {
+        for (const entry of numbers) {
+          const [from, to = from] = entry.split('-').map(Number);
+          for (let index = from; index <= to; index++) {
+            deleteVerts.push(index);
+          }
+        }
+        continue;
+      }
+      section = '';
+    }
+    if (section === 'verts') {
       const numbers = parts.map(Number);
       if (parts.length === 1 && Number.isInteger(numbers[0])) {
         refs.push({ v: [numbers[0], numbers[0], numbers[0]], w: [1, 0, 0], d: [0, 0, 0] });
@@ -44,17 +63,29 @@ export const parseMhclo = (text: string): Mhclo => {
         continue;
       }
       // another section (delete_verts …) ends the vertices
-      inVerts = false;
+      section = '';
     }
     if (parts[0] === 'verts') {
-      inVerts = true;
+      section = 'verts';
+    } else if (parts[0] === 'delete_verts') {
+      section = 'delete';
+    } else if (parts[0] === 'z_depth') {
+      head.z_depth = parts[1];
     } else if (/^[xyz]_scale$/.test(parts[0]) && parts.length >= 4) {
       scales[parts[0][0] as 'x' | 'y' | 'z'] = [Number(parts[1]), Number(parts[2]), Number(parts[3])];
     } else if ((KEYS as readonly string[]).includes(parts[0])) {
       head[parts[0]] = parts.slice(1).join(' ');
     }
   }
-  return { name: head.name ?? '', objFile: head.obj_file ?? '', material: head.material ?? '', scales, refs };
+  return {
+    name: head.name ?? '',
+    objFile: head.obj_file ?? '',
+    material: head.material ?? '',
+    scales,
+    refs,
+    deleteVerts,
+    zDepth: Number(head.z_depth ?? 50) || 50,
+  };
 };
 
 export interface ObjMesh {

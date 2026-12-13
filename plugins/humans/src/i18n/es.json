@@ -33,7 +33,11 @@
         "addMakeup": "Añadir maquillaje…",
         "removeMakeup": "Quitar esta capa",
         "lookFromLibrary": "Pieles, ojos y maquillaje vienen de la biblioteca (pestaña Biblioteca).",
-        "mixing": "Mezclando las imágenes…"
+        "mixing": "Mezclando las imágenes…",
+        "clothes": "Ropa, pelo y partes del cuerpo",
+        "putOn": "Poner…",
+        "takeOff": "Quitar",
+        "clothesFromLibrary": "Ropa, pelo, cejas, pestañas, dientes y más vienen de la biblioteca (pestaña Biblioteca)."
       },
       "fields": {
         "gender": "Género",
@@ -49,7 +53,11 @@
       "errors": {
         "noData": "Faltan los datos del cuerpo en el paquete – vuelve a construirlo (npm run build).",
         "loading": "Los datos del cuerpo aún se están leyendo…",
-        "notHuman": "Eso no es un humano de este plugin."
+        "notHuman": "Eso no es un humano de este plugin.",
+        "notInLibrary": "Ese recurso no está en la biblioteca.",
+        "noMhclo": "«{title}» no tiene .mhclo – no se puede poner.",
+        "noMesh": "Falta la malla de «{title}».",
+        "meshMismatch": "El .mhclo y la malla de «{title}» no encajan."
       },
       "script": {
         "human": "Un humano como grupo, de pie en el suelo y mirando hacia −y, a partir de los valores macro de MakeHuman: cada uno 0…1 (0,5 es la media; gender 0 femenino … 1 masculino; age 0 = 1 año, 0,5 = 25, 1 = 90 – o years en su lugar), los orígenes african, asian y caucasian como proporciones. Opciones: at (los pies), name. Devuelve el grupo.",
@@ -57,7 +65,8 @@
         "mhm": "Un humano a partir del texto de un archivo .mhm de MakeHuman: nombre, macros y deslizadores de detalle (ropa, piel y lo demás llegan en pasos posteriores). Opciones: at, name. Devuelve el grupo.",
         "toMhm": "El humano de una instancia como texto de un archivo .mhm que abren MakeHuman y MPFB.",
         "library": "Los recursos de la biblioteca (de un tipo, si se indica): id, título, tipo, categoría, autor, licencia y nombres de sus archivos. La búsqueda en línea y la carga de zips o carpetas están en el panel.",
-        "look": "Fija la piel, los ojos y el maquillaje de un humano: skin – una piel de la biblioteca (su id, ver s3d.humanLibrary('skin')), sin ella el color de sus orígenes; eyes – un color u ojos de la biblioteca; makeup – imágenes de la biblioteca sobre la piel, cada una 0 … 1. El resto del aspecto se mantiene. Devuelve el aspecto."
+        "look": "Fija la piel, los ojos y el maquillaje de un humano: skin – una piel de la biblioteca (su id, ver s3d.humanLibrary('skin')), sin ella el color de sus orígenes; eyes – un color u ojos de la biblioteca; makeup – imágenes de la biblioteca sobre la piel, cada una 0 … 1. El resto del aspecto se mantiene. Devuelve el aspecto.",
+        "wear": "Viste a un humano con ropa, pelo, cejas, pestañas, dientes … de la biblioteca – una lista de ids (s3d.humanLibrary) que sustituye lo que llevaba. Cada pieza se ajusta al cuerpo y sigue todos los deslizadores; la piel debajo se omite. Devuelve la lista."
       },
       "name": "Humano",
       "skin": "Piel",
