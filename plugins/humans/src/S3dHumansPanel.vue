@@ -103,6 +103,19 @@
         <p v-else class="s3d-hm-hint">{{ t('humans.panel.lookFromLibrary') }}</p>
         <p v-if="busy" class="s3d-hm-hint">{{ t('humans.panel.mixing') }}</p>
 
+        <label class="s3d-hm-field s3d-hm-wide">
+          <span>{{ t('humans.panel.topology') }}</span>
+          <select
+            class="s3d-input"
+            :value="store.proxy ?? ''"
+            :disabled="busy"
+            @change="setProxy(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">{{ t('humans.panel.baseMesh') }}</option>
+            <option v-for="entry in proxyList" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+          </select>
+        </label>
+
         <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
         <ul v-if="store.clothes?.length" class="s3d-hm-assets">
           <li v-for="id in store.clothes" :key="id" class="s3d-hm-worn">
@@ -189,7 +202,7 @@ import S3dHumansLibrary from './S3dHumansLibrary.vue';
 import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook } from './build';
 import { libraryState } from './library';
 import { EYE_COLOURS, type Look } from './look';
-import { prepareGarment, wearable } from './wear';
+import { prepareGarment, prepareTopology, proxies, wearable } from './wear';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
@@ -301,6 +314,27 @@ const wear = async (clothes: string[]) => {
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
 };
+/** the library's proxies: other topologies for the body */
+const proxyList = computed(() => {
+  void library.stored.length;
+  return proxies();
+});
+/** another topology (or the base mesh again): the proxy is read first, then the human is built again */
+const setProxy = async (id: string) => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    if (id) {
+      await prepareTopology(id);
+    }
+    change({ proxy: id || null } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
 const putOn = (id: string) => {
   if (id) {
     wear([...(store.value?.clothes ?? []), id]);
@@ -326,7 +360,9 @@ const run = (code: string) => {
 };
 
 /** values changed: the human is shaped again (one undo step), the selection stays on it */
-const change = (changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look; clothes?: string[] }) => {
+const change = (
+  changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look; clothes?: string[]; proxy?: string | null },
+) => {
   const instance = selected.value!;
   run(`s3d.humanRebuild(${instance.id}, ${JSON.stringify(changed)});`);
   editor.select([{ kind: 'instance', id: instance.id }]);

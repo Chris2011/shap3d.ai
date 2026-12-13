@@ -156,6 +156,25 @@ export const fitProxy = (mhclo: Mhclo, positionOf: (index: number) => Vec | unde
   });
 };
 
+/**
+ * The faces of a fitted mesh that lie on covered base vertices – a proxy's faces under clothes: a face goes when one of
+ * its corners hangs mostly on a covered vertex
+ */
+export const coveredFaces = (mhclo: Mhclo, faces: number[][], covered: ReadonlySet<number>) => {
+  if (!covered.size) {
+    return new Set<number>();
+  }
+  // each proxy vertex's base vertex with the largest weight
+  const main = mhclo.refs.map(({ v, w }) => v[w.indexOf(Math.max(...w))]);
+  const gone = new Set<number>();
+  faces.forEach((face, index) => {
+    if (face.some((corner) => covered.has(main[corner]))) {
+      gone.add(index);
+    }
+  });
+  return gone;
+};
+
 // ---------------------------------------------------------------- .mhmat
 export interface Mhmat {
   name: string;

@@ -9,9 +9,9 @@ import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack, typ
 import { detailWeights, fromMhm, keepModifiers, toMhm, type Modifiers } from './details';
 import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
 import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
-import { fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
+import { coveredFaces, fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
 import SLIDERS from './sliders.json';
-import { garmentOf, garmentReady, prepareGarment, wearable } from './wear';
+import { garmentOf, garmentReady, prepareGarment, prepareTopology, proxies, topologyOf, wearable } from './wear';
 import { libraryState } from './library';
 import { pluginContext, t } from './runtime';
 
@@ -25,6 +25,8 @@ export interface HumanStore {
   look?: Look;
   /** what it wears – clothes, hair, eyebrows, eyelashes … (library ids) */
   clothes?: string[];
+  /** another topology for the body – a proxy from the library (its id); missing: MakeHuman's base mesh */
+  proxy?: string;
 }
 
 /** every detail slider by tab and group, as MakeHuman lists them (src/sliders.json, made by tools/convert.mjs) */
@@ -158,6 +160,17 @@ const clothesNow = (clothes: string[]) => {
   }
 };
 
+/** a proxy must be read before the build – a script waits for it (retryAfter) and runs again */
+const proxyNow = (proxy: string | undefined) => {
+  if (proxy && !topologyOf(proxy)) {
+    const error = new Error(t('humans.errors.loading')) as Error & { retryAfter?: Promise<unknown> };
+    error.retryAfter = prepareTopology(proxy);
+    throw error;
+  }
+};
+/** a proxy as given – only one the library has */
+const keepProxy = (given: string | null | undefined) => (given && proxies().some((entry) => entry.id === given) ? given : undefined);
+
 /** a mesh built into `entities` with its edges soft, and hidden at its rim – clothes and hair cards draw no lines */
 const buildQuiet = (entities: Entities, build: () => void) => {
   const before = new Set(entities.edges.keys());
@@ -174,9 +187,18 @@ const buildQuiet = (entities: Entities, build: () => void) => {
  * The shaped body, its eyes and what it wears into `entities`, smooth – the body's pictures lie on by its UVs, the body's
  * faces under clothes are left out
  */
-const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modifiers: Modifiers, look: Look, clothes: string[] = []) => {
+const buildBody = (
+  api: ScriptApi,
+  entities: Entities,
+  values: HumanValues,
+  modifiers: Modifiers,
+  look: Look,
+  clothes: string[] = [],
+  proxy?: string,
+) => {
   const { body, helpers, map, eyes } = dataNow();
   clothesNow(clothes);
+  proxyNow(proxy);
   const garments = clothes.map((id) => garmentOf(id)!).sort((a, b) => a.mhclo.zDepth - b.mhclo.zDepth);
   const covered = new Set(garments.flatMap((garment) => garment.mhclo.deleteVerts));
   const colour = skinOf(values);
@@ -194,19 +216,7 @@ const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modi
   for (let k = 0; k < positions.length; k += 3) {
     vertices.push([positions[k], positions[k + 1], positions[k + 2]]);
   }
-  const faces: number[][] = [];
-  const faceUvs: number[][] = [];
-  for (let k = 0; k < body.triangles.length; k += 3) {
-    const triangle = [body.triangles[k], body.triangles[k + 1], body.triangles[k + 2]];
-    // under clothes that cover it, the skin would poke through
-    if (covered.size && triangle.some((vertex) => covered.has(map.body[vertex]))) {
-      continue;
-    }
-    faces.push(triangle);
-    faceUvs.push(Array.from(map.uvs.subarray(k * 2, k * 2 + 6)));
-  }
-  context.meshes.build(entities, { vertices, faces, faceMaterials: faces.map(() => skin), faceUvs }, { smooth: 60 });
-  // the eyes, fitted to the helpers round the eye balls
+  // every base vertex by MakeHuman's number – the body's, the helpers' and the tights' – for what is fitted to them
   const where = new Map<number, [number, number, number]>();
   map.body.forEach((old, k) => where.set(old, vertices[k]));
   map.helpers.forEach((old, k) => where.set(old, [helperPositions[k * 3], helperPositions[k * 3 + 1], helperPositions[k * 3 + 2]]));
@@ -219,6 +229,35 @@ const buildBody = (api: ScriptApi, entities: Entities, values: HumanValues, modi
       point[2] += vertices[corner][2] * shares[k];
     });
     where.set(index, point);
+  }
+  const topology = proxy ? topologyOf(proxy) : undefined;
+  if (topology) {
+    // another topology instead of the base mesh's faces: fitted like clothes, in the skin, by its own UVs
+    const gone = coveredFaces(topology.mhclo, topology.mesh.faces, covered);
+    const kept = topology.mesh.faces.map((_, index) => index).filter((index) => !gone.has(index));
+    context.meshes.build(
+      entities,
+      {
+        vertices: fitProxy(topology.mhclo, (index) => where.get(index)),
+        faces: kept.map((index) => topology.mesh.faces[index]),
+        faceMaterials: kept.map(() => skin),
+        faceUvs: kept.map((index) => topology.mesh.faceUvs[index]),
+      },
+      { smooth: 60 },
+    );
+  } else {
+    const faces: number[][] = [];
+    const faceUvs: number[][] = [];
+    for (let k = 0; k < body.triangles.length; k += 3) {
+      const triangle = [body.triangles[k], body.triangles[k + 1], body.triangles[k + 2]];
+      // under clothes that cover it, the skin would poke through
+      if (covered.size && triangle.some((vertex) => covered.has(map.body[vertex]))) {
+        continue;
+      }
+      faces.push(triangle);
+      faceUvs.push(Array.from(map.uvs.subarray(k * 2, k * 2 + 6)));
+    }
+    context.meshes.build(entities, { vertices, faces, faceMaterials: faces.map(() => skin), faceUvs }, { smooth: 60 });
   }
   const eyeMaterial = materialOf(api, eyeName(look), '#ffffff');
   context.meshes.build(
@@ -257,6 +296,7 @@ type GivenValues = Partial<Record<keyof HumanValues, number>> & {
   modifiers?: Record<string, number>;
   look?: Look;
   clothes?: string[];
+  proxy?: string | null;
 };
 
 /** clothes as given – only what the library has and can be worn, each once */
@@ -291,11 +331,13 @@ export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; 
   const modifiers = keepModifiers(given.modifiers, KNOWN);
   const look = keepLook(given.look);
   const clothes = keepClothes(given.clothes);
+  const proxy = keepProxy(given.proxy);
   dataNow();
   lookNow(look, skinOf(values));
   clothesNow(clothes);
-  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes));
-  pluginContext().data.set(group.inst.definition, { values, modifiers, look, clothes } satisfies HumanStore);
+  proxyNow(proxy);
+  const group = api.group(opts.name ?? t('humans.name'), (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes, proxy));
+  pluginContext().data.set(group.inst.definition, { values, modifiers, look, clothes, proxy } satisfies HumanStore);
   return opts.at ? group.move(opts.at) : group;
 };
 
@@ -330,14 +372,17 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   const modifiers = keepModifiers({ ...store.modifiers, ...given.modifiers }, KNOWN);
   const look = keepLook(given.look ? { ...store.look, ...given.look } : store.look);
   const clothes = keepClothes(given.clothes ?? store.clothes);
+  // null takes a proxy off again, undefined keeps it
+  const proxy = keepProxy(given.proxy === undefined ? store.proxy : given.proxy);
   lookNow(look, skinOf(values));
   clothesNow(clothes);
-  const fresh = api.group(instance.definition.name, (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes));
+  proxyNow(proxy);
+  const fresh = api.group(instance.definition.name, (inner) => buildBody(api, inner.ents, values, modifiers, look, clothes, proxy));
   // the new body goes into the human's own definition: it keeps its place, its name and its copies
   instance.definition.entities = fresh.inst.definition.entities;
   api.ents.instances.delete(fresh.inst.id);
   api.editor.model.definitions.delete(fresh.inst.definition.id);
-  pluginContext().data.set(instance.definition, { values, modifiers, look, clothes } satisfies HumanStore);
+  pluginContext().data.set(instance.definition, { values, modifiers, look, clothes, proxy } satisfies HumanStore);
   return values;
 };
 
@@ -366,4 +411,11 @@ export const humanWear = (api: ScriptApi, id: number, clothes: string[] = []): s
   humanRebuild(api, id, { clothes: Array.isArray(clothes) ? clothes : [] });
   const instance = findInstance(api.editor.model.root, id);
   return (instance && humanOf(instance)?.clothes) ?? [];
+};
+
+/** s3d.humanProxy – another topology for the human of instance `id`: a proxy from the library, null for the base mesh */
+export const humanProxy = (api: ScriptApi, id: number, proxy: string | null = null): string | null => {
+  humanRebuild(api, id, { proxy });
+  const instance = findInstance(api.editor.model.root, id);
+  return (instance && humanOf(instance)?.proxy) ?? null;
 };

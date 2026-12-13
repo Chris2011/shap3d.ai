@@ -3,7 +3,7 @@
 // of face, body and limbs, MakeHuman's .mhm files, and s3d.human() / s3d.humanRebuild() / s3d.humanMhm() for scripts. No MakeHuman code – its data formats only.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
-import { human, humanLook, humanMhm, humanRebuild, humanToMhm, humanWear, loadHumanData } from './build';
+import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanToMhm, humanWear, loadHumanData } from './build';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
@@ -13,7 +13,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.4.0',
+  version: '1.5.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -69,6 +69,12 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.wear',
       example:
         "const person = s3d.human({ years: 30 });\ns3d.humanWear(person.inst.id, s3d.humanLibrary('hair').slice(0, 1).map((asset) => asset.id));",
+    });
+    context.script.extend('humanProxy', humanProxy, {
+      category: 'Plugins',
+      signature: 's3d.humanProxy(instanceId, libraryId | null)',
+      description: 'humans.script.proxy',
+      example: "const person = s3d.human({});\nconst low = s3d.humanLibrary('proxy')[0];\nif (low) s3d.humanProxy(person.inst.id, low.id);",
     });
   },
 };

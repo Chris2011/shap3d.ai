@@ -4,7 +4,14 @@
 
 Nothing yet.
 
-## [1.4.0] – Unreleased · needs Shap3D.ai 0.20.0
+## [1.5.0] – Unreleased · needs Shap3D.ai 0.20.0
+
+### Added
+
+- **Topology** (panel, _Look_): a proxy from the library – a low-poly body for scenes with many people, a game model, a body with other details – takes the place of MakeHuman's base mesh. It is fitted like clothes, follows every slider, keeps the skin and wears the same clothes; its faces under clothes are left out too. _MakeHuman base mesh_ brings the original back. The community's _Very low poly_ draws 410 faces instead of 26,756.
+- `s3d.humanProxy(id, libraryId | null)`, and `proxy` in `s3d.human` / `s3d.humanRebuild`.
+
+## [1.4.0] – 2026-12-13 · needs Shap3D.ai 0.20.0
 
 ### Added
 

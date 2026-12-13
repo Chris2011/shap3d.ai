@@ -14,6 +14,10 @@ _Plugins › Humans…_
 - **.mhm**: _Open .mhm…_ makes a human from a MakeHuman file, _Save .mhm_ writes the selected one (its body; clothes, skin and eyes follow with later steps).
 - Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
 
+## Topology
+
+A proxy from the library takes the place of MakeHuman's base mesh – a low-poly body for scenes with many people (the community's _Very low poly_: 410 faces instead of 26,756), a game model, other details. It follows every slider, keeps the skin and wears the same clothes. `s3d.humanProxy(id, libraryId | null)` does it from scripts.
+
 ## Clothes, hair and body parts
 
 Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, hats … – is put on with one choice and taken off with ✕. It is fitted to the body and follows every slider; the skin it covers is left out. See-through parts of hair cards are cut out.

@@ -37,7 +37,9 @@
         "clothes": "Clothes, hair and body parts",
         "putOn": "Put on…",
         "takeOff": "Take off",
-        "clothesFromLibrary": "Clothes, hair, eyebrows, eyelashes, teeth and more come from the library (tab Library)."
+        "clothesFromLibrary": "Clothes, hair, eyebrows, eyelashes, teeth and more come from the library (tab Library).",
+        "topology": "Topology",
+        "baseMesh": "MakeHuman base mesh"
       },
       "fields": {
         "gender": "Gender",
@@ -57,7 +59,8 @@
         "notInLibrary": "That asset is not in the library.",
         "noMhclo": "“{title}” has no .mhclo – it cannot be worn.",
         "noMesh": "The mesh of “{title}” is missing.",
-        "meshMismatch": "The .mhclo and the mesh of “{title}” do not fit together."
+        "meshMismatch": "The .mhclo and the mesh of “{title}” do not fit together.",
+        "noProxy": "“{title}” has no .proxy file."
       },
       "script": {
         "human": "A human as a group, standing on the ground and facing −y, from MakeHuman's macro values: each 0…1 (0.5 is average; gender 0 female … 1 male; age 0 = 1 year, 0.5 = 25, 1 = 90 – or years instead), the origins african, asian and caucasian as shares. Options: at (the feet), name. Returns the group.",
@@ -66,7 +69,8 @@
         "toMhm": "The human of an instance as the text of an .mhm file that MakeHuman and MPFB open.",
         "library": "The assets kept in the library (of a kind, if given): id, title, kind, category, author, licence and the names of their files. Online search and loading zips or folders are in the panel.",
         "look": "Sets skin, eyes and make-up of a human: skin – a skin from the library (its id, see s3d.humanLibrary('skin')), missing for the colour of its origins; eyes – a colour or eyes from the library; makeup – pictures from the library laid over the skin, each 0 … 1 strong. The rest of its look stays. Returns the look.",
-        "wear": "Puts clothes, hair, eyebrows, eyelashes, teeth … from the library on a human – a list of library ids (s3d.humanLibrary), replacing what it wore. Each is fitted to the body and follows every slider; the skin under it is left out. Returns the list."
+        "wear": "Puts clothes, hair, eyebrows, eyelashes, teeth … from the library on a human – a list of library ids (s3d.humanLibrary), replacing what it wore. Each is fitted to the body and follows every slider; the skin under it is left out. Returns the list.",
+        "proxy": "Gives the human of an instance another topology – a proxy from the library (s3d.humanLibrary('proxy')), e.g. a low-poly one for scenes with many people; null brings back MakeHuman's base mesh. It follows every slider, wears the same clothes and keeps its skin. Returns the proxy's id or null."
       },
       "name": "Human",
       "skin": "Skin",

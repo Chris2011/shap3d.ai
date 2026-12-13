@@ -37,7 +37,9 @@
         "clothes": "Ropa, pelo y partes del cuerpo",
         "putOn": "Poner…",
         "takeOff": "Quitar",
-        "clothesFromLibrary": "Ropa, pelo, cejas, pestañas, dientes y más vienen de la biblioteca (pestaña Biblioteca)."
+        "clothesFromLibrary": "Ropa, pelo, cejas, pestañas, dientes y más vienen de la biblioteca (pestaña Biblioteca).",
+        "topology": "Topología",
+        "baseMesh": "Malla base de MakeHuman"
       },
       "fields": {
         "gender": "Género",
@@ -57,7 +59,8 @@
         "notInLibrary": "Ese recurso no está en la biblioteca.",
         "noMhclo": "«{title}» no tiene .mhclo – no se puede poner.",
         "noMesh": "Falta la malla de «{title}».",
-        "meshMismatch": "El .mhclo y la malla de «{title}» no encajan."
+        "meshMismatch": "El .mhclo y la malla de «{title}» no encajan.",
+        "noProxy": "«{title}» no tiene archivo .proxy."
       },
       "script": {
         "human": "Un humano como grupo, de pie en el suelo y mirando hacia −y, a partir de los valores macro de MakeHuman: cada uno 0…1 (0,5 es la media; gender 0 femenino … 1 masculino; age 0 = 1 año, 0,5 = 25, 1 = 90 – o years en su lugar), los orígenes african, asian y caucasian como proporciones. Opciones: at (los pies), name. Devuelve el grupo.",
@@ -66,7 +69,8 @@
         "toMhm": "El humano de una instancia como texto de un archivo .mhm que abren MakeHuman y MPFB.",
         "library": "Los recursos de la biblioteca (de un tipo, si se indica): id, título, tipo, categoría, autor, licencia y nombres de sus archivos. La búsqueda en línea y la carga de zips o carpetas están en el panel.",
         "look": "Fija la piel, los ojos y el maquillaje de un humano: skin – una piel de la biblioteca (su id, ver s3d.humanLibrary('skin')), sin ella el color de sus orígenes; eyes – un color u ojos de la biblioteca; makeup – imágenes de la biblioteca sobre la piel, cada una 0 … 1. El resto del aspecto se mantiene. Devuelve el aspecto.",
-        "wear": "Viste a un humano con ropa, pelo, cejas, pestañas, dientes … de la biblioteca – una lista de ids (s3d.humanLibrary) que sustituye lo que llevaba. Cada pieza se ajusta al cuerpo y sigue todos los deslizadores; la piel debajo se omite. Devuelve la lista."
+        "wear": "Viste a un humano con ropa, pelo, cejas, pestañas, dientes … de la biblioteca – una lista de ids (s3d.humanLibrary) que sustituye lo que llevaba. Cada pieza se ajusta al cuerpo y sigue todos los deslizadores; la piel debajo se omite. Devuelve la lista.",
+        "proxy": "Da al humano de una instancia otra topología – un proxy de la biblioteca (s3d.humanLibrary('proxy')), por ejemplo un cuerpo low-poly para escenas con mucha gente; null devuelve la malla base de MakeHuman. Sigue todos los deslizadores, lleva la misma ropa y conserva su piel. Devuelve el id del proxy o null."
       },
       "name": "Humano",
       "skin": "Piel",

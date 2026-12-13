@@ -82,6 +82,48 @@ export const prepareGarment = async (id: string) => {
   ready.set(id, { id, title: entry.title, mhclo, mesh, material });
 };
 
+export interface Topology {
+  id: string;
+  mhclo: Mhclo;
+  mesh: ObjMesh;
+}
+const topologies = new Map<string, Topology>();
+export const topologyOf = (id: string) => topologies.get(id);
+
+/** reads a library proxy (.proxy + its mesh) – another topology for the body, fitted like clothes */
+export const prepareTopology = async (id: string) => {
+  if (topologies.has(id)) {
+    return;
+  }
+  const entry = libraryState().stored.find((other) => other.id === id);
+  if (!entry) {
+    throw new Error(t('humans.errors.notInLibrary'));
+  }
+  const files = pluginContext().storage.files;
+  const fileOf = (ending: string) => {
+    const path = Object.entries(entry.files).find(([file]) => file.toLowerCase().endsWith(fileNameOf(ending).toLowerCase()))?.[1];
+    return path ? files.get(path) : Promise.resolve(undefined);
+  };
+  const proxyFile = await fileOf('.proxy');
+  if (!proxyFile) {
+    throw new Error(t('humans.errors.noProxy', { title: entry.title }));
+  }
+  const mhclo = parseMhclo(await proxyFile.text());
+  const objFile = (mhclo.objFile && (await fileOf(mhclo.objFile))) || (await fileOf('.obj'));
+  if (!objFile) {
+    throw new Error(t('humans.errors.noMesh', { title: entry.title }));
+  }
+  const mesh = parseObjMesh(await objFile.text());
+  if (mesh.vertices.length !== mhclo.refs.length) {
+    throw new Error(t('humans.errors.meshMismatch', { title: entry.title }));
+  }
+  topologies.set(id, { id, mhclo, mesh });
+};
+
+/** the library's proxies: other topologies for the body */
+export const proxies = () =>
+  libraryState().stored.filter((entry) => Object.keys(entry.files).some((name) => name.toLowerCase().endsWith('.proxy')));
+
 /** what can be worn: library assets with an .mhclo (clothes, hair, eyebrows, eyelashes, teeth, tongue, body parts) */
 export const wearable = () =>
   libraryState().stored.filter(

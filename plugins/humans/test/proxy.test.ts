@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack } from '../src/data.ts';
 import { ageOf, targetWeights, valuesOf } from '../src/macro.ts';
-import { fitProxy, parseMhclo, parseMhmat, parseObjMesh } from '../src/proxy.ts';
+import { coveredFaces, fitProxy, parseMhclo, parseMhmat, parseObjMesh } from '../src/proxy.ts';
 
 const asset = (name: string) => readFileSync(new URL(`../assets/${name}`, import.meta.url));
 const unpacked = async (name: string) => unpack(new Blob([asset(name)]));
@@ -113,4 +113,17 @@ test('the tights hang on the body: close to it, and with it when it grows heavie
     `${widthOf(plain, plainLowest)} → ${widthOf(heavy, heavyLowest)}`,
   );
   assert.ok(map.tights.every(({ offset }) => Math.hypot(...offset) < 0.03));
+});
+
+test('a proxy face goes under clothes when a corner hangs mostly on a covered base vertex', () => {
+  const proxy = parseMhclo('name VeryLowPoly\nobj_file x.obj\nverts 0\n10 11 12 0.7 0.2 0.1 0 0 0\n20 21 22 0.1 0.8 0.1 0 0 0\n30\n');
+  const faces = [
+    [0, 1, 2],
+    [1, 2, 0],
+    [2, 2, 2],
+  ];
+  assert.deepEqual([...coveredFaces(proxy, faces, new Set([10]))], [0, 1]);
+  assert.deepEqual([...coveredFaces(proxy, faces, new Set([12, 22]))], []);
+  assert.deepEqual([...coveredFaces(proxy, faces, new Set([30]))], [0, 1, 2]);
+  assert.equal(coveredFaces(proxy, faces, new Set()).size, 0);
 });
