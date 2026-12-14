@@ -8,6 +8,7 @@ import { animationFormat } from './skeleton';
 import { humanAnatomy } from './anatomy';
 import { humanPose } from './poses';
 import { humanExpression, humanSpeak } from './expressions';
+import { humanIk } from './ikTargets';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -18,7 +19,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.11.0',
+  version: '1.12.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -109,6 +110,14 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.expression',
       example:
         "const person = s3d.human({ years: 30, rig: true });\ns3d.humanExpression(person.inst.id, 'smile', { frame: 1 });\ns3d.humanExpression(person.inst.id, 'surprised', { frame: 24 });",
+    });
+    context.script.extend('humanIk', humanIk, {
+      category: 'Plugins',
+      signature: 's3d.humanIk(instanceId, on = true)',
+      description: 'humans.script.ik',
+      returns: '{ name, at }[]',
+      example:
+        "s3d.animateScene({ fps: 24, start: 1, end: 48 });\nconst person = s3d.human({ years: 30, rig: true });\nconst [hand] = s3d.humanIk(person.inst.id);\ns3d.animateKeys(hand.name, 'z', [[1, hand.at[2]], [48, hand.at[2] + 0.6]]);\ns3d.animatePlay({ frame: 48 });",
     });
     context.script.extend('humanSpeak', humanSpeak, {
       category: 'Plugins',

@@ -11,7 +11,7 @@ import {
   type Vec,
 } from './data';
 import { solveChain, type Point } from './ik';
-import { limitTurn, type Turn } from './joint';
+import { limitTurn, rotationOf, type Turn } from './joint';
 import { pluginContext, THREE } from './runtime';
 import { animatedNodes, centerOf, chain, findInstance, pathLine, pivotOf, pointOnLine, type AnimatedNode } from './scene';
 
@@ -342,6 +342,52 @@ const namedIn = (nodes: AnimatedNode[], root: Instance, name: string) => {
   return walk(pluginContext().editor.model.root);
 };
 
+/** a bone whose limits leave it one axis, and that one along the bone: it turns only about itself */
+export const twistOnly = ({ instance, animation }: AnimatedNode) => {
+  const bone = animation.bone;
+  const limits = bone?.limits;
+  if (!bone || !limits) {
+    return false;
+  }
+  const free = (['rx', 'ry', 'rz'] as const).flatMap((channel, k) => {
+    const range = limits[channel];
+    return range && range[0] === 0 && range[1] === 0 ? [] : [k];
+  });
+  if (free.length !== 1) {
+    return false;
+  }
+  const frame = bone.axes ? rotationOf(...bone.axes) : rotationOf(0, 0, 0);
+  const axis = new THREE.Vector3(frame[0][free[0]], frame[1][free[0]], frame[2][free[0]]);
+  const along = new THREE.Vector3(...bone.tail).sub(new THREE.Vector3(...pivotOf(instance, animation)));
+  return along.lengthSq() > 1e-12 && Math.abs(axis.dot(along.normalize())) > 0.9;
+};
+
+/**
+ * a bone that bends mostly about one axis (an elbow, a knee): that axis in its group's coordinates, and which way
+ * round it bends (1: the positive way)
+ */
+export const hingeOf = (animation: ObjectAnimation) => {
+  const bone = animation.bone;
+  const limits = bone?.limits;
+  if (!bone || !limits) {
+    return null;
+  }
+  const widths = (['rx', 'ry', 'rz'] as const).map((channel) => {
+    const range = limits[channel];
+    return range ? range[1] - range[0] : 360;
+  });
+  const widest = widths.indexOf(Math.max(...widths));
+  if (widths[widest] < 30 || widths.some((width, k) => k !== widest && width * 3 > widths[widest])) {
+    return null;
+  }
+  const range = limits[(['rx', 'ry', 'rz'] as const)[widest]]!;
+  const frame = bone.axes ? rotationOf(...bone.axes) : rotationOf(0, 0, 0);
+  return {
+    axis: new THREE.Vector3(frame[0][widest], frame[1][widest], frame[2][widest]),
+    sign: range[1] >= -range[0] ? 1 : -1,
+  };
+};
+
 /**
  * IK after the keys: each chain's joints solved for its target (and pole), its bones turned there, as far as its weight
  * says, within their limits; then every place in the model shown anew. Bones the user is moving now are left alone.
@@ -381,26 +427,20 @@ const solveIk = (nodes: AnimatedNode[], poses: Map<Instance, ObjectPose>, frame:
       if (chained.some((node) => overrides.has(node.instance))) {
         continue;
       }
+      // a bone that only turns about itself (a twist bone halfway along an arm) bends nowhere: it goes with its parent
+      const joints = chained.filter((node, k) => k === 0 || !twistOnly(node));
       const headOf = (node: AnimatedNode) =>
         new THREE.Vector3(...pivotOf(node.instance, node.animation)).applyMatrix4(worldNow(node.instance));
       const tailOf = (node: AnimatedNode) => new THREE.Vector3(...node.animation.bone!.tail).applyMatrix4(worldNow(node.instance));
-      const points = [...chained.map(headOf), tailOf(tip)].map((point) => point.toArray() as Point);
+      const points = [...joints.map(headOf), tailOf(tip)].map((point) => point.toArray() as Point);
       const goal = pointOf(target);
       const pole = ik.pole ? namedIn(nodes, root.instance, ik.pole) : null;
       if (!goal) {
         continue;
       }
       const solved = solveChain(points, goal.toArray() as Point, pole ? (pointOf(pole)?.toArray() as Point | undefined) : undefined);
-      chained.forEach((node, k) => {
-        const head = headOf(node);
-        const next = k + 1 < chained.length ? headOf(chained[k + 1]) : tailOf(node);
-        const now = next.clone().sub(head).normalize();
-        const wanted = new THREE.Vector3(...solved[k + 1]).sub(new THREE.Vector3(...solved[k])).normalize();
-        if (now.lengthSq() < 1e-12 || wanted.lengthSq() < 1e-12) {
-          return;
-        }
-        const turn = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(now, wanted), weight);
-        // turned about its head in the model, then back into its parent's coordinates, within its limits
+      /** a bone turned about its head in the model, then back into its parent's coordinates, within its limits */
+      const turnBone = (node: AnimatedNode, turn: InstanceType<typeof THREE.Quaternion>, head: InstanceType<typeof THREE.Vector3>) => {
         const about = new THREE.Matrix4()
           .makeTranslation(head.x, head.y, head.z)
           .multiply(new THREE.Matrix4().makeRotationFromQuaternion(turn))
@@ -418,6 +458,37 @@ const solveIk = (nodes: AnimatedNode[], poses: Map<Instance, ObjectPose>, frame:
         if (pose) {
           pose.local = matrixOf(limitPlacement(node.instance, node.animation, placementOf(local, pivot)), pivot);
         }
+      };
+      joints.forEach((node, k) => {
+        const hinge = k > 0 ? hingeOf(node.animation) : null;
+        if (hinge) {
+          // a hinge bends only about its axis: the bone above turns about itself first, so that axis stands across the
+          // plane the joint should bend in – an elbow of an arm hanging slanted bends forward, not sideways
+          const parent = joints[k - 1];
+          const along = headOf(node).sub(headOf(parent)).normalize();
+          const bend = new THREE.Vector3(...solved[k])
+            .sub(new THREE.Vector3(...solved[k - 1]))
+            .cross(new THREE.Vector3(...solved[k + 1]).sub(new THREE.Vector3(...solved[k])));
+          if (bend.lengthSq() > 1e-10 && along.lengthSq() > 0.5) {
+            const axis = hinge.axis.clone().transformDirection(worldNow(node.instance));
+            const wanted = bend.normalize().multiplyScalar(hinge.sign);
+            const across = (vector: InstanceType<typeof THREE.Vector3>) =>
+              vector.clone().sub(along.clone().multiplyScalar(vector.dot(along)));
+            const [from, to] = [across(axis), across(wanted)];
+            if (from.lengthSq() > 1e-8 && to.lengthSq() > 1e-8) {
+              const angle = Math.atan2(along.dot(from.clone().cross(to)), from.dot(to));
+              turnBone(parent, new THREE.Quaternion().setFromAxisAngle(along, angle * weight), headOf(parent));
+            }
+          }
+        }
+        const head = headOf(node);
+        const next = k + 1 < joints.length ? headOf(joints[k + 1]) : tailOf(tip);
+        const now = next.clone().sub(head).normalize();
+        const wanted = new THREE.Vector3(...solved[k + 1]).sub(new THREE.Vector3(...solved[k])).normalize();
+        if (now.lengthSq() < 1e-12 || wanted.lengthSq() < 1e-12) {
+          return;
+        }
+        turnBone(node, new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(now, wanted), weight), head);
       });
     }
   }

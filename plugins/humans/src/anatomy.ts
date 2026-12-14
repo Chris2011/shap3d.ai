@@ -33,6 +33,8 @@ export interface AnatomyJoint {
   along?: boolean;
   /** with `along`: the ranges count from the bone hanging straight down (neutral-zero), not from its rest – a shoulder */
   hanging?: boolean;
+  /** with `along`: the ranges count from the bone in line with the one above (neutral-zero) – an elbow bent at rest */
+  straight?: boolean;
 }
 
 // i18n-ignore-start – anatomical names (Latin and English) are data, not texts of the interface
@@ -204,7 +206,7 @@ const jointPair = (
   kind: JointKind,
   carrier?: string,
   limits?: AnatomyJoint['limits'],
-  axes?: Pick<AnatomyJoint, 'along' | 'hanging'>,
+  axes?: Pick<AnatomyJoint, 'along' | 'hanging' | 'straight'>,
 ): AnatomyJoint[] =>
   SIDES.map((side) => {
     const mirrored =
@@ -279,7 +281,7 @@ export const ANATOMY_JOINTS: AnatomyJoint[] = [
     'hinge',
     'lowerarm01*',
     { rx: [-150, 0], ry: LOCKED, rz: [-10, 10] },
-    { along: true },
+    { along: true, straight: true },
   ),
   ...jointPair('Articulatio radioulnaris proximalis', 'proximal radio-ulnar joint', 'pivot', 'lowerarm02*'),
   ...jointPair(
@@ -345,11 +347,23 @@ export const humanAnatomy = (_api: unknown, region?: Region) => ({
 
 /** the limits of the skeleton's bones from the joints that turn them, and whether they are about the bone's axes */
 export const anatomyLimits = () => {
-  const limits = new Map<string, Pick<AnatomyJoint, 'along' | 'hanging'> & { limits: NonNullable<AnatomyJoint['limits']> }>();
-  for (const { carrier, limits: range, along, hanging } of ANATOMY_JOINTS) {
+  const limits = new Map<string, Pick<AnatomyJoint, 'along' | 'hanging' | 'straight'> & { limits: NonNullable<AnatomyJoint['limits']> }>();
+  for (const { carrier, limits: range, along, hanging, straight } of ANATOMY_JOINTS) {
     if (carrier && range) {
-      limits.set(carrier, { limits: range, ...(along ? { along } : {}), ...(hanging ? { hanging } : {}) });
+      limits.set(carrier, {
+        limits: range,
+        ...(along ? { along } : {}),
+        ...(hanging ? { hanging } : {}),
+        ...(straight ? { straight } : {}),
+      });
     }
+  }
+  // MakeHuman's twist bones halfway along the upper arm, thigh and shin are no joints: they only turn about themselves
+  // (so IK bends the limb at the elbow and knee, not there)
+  for (const side of SIDES) {
+    limits.set(`upperarm02.${side}`, { limits: { rx: LOCKED, ry: [-60, 60], rz: LOCKED }, along: true });
+    limits.set(`upperleg02.${side}`, { limits: { rx: LOCKED, ry: LOCKED, rz: [-30, 30] } });
+    limits.set(`lowerleg02.${side}`, { limits: { rx: LOCKED, ry: LOCKED, rz: [-30, 30] } });
   }
   return limits;
 };
@@ -357,18 +371,45 @@ export const anatomyLimits = () => {
 /**
  * a bone's own axes as the Animation plugin takes them (Euler XYZ, degrees, from the body's): y along the bone from
  * `head` to `tail`, x across it in the body's plane, z back – and its limits, counted from its rest; a `hanging` one's
- * ranges count from straight down, so its rest's slant comes off its sideways range
+ * ranges count from straight down, so its rest's slant comes off its sideways range, a `straight` one's from in line
+ * with the bone above (`above`, its direction), so its rest's bend comes off its range
  */
 export const boneAxes = (
   head: [number, number, number],
   tail: [number, number, number],
   range: ReturnType<typeof anatomyLimits> extends Map<string, infer T> ? T : never,
+  above?: [number, number, number],
 ) => {
   const slant = (Math.atan2(head[0] - tail[0], head[2] - tail[2]) * 180) / Math.PI;
   const round = (value: number) => Math.round(value * 1e3) / 1e3;
   const rz = range.limits.rz;
-  return {
-    axes: [-90, 0, round(slant)] as [number, number, number],
-    limits: range.hanging && rz ? { ...range.limits, rz: [round(rz[0] - slant), round(rz[1] - slant)] as [number, number] } : range.limits,
-  };
+  // y along the bone, z back (the body's y, made square to it), x = y × z – as Euler XYZ (R = Rx · Ry · Rz)
+  const length = Math.hypot(tail[0] - head[0], tail[1] - head[1], tail[2] - head[2]) || 1;
+  const y = [(tail[0] - head[0]) / length, (tail[1] - head[1]) / length, (tail[2] - head[2]) / length];
+  const back = [-y[1] * y[0], 1 - y[1] * y[1], -y[1] * y[2]];
+  const backLength = Math.hypot(...back) || 1;
+  const z = back.map((value) => value / backLength);
+  const x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
+  // the matrix's columns are x, y, z: m[i][j] is column j's part i
+  const m = [x, y, z];
+  const degrees = (radians: number) => (radians * 180) / Math.PI;
+  const axes = [
+    degrees(Math.atan2(-m[2][1], m[2][2])),
+    degrees(Math.asin(Math.max(-1, Math.min(1, m[2][0])))),
+    degrees(Math.atan2(-m[1][0], m[0][0])),
+  ].map((angle) => round(angle) || 0) as [number, number, number];
+  const limits = { ...range.limits };
+  if (range.hanging && rz) {
+    limits.rz = [round(rz[0] - slant), round(rz[1] - slant)];
+  }
+  const rx = range.limits.rx;
+  const aboveLength = above ? Math.hypot(...above) : 0;
+  if (range.straight && rx && above && aboveLength > 1e-9) {
+    // the rest's bend about x, from in line with the bone above to where the bone points
+    const a = above.map((value) => value / aboveLength);
+    const across = [a[1] * y[2] - a[2] * y[1], a[2] * y[0] - a[0] * y[2], a[0] * y[1] - a[1] * y[0]];
+    const bend = degrees(Math.atan2(across[0] * x[0] + across[1] * x[1] + across[2] * x[2], a[0] * y[0] + a[1] * y[1] + a[2] * y[2]));
+    limits.rx = [round(rx[0] - bend), round(rx[1] - bend)];
+  }
+  return { axes, limits };
 };

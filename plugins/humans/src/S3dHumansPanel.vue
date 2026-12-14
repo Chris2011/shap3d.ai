@@ -121,6 +121,10 @@
           {{ t('humans.panel.rig') }}
         </label>
         <template v-if="store.rig">
+          <label class="s3d-hm-check" :title="t('humans.panel.ikHint')">
+            <input type="checkbox" :checked="hasIk" :disabled="busy" @change="setIk(($event.target as HTMLInputElement).checked)" />
+            {{ t('humans.panel.ik') }}
+          </label>
           <select
             v-if="poseList.length"
             class="s3d-input"
@@ -248,7 +252,8 @@ import { prepareGarment, prepareTopology, proxies, wearable } from './wear';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
-import { loadRig } from './skeleton';
+import { LIMBS } from './ikTargets';
+import { ANIMATION_FORMAT, loadRig } from './skeleton';
 import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
 import { EXPRESSIONS, expressionsInLibrary, loadFace, prepareExpression } from './expressions';
 
@@ -393,6 +398,18 @@ const setRig = async (on: boolean) => {
     busy.value = false;
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
+};
+/** whether the human has the balls at its hands and feet */
+const hasIk = computed(() => {
+  void editor.ui.revision;
+  const instance = selected.value;
+  const rig = instance && (context.data.read(ANIMATION_FORMAT, instance) as { rig?: { ik?: { name: string }[] } } | undefined)?.rig;
+  return !!rig?.ik?.some((chain) => LIMBS.some((limb) => limb.chain === chain.name));
+});
+const setIk = (on: boolean) => {
+  const instance = selected.value!;
+  run(`s3d.humanIk(${instance.id}, ${on});`);
+  editor.select([{ kind: 'instance', id: instance.id }]);
 };
 const poseList = computed(() => {
   void library.stored.length;

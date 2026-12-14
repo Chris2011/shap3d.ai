@@ -48,7 +48,9 @@
         "expression": "Expression…",
         "expressionHint": "Une expression du visage – enregistrée comme pose du squelette (Animation › Rig › Poses), montrée à l’image 1 tant que l’humain n’a pas de clés.",
         "speak": "Parler…",
-        "speakHint": "Saisir un texte puis Entrée : la bouche le prononce dès l’image 1, une clé à chaque image."
+        "speakHint": "Saisir un texte puis Entrée : la bouche le prononce dès l’image 1, une clé à chaque image.",
+        "ik": "IK aux mains et aux pieds",
+        "ikHint": "Une balle à chaque main et chaque pied que le bras ou la jambe cherche à atteindre – coudes pliés vers l’arrière, genoux vers l’avant vers de petits repères. Déplacer ou mettre en clé une balle pour poser le membre."
       },
       "fields": {
         "gender": "Genre",
@@ -86,7 +88,8 @@
         "anatomy": "Le squelette anatomique : les 206 os d’un adulte avec leur nom latin (Terminologia Anatomica), leur nom anglais, la région, le côté et l’os du squelette que chacun suit, et les articulations avec leur type (sphéroïde, charnière, trochoïde, en selle, condylienne, plane, cartilagineuse, fixe) et leur amplitude en degrés – d’une région si elle est donnée.",
         "pose": "Une pose pour un humain avec squelette, depuis un fichier BVH de la bibliothèque (ou son texte) : enregistrée comme pose du rig, que le plugin Animation applique et met en clé ; avec frame aussi mise en clé là – all: true met en clé chaque image d’un mouvement à partir de là, at : quelle image du fichier. Renvoie le nom de la pose.",
         "expression": "Une expression du visage pour un humain avec squelette, mélangée à partir des 59 poses unitaires du visage de MakeHuman : une du plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la bibliothèque ou son texte, ou des poids d’unités ({ LeftBrowDown: 0.5, … }) ; strength la dose, name nomme la pose enregistrée, frame la met en clé. Renvoie le nom de la pose.",
-        "speak": "Synchronisation labiale pour un humain avec squelette : il prononce text à partir de frame (1), rate sons par seconde (12) à la cadence de la scène. Chaque son devient une forme de bouche (visème : MBP, AI, E, O, U, WQ, FV, L, etc, rest) issue des poses unitaires du visage de MakeHuman, en clé à chaque image ; strength dose les formes. Renvoie la dernière image en clé."
+        "speak": "Synchronisation labiale pour un humain avec squelette : il prononce text à partir de frame (1), rate sons par seconde (12) à la cadence de la scène. Chaque son devient une forme de bouche (visème : MBP, AI, E, O, U, WQ, FV, L, etc, rest) issue des poses unitaires du visage de MakeHuman, en clé à chaque image ; strength dose les formes. Renvoie la dernière image en clé.",
+        "ik": "IK pour un humain avec squelette : une balle à chaque main et chaque pied (« IK hand.L <id> » …) que le bras ou la jambe atteint comme chaîne IK du plugin Animation, coudes pliés vers l’arrière et genoux vers l’avant vers un repère ; les os de torsion du bras, de la cuisse et du tibia ne plient pas. false retire chaînes et balles. Renvoie le nom et la position de chaque balle (hand.L, hand.R, foot.L, foot.R) – ses clés x, y, z sont sa position."
       },
       "name": "Humain",
       "skin": "Peau",

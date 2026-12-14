@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.4.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **IK for limbs with twist bones and hinges**: a bone in an IK chain whose limits leave it only a turn about itself (a twist bone halfway along an upper arm or shin) no longer bends – it goes with the bone above, so an arm of four bones bends at the elbow alone, solved exactly. A hinge (a joint that bends mostly about one axis, an elbow or a knee) gets the bone above turned about itself first, so its axis stands across the plane it should bend in – an elbow whose axis is slanted bends instead of being held straight by its limits.
+
 ## [1.3.0] – Shap3D.ai 0.21.0
 
 ### Added

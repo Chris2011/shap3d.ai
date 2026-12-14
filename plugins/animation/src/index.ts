@@ -75,7 +75,7 @@ const POSE_ICON =
 const plugin: S3dPlugin = {
   id: 'animation',
   name: 'animation.plugin.name',
-  version: '1.3.0',
+  version: '1.4.0',
   author: 'Shap3D.ai',
   icon: ICON,
   description: 'animation.plugin.description',

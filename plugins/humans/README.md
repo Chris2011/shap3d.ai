@@ -36,6 +36,10 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ![A man with a skeleton: his right arm stopped straight up where more was asked, the left arm reaching forward with the elbow bent](docs/humans-arms.png)
 
+**IK at hands and feet**: `s3d.humanIk(id)` puts a ball at each hand and foot that the limb reaches for – move or key the balls, and the arms and legs follow, bending at the elbows and knees only.
+
+![A woman with a skeleton: her left hand reaching up to an orange ball in front of her chest, the right knee lifted to a ball by her foot, small grey markers the elbows and knees bend towards](docs/humans-ik.png)
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts

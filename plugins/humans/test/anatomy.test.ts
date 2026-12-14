@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { unpack } from '../src/data.ts';
+import { rotationOf } from '../../animation/src/joint.ts';
 import { ANATOMY_BONES, ANATOMY_JOINTS, anatomyLimits, boneAxes, humanAnatomy } from '../src/anatomy.ts';
 import { readRig } from '../src/rig.ts';
 
@@ -45,6 +46,23 @@ test('an arm hanging 45° out: its axes turned along it, the shoulder’s sidewa
   const right = boneAxes([-0.2, 0, 1.4], [-0.4, 0, 1.2], anatomyLimits().get('upperarm01.R')!);
   assert.deepEqual(right.axes, [-90, 0, 45]);
   assert.deepEqual(right.limits.rz, [-75, 135]);
+  // a forearm reaching forward too: its own y lies along it, its z back
+  const forearm = boneAxes([0.4, 0, 1.2], [0.5, -0.3, 1.0], anatomyLimits().get('lowerarm02.L')!);
+  const frame = rotationOf(...forearm.axes);
+  const along = [0.1, -0.3, -0.2].map((value) => value / Math.hypot(0.1, 0.3, 0.2));
+  assert.ok(
+    [0, 1, 2].every((i) => Math.abs(frame[i][1] - along[i]) < 1e-3),
+    JSON.stringify(forearm.axes),
+  );
+  assert.ok(frame[1][2] > 0, 'z points back');
+  // an elbow bent 40° forward at rest may straighten again: its range counts from in line with the upper arm
+  const bent = boneAxes(
+    [0, 0, 1],
+    [0, -Math.sin((40 * Math.PI) / 180), 1 - Math.cos((40 * Math.PI) / 180)],
+    anatomyLimits().get('lowerarm01.L')!,
+    [0, 0, -1],
+  );
+  assert.deepEqual(bent.limits.rx, [-110, 40]);
   // an elbow counts from its rest: only the axes turn
   const elbow = boneAxes([0.4, 0, 1.2], [0.6, 0, 1], anatomyLimits().get('lowerarm01.L')!);
   assert.deepEqual(elbow.limits, anatomyLimits().get('lowerarm01.L')!.limits);

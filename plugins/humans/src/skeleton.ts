@@ -83,6 +83,7 @@ export const keptBones = (entities: Entities) => new Map([...bonesIn(entities)].
 /** the skeleton into the group being built (api's current entities): a group per bone inside its parent's */
 export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 | undefined, keep: Map<string, BoneAnimation>) => {
   const joints = jointsOf(rigNow(), positionOf);
+  const byName = new Map(joints.map((joint) => [joint.name, joint]));
   const children = new Map<string | null, typeof joints>();
   for (const joint of joints) {
     children.set(joint.parent, [...(children.get(joint.parent) ?? []), joint]);
@@ -96,7 +97,9 @@ export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 |
     const round = (point: Vec3 | null) => (point ?? [0, 0, 0]).map((value) => Math.round(value * 1e5) / 1e5) as Vec3;
     const range = ranges.get(joint.name);
     // limits a bone has stay (by hand, or from an earlier build); the arms' own axes follow the body's shape
-    const axes = range?.along ? boneAxes(round(joint.head), round(joint.tail), range) : null;
+    const parent = joint.parent ? byName.get(joint.parent) : undefined;
+    const above = parent?.head && joint.head ? (joint.head.map((value, k) => value - parent.head![k]) as Vec3) : undefined;
+    const axes = range?.along ? boneAxes(round(joint.head), round(joint.tail), range, above) : null;
     const anatomical = !range
       ? {}
       : !old?.bone?.limits

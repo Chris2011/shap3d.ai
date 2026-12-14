@@ -1,5 +1,17 @@
 # Changelog – Humans
 
+## [1.12.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **IK at hands and feet** (_IK at hands and feet_ under the skeleton, `s3d.humanIk(id, on)`): a ball at each hand and foot the arm or leg reaches for, as IK chains of the Animation plugin on the human's rig – the elbows bending back and down, the knees forward, each towards a small marker. Move or key a ball to pose the limb; the balls stand beside the human, named after it ("IK hand.L <id>" …), and `s3d.humanIk` returns each one's name and place, since their keys x, y, z are where they are. `false` takes chains and balls away again. Needs Animation 1.4.0. Demo `docs/demo-ik.js`.
+- MakeHuman's twist bones halfway along the upper arm, thigh and shin only turn about themselves now, so IK bends a limb at the elbow and knee.
+
+### Fixed
+
+- An arm's own axes lie along the bone also when it points forward – they lay in the body's plane, so a forearm's were off.
+- The elbow may straighten again: MakeHuman's rest pose bends it by about 40°, and its range now counts from in line with the upper arm instead of from that bend.
+
 ## [1.11.0] – Shap3D.ai 0.21.0
 
 ### Added
