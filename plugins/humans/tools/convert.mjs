@@ -7,7 +7,8 @@
  *   git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git mh
  *   git -C mh sparse-checkout set --no-cone /makehuman/data/3dobjs/base.obj '/makehuman/data/targets/**' \
  *     '!/makehuman/data/targets/expression/**' '/makehuman/data/modifiers/**' \\
- *     '/makehuman/data/eyes/**' /makehuman/data/rigs/default.mhskel /makehuman/data/rigs/default_weights.mhw
+ *     '/makehuman/data/eyes/**' /makehuman/data/rigs/default.mhskel /makehuman/data/rigs/default_weights.mhw \\
+ *     /makehuman/data/poseunits/face-poseunits.bvh /makehuman/data/poseunits/face-poseunits.json
  *   node tools/convert.mjs mh
  *
  * It writes
@@ -26,6 +27,8 @@
  *   assets/rig.s3dh       – MakeHuman's default skeleton and its skin weights as JSON: bones (parents first) as
  *                           [name, parent, head vertices, tail vertices] – each joint the middle of those MakeHuman
  *                           vertices – and per bone the weights as flat [vertex, weight, …] (MakeHuman numbers)
+ *   assets/face.s3dh      – the 59 face pose units (data/poseunits/face-poseunits.bvh and .json) as JSON: unit names and
+ *                           per unit the turned bones' rotation vectors in radians
  *   assets/eyes/…         – MakeHuman's high-poly eye (.mhclo + .obj) and its brown material, as they are
  *
  * Only the body's vertices are kept (the helpers – joints, tights, hair – come with later steps), numbered anew.
@@ -43,6 +46,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { parseBvh, rotationVector, turnsAt } from '../src/bvh.ts';
 
 const source = process.argv[2];
 if (!source) {
@@ -444,4 +448,23 @@ console.log('assets/eyes: high-poly eyes, brown material');
   const flat = Object.fromEntries(Object.entries(weights).map(([name, list]) => [name, list.flat()]));
   writeFileSync(join(here, 'assets', 'rig.s3dh'), gzipSync(Buffer.from(JSON.stringify({ bones, weights: flat })), { level: 9 }));
   console.log(`rig.s3dh: ${bones.length} bones, ${Object.keys(flat).length} with skin weights`);
+}
+
+// ---- the face pose units: per unit (a frame of the BVH after the rest frame) the bones it turns, as rotation vectors
+{
+  const { framemapping } = JSON.parse(readFileSync(join(data, 'poseunits', 'face-poseunits.json'), 'utf8'));
+  const bvh = parseBvh(readFileSync(join(data, 'poseunits', 'face-poseunits.bvh'), 'utf8'));
+  const units = framemapping.slice(1);
+  const poses = units.map((_, k) => {
+    const pose = {};
+    turnsAt(bvh, k + 1).forEach((turn, joint) => {
+      const vector = rotationVector(turn).map((value) => Math.round(value * 1e5) / 1e5);
+      if (vector.some((value) => Math.abs(value) > 1e-4)) {
+        pose[bvh.joints[joint].name] = vector;
+      }
+    });
+    return pose;
+  });
+  writeFileSync(join(here, 'assets', 'face.s3dh'), gzipSync(Buffer.from(JSON.stringify({ units, poses })), { level: 9 }));
+  console.log(`face.s3dh: ${units.length} face pose units`);
 }

@@ -1,5 +1,12 @@
 # Changelog – Humans
 
+## [1.9.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Facial expressions** (_Expression…_ under the skeleton, `s3d.humanExpression(id, expression, { strength, name, frame })`): mixed from MakeHuman's 59 face pose units – brows, lids, eyes, cheeks, nose, lips, jaw and tongue, each the turns of the face's bones. Eight of the plugin's own (smile, laugh, surprised, angry, sad, kiss, wink, neutral), an `.mhpose` from the library or its text, or the units' weights directly. Stored as a pose of the rig – face bones only, so a body pose stays – and keyed at a frame if asked; from the panel shown at frame 1 while the human has no keys yet. Demo `docs/demo-face.js`.
+- `assets/face.s3dh` (4 KB) from MakeHuman's `face-poseunits.bvh` and `.json` (CC0).
+
 ## [1.8.0] – Shap3D.ai 0.21.0
 
 ### Added

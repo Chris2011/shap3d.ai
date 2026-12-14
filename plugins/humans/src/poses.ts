@@ -58,6 +58,48 @@ const setKey = (tracks: Record<string, unknown>, channel: string, frame: number,
   tracks[channel] = track;
 };
 
+/** the bone groups of the human of instance `id` – an error when it has no skeleton */
+export const skeletonOf = (api: ScriptApi, id: number) => {
+  const instance = findInstance(api.editor.model.root, id);
+  const bones = instance ? bonesIn(instance.definition.entities) : new Map<string, Instance>();
+  if (!instance || !bones.size) {
+    throw new Error(t('humans.errors.noRig'));
+  }
+  return { instance, bones };
+};
+
+/**
+ * a pose onto a human's skeleton: stored as a pose of its rig by `name` (the bones in `frames[0]`), and with `frame`
+ * keyed there – each further entry of `frames` one frame later. Bones a pose does not list are left as they are.
+ */
+export const putPose = (instance: Instance, bones: Map<string, Instance>, name: string, frames: Record<string, Turn>[], frame?: number) => {
+  const context = pluginContext();
+  const root = read(instance) ?? { tracks: {} };
+  const rig = (root.rig as { poses: { name: string }[] } | undefined) ?? { poses: [] };
+  context.data.write(ANIMATION_FORMAT, instance, {
+    ...root,
+    tracks: root.tracks ?? {},
+    rig: { ...rig, poses: [...rig.poses.filter((entry) => entry.name !== name), { name, bones: frames[0] }] },
+  });
+  if (frame === undefined) {
+    return;
+  }
+  for (const [bone, group] of bones) {
+    const data = read(group);
+    if (!data || !frames.some((turns) => turns[bone])) {
+      continue;
+    }
+    const tracks = { ...data.tracks };
+    frames.forEach((turns, k) => {
+      const turn = turns[bone] ?? { rx: 0, ry: 0, rz: 0 };
+      for (const channel of ['rx', 'ry', 'rz'] as const) {
+        setKey(tracks, channel, Math.round(frame) + k, turn[channel]);
+      }
+    });
+    context.data.write(ANIMATION_FORMAT, group, { ...data, tracks });
+  }
+};
+
 /**
  * s3d.humanPose – a pose for the human of instance `id` with a skeleton: a library id or BVH text; stored as a pose of
  * its rig (`name`, by default the asset's title), with `frame` also keyed there – `all` keys every frame of a motion
@@ -69,11 +111,7 @@ export const humanPose = (
   source: string,
   options: { name?: string; frame?: number; all?: boolean; at?: number } = {},
 ): string => {
-  const instance = findInstance(api.editor.model.root, id);
-  const bones = instance ? bonesIn(instance.definition.entities) : new Map<string, Instance>();
-  if (!instance || !bones.size) {
-    throw new Error(t('humans.errors.noRig'));
-  }
+  const { instance, bones } = skeletonOf(api, id);
   const bvh = bvhNow(String(source ?? ''));
   if (!bvh.frames.length) {
     throw new Error(t('humans.errors.noFrames'));
@@ -85,32 +123,8 @@ export const humanPose = (
     const turns = poseOfFrame(bvh, frame);
     return Object.fromEntries([...bones.keys()].map((bone): [string, Turn] => [bone, turns[bone] ?? { rx: 0, ry: 0, rz: 0 }]));
   };
-  const pose = poseAt(first);
-  const context = pluginContext();
-  const root = read(instance) ?? { tracks: {} };
-  const rig = (root.rig as { poses: { name: string }[] } | undefined) ?? { poses: [] };
-  context.data.write(ANIMATION_FORMAT, instance, {
-    ...root,
-    tracks: root.tracks ?? {},
-    rig: { ...rig, poses: [...rig.poses.filter((entry) => entry.name !== name), { name, bones: pose }] },
-  });
-  if (options.frame !== undefined) {
-    const frames = options.all ? bvh.frames.map((_, index) => index).filter((index) => index >= first) : [first];
-    const posed = frames.map(poseAt);
-    for (const [bone, group] of bones) {
-      const data = read(group);
-      if (!data) {
-        continue;
-      }
-      const tracks = { ...data.tracks };
-      posed.forEach((turns, k) => {
-        for (const channel of ['rx', 'ry', 'rz'] as const) {
-          setKey(tracks, channel, Math.round(options.frame!) + k, turns[bone][channel]);
-        }
-      });
-      context.data.write(ANIMATION_FORMAT, group, { ...data, tracks });
-    }
-  }
+  const frames = options.all ? bvh.frames.map((_, index) => index).filter((index) => index >= first) : [first];
+  putPose(instance, bones, name, frames.map(poseAt), options.frame);
   return name;
 };
 

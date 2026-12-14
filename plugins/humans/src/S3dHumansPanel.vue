@@ -134,6 +134,18 @@
             <option v-for="entry in poseList" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
           </select>
           <p v-else class="s3d-hm-hint">{{ t('humans.panel.poseFromLibrary') }}</p>
+          <select
+            class="s3d-input"
+            :aria-label="t('humans.panel.expression')"
+            :title="t('humans.panel.expressionHint')"
+            :disabled="busy"
+            value=""
+            @change="setExpression(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">{{ t('humans.panel.expression') }}</option>
+            <option v-for="key in OWN_EXPRESSIONS" :key="key" :value="key">{{ t(`humans.expressions.${key}`) }}</option>
+            <option v-for="entry in expressionList" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+          </select>
         </template>
 
         <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
@@ -228,6 +240,7 @@ import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
 import { loadRig } from './skeleton';
 import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
+import { EXPRESSIONS, expressionsInLibrary, prepareExpression } from './expressions';
 
 /** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
 // shortcut: the body is shaped when a slider is let go, not while it moves – a live preview needs the mesh moved in place
@@ -386,6 +399,29 @@ const setPose = async (id: string) => {
     await preparePose(id);
     const frame = hasBoneKeys(instance.definition.entities) ? '' : ', { frame: 1 }';
     run(`s3d.humanPose(${instance.id}, ${JSON.stringify(id)}${frame});`);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
+const OWN_EXPRESSIONS = Object.keys(EXPRESSIONS);
+const expressionList = computed(() => {
+  void library.stored.length;
+  return expressionsInLibrary();
+});
+/** an expression: stored on the rig – and keyed at frame 1 while the human has no keys, so it shows at once */
+const setExpression = async (id: string) => {
+  const instance = selected.value!;
+  if (!id) {
+    return;
+  }
+  busy.value = true;
+  try {
+    await prepareExpression(id);
+    const frame = hasBoneKeys(instance.definition.entities) ? '' : ', { frame: 1 }';
+    run(`s3d.humanExpression(${instance.id}, ${JSON.stringify(id)}${frame});`);
   } catch (failure) {
     error.value = (failure as Error).message;
   } finally {

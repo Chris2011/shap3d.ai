@@ -44,7 +44,9 @@
         "rigHint": "El esqueleto de MakeHuman, 163 huesos como grupos dentro del humano: posa, pon claves e IK con el plugin Animación – el cuerpo se dobla con ellos, según los pesos de MakeHuman. Caderas, rodillas, tobillos, dedos de los pies, columna, cuello, cabeza y mandíbula respetan el rango de las articulaciones reales.",
         "pose": "Pose de la biblioteca…",
         "poseHint": "Una pose BVH de la biblioteca – guardada como pose del esqueleto (Animación › Rig › Poses), mostrada en el fotograma 1 mientras el humano no tenga claves.",
-        "poseFromLibrary": "Las poses vienen de la biblioteca: busca «pose» o carga archivos .bvh."
+        "poseFromLibrary": "Las poses vienen de la biblioteca: busca «pose» o carga archivos .bvh.",
+        "expression": "Expresión…",
+        "expressionHint": "Una expresión facial – guardada como pose del esqueleto (Animación › Rig › Poses), mostrada en el fotograma 1 mientras el humano no tenga claves."
       },
       "fields": {
         "gender": "Género",
@@ -80,7 +82,8 @@
         "proxy": "Da al humano de una instancia otra topología – un proxy de la biblioteca (s3d.humanLibrary('proxy')), por ejemplo un cuerpo low-poly para escenas con mucha gente; null devuelve la malla base de MakeHuman. Sigue todos los deslizadores, lleva la misma ropa y conserva su piel. Devuelve el id del proxy o null.",
         "rig": "Un esqueleto para el humano: los 163 huesos de MakeHuman como grupos, en el formato del plugin Animación – poses, claves e IK con ese plugin; el cuerpo se dobla según los pesos de piel de MakeHuman. false lo quita (las claves de los huesos se van con él).",
         "anatomy": "El esqueleto anatómico: los 206 huesos de un adulto con su nombre latino (Terminologia Anatomica), su nombre inglés, la región, el lado y el hueso del esqueleto al que sigue cada uno, y las articulaciones con su tipo (esférica, bisagra, pivote, silla, condílea, plana, cartilaginosa, fija) y su rango de movimiento en grados – de una región si se indica.",
-        "pose": "Una pose para un humano con esqueleto, de un archivo BVH de la biblioteca (o su texto): guardada como pose del rig, que el plugin Animación aplica y pone en clave; con frame también en clave allí – all: true pone en clave cada fotograma de un movimiento desde allí, at: qué fotograma del archivo. Devuelve el nombre de la pose."
+        "pose": "Una pose para un humano con esqueleto, de un archivo BVH de la biblioteca (o su texto): guardada como pose del rig, que el plugin Animación aplica y pone en clave; con frame también en clave allí – all: true pone en clave cada fotograma de un movimiento desde allí, at: qué fotograma del archivo. Devuelve el nombre de la pose.",
+        "expression": "Una expresión facial para un humano con esqueleto, mezclada a partir de las 59 poses unitarias de la cara de MakeHuman: una del plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la biblioteca o su texto, o pesos de unidades ({ LeftBrowDown: 0.5, … }); strength la escala, name nombra la pose guardada, frame la pone en clave. Devuelve el nombre de la pose."
       },
       "name": "Humano",
       "skin": "Piel",
@@ -391,7 +394,17 @@
         "amber": "Ámbar",
         "dark": "Marrón oscuro"
       },
-      "eyes": "Ojos"
+      "eyes": "Ojos",
+      "expressions": {
+        "neutral": "Neutral",
+        "smile": "Sonrisa",
+        "laugh": "Risa",
+        "surprised": "Sorprendido",
+        "angry": "Enfadado",
+        "sad": "Triste",
+        "kiss": "Beso",
+        "wink": "Guiño"
+      }
     }
   }
 }

@@ -147,3 +147,34 @@ export const jointPositions = (bvh: Bvh, frame: number) => {
   });
   return new Map(bvh.joints.map((joint, index) => [joint.name, world[index].at]));
 };
+
+/** a rotation matrix as its rotation vector (axis × angle in radians) – turns of a face add up this way */
+export const rotationVector = (m: Matrix3): [number, number, number] => {
+  const angle = Math.acos(Math.max(-1, Math.min(1, (m[0] + m[4] + m[8] - 1) / 2)));
+  if (angle < 1e-9) {
+    return [0, 0, 0];
+  }
+  const scale = angle / (2 * Math.sin(angle));
+  return [(m[7] - m[5]) * scale, (m[2] - m[6]) * scale, (m[3] - m[1]) * scale];
+};
+
+/** a rotation vector back to a matrix (Rodrigues) */
+export const fromRotationVector = ([x, y, z]: [number, number, number]): Matrix3 => {
+  const angle = Math.hypot(x, y, z);
+  if (angle < 1e-12) {
+    return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  }
+  const [u, v, w] = [x / angle, y / angle, z / angle];
+  const [c, s, t] = [Math.cos(angle), Math.sin(angle), 1 - Math.cos(angle)];
+  return [
+    t * u * u + c,
+    t * u * v - s * w,
+    t * u * w + s * v,
+    t * u * v + s * w,
+    t * v * v + c,
+    t * v * w - s * u,
+    t * u * w - s * v,
+    t * v * w + s * u,
+    t * w * w + c,
+  ];
+};
