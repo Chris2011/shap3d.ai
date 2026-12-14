@@ -5,6 +5,7 @@ import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
 import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanRig, humanToMhm, humanWear, loadHumanData } from './build';
 import { animationFormat } from './skeleton';
+import { humanAnatomy } from './anatomy';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -15,7 +16,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.6.0',
+  version: '1.7.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -83,6 +84,14 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.rig',
       example:
         "const person = s3d.human({ years: 30, rig: true });\ns3d.animatePose(person, 'Wave', { bones: { 'upperarm01.L': [0, 0, -70] }, frame: 1 });",
+    });
+    context.script.extend('humanAnatomy', humanAnatomy, {
+      category: 'Plugins',
+      signature:
+        "s3d.humanAnatomy(region?: 'skull' | 'ear' | 'hyoid' | 'spine' | 'thorax' | 'shoulder' | 'arm' | 'hand' | 'pelvis' | 'leg' | 'foot')",
+      description: 'humans.script.anatomy',
+      example:
+        "const { bones, joints } = s3d.humanAnatomy('leg');\nfor (const joint of joints) console.log(joint.ta, joint.kind, JSON.stringify(joint.limits ?? {}));",
     });
     context.script.extend('humanProxy', humanProxy, {
       category: 'Plugins',

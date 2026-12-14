@@ -41,7 +41,7 @@
         "topology": "Topology",
         "baseMesh": "MakeHuman base mesh",
         "rig": "Skeleton for animating",
-        "rigHint": "MakeHuman's skeleton of 163 bones as groups inside the human: pose, key and solve IK on them with the Animation plugin – the body bends with them, by MakeHuman's own weights."
+        "rigHint": "MakeHuman's skeleton of 163 bones as groups inside the human: pose, key and solve IK on them with the Animation plugin – the body bends with them, by MakeHuman's own weights. Hips, knees, ankles, toes, spine, neck, head and jaw keep to the ranges of real joints."
       },
       "fields": {
         "gender": "Gender",
@@ -73,7 +73,8 @@
         "look": "Sets skin, eyes and make-up of a human: skin – a skin from the library (its id, see s3d.humanLibrary('skin')), missing for the colour of its origins; eyes – a colour or eyes from the library; makeup – pictures from the library laid over the skin, each 0 … 1 strong. The rest of its look stays. Returns the look.",
         "wear": "Puts clothes, hair, eyebrows, eyelashes, teeth … from the library on a human – a list of library ids (s3d.humanLibrary), replacing what it wore. Each is fitted to the body and follows every slider; the skin under it is left out. Returns the list.",
         "proxy": "Gives the human of an instance another topology – a proxy from the library (s3d.humanLibrary('proxy')), e.g. a low-poly one for scenes with many people; null brings back MakeHuman's base mesh. It follows every slider, wears the same clothes and keeps its skin. Returns the proxy's id or null.",
-        "rig": "A skeleton for the human: MakeHuman's 163 bones as groups inside it, in the Animation plugin's format – pose, key and IK with that plugin; the body bends with them by MakeHuman's skin weights. false takes it off (keys on the bones go with it)."
+        "rig": "A skeleton for the human: MakeHuman's 163 bones as groups inside it, in the Animation plugin's format – pose, key and IK with that plugin; the body bends with them by MakeHuman's skin weights. false takes it off (keys on the bones go with it).",
+        "anatomy": "The anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica), English names, region, side and the skeleton bone each moves with, and the joints with their kind (ball, hinge, pivot, saddle, condyloid, plane, cartilaginous, fixed) and range of motion in degrees – of one region if given."
       },
       "name": "Human",
       "skin": "Skin",

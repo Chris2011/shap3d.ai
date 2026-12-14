@@ -20,7 +20,9 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ## Skeleton
 
-**Skeleton for animating** (or `s3d.human({ …, rig: true })`, `s3d.humanRig(id, on)`) gives the human MakeHuman's default skeleton: 163 bones with fingers, toes and face, each a group inside its parent's, in the [Animation plugin](../animation)'s format – pose, key, mirror and IK with it. The joints follow every slider; the body, eyes, clothes and a proxy bend with the bones by MakeHuman's own skin weights, only in the view. Shaping the human again keeps the keys on its bones.
+**Skeleton for animating** (or `s3d.human({ …, rig: true })`, `s3d.humanRig(id, on)`) gives the human MakeHuman's default skeleton: 163 bones with fingers, toes and face, each a group inside its parent's, in the [Animation plugin](../animation)'s format – pose, key, mirror and IK with it. The joints follow every slider; the body, eyes, clothes and a proxy bend with the bones by MakeHuman's own skin weights, only in the view. Shaping the human again keeps the keys on its bones. Hips, knees, ankles, toes, spine, neck, head and jaw keep to the range of motion of real joints – a knee only bends backwards.
+
+`s3d.humanAnatomy(region?)` lists the anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) with the skeleton bone each moves with, and the joints with their kind and range of motion.
 
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
@@ -79,5 +81,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomical skeleton, muscles, poses and export – see
+The anatomy's meshes and muscles, poses and export – see
 the plan in the repository.

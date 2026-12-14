@@ -5,6 +5,7 @@
 import type { Entities, Instance } from '../../../src/core/model';
 import type { ScriptApi } from '../../../src/scripting/api';
 import { unpack } from './data';
+import { anatomyLimits } from './anatomy';
 import { blendWeights, jointsOf, readRig, sideOf, weightsByVertex, type RigFile } from './rig';
 import { pluginContext, t } from './runtime';
 
@@ -87,6 +88,8 @@ export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 |
     children.set(joint.parent, [...(children.get(joint.parent) ?? []), joint]);
   }
   const context = pluginContext();
+  // the joints' ranges of motion, unless the bone was given its own
+  const ranges = anatomyLimits();
   const build = (joint: (typeof joints)[number]) => {
     const group = api.group(joint.name, () => (children.get(joint.name) ?? []).forEach(build));
     const old = keep.get(joint.name);
@@ -95,7 +98,13 @@ export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 |
       ...old,
       tracks: old?.tracks ?? {},
       pivot: round(joint.head),
-      bone: { ...old?.bone, name: joint.name, tail: round(joint.tail), ...sideOf(joint.name) },
+      bone: {
+        ...(ranges.has(joint.name) ? { limits: ranges.get(joint.name) } : {}),
+        ...old?.bone,
+        name: joint.name,
+        tail: round(joint.tail),
+        ...sideOf(joint.name),
+      },
     } satisfies BoneAnimation);
   };
   (children.get(null) ?? []).forEach(build);

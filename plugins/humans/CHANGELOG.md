@@ -1,5 +1,12 @@
 # Changelog – Humans
 
+## [1.7.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **The anatomical skeleton** (`s3d.humanAnatomy(region?)`): the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) and English names, region and side – skull 22, ear 6, hyoid 1, spine 26, thorax 25, shoulder girdle 4, arms 6, hands 54, pelvis 2, legs 8, feet 52 – each with the bone of the skeleton it moves with; and the joints with their kind (ball, hinge, pivot, saddle, condyloid, plane, cartilaginous, fixed) and range of motion (neutral-zero method).
+- **Joints keep to their range**: hips, knees, ankles, toes, spine, neck, head and jaw of a human's skeleton get the ranges of real joints as limits – a knee only bends backwards, a hip lifts the thigh 120° forward and 20° back. Limits a bone was given by hand stay. The arms stay free for now: in MakeHuman's rest pose they hang slanted, so their joints' axes are not the body's.
+
 ## [1.6.0] – Shap3D.ai 0.21.0
 
 ### Added

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { unpack } from '../src/data.ts';
+import { ANATOMY_BONES, ANATOMY_JOINTS, anatomyLimits, humanAnatomy } from '../src/anatomy.ts';
+import { readRig } from '../src/rig.ts';
+
+const rigBones = async () => {
+  const packed = readFileSync(new URL('../assets/rig.s3dh', import.meta.url));
+  return new Set(readRig(new TextDecoder().decode(await unpack(new Blob([packed])))).bones.map(([name]) => name));
+};
+
+test('206 bones of a grown-up, counted by region', () => {
+  assert.equal(ANATOMY_BONES.length, 206);
+  const count = (region: string) => ANATOMY_BONES.filter((bone) => bone.region === region).length;
+  assert.deepEqual(
+    ['skull', 'ear', 'hyoid', 'spine', 'thorax', 'shoulder', 'arm', 'hand', 'pelvis', 'leg', 'foot'].map(count),
+    [22, 6, 1, 26, 25, 4, 6, 54, 2, 8, 52],
+  );
+  assert.equal(new Set(ANATOMY_BONES.map((bone) => bone.ta)).size, 206, 'every Latin name once');
+});
+
+test('every bone and joint moves with a bone of the skeleton; the ranges hold their rest', async () => {
+  const names = await rigBones();
+  for (const bone of ANATOMY_BONES) {
+    assert.ok(names.has(bone.follows), `${bone.ta} → ${bone.follows}`);
+  }
+  for (const joint of ANATOMY_JOINTS.filter((entry) => entry.carrier)) {
+    assert.ok(names.has(joint.carrier!), `${joint.ta} → ${joint.carrier}`);
+  }
+  for (const [bone, limits] of anatomyLimits()) {
+    for (const [axis, [low, high]] of Object.entries(limits)) {
+      assert.ok(low <= 0 && high >= 0 && low <= high, `${bone} ${axis}`);
+    }
+  }
+  // a knee bends one way, the right hip mirrors the left
+  assert.deepEqual(anatomyLimits().get('lowerleg01.L')!.rx, [0, 140]);
+  assert.deepEqual(anatomyLimits().get('upperleg01.R')!.ry, [-30, 45]);
+});
+
+test('s3d.humanAnatomy by region: the leg has its 8 bones and the joints its bones turn in', () => {
+  const { bones, joints } = humanAnatomy(null, 'leg');
+  assert.equal(bones.length, 8);
+  assert.deepEqual(joints.map((entry) => entry.english).sort(), [
+    'hip joint, left',
+    'hip joint, right',
+    'knee joint, left',
+    'knee joint, right',
+    'tibiofibular joint, left',
+    'tibiofibular joint, right',
+  ]);
+  assert.equal(humanAnatomy(null).bones.length, 206);
+});
