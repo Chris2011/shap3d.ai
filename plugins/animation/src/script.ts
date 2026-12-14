@@ -20,7 +20,7 @@ import {
   type Track,
   type Tracks,
 } from './data';
-import { limitChannel, placementAt, placementOf } from './pose';
+import { limitRotation, placementAt, placementOf } from './pose';
 import { bonesOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
 import { chain, findInstance, pivotOf } from './scene';
@@ -505,11 +505,12 @@ export interface BoneOptions {
   tail: [number, number, number];
   name?: string;
   limits?: BoneData['limits'];
+  axes?: BoneData['axes'];
   side?: BoneData['side'];
   mirror?: string;
 }
 
-/** s3d.animateBone(group, { head, tail, name, limits, side, mirror }) – makes a group a bone; the outermost group becomes the rig */
+/** s3d.animateBone(group, { head, tail, name, limits, axes, side, mirror }) – makes a group a bone; the outermost group becomes the rig */
 export const scriptBone = (_api: ScriptApi, target: TargetRef, options: BoneOptions) => {
   const instance = resolveTarget(target);
   const path = [...(findInstance(instance.id)?.ancestors ?? []), instance];
@@ -526,7 +527,7 @@ export const scriptBone = (_api: ScriptApi, target: TargetRef, options: BoneOpti
   editObject(instance, (animation) => {
     const name = options?.name ?? (instance.name || instance.definition.name);
     writeBone(animation, instance, own(options?.head, 'head'), own(options?.tail, 'tail'), name, taken);
-    for (const field of ['limits', 'side', 'mirror'] as const) {
+    for (const field of ['limits', 'axes', 'side', 'mirror'] as const) {
       if (options[field] !== undefined) {
         Object.assign(animation.bone!, { [field]: options[field] });
       }
@@ -584,9 +585,9 @@ export const scriptRigPose = (
       const turn = pose.bones[node.bone.name];
       if (turn) {
         editObject(node.instance, (animation) => {
+          const kept = limitRotation(node.instance, animation, turn);
           for (const channel of ['rx', 'ry', 'rz'] as const) {
-            const value = limitChannel(node.instance, animation, channel, turn[channel]);
-            setKey(trackOf(animation.tracks, channel), options.frame!, value, channel, interp);
+            setKey(trackOf(animation.tracks, channel), options.frame!, kept[channel], channel, interp);
           }
         });
       }

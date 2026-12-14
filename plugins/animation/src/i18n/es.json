@@ -331,7 +331,7 @@
         "animatePlay": "Cuando el script termina: muestra un fotograma, reproduce, mira por la cámara.",
         "animateRender": "Cuando el script termina: renderiza la película como vídeo o imágenes PNG.",
         "animateClear": "Quita la animación de un grupo – o, sin argumento, toda la animación.",
-        "animateBone": "Convierte un grupo en hueso de un rig: su articulación (head) y punta (tail) en el modelo, cuánto puede girar desde el reposo (limits, grados), su lado y su pareja. El grupo más exterior pasa a ser el rig. Devuelve su id.",
+        "animateBone": "Convierte un grupo en hueso de un rig: su articulación (head) y punta (tail) en el modelo, cuánto puede girar desde el reposo (limits, grados), su lado y su pareja. El grupo más exterior pasa a ser el rig. Devuelve su id. axes gira los ejes propios de la articulación respecto a los del grupo (Euler XYZ, grados) – los límites se aplican entonces alrededor de ellos, para un brazo que cuelga inclinado.",
         "animatePose": "Guarda una pose de un rig (bones: giro de cada hueso desde el reposo en grados) y/o crea las claves de una pose guardada en un fotograma.",
         "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está.",
         "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena.",

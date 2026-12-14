@@ -1,7 +1,7 @@
 import type { Instance } from '../../../src/core/model';
 import { objectAnimation, type BoneData, type IkChain, type ObjectAnimation, type RigPose, type Vec } from './data';
 import { editObjects, keyCamera, keyRotations, keySelected, shownPlacementOf } from './keying';
-import { limitChannel, placementOf } from './pose';
+import { limitRotation, placementOf } from './pose';
 import { currentScene, overrides } from './apply';
 import { pluginContext, t, THREE } from './runtime';
 import { animatedNodes, findInstance, pivotOf } from './scene';
@@ -212,9 +212,7 @@ export const setSkin = (instance: Instance, on: boolean) => {
 /** a bone's turn kept within its limits */
 const limited = (node: BoneNode, turn: { rx: number; ry: number; rz: number }) => ({
   instance: node.instance,
-  rx: limitChannel(node.instance, node.animation, 'rx', turn.rx),
-  ry: limitChannel(node.instance, node.animation, 'ry', turn.ry),
-  rz: limitChannel(node.instance, node.animation, 'rz', turn.rz),
+  ...limitRotation(node.instance, node.animation, turn),
 });
 
 /** keys a stored pose at the frame shown; bones it does not know stay as they are */

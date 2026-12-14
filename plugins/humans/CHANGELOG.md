@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.11.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **The arms keep to their joints' range**: shoulder, elbow, forearm and wrist of a human's skeleton get the ranges of real joints, about each bone's own axes – y along the bone, x across it, z back – since the arms hang slanted in MakeHuman's rest pose. The shoulder lifts the arm 170° forward, 50° back and up to straight overhead sideways, counted from hanging straight down; the elbow bends 150° one way only; the forearm turns 85° each way; the wrist bends but does not twist. The axes follow the body's shape when it is built again; limits a bone already has stay. Needs Animation 1.3.0 for the axes (`bone.axes`) – older versions read the limits about the body's axes. Demo `docs/demo-arms.js`.
+
 ## [1.10.0] – Shap3D.ai 0.21.0
 
 ### Added

@@ -80,6 +80,11 @@ export interface BoneData {
   tail: Vec;
   /** degrees it may turn about each axis from its rest (the model's place); a missing axis is free, [0, 0] locks it */
   limits?: Partial<Record<LimitChannel, [number, number]>>;
+  /**
+   * the joint's own axes, turned from the group's (Euler XYZ, degrees) – the limits are then about them: for a joint
+   * not lined up with its group, such as an arm hanging slanted
+   */
+  axes?: [number, number, number];
   side?: 'L' | 'R';
   /** the name of its partner on the other side, for mirroring poses */
   mirror?: string;

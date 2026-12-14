@@ -331,7 +331,7 @@
         "animatePlay": "Une fois le script fini : montre une image, lit, regarde par la caméra.",
         "animateRender": "Une fois le script fini : rend le film en vidéo ou en images PNG.",
         "animateClear": "Supprime l’animation d’un groupe – ou, sans argument, toute l’animation.",
-        "animateBone": "Fait d’un groupe un os d’un rig : son articulation (head) et sa pointe (tail) dans le modèle, sa rotation permise depuis le repos (limits, degrés), son côté et son partenaire. Le groupe le plus extérieur devient le rig. Renvoie son id.",
+        "animateBone": "Fait d’un groupe un os d’un rig : son articulation (head) et sa pointe (tail) dans le modèle, sa rotation permise depuis le repos (limits, degrés), son côté et son partenaire. Le groupe le plus extérieur devient le rig. Renvoie son id. axes tourne les axes propres de l’articulation par rapport à ceux du groupe (Euler XYZ, degrés) – les limites s’appliquent alors autour d’eux, pour un bras qui pend en biais.",
         "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image.",
         "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel.",
         "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne.",

@@ -26,6 +26,13 @@ export interface AnatomyJoint {
   carrier?: string;
   /** degrees about the body's axes from the rest pose (x: right, y: back, z: up – a knee bends about x) */
   limits?: Partial<Record<'rx' | 'ry' | 'rz', [number, number]>>;
+  /**
+   * the limits are about the bone's own axes instead (the arms, hanging slanted): x across the bone in the body's
+   * plane, y along it, z back – forward is a negative rx, a left bone turns outward with a negative rz
+   */
+  along?: boolean;
+  /** with `along`: the ranges count from the bone hanging straight down (neutral-zero), not from its rest – a shoulder */
+  hanging?: boolean;
 }
 
 // i18n-ignore-start – anatomical names (Latin and English) are data, not texts of the interface
@@ -191,7 +198,14 @@ const joint = (ta: string, english: string, kind: JointKind, carrier?: string, l
   ...(limits ? { limits } : {}),
 });
 /** a joint on both sides; `limits` per side (the left one mirrored for the right: ry and rz turn round) */
-const jointPair = (ta: string, english: string, kind: JointKind, carrier?: string, limits?: AnatomyJoint['limits']): AnatomyJoint[] =>
+const jointPair = (
+  ta: string,
+  english: string,
+  kind: JointKind,
+  carrier?: string,
+  limits?: AnatomyJoint['limits'],
+  axes?: Pick<AnatomyJoint, 'along' | 'hanging'>,
+): AnatomyJoint[] =>
   SIDES.map((side) => {
     const mirrored =
       limits &&
@@ -204,6 +218,7 @@ const jointPair = (ta: string, english: string, kind: JointKind, carrier?: strin
       side,
       ...(carrier ? { carrier: carrier.replace('*', `.${side}`) } : {}),
       ...(limits ? { limits: (mirrored || limits) as AnatomyJoint['limits'] } : {}),
+      ...axes,
     };
   });
 
@@ -249,12 +264,41 @@ export const ANATOMY_JOINTS: AnatomyJoint[] = [
   ...jointPair('Articulationes sternocostales', 'sternocostal joints', 'plane'),
   ...jointPair('Articulatio sternoclavicularis', 'sternoclavicular joint', 'saddle', 'clavicle*'),
   ...jointPair('Articulatio acromioclavicularis', 'acromioclavicular joint', 'plane', 'shoulder01*'),
-  // the arms hang slanted in MakeHuman's rest pose: their axes do not match the body's, so they stay free for now
-  ...jointPair('Articulatio humeri', 'shoulder joint', 'ball', 'upperarm01*'),
-  ...jointPair('Articulatio humeroulnaris', 'elbow joint (humero-ulnar)', 'hinge', 'lowerarm01*'),
+  // the arms hang slanted in MakeHuman's rest pose: their limits are about each bone's own axes (along)
+  ...jointPair(
+    'Articulatio humeri',
+    'shoulder joint',
+    'ball',
+    'upperarm01*',
+    { rx: [-170, 50], ry: [-80, 80], rz: [-180, 30] },
+    { along: true, hanging: true },
+  ),
+  ...jointPair(
+    'Articulatio humeroulnaris',
+    'elbow joint (humero-ulnar)',
+    'hinge',
+    'lowerarm01*',
+    { rx: [-150, 0], ry: LOCKED, rz: [-10, 10] },
+    { along: true },
+  ),
   ...jointPair('Articulatio radioulnaris proximalis', 'proximal radio-ulnar joint', 'pivot', 'lowerarm02*'),
-  ...jointPair('Articulatio radioulnaris distalis', 'distal radio-ulnar joint', 'pivot', 'lowerarm02*'),
-  ...jointPair('Articulatio radiocarpalis', 'wrist joint', 'condyloid', 'wrist*'),
+  ...jointPair(
+    'Articulatio radioulnaris distalis',
+    'distal radio-ulnar joint',
+    'pivot',
+    'lowerarm02*',
+    { rx: LOCKED, ry: [-85, 85], rz: LOCKED },
+    { along: true },
+  ),
+  // thumb forward: flexion bends the palm towards the thigh (rz), the hand tilts to the thumb with a negative rx
+  ...jointPair(
+    'Articulatio radiocarpalis',
+    'wrist joint',
+    'condyloid',
+    'wrist*',
+    { rx: [-20, 30], ry: LOCKED, rz: [-70, 80] },
+    { along: true },
+  ),
   ...jointPair('Articulationes intercarpales', 'intercarpal joints', 'plane'),
   ...jointPair('Articulatio carpometacarpalis pollicis', 'saddle joint of the thumb', 'saddle', 'finger1-1*'),
   ...jointPair('Articulationes carpometacarpales', 'carpometacarpal joints', 'plane'),
@@ -299,13 +343,32 @@ export const humanAnatomy = (_api: unknown, region?: Region) => ({
   ).map((entry) => ({ ...entry })),
 });
 
-/** the limits of the skeleton's bones from the joints that turn them */
+/** the limits of the skeleton's bones from the joints that turn them, and whether they are about the bone's axes */
 export const anatomyLimits = () => {
-  const limits = new Map<string, NonNullable<AnatomyJoint['limits']>>();
-  for (const { carrier, limits: range } of ANATOMY_JOINTS) {
+  const limits = new Map<string, Pick<AnatomyJoint, 'along' | 'hanging'> & { limits: NonNullable<AnatomyJoint['limits']> }>();
+  for (const { carrier, limits: range, along, hanging } of ANATOMY_JOINTS) {
     if (carrier && range) {
-      limits.set(carrier, range);
+      limits.set(carrier, { limits: range, ...(along ? { along } : {}), ...(hanging ? { hanging } : {}) });
     }
   }
   return limits;
+};
+
+/**
+ * a bone's own axes as the Animation plugin takes them (Euler XYZ, degrees, from the body's): y along the bone from
+ * `head` to `tail`, x across it in the body's plane, z back – and its limits, counted from its rest; a `hanging` one's
+ * ranges count from straight down, so its rest's slant comes off its sideways range
+ */
+export const boneAxes = (
+  head: [number, number, number],
+  tail: [number, number, number],
+  range: ReturnType<typeof anatomyLimits> extends Map<string, infer T> ? T : never,
+) => {
+  const slant = (Math.atan2(head[0] - tail[0], head[2] - tail[2]) * 180) / Math.PI;
+  const round = (value: number) => Math.round(value * 1e3) / 1e3;
+  const rz = range.limits.rz;
+  return {
+    axes: [-90, 0, round(slant)] as [number, number, number],
+    limits: range.hanging && rz ? { ...range.limits, rz: [round(rz[0] - slant), round(rz[1] - slant)] as [number, number] } : range.limits,
+  };
 };

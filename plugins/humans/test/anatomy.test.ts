@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { unpack } from '../src/data.ts';
-import { ANATOMY_BONES, ANATOMY_JOINTS, anatomyLimits, humanAnatomy } from '../src/anatomy.ts';
+import { ANATOMY_BONES, ANATOMY_JOINTS, anatomyLimits, boneAxes, humanAnatomy } from '../src/anatomy.ts';
 import { readRig } from '../src/rig.ts';
 
 const rigBones = async () => {
@@ -28,14 +28,26 @@ test('every bone and joint moves with a bone of the skeleton; the ranges hold th
   for (const joint of ANATOMY_JOINTS.filter((entry) => entry.carrier)) {
     assert.ok(names.has(joint.carrier!), `${joint.ta} → ${joint.carrier}`);
   }
-  for (const [bone, limits] of anatomyLimits()) {
+  for (const [bone, { limits }] of anatomyLimits()) {
     for (const [axis, [low, high]] of Object.entries(limits)) {
       assert.ok(low <= 0 && high >= 0 && low <= high, `${bone} ${axis}`);
     }
   }
   // a knee bends one way, the right hip mirrors the left
-  assert.deepEqual(anatomyLimits().get('lowerleg01.L')!.rx, [0, 140]);
-  assert.deepEqual(anatomyLimits().get('upperleg01.R')!.ry, [-30, 45]);
+  assert.deepEqual(anatomyLimits().get('lowerleg01.L')!.limits.rx, [0, 140]);
+  assert.deepEqual(anatomyLimits().get('upperleg01.R')!.limits.ry, [-30, 45]);
+});
+
+test('an arm hanging 45° out: its axes turned along it, the shoulder’s sideways range counted from straight down', () => {
+  const left = boneAxes([0.2, 0, 1.4], [0.4, 0, 1.2], anatomyLimits().get('upperarm01.L')!);
+  assert.deepEqual(left.axes, [-90, 0, -45]);
+  assert.deepEqual(left.limits.rz, [-135, 75]);
+  const right = boneAxes([-0.2, 0, 1.4], [-0.4, 0, 1.2], anatomyLimits().get('upperarm01.R')!);
+  assert.deepEqual(right.axes, [-90, 0, 45]);
+  assert.deepEqual(right.limits.rz, [-75, 135]);
+  // an elbow counts from its rest: only the axes turn
+  const elbow = boneAxes([0.4, 0, 1.2], [0.6, 0, 1], anatomyLimits().get('lowerarm01.L')!);
+  assert.deepEqual(elbow.limits, anatomyLimits().get('lowerarm01.L')!.limits);
 });
 
 test('s3d.humanAnatomy by region: the leg has its 8 bones and the joints its bones turn in', () => {

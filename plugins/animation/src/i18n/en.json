@@ -331,7 +331,7 @@
         "animatePlay": "Once the script is done: shows a frame, plays, looks through the camera.",
         "animateRender": "Once the script is done: renders the film as a video or PNG images.",
         "animateClear": "Removes a group's animation – or, without one, the whole animation.",
-        "animateBone": "Makes a group a bone of a rig: its joint (head) and tip (tail) in the model, how far it may turn from rest (limits, degrees), its side and partner. The outermost group becomes the rig. Returns its id.",
+        "animateBone": "Makes a group a bone of a rig: its joint (head) and tip (tail) in the model, how far it may turn from rest (limits, degrees), its side and partner. The outermost group becomes the rig. Returns its id. axes turns the joint's own axes from the group's (Euler XYZ, degrees) – the limits are then about them, for an arm hanging slanted.",
         "animatePose": "Stores a pose of a rig (bones: each one’s turn from rest in degrees) and/or keys a stored pose at a frame.",
         "explode": "Shows the parts of a group pulled apart in the view (0–1) – only in the view, the model stays as it is.",
         "animateIk": "Inverse kinematics: a chain of bones – the tip bone and so many bones up – reaches for a group named as its target, the elbow or knee bending towards the group named as its pole; the weight (0–1, keyable at a frame) mixes it with the keyed turns. remove: true takes the chain away.",

@@ -75,7 +75,7 @@ const POSE_ICON =
 const plugin: S3dPlugin = {
   id: 'animation',
   name: 'animation.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   icon: ICON,
   description: 'animation.plugin.description',
@@ -299,7 +299,7 @@ const plugin: S3dPlugin = {
     extend(
       'animateBone',
       scriptBone,
-      "s3d.animateBone(group, { head: [x, y, z], tail: [x, y, z], name, limits: { rx: [min, max], ry, rz }, side: 'L' | 'R', mirror })",
+      "s3d.animateBone(group, { head: [x, y, z], tail: [x, y, z], name, limits: { rx: [min, max], ry, rz }, axes: [rx, ry, rz], side: 'L' | 'R', mirror })",
       "s3d.animateBone(shin, { head: [0.1, 0, 0.5], tail: [0.1, 0, 0.08], name: 'shin.L', limits: { rx: [0, 140], ry: [0, 0], rz: [0, 0] } });",
     );
     extend(

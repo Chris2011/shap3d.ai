@@ -1,7 +1,7 @@
 import { removeKeyAt, setKey } from './curves';
 import type { Tracks } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
-import { limitChannel } from './pose';
+import { limitChannel, limitRotation, placementAt } from './pose';
 import { findInstance } from './scene';
 import { t } from './runtime';
 import { learn } from './state';
@@ -32,9 +32,23 @@ export const keyValues = (owner: string, frame: number, values: Record<string, n
     const instance = findInstance(Number(owner.slice(4)))?.instance;
     if (instance) {
       editObjects(t('animation.undo.key'), [instance], (animation) => {
-        // a bone's turns stay within its joint's limits
-        for (const channel of Object.keys(values)) {
-          values[channel] = limitChannel(instance, animation, channel, values[channel]);
+        // a bone's turns stay within its joint's limits – about its own axes all three together, the others as shown
+        if (animation.bone?.axes && ['rx', 'ry', 'rz'].some((channel) => channel in values)) {
+          const shown = placementAt(instance, animation, frame);
+          const kept = limitRotation(instance, animation, {
+            rx: values.rx ?? shown.rx,
+            ry: values.ry ?? shown.ry,
+            rz: values.rz ?? shown.rz,
+          });
+          for (const channel of ['rx', 'ry', 'rz'] as const) {
+            if (channel in values) {
+              values[channel] = kept[channel];
+            }
+          }
+        } else {
+          for (const channel of Object.keys(values)) {
+            values[channel] = limitChannel(instance, animation, channel, values[channel]);
+          }
         }
         change(animation.tracks);
       });

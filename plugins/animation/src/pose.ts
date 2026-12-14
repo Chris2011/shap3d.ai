@@ -1,7 +1,6 @@
 import type { Instance } from '../../../src/core/model';
 import { evaluate } from './curves';
 import {
-  LIMIT_CHANNELS,
   type Axis,
   type CameraAnimation,
   type LightAnimation,
@@ -12,6 +11,7 @@ import {
   type Vec,
 } from './data';
 import { solveChain, type Point } from './ik';
+import { limitTurn, type Turn } from './joint';
 import { pluginContext, THREE } from './runtime';
 import { animatedNodes, centerOf, chain, findInstance, pathLine, pivotOf, pointOnLine, type AnimatedNode } from './scene';
 
@@ -446,17 +446,26 @@ export const limitChannel = (instance: Instance, animation: ObjectAnimation | un
   return round(rest + nearer);
 };
 
-/** place channels with the turns kept within a bone's limits */
-export const limitPlacement = (instance: Instance, animation: ObjectAnimation | undefined, place: Placement): Placement => {
-  if (!animation?.bone?.limits) {
-    return place;
+/** a bone's turn kept within its limits – about the joint's own axes where it has them, else channel by channel */
+export const limitRotation = (instance: Instance, animation: ObjectAnimation | undefined, turn: Turn): Turn => {
+  const bone = animation?.bone;
+  if (!bone?.limits) {
+    return turn;
   }
-  const limited = { ...place };
-  for (const channel of LIMIT_CHANNELS) {
-    limited[channel] = limitChannel(instance, animation, channel, place[channel]);
+  if (bone.axes) {
+    const rest = placementOf(instance.matrix, pivotOf(instance, animation));
+    return limitTurn({ rx: rest.rx, ry: rest.ry, rz: rest.rz }, turn, bone.axes, bone.limits);
   }
-  return limited;
+  return {
+    rx: limitChannel(instance, animation, 'rx', turn.rx),
+    ry: limitChannel(instance, animation, 'ry', turn.ry),
+    rz: limitChannel(instance, animation, 'rz', turn.rz),
+  };
 };
+
+/** place channels with the turns kept within a bone's limits */
+export const limitPlacement = (instance: Instance, animation: ObjectAnimation | undefined, place: Placement): Placement =>
+  animation?.bone?.limits ? { ...place, ...limitRotation(instance, animation, place) } : place;
 
 /** an object's place channels at a frame as it is shown (keys, or the model's place – `rest` – where it has none) */
 export const placementAt = (instance: Instance, animation: ObjectAnimation | undefined, frame: number, rest = instance.matrix) => {

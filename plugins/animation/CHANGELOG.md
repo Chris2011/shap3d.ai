@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.3.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **A joint's own axes**: a bone may name the axes of its joint, turned from its group's (`axes`, Euler XYZ in degrees, `s3d.animateBone(group, { …, axes })`) – its limits are then about those axes, so a joint that is not lined up with its group, such as an arm hanging slanted, bends only the way it should. The turn is seen in the joint's axes, each part kept within its range and turned back; posing, tools, IK, stored poses and typed values all keep to it.
+
 ## [1.2.0] – Shap3D.ai 0.21.0
 
 ### Added

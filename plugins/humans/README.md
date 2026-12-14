@@ -32,7 +32,9 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ![Three people saying the same sentence a little apart: one mouth at "you", one at "are", one at "how"](docs/humans-speak.png)
 
-`s3d.humanAnatomy(region?)` lists the anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) with the skeleton bone each moves with, and the joints with their kind and range of motion.
+`s3d.humanAnatomy(region?)` lists the anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) with the skeleton bone each moves with, and the joints with their kind and range of motion. Legs, spine, neck, head, jaw and arms of a skeleton keep to those ranges – the arms about each bone's own axes, as they hang slanted.
+
+![A man with a skeleton: his right arm stopped straight up where more was asked, the left arm reaching forward with the elbow bent](docs/humans-arms.png)
 
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
@@ -91,5 +93,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes and muscles, visemes for lip sync and export – see
+The anatomy's meshes and muscles, ARKit face units and export – see
 the plan in the repository.

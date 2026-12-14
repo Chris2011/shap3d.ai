@@ -331,7 +331,7 @@
         "animatePlay": "Wenn das Skript fertig ist: zeigt ein Bild, spielt ab, schaut durch die Kamera.",
         "animateRender": "Wenn das Skript fertig ist: rendert den Film als Video oder PNG-Bilder.",
         "animateClear": "Entfernt die Animation einer Gruppe – oder ohne Angabe die ganze Animation.",
-        "animateBone": "Macht eine Gruppe zum Knochen eines Rigs: Gelenk (head) und Spitze (tail) im Modell, wie weit sie sich aus der Ruhelage drehen darf (limits, Grad), Seite und Partner. Die äußerste Gruppe wird zum Rig. Gibt ihre ID zurück.",
+        "animateBone": "Macht eine Gruppe zum Knochen eines Rigs: Gelenk (head) und Spitze (tail) im Modell, wie weit sie sich aus der Ruhelage drehen darf (limits, Grad), Seite und Partner. Die äußerste Gruppe wird zum Rig. Gibt ihre ID zurück. axes dreht die Achsen des Gelenks gegen die der Gruppe (Euler XYZ, Grad) – die Grenzen gelten dann um sie, für einen schräg hängenden Arm.",
         "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame.",
         "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist.",
         "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette.",

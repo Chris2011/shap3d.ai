@@ -5,7 +5,7 @@
 import type { Entities, Instance } from '../../../src/core/model';
 import type { ScriptApi } from '../../../src/scripting/api';
 import { unpack } from './data';
-import { anatomyLimits } from './anatomy';
+import { anatomyLimits, boneAxes } from './anatomy';
 import { blendWeights, jointsOf, readRig, sideOf, weightsByVertex, type RigFile } from './rig';
 import { pluginContext, t } from './runtime';
 
@@ -15,7 +15,7 @@ type Vec3 = [number, number, number];
 export interface BoneAnimation {
   tracks: Record<string, unknown>;
   pivot?: Vec3;
-  bone?: { name: string; tail: Vec3; limits?: unknown; side?: 'L' | 'R'; mirror?: string };
+  bone?: { name: string; tail: Vec3; limits?: unknown; axes?: Vec3; side?: 'L' | 'R'; mirror?: string };
   rig?: { poses: unknown[]; ik?: unknown[] };
   [key: string]: unknown;
 }
@@ -94,13 +94,23 @@ export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 |
     const group = api.group(joint.name, () => (children.get(joint.name) ?? []).forEach(build));
     const old = keep.get(joint.name);
     const round = (point: Vec3 | null) => (point ?? [0, 0, 0]).map((value) => Math.round(value * 1e5) / 1e5) as Vec3;
+    const range = ranges.get(joint.name);
+    // limits a bone has stay (by hand, or from an earlier build); the arms' own axes follow the body's shape
+    const axes = range?.along ? boneAxes(round(joint.head), round(joint.tail), range) : null;
+    const anatomical = !range
+      ? {}
+      : !old?.bone?.limits
+        ? (axes ?? { limits: range.limits })
+        : old.bone.axes && axes
+          ? { axes: axes.axes }
+          : {};
     context.data.write(ANIMATION_FORMAT, group.inst, {
       ...old,
       tracks: old?.tracks ?? {},
       pivot: round(joint.head),
       bone: {
-        ...(ranges.has(joint.name) ? { limits: ranges.get(joint.name) } : {}),
         ...old?.bone,
+        ...anatomical,
         name: joint.name,
         tail: round(joint.tail),
         ...sideOf(joint.name),
