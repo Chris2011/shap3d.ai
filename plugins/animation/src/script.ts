@@ -12,6 +12,7 @@ import {
   type Axis,
   type BoneData,
   type CameraAnimation,
+  type IkChain,
   type Interpolation,
   type LightAnimation,
   type ObjectAnimation,
@@ -591,6 +592,62 @@ export const scriptRigPose = (
       }
     }
   }
+};
+
+/**
+ * s3d.animateIk(rig, name, { tip, length, target, pole, weight, frame, interp }) – an IK chain: the bone `tip` and
+ * `length` bones up reach for the group named `target`, bending towards `pole`; with `frame` the weight is keyed there.
+ * `remove: true` takes the chain away.
+ */
+export const scriptIk = (
+  _api: ScriptApi,
+  target: TargetRef,
+  name: string,
+  options: Partial<Omit<IkChain, 'name'>> & { frame?: number; interp?: Interpolation; remove?: boolean } = {},
+) => {
+  const instance = resolveTarget(target);
+  const root = rigRootOf(instance);
+  if (!root) {
+    throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
+  }
+  const chains = objectAnimation(root)?.rig?.ik ?? [];
+  const old = chains.find((entry) => entry.name === name);
+  if (options.remove) {
+    editObject(root, (animation) => {
+      animation.rig!.ik = chains.filter((entry) => entry !== old);
+      delete animation.tracks[`ik.${name}`];
+    });
+    return;
+  }
+  const wanted: IkChain = {
+    name,
+    tip: options.tip ?? old?.tip ?? '',
+    length: Math.max(1, Math.round(options.length ?? old?.length ?? 2)),
+    target: options.target ?? old?.target ?? '',
+    pole: options.pole ?? old?.pole,
+    // with a frame the weight is a key; the chain's own weight (used without keys) stays
+    weight: Math.min(1, Math.max(0, (options.frame === undefined ? options.weight : undefined) ?? old?.weight ?? 1)),
+  };
+  if (!bonesOf(root).some((node) => node.bone.name === wanted.tip)) {
+    throw new Error(t('animation.errors.noBone', { name: wanted.tip }));
+  }
+  if (!wanted.target) {
+    throw new Error(t('animation.errors.noTarget', { target: '' }));
+  }
+  resolveTarget(wanted.target);
+  editObject(root, (animation) => {
+    animation.rig ??= { poses: [] };
+    animation.rig.ik = [...chains.filter((entry) => entry !== old), wanted];
+    if (options.frame !== undefined) {
+      setKey(
+        trackOf(animation.tracks, `ik.${name}`),
+        options.frame,
+        Math.min(1, Math.max(0, options.weight ?? 1)),
+        `ik.${name}`,
+        interpolation(options.interp),
+      );
+    }
+  });
 };
 
 /** what a script asked for once it is done: a frame to show, playing, looking through the camera, a render */

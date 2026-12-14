@@ -91,9 +91,24 @@ export interface RigPose {
   bones: Record<string, { rx: number; ry: number; rz: number }>;
 }
 
-/** on the outermost group of a figure: its stored poses */
+/**
+ * an IK chain: the tip bone and so many bones up (2: upper and lower arm) reach for the target – a group named
+ * `target` – the elbow or knee bending towards the group named `pole`. `weight` mixes IK (1) and the keyed turns (0);
+ * a track `ik.<name>` on the rig keys it
+ */
+export interface IkChain {
+  name: string;
+  tip: string;
+  length: number;
+  target: string;
+  pole?: string;
+  weight?: number;
+}
+
+/** on the outermost group of a figure: its stored poses and IK chains */
 export interface RigData {
   poses: RigPose[];
+  ik?: IkChain[];
 }
 
 export interface ObjectAnimation {

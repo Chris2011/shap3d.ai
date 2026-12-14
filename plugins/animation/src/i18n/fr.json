@@ -333,7 +333,8 @@
         "animateClear": "Supprime l’animation d’un groupe – ou, sans argument, toute l’animation.",
         "animateBone": "Fait d’un groupe un os d’un rig : son articulation (head) et sa pointe (tail) dans le modèle, sa rotation permise depuis le repos (limits, degrés), son côté et son partenaire. Le groupe le plus extérieur devient le rig. Renvoie son id.",
         "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image.",
-        "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel."
+        "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel.",
+        "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne."
       },
       "demos": {
         "showcase": {
@@ -355,6 +356,10 @@
         "puppet": {
           "name": "Pantin articulé",
           "description": "Une figure avec un rig : des os avec limites, deux poses enregistrées qui la font marcher."
+        },
+        "ik": {
+          "name": "Bras qui saisissent (IK)",
+          "description": "Les bras suivent deux balles par cinématique inverse ; l’un lâche à mi-chemin."
         }
       },
       "guide": {
@@ -465,7 +470,17 @@
         "mirror": "Miroir",
         "mirrorHint": "Échange gauche et droite à cette image. La gauche et la droite de la figure doivent se trouver le long de son axe X.",
         "rest": "Pose de repos",
-        "restHint": "Crée les clés qui ramènent tous les os à leur place dans le modèle"
+        "restHint": "Crée les clés qui ramènent tous les os à leur place dans le modèle",
+        "ik": "Chaînes IK",
+        "ikHint": "Déplacez le groupe cible, la chaîne suit – la main vers la tasse, le pied au sol.",
+        "ikTip": "Os de bout",
+        "ikLength": "Os",
+        "ikTarget": "Groupe cible",
+        "ikPole": "Groupe pôle",
+        "ikWeight": "Poids",
+        "ikAdd": "Ajouter une chaîne IK",
+        "ikRemove": "Retirer la chaîne IK",
+        "ikNone": "Aucun pôle"
       },
       "explode": {
         "title": "Vue éclatée",

@@ -1,5 +1,5 @@
 import type { Instance } from '../../../src/core/model';
-import { objectAnimation, type BoneData, type ObjectAnimation, type RigPose, type Vec } from './data';
+import { objectAnimation, type BoneData, type IkChain, type ObjectAnimation, type RigPose, type Vec } from './data';
 import { editObjects, keyCamera, keyRotations, keySelected, shownPlacementOf } from './keying';
 import { limitChannel, placementOf } from './pose';
 import { currentScene, overrides } from './apply';
@@ -187,6 +187,14 @@ export const removePose = (root: Instance, name: string) => {
     if (animation.rig) {
       animation.rig.poses = animation.rig.poses.filter((pose) => pose.name !== name);
     }
+  });
+};
+
+/** the IK chains of a figure changed – `change` gets the list and returns the new one */
+export const changeIk = (root: Instance, change: (chains: IkChain[]) => IkChain[]) => {
+  editObjects(t('animation.rig.ik'), [root], (animation) => {
+    animation.rig ??= { poses: [] };
+    animation.rig.ik = change(animation.rig.ik ?? []);
   });
 };
 

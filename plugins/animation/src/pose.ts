@@ -11,7 +11,8 @@ import {
   type Tracks,
   type Vec,
 } from './data';
-import { THREE } from './runtime';
+import { solveChain, type Point } from './ik';
+import { pluginContext, THREE } from './runtime';
 import { animatedNodes, centerOf, chain, findInstance, pathLine, pivotOf, pointOnLine, type AnimatedNode } from './scene';
 
 /**
@@ -291,6 +292,7 @@ export const poseAt = (scene: SceneAnimation, frame: number, overrides: Map<Inst
   for (const node of nodes.filter((entry) => entry.animation.lookAt && !overrides.has(entry.instance))) {
     poses.set(node.instance, objectPose(node, scene, frame, poses, undefined));
   }
+  solveIk(nodes, poses, frame, overrides);
   const camera = activeCamera(scene, frame);
   const materials: ScenePose['materials'] = {};
   for (const [name, entry] of Object.entries(scene.materials)) {
@@ -314,6 +316,117 @@ export const poseAt = (scene: SceneAnimation, frame: number, overrides: Map<Inst
     lights: scene.lights.map((light) => lightPose(light, frame)),
     materials,
   };
+};
+
+/** the instance named `name` (a bone's name, a group's name) inside a figure, else anywhere in the model */
+const namedIn = (nodes: AnimatedNode[], root: Instance, name: string) => {
+  const inFigure = nodes.find(
+    (node) =>
+      (node.instance === root || node.ancestors.includes(root)) && (node.animation.bone?.name === name || node.instance.name === name),
+  );
+  if (inFigure) {
+    return inFigure.instance;
+  }
+  const walk = (entities: Instance['definition']['entities']): Instance | null => {
+    for (const instance of entities.instances.values()) {
+      if (instance.name === name) {
+        return instance;
+      }
+      const found = walk(instance.definition.entities);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  };
+  return walk(pluginContext().editor.model.root);
+};
+
+/**
+ * IK after the keys: each chain's joints solved for its target (and pole), its bones turned there, as far as its weight
+ * says, within their limits; then every place in the model shown anew. Bones the user is moving now are left alone.
+ */
+const solveIk = (nodes: AnimatedNode[], poses: Map<Instance, ObjectPose>, frame: number, overrides: Map<Instance, Matrix>) => {
+  const roots = nodes.filter((node) => node.animation.rig?.ik?.length);
+  if (!roots.length) {
+    return;
+  }
+  const ancestorsOf = new Map(nodes.map((node) => [node.instance, node.ancestors]));
+  const worldNow = (instance: Instance) =>
+    worldOf(instance, ancestorsOf.get(instance) ?? findInstance(instance.id)?.ancestors ?? [], poses);
+  const pointOf = (instance: Instance) => centerOf(instance, worldNow(instance));
+  for (const root of roots) {
+    for (const ik of root.animation.rig!.ik!) {
+      const keyedWeight = root.animation.tracks[`ik.${ik.name}`];
+      const weight = Math.min(1, Math.max(0, keyedWeight?.keys.length ? evaluate(keyedWeight, frame) : (ik.weight ?? 1)));
+      const bones = nodes.filter(
+        (node) => node.animation.bone && (node.instance === root.instance || node.ancestors.includes(root.instance)),
+      );
+      const tip = bones.find((node) => node.animation.bone!.name === ik.tip);
+      const target = namedIn(nodes, root.instance, ik.target);
+      if (!tip || !target || weight <= 0) {
+        continue;
+      }
+      // the chain: the tip and its bone ancestors, root first
+      const chained = [tip];
+      for (const ancestor of [...tip.ancestors].reverse()) {
+        if (chained.length >= Math.max(1, ik.length)) {
+          break;
+        }
+        const node = bones.find((entry) => entry.instance === ancestor);
+        if (node) {
+          chained.unshift(node);
+        }
+      }
+      if (chained.some((node) => overrides.has(node.instance))) {
+        continue;
+      }
+      const headOf = (node: AnimatedNode) =>
+        new THREE.Vector3(...pivotOf(node.instance, node.animation)).applyMatrix4(worldNow(node.instance));
+      const tailOf = (node: AnimatedNode) => new THREE.Vector3(...node.animation.bone!.tail).applyMatrix4(worldNow(node.instance));
+      const points = [...chained.map(headOf), tailOf(tip)].map((point) => point.toArray() as Point);
+      const goal = pointOf(target);
+      const pole = ik.pole ? namedIn(nodes, root.instance, ik.pole) : null;
+      if (!goal) {
+        continue;
+      }
+      const solved = solveChain(points, goal.toArray() as Point, pole ? (pointOf(pole)?.toArray() as Point | undefined) : undefined);
+      chained.forEach((node, k) => {
+        const head = headOf(node);
+        const next = k + 1 < chained.length ? headOf(chained[k + 1]) : tailOf(node);
+        const now = next.clone().sub(head).normalize();
+        const wanted = new THREE.Vector3(...solved[k + 1]).sub(new THREE.Vector3(...solved[k])).normalize();
+        if (now.lengthSq() < 1e-12 || wanted.lengthSq() < 1e-12) {
+          return;
+        }
+        const turn = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(now, wanted), weight);
+        // turned about its head in the model, then back into its parent's coordinates, within its limits
+        const about = new THREE.Matrix4()
+          .makeTranslation(head.x, head.y, head.z)
+          .multiply(new THREE.Matrix4().makeRotationFromQuaternion(turn))
+          .multiply(new THREE.Matrix4().makeTranslation(-head.x, -head.y, -head.z));
+        const parentWorld = new THREE.Matrix4();
+        for (const ancestor of node.ancestors) {
+          parentWorld.multiply(poses.get(ancestor)?.local ?? ancestor.matrix);
+        }
+        const local = parentWorld
+          .clone()
+          .invert()
+          .multiply(about.multiply(worldNow(node.instance)));
+        const pivot = pivotOf(node.instance, node.animation);
+        const pose = poses.get(node.instance);
+        if (pose) {
+          pose.local = matrixOf(limitPlacement(node.instance, node.animation, placementOf(local, pivot)), pivot);
+        }
+      });
+    }
+  }
+  for (const node of nodes) {
+    const pose = poses.get(node.instance);
+    if (pose) {
+      pose.world = worldOf(node.instance, node.ancestors, poses);
+    }
+  }
 };
 
 /** a turn channel kept within a bone's limits – measured from its rest (the model's place), the shortest way round */

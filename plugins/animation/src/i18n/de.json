@@ -333,7 +333,8 @@
         "animateClear": "Entfernt die Animation einer Gruppe – oder ohne Angabe die ganze Animation.",
         "animateBone": "Macht eine Gruppe zum Knochen eines Rigs: Gelenk (head) und Spitze (tail) im Modell, wie weit sie sich aus der Ruhelage drehen darf (limits, Grad), Seite und Partner. Die äußerste Gruppe wird zum Rig. Gibt ihre ID zurück.",
         "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame.",
-        "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist."
+        "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist.",
+        "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette."
       },
       "demos": {
         "showcase": {
@@ -355,6 +356,10 @@
         "puppet": {
           "name": "Gliederpuppe",
           "description": "Eine Figur mit Rig: Knochen mit Grenzen, zwei gespeicherte Posen lassen sie gehen."
+        },
+        "ik": {
+          "name": "Greifende Arme (IK)",
+          "description": "Die Arme folgen zwei Kugeln per inverser Kinematik; einer lässt auf halbem Weg los."
         }
       },
       "guide": {
@@ -465,7 +470,17 @@
         "mirror": "Spiegeln",
         "mirrorHint": "Tauscht links und rechts in diesem Frame. Links und rechts der Figur müssen entlang ihrer X-Achse liegen.",
         "rest": "Ruhelage",
-        "restHint": "Setzt Keys, die alle Knochen zurück in ihre Lage im Modell bringen"
+        "restHint": "Setzt Keys, die alle Knochen zurück in ihre Lage im Modell bringen",
+        "ik": "IK-Ketten",
+        "ikHint": "Zielgruppe bewegen, die Kette folgt – Hand an die Tasse, Fuß auf den Boden.",
+        "ikTip": "Spitzenknochen",
+        "ikLength": "Knochen",
+        "ikTarget": "Zielgruppe",
+        "ikPole": "Pol-Gruppe",
+        "ikWeight": "Gewicht",
+        "ikAdd": "IK-Kette hinzufügen",
+        "ikRemove": "IK-Kette entfernen",
+        "ikNone": "Kein Pol"
       },
       "explode": {
         "title": "Explosionsansicht",

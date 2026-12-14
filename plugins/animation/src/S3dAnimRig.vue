@@ -104,6 +104,51 @@
         <button class="s3d-btn" :title="t('animation.rig.mirrorHint')" @click="mirrorPose(root)">{{ t('animation.rig.mirror') }}</button>
         <button class="s3d-btn" :title="t('animation.rig.restHint')" @click="restPose(root)">{{ t('animation.rig.rest') }}</button>
       </div>
+
+      <div class="s3d-an-subheading">{{ t('animation.rig.ik') }}</div>
+      <p class="s3d-an-hint">{{ t('animation.rig.ikHint') }}</p>
+      <div v-for="chain in chains" :key="chain.name" class="s3d-an-row">
+        <span class="s3d-an-grow s3d-an-name" :title="`${chain.tip} → ${chain.target}`">{{ chain.name }}</span>
+        <input
+          class="s3d-input s3d-an-limit"
+          type="number"
+          min="0"
+          max="1"
+          step="0.1"
+          :aria-label="t('animation.rig.ikWeight')"
+          :title="t('animation.rig.ikWeight')"
+          :value="chain.weight ?? 1"
+          @change="setWeight(chain, $event)"
+          @keydown.stop
+        />
+        <button class="s3d-btn" :aria-label="t('animation.rig.ikRemove')" :title="t('animation.rig.ikRemove')" @click="removeChain(chain)">
+          ×
+        </button>
+      </div>
+      <template v-if="boneData">
+        <div class="s3d-an-grid two">
+          <label class="s3d-an-field">
+            <span>{{ t('animation.rig.ikTarget') }}</span>
+            <select v-model="ikTarget" class="s3d-input">
+              <option v-for="name in groupNames" :key="name" :value="name">{{ name }}</option>
+            </select>
+          </label>
+          <label class="s3d-an-field">
+            <span>{{ t('animation.rig.ikPole') }}</span>
+            <select v-model="ikPole" class="s3d-input">
+              <option value="">{{ t('animation.rig.ikNone') }}</option>
+              <option v-for="name in groupNames" :key="name" :value="name">{{ name }}</option>
+            </select>
+          </label>
+        </div>
+        <div class="s3d-an-row">
+          <label class="s3d-an-field s3d-an-grow">
+            <span>{{ t('animation.rig.ikLength') }}</span>
+            <input v-model.number="ikLength" class="s3d-input" type="number" min="1" max="8" @keydown.stop />
+          </label>
+          <button class="s3d-btn" :disabled="!ikTarget" @click="addChain">{{ t('animation.rig.ikAdd') }}</button>
+        </div>
+      </template>
     </template>
   </section>
 </template>
@@ -111,10 +156,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Instance } from '../../../src/core/model';
-import { LIMIT_CHANNELS, objectAnimation, type BoneData, type LimitChannel } from './data';
+import { LIMIT_CHANNELS, objectAnimation, type BoneData, type IkChain, type LimitChannel } from './data';
 import { selectedInstances } from './keying';
 import { JOINT_TOOL_ID, POSE_TOOL_ID } from './names';
-import { applyPose, bonesOf, changeBone, keyPose, mirrorPose, removeBone, removePose, restPose, rigRootOf, savePose } from './rig';
+import {
+  applyPose,
+  bonesOf,
+  changeBone,
+  changeIk,
+  keyPose,
+  mirrorPose,
+  removeBone,
+  removePose,
+  restPose,
+  rigRootOf,
+  savePose,
+} from './rig';
 import { pluginContext, t } from './runtime';
 import { findInstance } from './scene';
 import { useAnimationState } from './state';
@@ -206,6 +263,46 @@ const save = () => {
   if (root.value && name) {
     savePose(root.value, name);
     poseName.value = '';
+  }
+};
+
+// IK chains on the figure: the selected bone is the tip, a named group the target
+const chains = computed(() => (tick(), root.value ? (objectAnimation(root.value)?.rig?.ik ?? []) : []));
+const groupNames = computed(() => {
+  tick();
+  const names = new Set<string>();
+  const walk = (instance: Instance) => {
+    if (instance.name && !objectAnimation(instance)?.bone) {
+      names.add(instance.name);
+    }
+    instance.definition.entities.instances.forEach(walk);
+  };
+  editor.model.root.instances.forEach(walk);
+  return [...names].sort();
+});
+const ikTarget = ref('');
+const ikPole = ref('');
+const ikLength = ref(2);
+const addChain = () => {
+  if (!root.value || !boneData.value || !ikTarget.value) {
+    return;
+  }
+  const chain: IkChain = {
+    name: boneData.value.name,
+    tip: boneData.value.name,
+    length: Math.max(1, Math.round(ikLength.value || 1)),
+    target: ikTarget.value,
+  };
+  if (ikPole.value) {
+    chain.pole = ikPole.value;
+  }
+  changeIk(root.value, (list) => [...list.filter((entry) => entry.name !== chain.name), chain]);
+};
+const removeChain = (chain: IkChain) => root.value && changeIk(root.value, (list) => list.filter((entry) => entry.name !== chain.name));
+const setWeight = (chain: IkChain, event: Event) => {
+  const weight = Math.min(1, Math.max(0, Number(inputValue(event)) || 0));
+  if (root.value) {
+    changeIk(root.value, (list) => list.map((entry) => (entry.name === chain.name ? { ...entry, weight } : entry)));
   }
 };
 </script>

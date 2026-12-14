@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.1.0] – Shap3D.ai 0.20.0
+
+### Added
+
+- **Inverse kinematics**: IK chains on a rig (_Advanced › Rig › IK chains_, `s3d.animateIk`). A chain is a tip bone and so many bones up (2: forearm and upper arm); it reaches for a group named as its target, the elbow or knee bending towards a group named as its pole. Move or key the target and the arm follows – no turn needs a key. Two bones are solved exactly (no jitter), longer chains with FABRIK and then turned towards the pole; out of reach the chain points at the target. The bones keep their limits. A weight (0–1, keyable per chain as the channel `ik.<name>` on the rig) mixes IK with the keyed turns, so a hand can let go of a cup. Demo `docs/demo-ik.js` with the picture `docs/animation-ik.png`.
+
 ## [1.0.0] – Shap3D.ai 0.10.0 (unreleased)
 
 ### Added

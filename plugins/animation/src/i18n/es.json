@@ -333,7 +333,8 @@
         "animateClear": "Quita la animación de un grupo – o, sin argumento, toda la animación.",
         "animateBone": "Convierte un grupo en hueso de un rig: su articulación (head) y punta (tail) en el modelo, cuánto puede girar desde el reposo (limits, grados), su lado y su pareja. El grupo más exterior pasa a ser el rig. Devuelve su id.",
         "animatePose": "Guarda una pose de un rig (bones: giro de cada hueso desde el reposo en grados) y/o crea las claves de una pose guardada en un fotograma.",
-        "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está."
+        "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está.",
+        "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena."
       },
       "demos": {
         "showcase": {
@@ -355,6 +356,10 @@
         "puppet": {
           "name": "Muñeco articulado",
           "description": "Una figura con rig: huesos con límites y dos poses guardadas que la hacen caminar."
+        },
+        "ik": {
+          "name": "Brazos que alcanzan (IK)",
+          "description": "Los brazos siguen dos bolas por cinemática inversa; uno suelta a mitad de camino."
         }
       },
       "guide": {
@@ -465,7 +470,17 @@
         "mirror": "Reflejar",
         "mirrorHint": "Intercambia izquierda y derecha en este fotograma. La izquierda y la derecha de la figura deben estar a lo largo de su eje X.",
         "rest": "Pose de reposo",
-        "restHint": "Crea las claves que devuelven todos los huesos a su lugar en el modelo"
+        "restHint": "Crea las claves que devuelven todos los huesos a su lugar en el modelo",
+        "ik": "Cadenas IK",
+        "ikHint": "Mueva el grupo objetivo y la cadena lo sigue – la mano a la taza, el pie al suelo.",
+        "ikTip": "Hueso de punta",
+        "ikLength": "Huesos",
+        "ikTarget": "Grupo objetivo",
+        "ikPole": "Grupo polo",
+        "ikWeight": "Peso",
+        "ikAdd": "Añadir cadena IK",
+        "ikRemove": "Quitar cadena IK",
+        "ikNone": "Sin polo"
       },
       "explode": {
         "title": "Vista explosionada",
