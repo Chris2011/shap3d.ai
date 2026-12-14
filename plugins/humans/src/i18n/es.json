@@ -46,7 +46,9 @@
         "poseHint": "Una pose BVH de la biblioteca – guardada como pose del esqueleto (Animación › Rig › Poses), mostrada en el fotograma 1 mientras el humano no tenga claves.",
         "poseFromLibrary": "Las poses vienen de la biblioteca: busca «pose» o carga archivos .bvh.",
         "expression": "Expresión…",
-        "expressionHint": "Una expresión facial – guardada como pose del esqueleto (Animación › Rig › Poses), mostrada en el fotograma 1 mientras el humano no tenga claves."
+        "expressionHint": "Una expresión facial – guardada como pose del esqueleto (Animación › Rig › Poses), mostrada en el fotograma 1 mientras el humano no tenga claves.",
+        "speak": "Hablar…",
+        "speakHint": "Escribe un texto y pulsa Intro: la boca lo pronuncia desde el fotograma 1, una clave en cada fotograma."
       },
       "fields": {
         "gender": "Género",
@@ -83,7 +85,8 @@
         "rig": "Un esqueleto para el humano: los 163 huesos de MakeHuman como grupos, en el formato del plugin Animación – poses, claves e IK con ese plugin; el cuerpo se dobla según los pesos de piel de MakeHuman. false lo quita (las claves de los huesos se van con él).",
         "anatomy": "El esqueleto anatómico: los 206 huesos de un adulto con su nombre latino (Terminologia Anatomica), su nombre inglés, la región, el lado y el hueso del esqueleto al que sigue cada uno, y las articulaciones con su tipo (esférica, bisagra, pivote, silla, condílea, plana, cartilaginosa, fija) y su rango de movimiento en grados – de una región si se indica.",
         "pose": "Una pose para un humano con esqueleto, de un archivo BVH de la biblioteca (o su texto): guardada como pose del rig, que el plugin Animación aplica y pone en clave; con frame también en clave allí – all: true pone en clave cada fotograma de un movimiento desde allí, at: qué fotograma del archivo. Devuelve el nombre de la pose.",
-        "expression": "Una expresión facial para un humano con esqueleto, mezclada a partir de las 59 poses unitarias de la cara de MakeHuman: una del plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la biblioteca o su texto, o pesos de unidades ({ LeftBrowDown: 0.5, … }); strength la escala, name nombra la pose guardada, frame la pone en clave. Devuelve el nombre de la pose."
+        "expression": "Una expresión facial para un humano con esqueleto, mezclada a partir de las 59 poses unitarias de la cara de MakeHuman: una del plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la biblioteca o su texto, o pesos de unidades ({ LeftBrowDown: 0.5, … }); strength la escala, name nombra la pose guardada, frame la pone en clave. Devuelve el nombre de la pose.",
+        "speak": "Sincronización labial para un humano con esqueleto: pronuncia text desde frame (1), rate sonidos por segundo (12) a la velocidad de la escena. Cada sonido se convierte en una forma de boca (visema: MBP, AI, E, O, U, WQ, FV, L, etc, rest) a partir de las poses unitarias de la cara de MakeHuman, con clave en cada fotograma; strength escala las formas. Devuelve el último fotograma con clave."
       },
       "name": "Humano",
       "skin": "Piel",

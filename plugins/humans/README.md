@@ -28,6 +28,10 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ![Three women with a skeleton side by side: one smiles, one is surprised with her mouth open, one laughs](docs/humans-face.png)
 
+**Lip sync**: `s3d.humanSpeak(id, 'Hello, how are you?', { frame: 1 })` keys the mouth shapes of a text at every frame – or type it under _Speak…_ in the panel.
+
+![Three people saying the same sentence a little apart: one mouth at "you", one at "are", one at "how"](docs/humans-speak.png)
+
 `s3d.humanAnatomy(region?)` lists the anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) with the skeleton bone each moves with, and the joints with their kind and range of motion.
 
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)

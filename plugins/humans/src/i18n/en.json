@@ -46,7 +46,9 @@
         "poseHint": "A BVH pose from the library – stored as a pose of the skeleton (Animation › Rig › Poses), shown at frame 1 while the human has no keys yet.",
         "poseFromLibrary": "Poses come from the library: search it for “pose” or load .bvh files.",
         "expression": "Expression…",
-        "expressionHint": "A facial expression – stored as a pose of the skeleton (Animation › Rig › Poses), shown at frame 1 while the human has no keys yet."
+        "expressionHint": "A facial expression – stored as a pose of the skeleton (Animation › Rig › Poses), shown at frame 1 while the human has no keys yet.",
+        "speak": "Speak…",
+        "speakHint": "Type a text and press Enter: the mouth speaks it from frame 1, a key at every frame."
       },
       "fields": {
         "gender": "Gender",
@@ -83,7 +85,8 @@
         "rig": "A skeleton for the human: MakeHuman's 163 bones as groups inside it, in the Animation plugin's format – pose, key and IK with that plugin; the body bends with them by MakeHuman's skin weights. false takes it off (keys on the bones go with it).",
         "anatomy": "The anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica), English names, region, side and the skeleton bone each moves with, and the joints with their kind (ball, hinge, pivot, saddle, condyloid, plane, cartilaginous, fixed) and range of motion in degrees – of one region if given.",
         "pose": "A pose for a human with a skeleton, from a BVH file of the library (or its text): stored as a pose of the rig, which the Animation plugin applies and keys; with frame keyed there too – all: true keys every frame of a motion from there on, at: which frame of the file. Returns the pose's name.",
-        "expression": "A facial expression for a human with a skeleton, mixed from MakeHuman's 59 face pose units: one of the plugin's (smile, laugh, surprised, angry, sad, kiss, wink, neutral), an .mhpose from the library or its text, or unit weights ({ LeftBrowDown: 0.5, … }); strength scales it, name names the stored pose, frame keys it. Returns the pose's name."
+        "expression": "A facial expression for a human with a skeleton, mixed from MakeHuman's 59 face pose units: one of the plugin's (smile, laugh, surprised, angry, sad, kiss, wink, neutral), an .mhpose from the library or its text, or unit weights ({ LeftBrowDown: 0.5, … }); strength scales it, name names the stored pose, frame keys it. Returns the pose's name.",
+        "speak": "Lip sync for a human with a skeleton: it speaks text from frame (1) on, rate sounds a second (12) at the scene's frame rate. Every sound becomes a mouth shape (viseme: MBP, AI, E, O, U, WQ, FV, L, etc, rest) from MakeHuman's face pose units, keyed at every frame; strength scales the shapes. Returns the last keyed frame."
       },
       "name": "Human",
       "skin": "Skin",

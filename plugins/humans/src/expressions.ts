@@ -6,6 +6,7 @@ import { expressionPose, faceBones, parseMhpose, readFaceUnits, type FaceUnits }
 import { libraryState, storedText } from './library';
 import { putPose, skeletonOf } from './poses';
 import { pluginContext, t } from './runtime';
+import { lipSyncFrames, VISEMES } from './visemes';
 
 /** expressions of the plugin's own, as unit weights */
 export const EXPRESSIONS: Record<string, Record<string, number>> = {
@@ -131,14 +132,44 @@ export const humanExpression = (
     ({ name: title, weights } = parseMhpose(text, units));
     title = libraryState().stored.find((entry) => entry.id === source)?.title ?? title;
   }
-  const turns = expressionPose(units, weights, options.strength ?? 1);
-  // every face bone is set: those the expression leaves go back to rest
-  const pose = Object.fromEntries(
+  const name = String(options.name ?? (title || 'Expression')); // i18n-ignore – a default pose name
+  putPose(instance, bones, name, [facePose(units, bones, weights, options.strength ?? 1)], options.frame);
+  return name;
+};
+
+/** every face bone turned by the weights – those they leave go back to rest */
+const facePose = (units: FaceUnits, bones: Map<string, unknown>, weights: Record<string, number>, strength: number) => {
+  const turns = expressionPose(units, weights, strength);
+  return Object.fromEntries(
     faceBones(units)
       .filter((bone) => bones.has(bone))
       .map((bone) => [bone, turns[bone] ?? { rx: 0, ry: 0, rz: 0 }]),
   );
-  const name = String(options.name ?? (title || 'Expression')); // i18n-ignore – a default pose name
-  putPose(instance, bones, name, [pose], options.frame);
-  return name;
+};
+
+/**
+ * s3d.humanSpeak – lip sync: the human of instance `id` with a skeleton speaks `text` from `frame` (1) on, `rate`
+ * sounds a second (12) at the scene's frame rate, its mouth keyed at every frame; `strength` scales the shapes.
+ * Returns the last keyed frame.
+ */
+export const humanSpeak = (
+  api: ScriptApi,
+  id: number,
+  text: string,
+  options: { frame?: number; rate?: number; strength?: number } = {},
+): number => {
+  const { instance, bones } = skeletonOf(api, id);
+  const units = faceNow();
+  const fps = (api as unknown as { animateScene?: () => { fps: number } }).animateScene?.().fps ?? 24;
+  const frames = lipSyncFrames(String(text ?? ''), fps, options.rate ?? 12);
+  const poses = new Map(Object.keys(VISEMES).map((viseme) => [viseme, facePose(units, bones, VISEMES[viseme], options.strength ?? 1)]));
+  const frame = Math.round(options.frame ?? 1);
+  putPose(
+    instance,
+    bones,
+    '',
+    frames.map((viseme) => poses.get(viseme)!),
+    frame,
+  );
+  return frame + frames.length - 1;
 };

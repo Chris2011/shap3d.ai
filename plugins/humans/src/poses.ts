@@ -74,13 +74,16 @@ export const skeletonOf = (api: ScriptApi, id: number) => {
  */
 export const putPose = (instance: Instance, bones: Map<string, Instance>, name: string, frames: Record<string, Turn>[], frame?: number) => {
   const context = pluginContext();
-  const root = read(instance) ?? { tracks: {} };
-  const rig = (root.rig as { poses: { name: string }[] } | undefined) ?? { poses: [] };
-  context.data.write(ANIMATION_FORMAT, instance, {
-    ...root,
-    tracks: root.tracks ?? {},
-    rig: { ...rig, poses: [...rig.poses.filter((entry) => entry.name !== name), { name, bones: frames[0] }] },
-  });
+  // no name: only keyed, not stored as a pose of the rig
+  if (name) {
+    const root = read(instance) ?? { tracks: {} };
+    const rig = (root.rig as { poses: { name: string }[] } | undefined) ?? { poses: [] };
+    context.data.write(ANIMATION_FORMAT, instance, {
+      ...root,
+      tracks: root.tracks ?? {},
+      rig: { ...rig, poses: [...rig.poses.filter((entry) => entry.name !== name), { name, bones: frames[0] }] },
+    });
+  }
   if (frame === undefined) {
     return;
   }

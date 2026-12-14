@@ -146,6 +146,16 @@
             <option v-for="key in OWN_EXPRESSIONS" :key="key" :value="key">{{ t(`humans.expressions.${key}`) }}</option>
             <option v-for="entry in expressionList" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
           </select>
+          <input
+            v-model="speech"
+            class="s3d-input"
+            type="text"
+            :placeholder="t('humans.panel.speak')"
+            :aria-label="t('humans.panel.speak')"
+            :title="t('humans.panel.speakHint')"
+            :disabled="busy"
+            @keydown.enter="speak"
+          />
         </template>
 
         <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
@@ -240,7 +250,7 @@ import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
 import { loadRig } from './skeleton';
 import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
-import { EXPRESSIONS, expressionsInLibrary, prepareExpression } from './expressions';
+import { EXPRESSIONS, expressionsInLibrary, loadFace, prepareExpression } from './expressions';
 
 /** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
 // shortcut: the body is shaped when a slider is let go, not while it moves – a live preview needs the mesh moved in place
@@ -411,6 +421,24 @@ const expressionList = computed(() => {
   void library.stored.length;
   return expressionsInLibrary();
 });
+const speech = ref('');
+/** lip sync from frame 1 – the face units load first, so the script finds them */
+const speak = async () => {
+  const instance = selected.value!;
+  if (!speech.value.trim()) {
+    return;
+  }
+  busy.value = true;
+  try {
+    await loadFace();
+    run(`s3d.humanSpeak(${instance.id}, ${JSON.stringify(speech.value)}, { frame: 1 });`);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
 /** an expression: stored on the rig – and keyed at frame 1 while the human has no keys, so it shows at once */
 const setExpression = async (id: string) => {
   const instance = selected.value!;

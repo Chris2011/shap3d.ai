@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.10.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Lip sync** (_Speak…_ under the skeleton, `s3d.humanSpeak(id, text, { frame, rate, strength })`): a human with a skeleton speaks a text – every sound becomes a mouth shape (viseme, after Preston Blair's set: MBP, AI, E, O, U, WQ, FV, L, etc, rest) mixed from MakeHuman's face pose units, `rate` sounds a second at the scene's frame rate, keyed at every frame from `frame` on and back to rest at the end. Letters are read by simple rules, letter groups first (`sch`, `th`, `oo`, `ph` …), so it fits English and German roughly, not by phonemes. Demo `docs/demo-speak.js`.
+
 ## [1.9.1] – Shap3D.ai 0.21.0
 
 ### Fixed

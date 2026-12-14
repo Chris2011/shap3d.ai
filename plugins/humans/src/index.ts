@@ -7,7 +7,7 @@ import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanRig, humanTo
 import { animationFormat } from './skeleton';
 import { humanAnatomy } from './anatomy';
 import { humanPose } from './poses';
-import { humanExpression } from './expressions';
+import { humanExpression, humanSpeak } from './expressions';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -18,7 +18,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.9.1',
+  version: '1.10.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -109,6 +109,14 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.expression',
       example:
         "const person = s3d.human({ years: 30, rig: true });\ns3d.humanExpression(person.inst.id, 'smile', { frame: 1 });\ns3d.humanExpression(person.inst.id, 'surprised', { frame: 24 });",
+    });
+    context.script.extend('humanSpeak', humanSpeak, {
+      category: 'Plugins',
+      signature: 's3d.humanSpeak(instanceId, text, { frame, rate, strength })',
+      description: 'humans.script.speak',
+      returns: 'number',
+      example:
+        "s3d.animateScene({ fps: 24, start: 1, end: 72 });\nconst person = s3d.human({ years: 30, rig: true });\nconst last = s3d.humanSpeak(person.inst.id, 'Hello, how are you?', { frame: 1 });\ns3d.animatePlay({ frame: 1 });",
     });
     context.script.extend('humanProxy', humanProxy, {
       category: 'Plugins',
