@@ -334,7 +334,8 @@
         "animateBone": "Convierte un grupo en hueso de un rig: su articulación (head) y punta (tail) en el modelo, cuánto puede girar desde el reposo (limits, grados), su lado y su pareja. El grupo más exterior pasa a ser el rig. Devuelve su id.",
         "animatePose": "Guarda una pose de un rig (bones: giro de cada hueso desde el reposo en grados) y/o crea las claves de una pose guardada en un fotograma.",
         "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está.",
-        "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena."
+        "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena.",
+        "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido."
       },
       "demos": {
         "showcase": {
@@ -360,6 +361,10 @@
         "ik": {
           "name": "Brazos que alcanzan (IK)",
           "description": "Los brazos siguen dos bolas por cinemática inversa; uno suelta a mitad de camino."
+        },
+        "skin": {
+          "name": "Brazo con piel",
+          "description": "Un tubo doblado por dos huesos: la piel sigue al codo con suavidad, la IK le hace alcanzar una bola."
         }
       },
       "guide": {
@@ -480,7 +485,9 @@
         "ikWeight": "Peso",
         "ikAdd": "Añadir cadena IK",
         "ikRemove": "Quitar cadena IK",
-        "ikNone": "Sin polo"
+        "ikNone": "Sin polo",
+        "skin": "Piel – se dobla con los huesos",
+        "skinHint": "Sus puntos siguen a los huesos más cercanos, así se dobla en las articulaciones en vez de romperse. Solo en la vista."
       },
       "explode": {
         "title": "Vista explosionada",

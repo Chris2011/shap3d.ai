@@ -105,6 +105,11 @@
         <button class="s3d-btn" :title="t('animation.rig.restHint')" @click="restPose(root)">{{ t('animation.rig.rest') }}</button>
       </div>
 
+      <label v-if="current && !bone && current !== root" class="s3d-an-check" :title="t('animation.rig.skinHint')">
+        <input type="checkbox" :checked="isSkin" @change="setSkin(current, ($event.target as HTMLInputElement).checked)" />
+        {{ t('animation.rig.skin') }}
+      </label>
+
       <div class="s3d-an-subheading">{{ t('animation.rig.ik') }}</div>
       <p class="s3d-an-hint">{{ t('animation.rig.ikHint') }}</p>
       <div v-for="chain in chains" :key="chain.name" class="s3d-an-row">
@@ -171,6 +176,7 @@ import {
   restPose,
   rigRootOf,
   savePose,
+  setSkin,
 } from './rig';
 import { pluginContext, t } from './runtime';
 import { findInstance } from './scene';
@@ -265,6 +271,8 @@ const save = () => {
     poseName.value = '';
   }
 };
+
+const isSkin = computed(() => (tick(), !!(current.value && objectAnimation(current.value)?.skin)));
 
 // IK chains on the figure: the selected bone is the tip, a named group the target
 const chains = computed(() => (tick(), root.value ? (objectAnimation(root.value)?.rig?.ik ?? []) : []));

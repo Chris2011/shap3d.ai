@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.21.0](#0210--unreleased) | –          | Plugins bend a group with bones – a skin over a skeleton, only in the view                                                                                                                 |
 | [0.20.0](#0200--unreleased) | –          | See-through parts of pictures are cut out – hair, leaves, lace                                                                                                                             |
 | [0.19.0](#0190--unreleased) | –          | Faces carry texture coordinates – a picture lies on as a file or plugin says                                                                                                               |
 | [0.18.0](#0180--unreleased) | –          | Plugins reach files on servers without CORS through the app's local service                                                                                                                |
@@ -42,6 +43,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.21.0] – Unreleased
+
+### Added
+
+- **Skins for plugins** (`context.display.skin`): a plugin hands over a group, its bones (other groups) and per point which bones it follows how strongly; the 3D view bends the group's points as the bones are shown against where the model has them – a sleeve over an arm bends at the elbow instead of breaking. Only the view: the model keeps its rest shape, nothing goes into undo, and the plugin's skins go back when it is switched off. Copies of a component without a skin keep their shape. Edges of a bent group are not drawn _(Animation 1.2.0)_.
 
 ## [0.20.0] – Unreleased
 

@@ -1,7 +1,11 @@
 import type { Instance } from '../../../src/core/model';
 import { sceneAnimation, type SceneAnimation, type Vec } from './data';
 import { fovOf, poseAt, type ScenePose } from './pose';
+import { bonesOf, rigRootOf } from './rig';
 import { pluginContext, THREE } from './runtime';
+import { animatedNodes, chain, pivotOf } from './scene';
+import type { Point } from './ik';
+import { autoWeights } from './weights';
 import { useAnimationState } from './state';
 
 /**
@@ -149,11 +153,57 @@ const applyCamera = (current: ScenePose) => {
   );
 };
 
+/** the skins handed to the app, with what their weights were worked out from */
+const skins = new Map<Instance, string>();
+
+/**
+ * binds every skin to the bones of its rig (display.skin) – weights worked out again only when the skin's shape or the
+ * bones' rest changed; the app bends the skin itself whenever a bone is shown elsewhere
+ */
+const applySkins = () => {
+  const context = pluginContext();
+  const found = new Set<Instance>();
+  for (const node of animatedNodes().filter((entry) => entry.animation.skin)) {
+    const root = rigRootOf(node.instance);
+    const bones = root ? bonesOf(root).filter((bone) => bone.instance !== node.instance && !bone.ancestors.includes(node.instance)) : [];
+    if (!bones.length) {
+      continue;
+    }
+    found.add(node.instance);
+    const segments = bones.map((bone) => {
+      const world = chain([...bone.ancestors, bone.instance]);
+      return [
+        new THREE.Vector3(...pivotOf(bone.instance, bone.animation)).applyMatrix4(world).toArray(),
+        new THREE.Vector3(...bone.bone.tail).applyMatrix4(world).toArray(),
+      ] as [Point, Point];
+    });
+    const entities = node.instance.definition.entities;
+    const skinWorld = chain([...node.ancestors, node.instance]);
+    const key = JSON.stringify([entities.vertices.size, entities.faces.size, skinWorld.elements, segments]);
+    if (skins.get(node.instance) === key) {
+      continue;
+    }
+    const points = [...entities.vertices.keys()].map((id): [number, Point] => [
+      id,
+      entities.positionOf(id).clone().applyMatrix4(skinWorld).toArray(),
+    ]);
+    context.display.skin(node.instance, { bones: bones.map((bone) => bone.instance), weights: autoWeights(points, segments) });
+    skins.set(node.instance, key);
+  }
+  for (const instance of [...skins.keys()]) {
+    if (!found.has(instance)) {
+      context.display.skin(instance, null);
+      skins.delete(instance);
+    }
+  }
+};
+
 /** shows a frame: works the pose out and puts it into the view */
 export const showFrame = (frame: number, options: { camera?: boolean } = {}) => {
   const state = useAnimationState();
   pose = poseAt(currentScene(), frame, previews.size ? new Map([...overrides, ...previews]) : overrides);
   applyPlaces(pose);
+  applySkins();
   applyLooks(pose);
   applySun(pose);
   applyLights(pose);
@@ -179,6 +229,10 @@ export const clearView = () => {
     context.display.material(name, null);
   }
   materials.clear();
+  for (const instance of skins.keys()) {
+    context.display.skin(instance, null);
+  }
+  skins.clear();
   if (sunShown !== 'null') {
     context.lighting.sun(null);
     sunShown = 'null';

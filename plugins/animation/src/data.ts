@@ -121,6 +121,8 @@ export interface ObjectAnimation {
   bone?: BoneData;
   /** the outermost group of a rig */
   rig?: RigData;
+  /** a skin: its points bend with the bones of the rig it lies in, weighted by their distance to them */
+  skin?: boolean;
 }
 
 export interface CameraAnimation {
@@ -226,7 +228,8 @@ export const writeObject = (instance: Instance, animation: ObjectAnimation | und
       !animation.path &&
       !animation.lookAt &&
       !animation.bone &&
-      !animation.rig);
+      !animation.rig &&
+      !animation.skin);
   pluginContext().data.set(instance, empty ? undefined : animation);
 };
 

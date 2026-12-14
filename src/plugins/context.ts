@@ -604,6 +604,7 @@ export const createPluginContext = (
     display: (() => {
       const placed = new Set<Instance>();
       const looked = new Set<Instance>();
+      const skinned = new Set<Instance>();
       const materials = new Set<string>();
       let edgesHidden = false;
       // the plugin's places and looks go back when it stops
@@ -619,6 +620,10 @@ export const createPluginContext = (
           editor.viewer.lookForDisplay(instance, null);
         }
         looked.clear();
+        for (const instance of skinned) {
+          editor.viewer.skinForDisplay(instance, null);
+        }
+        skinned.clear();
         let rebuild = false;
         for (const name of materials) {
           rebuild = editor.viewer.materialForDisplay(name, null) || rebuild;
@@ -650,6 +655,14 @@ export const createPluginContext = (
             looked.delete(instance);
           }
           editor.viewer.lookForDisplay(instance, look);
+        },
+        skin: (instance, skin) => {
+          if (skin) {
+            skinned.add(instance);
+          } else {
+            skinned.delete(instance);
+          }
+          editor.viewer.skinForDisplay(instance, skin);
         },
         material: (name, look) => {
           if (look) {

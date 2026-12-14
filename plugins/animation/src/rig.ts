@@ -198,6 +198,17 @@ export const changeIk = (root: Instance, change: (chains: IkChain[]) => IkChain[
   });
 };
 
+/** a group made a skin of the rig it lies in (its points bend with the bones), or a plain group again */
+export const setSkin = (instance: Instance, on: boolean) => {
+  editObjects(t('animation.rig.skin'), [instance], (animation) => {
+    if (on) {
+      animation.skin = true;
+    } else {
+      delete animation.skin;
+    }
+  });
+};
+
 /** a bone's turn kept within its limits */
 const limited = (node: BoneNode, turn: { rx: number; ry: number; rz: number }) => ({
   instance: node.instance,

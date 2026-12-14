@@ -197,7 +197,7 @@ interface ProfileRec {
   normals: THREE.Vector3[];
   faded: boolean;
   /** the built group the edge belongs to – it moves with it when its instance is shown elsewhere (display places) */
-  built?: { group: THREE.Group; world: THREE.Matrix4 };
+  built?: { group: THREE.Group; world: THREE.Matrix4; path: Instance[] };
 }
 
 /** from the model towards the sun: x east, y north (the green axis, unless `north` turns it), z up */
@@ -239,6 +239,17 @@ export interface DisplayLook {
   color?: string;
   opacity?: number;
   hidden?: boolean;
+}
+
+/**
+ * an instance's points bent by bones for now (skinning): each point moves with its bones as they are shown against
+ * where the model has them, weighted – the model stays in its rest pose
+ */
+export interface DisplaySkin {
+  /** the bones – instances anywhere in the model */
+  bones: Instance[];
+  /** per vertex id of the instance's own entities: [bone index, weight] pairs, weights summing to 1; points without stay */
+  weights: Map<number, [number, number][]>;
 }
 
 /** how an instance marked as a hole is shown */
@@ -317,6 +328,9 @@ export class Viewer {
   /** edge and vertex records are behind a display place that changed – brought up to date before they are used */
   /** instances shown at another place for now (a test run's moving enemies) – the model is not changed */
   private displayPlaces = new Map<Instance, THREE.Matrix4>();
+  private displaySkins = new Map<Instance, DisplaySkin>();
+  /** set when a place or a skin changed – the skins are bent again before the next frame */
+  private skinsStale = false;
   /** instances and materials shown in another look for now – the model is not changed */
   private displayLooks = new Map<Instance, DisplayLook>();
   private displayMaterials = new Map<string, DisplayMaterialLook>();
@@ -586,6 +600,7 @@ export class Viewer {
 
     this.applyDisplayPlaces();
     this.applyDisplayLooks();
+    this.skinsStale = this.displaySkins.size > 0;
     this.content.updateMatrixWorld(true);
     releaseImageTextures(
       new Set(model.materials.flatMap((material) => [...(material.image ? [material.image] : []), ...Object.values(material.maps ?? {})])),
@@ -874,6 +889,8 @@ export class Viewer {
       backColors: number[];
       triangles: number[];
       opacities: number[];
+      /** the model vertex of each corner – what skinning moves */
+      vertices: number[];
       /** each triangle's material on its front and its back (for materials shown in another colour) */
       frontMaterials: (string | undefined)[];
       backMaterials: (string | undefined)[];
@@ -889,6 +906,7 @@ export class Viewer {
       backColors: [],
       triangles: [],
       opacities: [],
+      vertices: [],
       frontMaterials: [],
       backMaterials: [],
     });
@@ -989,6 +1007,7 @@ export class Viewer {
         for (let k = 0; k < 3; k++) {
           const point = pts[tri[i + k]];
           target.positions.push(point.x, point.y, point.z);
+          target.vertices.push(corners[tri[i + k]]);
           const shading = cornerNormals?.[tri[i + k]] ?? normal;
           target.normals.push(shading.x, shading.y, shading.z);
           target.frontColors.push(color.r, color.g, color.b);
@@ -1030,6 +1049,7 @@ export class Viewer {
           geometry.setAttribute('uv', uv);
         }
         geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geometry.userData.vertices = data.vertices;
         const material = this.faceMaterial(setup, side);
         parts.faces.push({
           geometry,
@@ -1211,7 +1231,148 @@ export class Viewer {
     }
     this.applyDisplayPlaces(instance);
     this.displayRevision++;
+    this.skinsStale = this.displaySkins.size > 0;
     this.needsRender = true;
+  }
+
+  /** bends an instance's points with bones for now (null: back to its own shape) – see DisplaySkin */
+  skinForDisplay(instance: Instance, skin: DisplaySkin | null) {
+    if (skin) {
+      this.displaySkins.set(instance, skin);
+    } else {
+      this.displaySkins.delete(instance);
+      // its meshes go back to the shared shape at the next build
+      this.invalidateSkin(instance);
+    }
+    this.skinsStale = true;
+    this.displayRevision++;
+    this.needsRender = true;
+  }
+
+  private invalidateSkin(instance: Instance) {
+    for (const built of this.builtGroups) {
+      if (built.path[built.path.length - 1] !== instance) {
+        continue;
+      }
+      for (const child of built.group.children) {
+        const mesh = child as THREE.Mesh;
+        const shared = mesh.userData.restGeometry as THREE.BufferGeometry | undefined;
+        if (shared) {
+          mesh.geometry.dispose();
+          mesh.geometry = shared;
+          delete mesh.userData.restGeometry;
+        }
+        if (child instanceof LineSegments2) {
+          child.visible = true;
+        }
+      }
+    }
+  }
+
+  /** the path of groups to an instance (outermost first, itself last) – null when it is not in the model */
+  private pathTo(instance: Instance): Instance[] | null {
+    const walk = (entities: Entities, path: Instance[]): Instance[] | null => {
+      for (const child of entities.instances.values()) {
+        if (child === instance) {
+          return [...path, child];
+        }
+        const found = walk(child.definition.entities, [...path, child]);
+        if (found) {
+          return found;
+        }
+      }
+      return null;
+    };
+    return walk(this.model.root, []);
+  }
+
+  /** every skin bent to where its bones are shown: per bone shown × rest⁻¹, in the skin's own coordinates */
+  private applySkins() {
+    this.skinsStale = false;
+    const restWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(step.matrix), new THREE.Matrix4());
+    const shownWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(this.shownMatrix(step)), new THREE.Matrix4());
+    for (const [instance, skin] of this.displaySkins) {
+      const skinPath = this.pathTo(instance);
+      if (!skinPath) {
+        continue;
+      }
+      const toOwn = shownWorld(skinPath).invert();
+      const fromOwn = restWorld(skinPath);
+      const bends = skin.bones.map((bone) => {
+        const path = this.pathTo(bone);
+        return path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4();
+      });
+      const turns = bends.map((matrix) => new THREE.Matrix3().getNormalMatrix(matrix));
+      const point = new THREE.Vector3(),
+        sum = new THREE.Vector3(),
+        part = new THREE.Vector3();
+      for (const built of this.builtGroups) {
+        if (built.path[built.path.length - 1] !== instance) {
+          continue;
+        }
+        // front and back share their points: bend each set once
+        const done = new Map<THREE.BufferAttribute, { position: THREE.BufferAttribute; normal: THREE.BufferAttribute }>();
+        for (const child of built.group.children) {
+          if (child instanceof LineSegments2) {
+            // shortcut: edges are not bent, so they are hidden on a skin; bend them too if skins with hard edges matter
+            child.visible = false;
+            continue;
+          }
+          const mesh = child as THREE.Mesh;
+          const vertices = mesh.geometry?.userData.vertices as number[] | undefined;
+          if (!vertices) {
+            continue;
+          }
+          const rest = (mesh.userData.restGeometry as THREE.BufferGeometry | undefined) ?? mesh.geometry;
+          const restPosition = rest.getAttribute('position') as THREE.BufferAttribute;
+          const restNormal = rest.getAttribute('normal') as THREE.BufferAttribute;
+          let bent = done.get(restPosition);
+          if (!bent) {
+            const position = (
+              mesh.userData.restGeometry ? mesh.geometry.getAttribute('position') : restPosition.clone()
+            ) as THREE.BufferAttribute;
+            const normal = (
+              mesh.userData.restGeometry ? mesh.geometry.getAttribute('normal') : restNormal.clone()
+            ) as THREE.BufferAttribute;
+            for (let index = 0; index < vertices.length; index++) {
+              const weights = skin.weights.get(vertices[index]);
+              if (!weights?.length) {
+                continue;
+              }
+              point.fromBufferAttribute(restPosition, index);
+              sum.set(0, 0, 0);
+              for (const [bone, weight] of weights) {
+                sum.addScaledVector(part.copy(point).applyMatrix4(bends[bone] ?? bends[0]), weight);
+              }
+              position.setXYZ(index, sum.x, sum.y, sum.z);
+              point.fromBufferAttribute(restNormal, index);
+              sum.set(0, 0, 0);
+              for (const [bone, weight] of weights) {
+                sum.addScaledVector(part.copy(point).applyMatrix3(turns[bone] ?? turns[0]), weight);
+              }
+              sum.normalize();
+              normal.setXYZ(index, sum.x, sum.y, sum.z);
+            }
+            position.needsUpdate = true;
+            normal.needsUpdate = true;
+            bent = { position, normal };
+            done.set(restPosition, bent);
+          }
+          if (!mesh.userData.restGeometry) {
+            // its own geometry: copies of a component without the skin keep the shared one
+            const own = mesh.geometry.clone();
+            own.setAttribute('position', bent.position);
+            own.setAttribute('normal', bent.normal);
+            own.userData = { ...mesh.geometry.userData, skinned: true };
+            mesh.userData.restGeometry = mesh.geometry;
+            mesh.geometry = own;
+          }
+          mesh.geometry.computeBoundingSphere();
+          mesh.geometry.computeBoundingBox();
+        }
+      }
+    }
+    this.highlightStale = true;
   }
   /** bumped when a display place changes – the profile edges follow then */
   private displayRevision = 0;
@@ -1570,7 +1731,8 @@ export class Viewer {
       return shifts.get(built.group)!;
     };
     for (const profile of this.profiles) {
-      if (profile.faded) {
+      // a bent skin has no profile lines – they would stay in its rest shape
+      if (profile.faded || (profile.built && this.displaySkins.has(profile.built.path[profile.built.path.length - 1]))) {
         continue;
       }
       const shift = profile.built && this.displayPlaces.size ? shiftOf(profile.built) : null;
@@ -1779,6 +1941,9 @@ export class Viewer {
   // ------------------------------------------------------------ render
   render() {
     this.needsRender = false;
+    if (this.skinsStale) {
+      this.applySkins();
+    }
     if (this.highlightStale && this.highlightState) {
       this.rebuildHighlight(this.highlightState);
     }
@@ -1990,7 +2155,8 @@ export class Viewer {
     const vis = this.pickMeshes.filter((mesh) => mesh.visible && mesh.parent?.visible !== false);
     for (const mesh of vis) {
       // big meshes get a tree, small ones are quick to test anyway
-      if (mesh.geometry.getAttribute('position').count >= PICK_TREE_CORNERS) {
+      // a bent skin changes its points every frame – a tree would be stale
+      if (mesh.geometry.getAttribute('position').count >= PICK_TREE_CORNERS && !mesh.geometry.userData.skinned) {
         mesh.geometry.boundsTree = shapeTree(mesh.geometry);
       }
     }

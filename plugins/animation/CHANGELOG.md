@@ -1,5 +1,15 @@
 # Changelog – Animation plugin
 
+## [1.2.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Skins**: a group inside a rig marked as a skin (_Advanced › Rig › Skin – bends with the bones_ with the group selected, `s3d.animateSkin`) bends with the rig's bones instead of moving as one piece – a sleeve over an arm bends at the elbow. Each point follows the bones nearest to it, weighted by its distance to them (at most four, near a joint from both); the weights are worked out again only when the skin's shape or the bones' rest change. Only in the view, through the app's `display.skin`: the model keeps its rest shape. Demo `docs/demo-skin.js` with the picture `docs/animation-skin.png`.
+
+### Changed
+
+- Needs Shap3D.ai 0.21.0 or newer (`display.skin`).
+
 ## [1.1.0] – Shap3D.ai 0.20.0
 
 ### Added

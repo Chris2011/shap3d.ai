@@ -334,7 +334,8 @@
         "animateBone": "Macht eine Gruppe zum Knochen eines Rigs: Gelenk (head) und Spitze (tail) im Modell, wie weit sie sich aus der Ruhelage drehen darf (limits, Grad), Seite und Partner. Die äußerste Gruppe wird zum Rig. Gibt ihre ID zurück.",
         "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame.",
         "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist.",
-        "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette."
+        "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette.",
+        "animateSkin": "Hülle: Eine Gruppe in einem Rig biegt sich mit seinen Knochen – jeder Punkt folgt gewichtet den nächsten Knochen, nur in der Ansicht; false macht sie wieder starr."
       },
       "demos": {
         "showcase": {
@@ -360,6 +361,10 @@
         "ik": {
           "name": "Greifende Arme (IK)",
           "description": "Die Arme folgen zwei Kugeln per inverser Kinematik; einer lässt auf halbem Weg los."
+        },
+        "skin": {
+          "name": "Arm mit Hülle",
+          "description": "Ein Schlauch, von zwei Knochen gebogen: Die Hülle folgt dem Ellbogen weich, IK lässt ihn nach einer Kugel greifen."
         }
       },
       "guide": {
@@ -480,7 +485,9 @@
         "ikWeight": "Gewicht",
         "ikAdd": "IK-Kette hinzufügen",
         "ikRemove": "IK-Kette entfernen",
-        "ikNone": "Kein Pol"
+        "ikNone": "Kein Pol",
+        "skin": "Hülle – biegt sich mit den Knochen",
+        "skinHint": "Ihre Punkte folgen den nächsten Knochen, so biegt sie sich an den Gelenken statt zu brechen. Nur in der Ansicht."
       },
       "explode": {
         "title": "Explosionsansicht",

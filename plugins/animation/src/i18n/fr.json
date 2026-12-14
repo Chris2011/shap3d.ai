@@ -334,7 +334,8 @@
         "animateBone": "Fait d’un groupe un os d’un rig : son articulation (head) et sa pointe (tail) dans le modèle, sa rotation permise depuis le repos (limits, degrés), son côté et son partenaire. Le groupe le plus extérieur devient le rig. Renvoie son id.",
         "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image.",
         "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel.",
-        "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne."
+        "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne.",
+        "animateSkin": "Peau : un groupe dans un rig se plie avec ses os – chaque point suit les os les plus proches, pondérés, seulement dans la vue ; false le rend rigide à nouveau."
       },
       "demos": {
         "showcase": {
@@ -360,6 +361,10 @@
         "ik": {
           "name": "Bras qui saisissent (IK)",
           "description": "Les bras suivent deux balles par cinématique inverse ; l’un lâche à mi-chemin."
+        },
+        "skin": {
+          "name": "Bras avec peau",
+          "description": "Un tube plié par deux os : la peau suit le coude en douceur, l’IK le fait saisir une balle."
         }
       },
       "guide": {
@@ -480,7 +485,9 @@
         "ikWeight": "Poids",
         "ikAdd": "Ajouter une chaîne IK",
         "ikRemove": "Retirer la chaîne IK",
-        "ikNone": "Aucun pôle"
+        "ikNone": "Aucun pôle",
+        "skin": "Peau – se plie avec les os",
+        "skinHint": "Ses points suivent les os les plus proches, elle se plie aux articulations au lieu de casser. Seulement dans la vue."
       },
       "explode": {
         "title": "Vue éclatée",

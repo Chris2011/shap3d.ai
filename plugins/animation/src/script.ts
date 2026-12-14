@@ -650,6 +650,21 @@ export const scriptIk = (
   });
 };
 
+/** s3d.animateSkin(group, on) – a group inside a rig bends with its bones (false: rigid again) */
+export const scriptSkin = (_api: ScriptApi, target: TargetRef, on = true) => {
+  const instance = resolveTarget(target);
+  if (on && !rigRootOf(instance)) {
+    throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
+  }
+  editObject(instance, (animation) => {
+    if (on) {
+      animation.skin = true;
+    } else {
+      delete animation.skin;
+    }
+  });
+};
+
 /** what a script asked for once it is done: a frame to show, playing, looking through the camera, a render */
 let after: { frame?: number; play?: boolean; lookThrough?: boolean; render?: 'video' | 'png'; width?: number; height?: number } = {};
 export const takeScriptRequest = () => {

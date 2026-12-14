@@ -10,7 +10,7 @@ import type { ScriptLanguage, ScriptCompletion, CompletionProvider } from '../sc
 import type { Definition, Entities, Instance } from '../core/model';
 import type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 import type { PluginAtmosphere, PluginLight, PluginSun } from '../engine/pluginLighting';
-import type { DisplayLook, DisplayMaterialLook } from '../engine/viewer';
+import type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
 import type { ApiCategory } from '../scripting/catalog';
 import type { ContextMenuEntry, TopBarButton } from './uiExtensions';
 import type { ViewRequest, ViewLines } from '../engine/viewRender';
@@ -24,7 +24,7 @@ export type { CodeFormat, CodeScene, CodeGroup, CodeFace, CodeOptions } from '..
 export type { ViewRequest, ViewLines, ViewLine } from '../engine/viewRender';
 export type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 export type { PluginLight, PluginAtmosphere, PluginSun } from '../engine/pluginLighting';
-export type { DisplayLook, DisplayMaterialLook } from '../engine/viewer';
+export type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
 
 /**
  * A Shap3D.ai plugin: an ES module whose default export is this object.
@@ -443,6 +443,11 @@ export interface PluginContext {
     place: (instance: Instance, matrix: InstanceType<typeof THREE.Matrix4> | null) => void;
     /** shows an instance with everything in it in another colour, see-through or hidden – null gives its own look back */
     look: (instance: Instance, look: DisplayLook | null) => void;
+    /**
+     * bends an instance's points with bones (skinning) – each point follows its bones, weighted, as they are shown
+     * against where the model has them (`place` above, or the model); null gives its own shape back. Only the view.
+     */
+    skin: (instance: Instance, skin: DisplaySkin | null) => void;
     /** shows a material in another colour or opacity wherever it is used – null gives its own back */
     material: (name: string, look: DisplayMaterialLook | null) => void;
     /** leaves the lines along the edges of faces out of the view (false), over the model's style, or gives them back (true) */
