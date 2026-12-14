@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.9.1] – Shap3D.ai 0.21.0
+
+### Fixed
+
+- The expressions demo (`docs/demo-face.js`) looked at the top of the head: it now shows three women side by side – smiling, surprised, laughing – with the picture `docs/humans-face.png` in the README.
+
 ## [1.9.0] – Shap3D.ai 0.21.0
 
 ### Added

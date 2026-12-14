@@ -26,6 +26,8 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 **Facial expressions** are mixed from MakeHuman's 59 face pose units: smile, laugh, surprised, angry, sad, kiss, wink and neutral of the plugin's own, `.mhpose` expressions from the library, or the units directly – `s3d.humanExpression(id, 'smile', { strength, frame })`.
 
+![Three women with a skeleton side by side: one smiles, one is surprised with her mouth open, one laughs](docs/humans-face.png)
+
 `s3d.humanAnatomy(region?)` lists the anatomical skeleton: the 206 bones of a grown-up by their Latin names (Terminologia Anatomica) with the skeleton bone each moves with, and the joints with their kind and range of motion.
 
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
