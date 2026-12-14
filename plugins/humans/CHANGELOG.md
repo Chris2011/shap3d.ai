@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.8.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Poses from BVH files** (_Pose from the library…_ under the skeleton, `s3d.humanPose(id, libraryId | bvhText, { name, frame, all, at })`): MakeHuman's poses and motion capture from the library put on a human's skeleton. Each one is stored as a pose of its rig – the Animation plugin applies, keys and mirrors it – and from the panel shown at frame 1 while the human has no keys yet; a script keys it at any frame, or every frame of a motion from there on (`all: true`). BVH files are read with any channel order; MakeHuman's are Z up, facing −Y, with each joint turned about the body's axes, as the skeleton's bones are. Joints the skeleton does not have (metatarsals of older files) are left out.
+
 ## [1.7.0] – Shap3D.ai 0.21.0
 
 ### Added

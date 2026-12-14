@@ -120,6 +120,21 @@
           <input type="checkbox" :checked="!!store.rig" :disabled="busy" @change="setRig(($event.target as HTMLInputElement).checked)" />
           {{ t('humans.panel.rig') }}
         </label>
+        <template v-if="store.rig">
+          <select
+            v-if="poseList.length"
+            class="s3d-input"
+            :aria-label="t('humans.panel.pose')"
+            :title="t('humans.panel.poseHint')"
+            :disabled="busy"
+            value=""
+            @change="setPose(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">{{ t('humans.panel.pose') }}</option>
+            <option v-for="entry in poseList" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+          </select>
+          <p v-else class="s3d-hm-hint">{{ t('humans.panel.poseFromLibrary') }}</p>
+        </template>
 
         <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
         <ul v-if="store.clothes?.length" class="s3d-hm-assets">
@@ -212,6 +227,7 @@ import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
 import { loadRig } from './skeleton';
+import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
 
 /** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
 // shortcut: the body is shaped when a slider is let go, not while it moves – a live preview needs the mesh moved in place
@@ -348,6 +364,28 @@ const setRig = async (on: boolean) => {
   try {
     await loadRig();
     change({ rig: on } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
+const poseList = computed(() => {
+  void library.stored.length;
+  return posesInLibrary();
+});
+/** a pose from the library: stored on the rig – and keyed at frame 1 while the human has no keys, so it shows at once */
+const setPose = async (id: string) => {
+  const instance = selected.value!;
+  if (!id) {
+    return;
+  }
+  busy.value = true;
+  try {
+    await preparePose(id);
+    const frame = hasBoneKeys(instance.definition.entities) ? '' : ', { frame: 1 }';
+    run(`s3d.humanPose(${instance.id}, ${JSON.stringify(id)}${frame});`);
   } catch (failure) {
     error.value = (failure as Error).message;
   } finally {

@@ -14,6 +14,7 @@ made from these files of
 - `makehuman/data/modifiers/*_sliders.json` – the list of sliders, their groups and labels
 - `makehuman/data/3dobjs/base.obj` again for `assets/helpers.s3dh` and `assets/map.s3dh`: the helper meshes (skirt, eyes, eyelashes, teeth, tongue, hair, genitals), the tights hung on the body, the joint helpers and the body's texture coordinates
 - `makehuman/data/eyes/high-poly/high-poly.mhclo`, `high-poly.obj`, `materials/brown.mhmat`, `materials/brown_eye.png` – copied unchanged to `assets/eyes/`
+- `makehuman/data/poses/tpose.bvh` – copied unchanged to `test/fixtures/` for the tests
 - `makehuman/data/rigs/default.mhskel` and `default_weights.mhw` – the default skeleton and its skin weights, for `assets/rig.s3dh`
 
 They were explicitly released under **CC0 1.0 Universal** by the MakeHuman team in September 2020 (`LICENSE.ASSETS.md`

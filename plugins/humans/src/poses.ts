@@ -1,0 +1,129 @@
+// Poses for a human's skeleton: BVH files from the library (MakeHuman's poses, motion capture) or given as text, stored
+// as a pose of its rig – the Animation plugin applies, keys and mirrors it – and, from a frame on, keyed on its bones.
+import type { Entities, Instance } from '../../../src/core/model';
+import type { ScriptApi } from '../../../src/scripting/api';
+import { parseBvh, poseOfFrame, type Bvh } from './bvh';
+import { libraryState, storedText } from './library';
+import { pluginContext, t } from './runtime';
+import { ANIMATION_FORMAT, bonesIn, type BoneAnimation } from './skeleton';
+
+type Turn = { rx: number; ry: number; rz: number };
+type Track = { keys: { frame: number; value: number; interp: string }[] };
+
+const ready = new Map<string, Bvh>();
+
+/** library assets with a .bvh – poses and motions */
+export const posesInLibrary = () =>
+  libraryState().stored.filter((entry) => Object.keys(entry.files).some((name) => name.toLowerCase().endsWith('.bvh')));
+
+/** reads a library pose, so a script finds it ready */
+export const preparePose = async (id: string) => {
+  if (ready.has(id)) {
+    return;
+  }
+  const entry = libraryState().stored.find((other) => other.id === id);
+  const path = entry && Object.entries(entry.files).find(([name]) => name.toLowerCase().endsWith('.bvh'))?.[1];
+  const text = path && (await storedText(path));
+  if (!entry || !text) {
+    throw new Error(t('humans.errors.notInLibrary'));
+  }
+  ready.set(id, parseBvh(text));
+};
+
+/** a pose given to a script: BVH text as is, a library id read ahead – or a script waits for it (retryAfter) */
+const bvhNow = (source: string): Bvh => {
+  if (/^\s*HIERARCHY/i.test(source)) {
+    return parseBvh(source);
+  }
+  const found = ready.get(source);
+  if (found) {
+    return found;
+  }
+  const error = new Error(t('humans.errors.loading')) as Error & { retryAfter?: Promise<unknown> };
+  error.retryAfter = preparePose(source);
+  throw error;
+};
+
+const read = (instance: Instance) => pluginContext().data.read<BoneAnimation>(ANIMATION_FORMAT, instance);
+
+/** has any bone of the human a key – then the panel stores a pose without keying it */
+export const hasBoneKeys = (entities: Entities) =>
+  [...bonesIn(entities).values()].some((bone) =>
+    Object.values(read(bone)?.tracks ?? {}).some((track) => (track as Track | undefined)?.keys?.length),
+  );
+
+const setKey = (tracks: Record<string, unknown>, channel: string, frame: number, value: number) => {
+  const track = (tracks[channel] as Track | undefined) ?? { keys: [] };
+  track.keys = [...track.keys.filter((key) => key.frame !== frame), { frame, value, interp: 'linear' }].sort((a, b) => a.frame - b.frame);
+  tracks[channel] = track;
+};
+
+/**
+ * s3d.humanPose – a pose for the human of instance `id` with a skeleton: a library id or BVH text; stored as a pose of
+ * its rig (`name`, by default the asset's title), with `frame` also keyed there – `all` keys every frame of a motion
+ * from there on. Bones the file does not turn are at rest in it. Returns the pose's name.
+ */
+export const humanPose = (
+  api: ScriptApi,
+  id: number,
+  source: string,
+  options: { name?: string; frame?: number; all?: boolean; at?: number } = {},
+): string => {
+  const instance = findInstance(api.editor.model.root, id);
+  const bones = instance ? bonesIn(instance.definition.entities) : new Map<string, Instance>();
+  if (!instance || !bones.size) {
+    throw new Error(t('humans.errors.noRig'));
+  }
+  const bvh = bvhNow(String(source ?? ''));
+  if (!bvh.frames.length) {
+    throw new Error(t('humans.errors.noFrames'));
+  }
+  const title = libraryState().stored.find((entry) => entry.id === source)?.title;
+  const name = String(options.name ?? title ?? 'BVH');
+  const first = Math.max(0, Math.min(bvh.frames.length - 1, Math.round(options.at ?? 0)));
+  const poseAt = (frame: number) => {
+    const turns = poseOfFrame(bvh, frame);
+    return Object.fromEntries([...bones.keys()].map((bone): [string, Turn] => [bone, turns[bone] ?? { rx: 0, ry: 0, rz: 0 }]));
+  };
+  const pose = poseAt(first);
+  const context = pluginContext();
+  const root = read(instance) ?? { tracks: {} };
+  const rig = (root.rig as { poses: { name: string }[] } | undefined) ?? { poses: [] };
+  context.data.write(ANIMATION_FORMAT, instance, {
+    ...root,
+    tracks: root.tracks ?? {},
+    rig: { ...rig, poses: [...rig.poses.filter((entry) => entry.name !== name), { name, bones: pose }] },
+  });
+  if (options.frame !== undefined) {
+    const frames = options.all ? bvh.frames.map((_, index) => index).filter((index) => index >= first) : [first];
+    const posed = frames.map(poseAt);
+    for (const [bone, group] of bones) {
+      const data = read(group);
+      if (!data) {
+        continue;
+      }
+      const tracks = { ...data.tracks };
+      posed.forEach((turns, k) => {
+        for (const channel of ['rx', 'ry', 'rz'] as const) {
+          setKey(tracks, channel, Math.round(options.frame!) + k, turns[bone][channel]);
+        }
+      });
+      context.data.write(ANIMATION_FORMAT, group, { ...data, tracks });
+    }
+  }
+  return name;
+};
+
+/** an instance anywhere in the model by its id */
+const findInstance = (root: Entities, id: number): Instance | null => {
+  for (const instance of root.instances.values()) {
+    if (instance.id === id) {
+      return instance;
+    }
+    const found = findInstance(instance.definition.entities, id);
+    if (found) {
+      return found;
+    }
+  }
+  return null;
+};

@@ -6,6 +6,7 @@ import S3dHumansPanel from './S3dHumansPanel.vue';
 import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanRig, humanToMhm, humanWear, loadHumanData } from './build';
 import { animationFormat } from './skeleton';
 import { humanAnatomy } from './anatomy';
+import { humanPose } from './poses';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -16,7 +17,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.7.0',
+  version: '1.8.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -92,6 +93,13 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.anatomy',
       example:
         "const { bones, joints } = s3d.humanAnatomy('leg');\nfor (const joint of joints) console.log(joint.ta, joint.kind, JSON.stringify(joint.limits ?? {}));",
+    });
+    context.script.extend('humanPose', humanPose, {
+      category: 'Plugins',
+      signature: 's3d.humanPose(instanceId, libraryId | bvhText, { name, frame, all, at })',
+      description: 'humans.script.pose',
+      example:
+        "const person = s3d.human({ years: 30, rig: true });\nconst pose = s3d.humanLibrary('pose')[0];\nif (pose) s3d.humanPose(person.inst.id, pose.id, { frame: 1 });",
     });
     context.script.extend('humanProxy', humanProxy, {
       category: 'Plugins',

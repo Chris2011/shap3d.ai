@@ -41,7 +41,10 @@
         "topology": "Topologie",
         "baseMesh": "MakeHuman-Grundnetz",
         "rig": "Skelett zum Animieren",
-        "rigHint": "MakeHumans Skelett aus 163 Knochen als Gruppen im Menschen: mit dem Animations-Plugin posieren, verschlüsseln und per IK bewegen – der Körper biegt sich mit, nach MakeHumans eigenen Gewichten. Hüften, Knie, Sprunggelenke, Zehen, Wirbelsäule, Hals, Kopf und Kiefer halten sich an den Bewegungsumfang echter Gelenke."
+        "rigHint": "MakeHumans Skelett aus 163 Knochen als Gruppen im Menschen: mit dem Animations-Plugin posieren, verschlüsseln und per IK bewegen – der Körper biegt sich mit, nach MakeHumans eigenen Gewichten. Hüften, Knie, Sprunggelenke, Zehen, Wirbelsäule, Hals, Kopf und Kiefer halten sich an den Bewegungsumfang echter Gelenke.",
+        "pose": "Pose aus der Bibliothek…",
+        "poseHint": "Eine BVH-Pose aus der Bibliothek – als Pose des Skeletts gespeichert (Animation › Rig › Posen), bei Bild 1 gezeigt, solange der Mensch noch keine Schlüsselbilder hat.",
+        "poseFromLibrary": "Posen kommen aus der Bibliothek: dort nach „pose“ suchen oder .bvh-Dateien laden."
       },
       "fields": {
         "gender": "Geschlecht",
@@ -62,7 +65,9 @@
         "noMhclo": "„{title}“ hat keine .mhclo – es lässt sich nicht anziehen.",
         "noMesh": "Das Netz von „{title}“ fehlt.",
         "meshMismatch": ".mhclo und Netz von „{title}“ passen nicht zusammen.",
-        "noProxy": "„{title}“ hat keine .proxy-Datei."
+        "noProxy": "„{title}“ hat keine .proxy-Datei.",
+        "noRig": "Der Mensch hat kein Skelett – zuerst „Skelett zum Animieren“ einschalten.",
+        "noFrames": "Die BVH-Datei hat keine Bilder."
       },
       "script": {
         "human": "Ein Mensch als Gruppe, auf dem Boden stehend und nach −y blickend, aus den Makro-Werten von MakeHuman: je 0…1 (0,5 ist Durchschnitt; gender 0 weiblich … 1 männlich; age 0 = 1 Jahr, 0,5 = 25, 1 = 90 – oder stattdessen years), die Herkunft african, asian und caucasian als Anteile. Optionen: at (die Füße), name. Gibt die Gruppe zurück.",
@@ -74,7 +79,8 @@
         "wear": "Zieht einem Menschen Kleidung, Haare, Brauen, Wimpern, Zähne … aus der Bibliothek an – eine Liste von Bibliotheks-ids (s3d.humanLibrary), die das Bisherige ersetzt. Jedes Teil wird an den Körper angepasst und folgt jedem Regler; die Haut darunter fällt weg. Gibt die Liste zurück.",
         "proxy": "Gibt dem Menschen einer Instanz eine andere Topologie – einen Proxy aus der Bibliothek (s3d.humanLibrary('proxy')), etwa einen Low-Poly-Körper für Szenen mit vielen Menschen; null holt das MakeHuman-Grundnetz zurück. Er folgt jedem Regler, trägt dieselbe Kleidung und behält seine Haut. Gibt die id des Proxys oder null zurück.",
         "rig": "Ein Skelett für den Menschen: MakeHumans 163 Knochen als Gruppen darin, im Format des Animations-Plugins – Posen, Schlüsselbilder und IK mit diesem Plugin; der Körper biegt sich nach MakeHumans Hautgewichten mit. false nimmt es wieder ab (Schlüsselbilder auf den Knochen gehen mit).",
-        "anatomy": "Das anatomische Skelett: die 206 Knochen eines Erwachsenen mit lateinischem Namen (Terminologia Anatomica), englischem Namen, Region, Seite und dem Skelettknochen, dem jeder folgt, und die Gelenke mit ihrer Art (Kugel-, Scharnier-, Zapfen-, Sattel-, Ei-, Gleitgelenk, knorpelig, fest) und ihrem Bewegungsumfang in Grad – auf Wunsch einer Region."
+        "anatomy": "Das anatomische Skelett: die 206 Knochen eines Erwachsenen mit lateinischem Namen (Terminologia Anatomica), englischem Namen, Region, Seite und dem Skelettknochen, dem jeder folgt, und die Gelenke mit ihrer Art (Kugel-, Scharnier-, Zapfen-, Sattel-, Ei-, Gleitgelenk, knorpelig, fest) und ihrem Bewegungsumfang in Grad – auf Wunsch einer Region.",
+        "pose": "Eine Pose für einen Menschen mit Skelett aus einer BVH-Datei der Bibliothek (oder ihrem Text): als Pose des Rigs gespeichert, die das Animations-Plugin anwendet und verschlüsselt; mit frame auch dort verschlüsselt – all: true verschlüsselt jedes Bild einer Bewegung ab dort, at: welches Bild der Datei. Gibt den Namen der Pose zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
