@@ -39,7 +39,9 @@
         "takeOff": "Ausziehen",
         "clothesFromLibrary": "Kleidung, Haare, Brauen, Wimpern, Zähne und mehr kommen aus der Bibliothek (Reiter Bibliothek).",
         "topology": "Topologie",
-        "baseMesh": "MakeHuman-Grundnetz"
+        "baseMesh": "MakeHuman-Grundnetz",
+        "rig": "Skelett zum Animieren",
+        "rigHint": "MakeHumans Skelett aus 163 Knochen als Gruppen im Menschen: mit dem Animations-Plugin posieren, verschlüsseln und per IK bewegen – der Körper biegt sich mit, nach MakeHumans eigenen Gewichten."
       },
       "fields": {
         "gender": "Geschlecht",
@@ -70,7 +72,8 @@
         "library": "Die Assets in der Bibliothek (einer Art, falls angegeben): id, Titel, Art, Kategorie, Urheber, Lizenz und die Namen ihrer Dateien. Online-Suche und das Laden von Zips oder Ordnern sind im Panel.",
         "look": "Setzt Haut, Augen und Make-up eines Menschen: skin – eine Haut aus der Bibliothek (ihre id, siehe s3d.humanLibrary('skin')), fehlt sie, die Farbe der Herkunft; eyes – eine Farbe oder Augen aus der Bibliothek; makeup – Bilder aus der Bibliothek über der Haut, je 0 … 1 stark. Der Rest des Aussehens bleibt. Gibt das Aussehen zurück.",
         "wear": "Zieht einem Menschen Kleidung, Haare, Brauen, Wimpern, Zähne … aus der Bibliothek an – eine Liste von Bibliotheks-ids (s3d.humanLibrary), die das Bisherige ersetzt. Jedes Teil wird an den Körper angepasst und folgt jedem Regler; die Haut darunter fällt weg. Gibt die Liste zurück.",
-        "proxy": "Gibt dem Menschen einer Instanz eine andere Topologie – einen Proxy aus der Bibliothek (s3d.humanLibrary('proxy')), etwa einen Low-Poly-Körper für Szenen mit vielen Menschen; null holt das MakeHuman-Grundnetz zurück. Er folgt jedem Regler, trägt dieselbe Kleidung und behält seine Haut. Gibt die id des Proxys oder null zurück."
+        "proxy": "Gibt dem Menschen einer Instanz eine andere Topologie – einen Proxy aus der Bibliothek (s3d.humanLibrary('proxy')), etwa einen Low-Poly-Körper für Szenen mit vielen Menschen; null holt das MakeHuman-Grundnetz zurück. Er folgt jedem Regler, trägt dieselbe Kleidung und behält seine Haut. Gibt die id des Proxys oder null zurück.",
+        "rig": "Ein Skelett für den Menschen: MakeHumans 163 Knochen als Gruppen darin, im Format des Animations-Plugins – Posen, Schlüsselbilder und IK mit diesem Plugin; der Körper biegt sich nach MakeHumans Hautgewichten mit. false nimmt es wieder ab (Schlüsselbilder auf den Knochen gehen mit)."
       },
       "name": "Mensch",
       "skin": "Haut",

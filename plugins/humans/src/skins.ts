@@ -1,0 +1,64 @@
+// Binds the body of every human with a skeleton to its bones (display.skin) – after it is built, opened or undone:
+// the model's revision is watched, and a human is bound again only when its group holds other geometry than before.
+import type { Entities, Instance } from '../../../src/core/model';
+import { bodyPieces, humanOf, keepGarments } from './build';
+import { pluginContext } from './runtime';
+import { skinBinding } from './skeleton';
+
+const bound = new Map<Instance, Entities>();
+let waiting = false;
+
+/** every human with a skeleton in the model, also inside groups */
+const rigged = () => {
+  const found: Instance[] = [];
+  const walk = (entities: Entities) => {
+    for (const instance of entities.instances.values()) {
+      if (humanOf(instance)?.rig) {
+        found.push(instance);
+      } else {
+        walk(instance.definition.entities);
+      }
+    }
+  };
+  walk(pluginContext().editor.model.root);
+  return found;
+};
+
+export const bindSkins = () => {
+  const context = pluginContext();
+  const humans = rigged();
+  for (const instance of [...bound.keys()]) {
+    if (!humans.includes(instance)) {
+      context.display.skin(instance, null);
+      bound.delete(instance);
+    }
+  }
+  for (const instance of humans) {
+    if (bound.get(instance) === instance.definition.entities) {
+      continue;
+    }
+    const store = humanOf(instance)!;
+    try {
+      const { pieces } = bodyPieces(store.values, store.modifiers ?? {}, store.look ?? {}, keepGarments(store.clothes), store.proxy);
+      const binding = skinBinding(instance.definition.entities, pieces);
+      context.display.skin(instance, binding);
+      bound.set(instance, instance.definition.entities);
+    } catch (error) {
+      // data, clothes or the skeleton still being read: once they are, bind again
+      const later = (error as { retryAfter?: Promise<unknown> }).retryAfter;
+      if (later && !waiting) {
+        waiting = true;
+        later.then(
+          () => {
+            waiting = false;
+            bindSkins();
+          },
+          () => (waiting = false),
+        );
+      }
+    }
+  }
+};
+
+/** forgets what was bound – the app takes the plugin's skins back itself when it stops */
+export const forgetSkins = () => bound.clear();

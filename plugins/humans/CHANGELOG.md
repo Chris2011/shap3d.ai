@@ -1,5 +1,16 @@
 # Changelog – Humans
 
+## [1.6.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Skeleton for animating** (_Skeleton for animating_ in the panel, `s3d.human({ …, rig: true })`, `s3d.humanRig(id, on)`): MakeHuman's default skeleton – 163 bones with fingers, toes and face – as groups inside the human, one per bone inside its parent's, written in the Animation plugin's data format, so that plugin poses, keys, mirrors and solves IK on them. The joints sit where MakeHuman has them on every body: the middles of vertices of the base mesh and its joint helpers, shaped by every slider. The body, its eyes, clothes and a proxy bend with the bones by MakeHuman's own skin weights (fitted meshes mix those of the base vertices they hang on) through the app's `display.skin` – bound again whenever a human is built, opened or undone. Shaping it again keeps the bones' keys, limits and partners. Demo `docs/demo-rig.js` with the picture `docs/humans-rig.png`.
+- `assets/rig.s3dh` (220 KB) from MakeHuman's `default.mhskel` and `default_weights.mhw` (CC0); `helpers.s3dh` now also carries the joint helpers and their targets (3.3 MB instead of 1.9 MB).
+
+### Changed
+
+- Needs Shap3D.ai 0.21.0 or newer (`display.skin`).
+
 ## [Unreleased]
 
 Nothing yet.

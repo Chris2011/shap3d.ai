@@ -50,6 +50,7 @@ const packageFiles = (): Plugin => ({
     emit('details.s3dh', readFileSync('assets/details.s3dh'));
     emit('helpers.s3dh', readFileSync('assets/helpers.s3dh'));
     emit('map.s3dh', readFileSync('assets/map.s3dh'));
+    emit('rig.s3dh', readFileSync('assets/rig.s3dh'));
     for (const name of ['high-poly.mhclo', 'high-poly.obj', 'brown.mhmat', 'brown_eye.png']) {
       emit(`eyes/${name}`, readFileSync(`assets/eyes/${name}`));
     }

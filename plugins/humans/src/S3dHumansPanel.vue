@@ -116,6 +116,11 @@
           </select>
         </label>
 
+        <label class="s3d-hm-check" :title="t('humans.panel.rigHint')">
+          <input type="checkbox" :checked="!!store.rig" :disabled="busy" @change="setRig(($event.target as HTMLInputElement).checked)" />
+          {{ t('humans.panel.rig') }}
+        </label>
+
         <div class="s3d-hm-heading">{{ t('humans.panel.clothes') }}</div>
         <ul v-if="store.clothes?.length" class="s3d-hm-assets">
           <li v-for="id in store.clothes" :key="id" class="s3d-hm-worn">
@@ -206,6 +211,7 @@ import { prepareGarment, prepareTopology, proxies, wearable } from './wear';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
+import { loadRig } from './skeleton';
 
 /** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
 // shortcut: the body is shaped when a slider is let go, not while it moves – a live preview needs the mesh moved in place
@@ -335,6 +341,20 @@ const setProxy = async (id: string) => {
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
 };
+/** a skeleton on or off: it is read first, then the human is built again */
+const setRig = async (on: boolean) => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    await loadRig();
+    change({ rig: on } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
 const putOn = (id: string) => {
   if (id) {
     wear([...(store.value?.clothes ?? []), id]);
@@ -361,7 +381,13 @@ const run = (code: string) => {
 
 /** values changed: the human is shaped again (one undo step), the selection stays on it */
 const change = (
-  changed: Partial<HumanValues> & { modifiers?: Record<string, number>; look?: Look; clothes?: string[]; proxy?: string | null },
+  changed: Partial<HumanValues> & {
+    modifiers?: Record<string, number>;
+    look?: Look;
+    clothes?: string[];
+    proxy?: string | null;
+    rig?: boolean;
+  },
 ) => {
   const instance = selected.value!;
   run(`s3d.humanRebuild(${instance.id}, ${JSON.stringify(changed)});`);

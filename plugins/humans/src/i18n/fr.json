@@ -39,7 +39,9 @@
         "takeOff": "Enlever",
         "clothesFromLibrary": "Vêtements, cheveux, sourcils, cils, dents et plus viennent de la bibliothèque (onglet Bibliothèque).",
         "topology": "Topologie",
-        "baseMesh": "Maillage de base MakeHuman"
+        "baseMesh": "Maillage de base MakeHuman",
+        "rig": "Squelette pour animer",
+        "rigHint": "Le squelette de MakeHuman, 163 os en groupes dans l’humain : posez, mettez des clés et l’IK avec le plugin Animation – le corps se plie avec eux, selon les poids de MakeHuman."
       },
       "fields": {
         "gender": "Genre",
@@ -70,7 +72,8 @@
         "library": "Les ressources de la bibliothèque (d'un type, s'il est donné) : id, titre, type, catégorie, auteur, licence et noms de leurs fichiers. La recherche en ligne et le chargement de zips ou de dossiers sont dans le panneau.",
         "look": "Règle la peau, les yeux et le maquillage d'un humain : skin – une peau de la bibliothèque (son id, voir s3d.humanLibrary('skin')), absente pour la couleur de ses origines ; eyes – une couleur ou des yeux de la bibliothèque ; makeup – des images de la bibliothèque posées sur la peau, chacune 0 … 1. Le reste de l'apparence est conservé. Renvoie l'apparence.",
         "wear": "Habille un humain de vêtements, cheveux, sourcils, cils, dents … de la bibliothèque – une liste d'ids (s3d.humanLibrary) qui remplace ce qu'il portait. Chaque pièce est ajustée au corps et suit tous les curseurs ; la peau dessous est omise. Renvoie la liste.",
-        "proxy": "Donne à l'humain d'une instance une autre topologie – un proxy de la bibliothèque (s3d.humanLibrary('proxy')), par exemple un corps low-poly pour les scènes avec beaucoup de monde ; null rétablit le maillage de base MakeHuman. Il suit tous les curseurs, porte les mêmes vêtements et garde sa peau. Renvoie l'id du proxy ou null."
+        "proxy": "Donne à l'humain d'une instance une autre topologie – un proxy de la bibliothèque (s3d.humanLibrary('proxy')), par exemple un corps low-poly pour les scènes avec beaucoup de monde ; null rétablit le maillage de base MakeHuman. Il suit tous les curseurs, porte les mêmes vêtements et garde sa peau. Renvoie l'id du proxy ou null.",
+        "rig": "Un squelette pour l’humain : les 163 os de MakeHuman en groupes, au format du plugin Animation – poses, clés et IK avec ce plugin ; le corps se plie selon les poids de peau de MakeHuman. false le retire (les clés des os partent avec)."
       },
       "name": "Humain",
       "skin": "Peau",

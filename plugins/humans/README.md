@@ -18,6 +18,12 @@ _Plugins › Humans…_
 
 A proxy from the library takes the place of MakeHuman's base mesh – a low-poly body for scenes with many people (the community's _Very low poly_: 410 faces instead of 26,756), a game model, other details. It follows every slider, keeps the skin and wears the same clothes. `s3d.humanProxy(id, libraryId | null)` does it from scripts.
 
+## Skeleton
+
+**Skeleton for animating** (or `s3d.human({ …, rig: true })`, `s3d.humanRig(id, on)`) gives the human MakeHuman's default skeleton: 163 bones with fingers, toes and face, each a group inside its parent's, in the [Animation plugin](../animation)'s format – pose, key, mirror and IK with it. The joints follow every slider; the body, eyes, clothes and a proxy bend with the bones by MakeHuman's own skin weights, only in the view. Shaping the human again keeps the keys on its bones.
+
+![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
+
 ## Clothes, hair and body parts
 
 Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, hats … – is put on with one choice and taken off with ✕. It is fitted to the body and follows every slider; the skin it covers is left out. See-through parts of hair cards are cut out.
@@ -73,5 +79,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-Detail sliders, the asset library, skins and eyes, clothes and hair, proxies, rig and weights, poses and export – see
+The anatomical skeleton, muscles, poses and export – see
 the plan in the repository.

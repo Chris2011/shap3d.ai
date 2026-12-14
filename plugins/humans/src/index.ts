@@ -3,7 +3,9 @@
 // of face, body and limbs, MakeHuman's .mhm files, and s3d.human() / s3d.humanRebuild() / s3d.humanMhm() for scripts. No MakeHuman code – its data formats only.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
-import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanToMhm, humanWear, loadHumanData } from './build';
+import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanRig, humanToMhm, humanWear, loadHumanData } from './build';
+import { animationFormat } from './skeleton';
+import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
 import { injectStyles } from './styles';
@@ -13,7 +15,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.5.0',
+  version: '1.6.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -24,11 +26,16 @@ const humansPlugin: S3dPlugin = {
     context.onDispose(injectStyles());
     // the body data is read now, so the first human comes without waiting
     loadHumanData().catch(() => {});
+    // the skeleton is written in the Animation plugin's format; the body bends with it whenever the model changes
+    context.onDispose(context.data.formats.register(animationFormat));
+    context.onDispose(context.vue.watch(() => context.editor.ui.revision, bindSkins));
+    context.onDispose(forgetSkins);
+    bindSkins();
     context.panels.register({ id: 'panel', label: 'humans.plugin.name', component: S3dHumansPanel, icon: 'person' });
     context.script.extend('human', human, {
       category: 'Plugins',
       signature:
-        's3d.human({ gender, age | years, muscle, weight, height, proportions, african, asian, caucasian, modifiers }, { at, name })',
+        's3d.human({ gender, age | years, muscle, weight, height, proportions, african, asian, caucasian, modifiers, rig }, { at, name })',
       description: 'humans.script.human',
       example: 's3d.human({ gender: 1, years: 40, muscle: 0.7, height: 0.8 }, { at: [0, 0, 0] });',
     });
@@ -69,6 +76,13 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.wear',
       example:
         "const person = s3d.human({ years: 30 });\ns3d.humanWear(person.inst.id, s3d.humanLibrary('hair').slice(0, 1).map((asset) => asset.id));",
+    });
+    context.script.extend('humanRig', humanRig, {
+      category: 'Plugins',
+      signature: 's3d.humanRig(instanceId, on = true)',
+      description: 'humans.script.rig',
+      example:
+        "const person = s3d.human({ years: 30, rig: true });\ns3d.animatePose(person, 'Wave', { bones: { 'upperarm01.L': [0, 0, -70] }, frame: 1 });",
     });
     context.script.extend('humanProxy', humanProxy, {
       category: 'Plugins',

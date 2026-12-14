@@ -6,7 +6,8 @@
  *
  *   git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git mh
  *   git -C mh sparse-checkout set --no-cone /makehuman/data/3dobjs/base.obj '/makehuman/data/targets/**' \
- *     '!/makehuman/data/targets/expression/**' '/makehuman/data/modifiers/**'
+ *     '!/makehuman/data/targets/expression/**' '/makehuman/data/modifiers/**' \\
+ *     '/makehuman/data/eyes/**' /makehuman/data/rigs/default.mhskel /makehuman/data/rigs/default_weights.mhw
  *   node tools/convert.mjs mh
  *
  * It writes
@@ -22,6 +23,9 @@
  *                           triangles (u, v per corner), u32 h, then per vertex of the tights helper: u16 its MakeHuman
  *                           number, u16 × 3 body vertices, f32 × 3 weights, f32 × 3 offset (m) – the tights hug the body,
  *                           so they hang on its nearest triangle instead of carrying every target
+ *   assets/rig.s3dh       – MakeHuman's default skeleton and its skin weights as JSON: bones (parents first) as
+ *                           [name, parent, head vertices, tail vertices] – each joint the middle of those MakeHuman
+ *                           vertices – and per bone the weights as flat [vertex, weight, …] (MakeHuman numbers)
  *   assets/eyes/…         – MakeHuman's high-poly eye (.mhclo + .obj) and its brown material, as they are
  *
  * Only the body's vertices are kept (the helpers – joints, tights, hair – come with later steps), numbered anew.
@@ -58,7 +62,8 @@ const triangles = [];
 const textureCoordinates = [];
 const triangleUvs = [];
 /** the vertices of the helper meshes kept (MakeHuman numbers) */
-const HELPERS = /^helper-(?!tights$)/;
+// the joints' little cubes too: the skeleton's joints are the middles of their vertices
+const HELPERS = /^(helper-(?!tights$)|joint-)/;
 const helperVertices = new Set();
 const tightsVertices = new Set();
 let group = '';
@@ -410,3 +415,33 @@ for (const file of ['high-poly/high-poly.mhclo', 'high-poly/high-poly.obj', 'mat
   writeFileSync(join(here, 'assets', 'eyes', file.split('/').pop()), readFileSync(join(data, 'eyes', file)));
 }
 console.log('assets/eyes: high-poly eyes, brown material');
+
+// ---- the skeleton and its weights: joints on vertices the plugin keeps (body or helpers), so they follow every slider
+{
+  const skeleton = JSON.parse(readFileSync(join(data, 'rigs', 'default.mhskel'), 'utf8'));
+  const { weights } = JSON.parse(readFileSync(join(data, 'rigs', 'default_weights.mhw'), 'utf8'));
+  const kept = (old) => renumber.has(old) || helperNumbering.has(old);
+  const order = [];
+  const visit = (name) => {
+    if (!order.includes(name)) {
+      const parent = skeleton.bones[name].parent;
+      if (parent) {
+        visit(parent);
+      }
+      order.push(name);
+    }
+  };
+  Object.keys(skeleton.bones).sort().forEach(visit);
+  const bones = order.map((name) => {
+    const bone = skeleton.bones[name];
+    const [head, tail] = [skeleton.joints[bone.head], skeleton.joints[bone.tail]];
+    const lost = [...head, ...tail].filter((old) => !kept(old));
+    if (lost.length) {
+      throw new Error(`rig: joint vertices of ${name} not kept: ${lost.slice(0, 5).join(', ')}`);
+    }
+    return [name, bone.parent ?? null, head, tail];
+  });
+  const flat = Object.fromEntries(Object.entries(weights).map(([name, list]) => [name, list.flat()]));
+  writeFileSync(join(here, 'assets', 'rig.s3dh'), gzipSync(Buffer.from(JSON.stringify({ bones, weights: flat })), { level: 9 }));
+  console.log(`rig.s3dh: ${bones.length} bones, ${Object.keys(flat).length} with skin weights`);
+}

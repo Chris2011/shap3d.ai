@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.21.1](#0211--unreleased) | –          | Bent skins ten times faster – a whole person keeps up while animating                                                                                                                      |
 | [0.21.0](#0210--unreleased) | –          | Plugins bend a group with bones – a skin over a skeleton, only in the view                                                                                                                 |
 | [0.20.0](#0200--unreleased) | –          | See-through parts of pictures are cut out – hair, leaves, lace                                                                                                                             |
 | [0.19.0](#0190--unreleased) | –          | Faces carry texture coordinates – a picture lies on as a file or plugin says                                                                                                               |
@@ -43,6 +44,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.21.1] – Unreleased
+
+### Fixed
+
+- **Skins bend about ten times faster**: the bones' matrices are mixed once per point instead of once per triangle corner, and the paths to the bones are found in one walk – a person of 14,000 points with 163 bones bends in about 9 ms instead of 100 ms per frame _(Humans 1.6.0)_.
 
 ## [0.21.0] – Unreleased
 

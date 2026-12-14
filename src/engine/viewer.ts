@@ -1269,43 +1269,81 @@ export class Viewer {
     }
   }
 
-  /** the path of groups to an instance (outermost first, itself last) – null when it is not in the model */
-  private pathTo(instance: Instance): Instance[] | null {
-    const walk = (entities: Entities, path: Instance[]): Instance[] | null => {
+  /** the path of groups to every instance in the model (outermost first, itself last) – one walk */
+  private instancePaths() {
+    const paths = new Map<Instance, Instance[]>();
+    const walk = (entities: Entities, path: Instance[]) => {
       for (const child of entities.instances.values()) {
-        if (child === instance) {
-          return [...path, child];
-        }
-        const found = walk(child.definition.entities, [...path, child]);
-        if (found) {
-          return found;
-        }
+        const own = [...path, child];
+        paths.set(child, own);
+        walk(child.definition.entities, own);
       }
-      return null;
     };
-    return walk(this.model.root, []);
+    walk(this.model.root, []);
+    return paths;
   }
 
-  /** every skin bent to where its bones are shown: per bone shown × rest⁻¹, in the skin's own coordinates */
+  /** per skin: its weighted vertices packed – a dense number per vertex id, and the bones and weights as flat lists */
+  private packedSkins = new WeakMap<
+    DisplaySkin,
+    { index: Map<number, number>; starts: Int32Array; bones: Int32Array; weights: Float32Array }
+  >();
+  private packSkin(skin: DisplaySkin) {
+    let packed = this.packedSkins.get(skin);
+    if (!packed) {
+      const index = new Map<number, number>();
+      const starts = new Int32Array(skin.weights.size + 1);
+      const bones: number[] = [];
+      const weights: number[] = [];
+      for (const [vertex, list] of skin.weights) {
+        starts[index.size] = bones.length;
+        index.set(vertex, index.size);
+        for (const [bone, weight] of list) {
+          bones.push(bone);
+          weights.push(weight);
+        }
+      }
+      starts[index.size] = bones.length;
+      packed = { index, starts, bones: Int32Array.from(bones), weights: Float32Array.from(weights) };
+      this.packedSkins.set(skin, packed);
+    }
+    return packed;
+  }
+
+  /**
+   * every skin bent to where its bones are shown: per bone shown × rest⁻¹ in the skin's own coordinates, mixed per
+   * vertex once by its weights, then applied to the corners of its meshes
+   */
   private applySkins() {
     this.skinsStale = false;
+    const paths = this.instancePaths();
     const restWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(step.matrix), new THREE.Matrix4());
     const shownWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(this.shownMatrix(step)), new THREE.Matrix4());
     for (const [instance, skin] of this.displaySkins) {
-      const skinPath = this.pathTo(instance);
+      const skinPath = paths.get(instance);
       if (!skinPath) {
         continue;
       }
       const toOwn = shownWorld(skinPath).invert();
       const fromOwn = restWorld(skinPath);
       const bends = skin.bones.map((bone) => {
-        const path = this.pathTo(bone);
-        return path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4();
+        const path = paths.get(bone);
+        return (path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4())
+          .elements;
       });
-      const turns = bends.map((matrix) => new THREE.Matrix3().getNormalMatrix(matrix));
-      const point = new THREE.Vector3(),
-        sum = new THREE.Vector3(),
-        part = new THREE.Vector3();
+      // each vertex's matrix: its bones' mixed by weight (the 12 numbers of a 3 × 4 matrix)
+      const packed = this.packSkin(skin);
+      const mixed = new Float32Array(packed.index.size * 12);
+      const ROWS = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14];
+      for (let vertex = 0; vertex < packed.index.size; vertex++) {
+        for (let at = packed.starts[vertex]; at < packed.starts[vertex + 1]; at++) {
+          const bend = bends[packed.bones[at]] ?? bends[0];
+          const weight = packed.weights[at];
+          for (let k = 0; k < 12; k++) {
+            mixed[vertex * 12 + k] += bend[ROWS[k]] * weight;
+          }
+        }
+      }
       for (const built of this.builtGroups) {
         if (built.path[built.path.length - 1] !== instance) {
           continue;
@@ -1334,24 +1372,34 @@ export class Viewer {
             const normal = (
               mesh.userData.restGeometry ? mesh.geometry.getAttribute('normal') : restNormal.clone()
             ) as THREE.BufferAttribute;
-            for (let index = 0; index < vertices.length; index++) {
-              const weights = skin.weights.get(vertices[index]);
-              if (!weights?.length) {
+            const from = restPosition.array,
+              fromNormal = restNormal.array,
+              to = position.array as Float32Array,
+              toNormal = normal.array as Float32Array;
+            const dense = this.denseCorners(vertices, packed.index);
+            for (let corner = 0; corner < dense.length; corner++) {
+              const vertex = dense[corner];
+              if (vertex < 0) {
                 continue;
               }
-              point.fromBufferAttribute(restPosition, index);
-              sum.set(0, 0, 0);
-              for (const [bone, weight] of weights) {
-                sum.addScaledVector(part.copy(point).applyMatrix4(bends[bone] ?? bends[0]), weight);
-              }
-              position.setXYZ(index, sum.x, sum.y, sum.z);
-              point.fromBufferAttribute(restNormal, index);
-              sum.set(0, 0, 0);
-              for (const [bone, weight] of weights) {
-                sum.addScaledVector(part.copy(point).applyMatrix3(turns[bone] ?? turns[0]), weight);
-              }
-              sum.normalize();
-              normal.setXYZ(index, sum.x, sum.y, sum.z);
+              const m = vertex * 12;
+              const c = corner * 3;
+              const x = from[c],
+                y = from[c + 1],
+                z = from[c + 2];
+              to[corner * 3] = mixed[m] * x + mixed[m + 3] * y + mixed[m + 6] * z + mixed[m + 9];
+              to[corner * 3 + 1] = mixed[m + 1] * x + mixed[m + 4] * y + mixed[m + 7] * z + mixed[m + 10];
+              to[corner * 3 + 2] = mixed[m + 2] * x + mixed[m + 5] * y + mixed[m + 8] * z + mixed[m + 11];
+              const nx = fromNormal[c],
+                ny = fromNormal[c + 1],
+                nz = fromNormal[c + 2];
+              const ux = mixed[m] * nx + mixed[m + 3] * ny + mixed[m + 6] * nz;
+              const uy = mixed[m + 1] * nx + mixed[m + 4] * ny + mixed[m + 7] * nz;
+              const uz = mixed[m + 2] * nx + mixed[m + 5] * ny + mixed[m + 8] * nz;
+              const size = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1;
+              toNormal[corner * 3] = ux / size;
+              toNormal[corner * 3 + 1] = uy / size;
+              toNormal[corner * 3 + 2] = uz / size;
             }
             position.needsUpdate = true;
             normal.needsUpdate = true;
@@ -1367,12 +1415,23 @@ export class Viewer {
             mesh.userData.restGeometry = mesh.geometry;
             mesh.geometry = own;
           }
-          mesh.geometry.computeBoundingSphere();
-          mesh.geometry.computeBoundingBox();
+          // a bent skin reaches beyond its rest bounds – it is not culled instead of measured every frame
+          mesh.frustumCulled = false;
         }
       }
     }
     this.highlightStale = true;
+  }
+
+  /** each corner's dense vertex number in a packed skin (−1: not weighted) – worked out once per mesh and skin */
+  private cornerIndex = new WeakMap<number[], { of: Map<number, number>; dense: Int32Array }>();
+  private denseCorners(vertices: number[], index: Map<number, number>) {
+    let cached = this.cornerIndex.get(vertices);
+    if (!cached || cached.of !== index) {
+      cached = { of: index, dense: Int32Array.from(vertices, (vertex) => index.get(vertex) ?? -1) };
+      this.cornerIndex.set(vertices, cached);
+    }
+    return cached.dense;
   }
   /** bumped when a display place changes – the profile edges follow then */
   private displayRevision = 0;
