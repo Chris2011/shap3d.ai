@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.13.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **Muscles** (_Show muscles_ under the skeleton, `s3d.humanMuscles(id, on)`, `s3d.human({ …, rig: true, muscles: true })`): 47 big skeletal muscles on each side, from the temporal muscle to the long toe extensor, under a see-through skin. Each has strands from its origin to its insertion through points beside the bones, placed by their share of the way to the skin – so they follow every body shape, get thicker with the muscle slider, and bend and stretch with the skeleton. `s3d.humanMuscles` returns each one's Latin and English name, region, side, bones and length at rest. The courses are simplified; there are no forces, cross-sections or bulging yet. Shaping a human with its muscles shown takes about half as long again. Demo `docs/demo-muscles.js`.
+
 ## [1.12.0] – Shap3D.ai 0.21.0
 
 ### Added

@@ -50,7 +50,9 @@
         "speak": "Hablar…",
         "speakHint": "Escribe un texto y pulsa Intro: la boca lo pronuncia desde el fotograma 1, una clave en cada fotograma.",
         "ik": "IK en manos y pies",
-        "ikHint": "Una bola en cada mano y cada pie que el brazo o la pierna intenta alcanzar – codos doblados hacia atrás, rodillas hacia delante hacia pequeños marcadores. Mueve o pon en clave una bola para posar la extremidad."
+        "ikHint": "Una bola en cada mano y cada pie que el brazo o la pierna intenta alcanzar – codos doblados hacia atrás, rodillas hacia delante hacia pequeños marcadores. Mueve o pon en clave una bola para posar la extremidad.",
+        "muscles": "Mostrar músculos",
+        "musclesHint": "Los grandes músculos del esqueleto bajo una piel translúcida: se doblan y estiran con el esqueleto. Recorridos simplificados, sin simulación."
       },
       "fields": {
         "gender": "Género",
@@ -89,7 +91,8 @@
         "pose": "Una pose para un humano con esqueleto, de un archivo BVH de la biblioteca (o su texto): guardada como pose del rig, que el plugin Animación aplica y pone en clave; con frame también en clave allí – all: true pone en clave cada fotograma de un movimiento desde allí, at: qué fotograma del archivo. Devuelve el nombre de la pose.",
         "expression": "Una expresión facial para un humano con esqueleto, mezclada a partir de las 59 poses unitarias de la cara de MakeHuman: una del plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la biblioteca o su texto, o pesos de unidades ({ LeftBrowDown: 0.5, … }); strength la escala, name nombra la pose guardada, frame la pone en clave. Devuelve el nombre de la pose.",
         "speak": "Sincronización labial para un humano con esqueleto: pronuncia text desde frame (1), rate sonidos por segundo (12) a la velocidad de la escena. Cada sonido se convierte en una forma de boca (visema: MBP, AI, E, O, U, WQ, FV, L, etc, rest) a partir de las poses unitarias de la cara de MakeHuman, con clave en cada fotograma; strength escala las formas. Devuelve el último fotograma con clave.",
-        "ik": "IK para un humano con esqueleto: una bola en cada mano y cada pie («IK hand.L <id>» …) que el brazo o la pierna alcanza como cadena IK del plugin Animación, codos hacia atrás y rodillas hacia delante hacia un marcador; los huesos de torsión del brazo, el muslo y la tibia no se doblan. false quita cadenas y bolas. Devuelve el nombre y la posición de cada bola (hand.L, hand.R, foot.L, foot.R) – sus claves x, y, z son su posición."
+        "ik": "IK para un humano con esqueleto: una bola en cada mano y cada pie («IK hand.L <id>» …) que el brazo o la pierna alcanza como cadena IK del plugin Animación, codos hacia atrás y rodillas hacia delante hacia un marcador; los huesos de torsión del brazo, el muslo y la tibia no se doblan. false quita cadenas y bolas. Devuelve el nombre y la posición de cada bola (hand.L, hand.R, foot.L, foot.R) – sus claves x, y, z son su posición.",
+        "muscles": "Los 47 grandes músculos de cada lado para un humano con esqueleto, dibujados bajo una piel translúcida: haces del origen a la inserción que siguen la forma del cuerpo y se doblan con el esqueleto. Recorridos simplificados, sin fuerzas. false los quita. Devuelve de cada músculo los nombres latino e inglés, la región, el lado, los huesos inicial y final y la longitud en reposo (m, primer haz)."
       },
       "name": "Humano",
       "skin": "Piel",

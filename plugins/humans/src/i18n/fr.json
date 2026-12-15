@@ -50,7 +50,9 @@
         "speak": "Parler…",
         "speakHint": "Saisir un texte puis Entrée : la bouche le prononce dès l’image 1, une clé à chaque image.",
         "ik": "IK aux mains et aux pieds",
-        "ikHint": "Une balle à chaque main et chaque pied que le bras ou la jambe cherche à atteindre – coudes pliés vers l’arrière, genoux vers l’avant vers de petits repères. Déplacer ou mettre en clé une balle pour poser le membre."
+        "ikHint": "Une balle à chaque main et chaque pied que le bras ou la jambe cherche à atteindre – coudes pliés vers l’arrière, genoux vers l’avant vers de petits repères. Déplacer ou mettre en clé une balle pour poser le membre.",
+        "muscles": "Montrer les muscles",
+        "musclesHint": "Les grands muscles du squelette sous une peau translucide – ils plient et s’étirent avec le squelette. Trajets simplifiés, pas de simulation."
       },
       "fields": {
         "gender": "Genre",
@@ -89,7 +91,8 @@
         "pose": "Une pose pour un humain avec squelette, depuis un fichier BVH de la bibliothèque (ou son texte) : enregistrée comme pose du rig, que le plugin Animation applique et met en clé ; avec frame aussi mise en clé là – all: true met en clé chaque image d’un mouvement à partir de là, at : quelle image du fichier. Renvoie le nom de la pose.",
         "expression": "Une expression du visage pour un humain avec squelette, mélangée à partir des 59 poses unitaires du visage de MakeHuman : une du plugin (smile, laugh, surprised, angry, sad, kiss, wink, neutral), un .mhpose de la bibliothèque ou son texte, ou des poids d’unités ({ LeftBrowDown: 0.5, … }) ; strength la dose, name nomme la pose enregistrée, frame la met en clé. Renvoie le nom de la pose.",
         "speak": "Synchronisation labiale pour un humain avec squelette : il prononce text à partir de frame (1), rate sons par seconde (12) à la cadence de la scène. Chaque son devient une forme de bouche (visème : MBP, AI, E, O, U, WQ, FV, L, etc, rest) issue des poses unitaires du visage de MakeHuman, en clé à chaque image ; strength dose les formes. Renvoie la dernière image en clé.",
-        "ik": "IK pour un humain avec squelette : une balle à chaque main et chaque pied (« IK hand.L <id> » …) que le bras ou la jambe atteint comme chaîne IK du plugin Animation, coudes pliés vers l’arrière et genoux vers l’avant vers un repère ; les os de torsion du bras, de la cuisse et du tibia ne plient pas. false retire chaînes et balles. Renvoie le nom et la position de chaque balle (hand.L, hand.R, foot.L, foot.R) – ses clés x, y, z sont sa position."
+        "ik": "IK pour un humain avec squelette : une balle à chaque main et chaque pied (« IK hand.L <id> » …) que le bras ou la jambe atteint comme chaîne IK du plugin Animation, coudes pliés vers l’arrière et genoux vers l’avant vers un repère ; les os de torsion du bras, de la cuisse et du tibia ne plient pas. false retire chaînes et balles. Renvoie le nom et la position de chaque balle (hand.L, hand.R, foot.L, foot.R) – ses clés x, y, z sont sa position.",
+        "muscles": "Les 47 grands muscles de chaque côté pour un humain avec squelette, dessinés sous une peau translucide : des faisceaux de l’origine à l’insertion qui suivent la forme du corps et plient avec le squelette. Trajets simplifiés, sans forces. false les retire. Renvoie pour chaque muscle ses noms latin et anglais, sa région, son côté, ses os de départ et d’arrivée et sa longueur au repos (m, premier faisceau)."
       },
       "name": "Humain",
       "skin": "Peau",

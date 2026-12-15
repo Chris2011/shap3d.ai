@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-humans",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "description": "Humans for Shap3D.ai: a whole person in one click from MakeHuman's CC0 base mesh – gender, age, muscle, weight, height, proportions and origin on sliders.",
   "license": "Apache-2.0",
@@ -65,6 +65,16 @@
       "target": "0.55,0.2,1.2",
       "step": [
         "wait:3000"
+      ]
+    },
+    {
+      "name": "humans-muscles",
+      "file": "demo-muscles.js",
+      "package": "animation",
+      "camera": "0.85,-3.6,1.15",
+      "target": "0.85,0,0.92",
+      "step": [
+        "wait:4000"
       ]
     },
     {

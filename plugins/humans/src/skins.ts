@@ -39,7 +39,14 @@ export const bindSkins = () => {
     }
     const store = humanOf(instance)!;
     try {
-      const { pieces } = bodyPieces(store.values, store.modifiers ?? {}, store.look ?? {}, keepGarments(store.clothes), store.proxy);
+      const { pieces } = bodyPieces(
+        store.values,
+        store.modifiers ?? {},
+        store.look ?? {},
+        keepGarments(store.clothes),
+        store.proxy,
+        store.muscles,
+      );
       const binding = skinBinding(instance.definition.entities, pieces);
       context.display.skin(instance, binding);
       bound.set(instance, instance.definition.entities);

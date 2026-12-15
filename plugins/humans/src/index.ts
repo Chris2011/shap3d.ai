@@ -3,7 +3,18 @@
 // of face, body and limbs, MakeHuman's .mhm files, and s3d.human() / s3d.humanRebuild() / s3d.humanMhm() for scripts. No MakeHuman code – its data formats only.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
-import { human, humanLook, humanMhm, humanProxy, humanRebuild, humanRig, humanToMhm, humanWear, loadHumanData } from './build';
+import {
+  human,
+  humanLook,
+  humanMhm,
+  humanMuscles,
+  humanProxy,
+  humanRebuild,
+  humanRig,
+  humanToMhm,
+  humanWear,
+  loadHumanData,
+} from './build';
 import { animationFormat } from './skeleton';
 import { humanAnatomy } from './anatomy';
 import { humanPose } from './poses';
@@ -19,7 +30,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.12.0',
+  version: '1.13.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -87,6 +98,14 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.rig',
       example:
         "const person = s3d.human({ years: 30, rig: true });\ns3d.animatePose(person, 'Wave', { bones: { 'upperarm01.L': [0, 0, -70] }, frame: 1 });",
+    });
+    context.script.extend('humanMuscles', humanMuscles, {
+      category: 'Plugins',
+      signature: 's3d.humanMuscles(instanceId, on = true)',
+      description: 'humans.script.muscles',
+      returns: '{ ta, english, region, side, from, to, length }[]',
+      example:
+        'const person = s3d.human({ years: 30, rig: true });\nfor (const muscle of s3d.humanMuscles(person.inst.id)) console.log(muscle.ta, muscle.side, muscle.length);',
     });
     context.script.extend('humanAnatomy', humanAnatomy, {
       category: 'Plugins',

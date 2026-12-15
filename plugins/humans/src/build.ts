@@ -10,6 +10,8 @@ import { detailWeights, fromMhm, keepModifiers, toMhm, type Modifiers } from './
 import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
 import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
 import { coveredFaces, fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
+import { shapeMuscles } from './muscles';
+import { jointsOf } from './rig';
 import SLIDERS from './sliders.json';
 import { garmentOf, garmentReady, prepareGarment, prepareTopology, proxies, topologyOf, wearable } from './wear';
 import { libraryState } from './library';
@@ -30,6 +32,8 @@ export interface HumanStore {
   proxy?: string;
   /** a skeleton for the Animation plugin: a group per bone, the body bending with them */
   rig?: boolean;
+  /** the muscles drawn under a see-through skin (only with a skeleton) */
+  muscles?: boolean;
 }
 
 /** every detail slider by tab and group, as MakeHuman lists them (src/sliders.json, made by tools/convert.mjs) */
@@ -199,6 +203,8 @@ export interface BodyPiece {
   /** clothes and hair draw no lines */
   quiet?: boolean;
   refs: (index: number) => [number, number][];
+  /** muscles hang on bones directly, by name, instead of on base vertices */
+  bones?: (index: number) => [string, number][];
 }
 
 /** a fitted mesh's vertex hangs on up to three base vertices */
@@ -207,18 +213,50 @@ const fittedRefs = (mhclo: Mhclo) => (index: number) => {
   return v.map((vertex, k): [number, number] => [vertex, w[k] ?? 0]).filter(([, share]) => share);
 };
 
+// i18n-ignore-start – material names
+const SEE_THROUGH = { name: 'Skin, see-through', color: '#e8c4ab', opacity: 0.2 };
+const MUSCLE = { name: 'Muscle', color: '#a5342c', opacity: 1 };
+// i18n-ignore-end
+
+/** the muscles of the last shaped body – binding the skin asks for the same ones again right after the build */
+let lastMuscles: { key: string; made: ReturnType<typeof shapeMuscles> } | null = null;
+const musclesOf = (
+  values: HumanValues,
+  modifiers: Modifiers,
+  vertices: Vec3[],
+  triangles: ArrayLike<number>,
+  positionOf: (index: number) => Vec3 | undefined,
+) => {
+  const key = JSON.stringify([values, modifiers]);
+  if (lastMuscles?.key !== key) {
+    const bones = new Map(
+      jointsOf(rigNow(), positionOf).flatMap(({ name, head, tail }) => (head && tail ? [[name, { head, tail }] as const] : [])),
+    );
+    const height = vertices.reduce((top, vertex) => Math.max(top, vertex[2]), 0);
+    lastMuscles = { key, made: shapeMuscles({ vertices, triangles, bones, height, strength: values.muscle }) };
+  }
+  return lastMuscles.made;
+};
+
 /**
  * The shaped body, its eyes and what it wears as meshes – the body's faces under clothes left out – and every base
  * vertex where it is now (MakeHuman's numbers: the body's, the helpers', the tights'), for joints and what is fitted
  */
-export const bodyPieces = (values: HumanValues, modifiers: Modifiers, look: Look, clothes: string[] = [], proxy?: string) => {
+export const bodyPieces = (
+  values: HumanValues,
+  modifiers: Modifiers,
+  look: Look,
+  clothes: string[] = [],
+  proxy?: string,
+  muscles?: boolean,
+) => {
   const { body, helpers, map, eyes } = dataNow();
   clothesNow(clothes);
   proxyNow(proxy);
   const garments = clothes.map((id) => garmentOf(id)!).sort((a, b) => a.mhclo.zDepth - b.mhclo.zDepth);
   const covered = new Set(garments.flatMap((garment) => garment.mhclo.deleteVerts));
   const colour = skinOf(values);
-  const skin = skinName(look, colour);
+  const skin = muscles ? SEE_THROUGH.name : skinName(look, colour);
   const weights = { ...targetWeights(values), ...detailWeights(modifiers, values) };
   const positions = shapeVertices(body, weights);
   const helperPositions = shapeVertices(helpers, weights);
@@ -293,6 +331,19 @@ export const bodyPieces = (values: HumanValues, modifiers: Modifiers, look: Look
       refs: fittedRefs(garment.mhclo),
     });
   }
+  if (muscles) {
+    const made = musclesOf(values, modifiers, vertices, body.triangles, positionOf);
+    pieces.push({
+      vertices: made.vertices,
+      faces: made.faces,
+      faceUvs: made.faces.map(() => null),
+      material: MUSCLE.name,
+      smooth: 180,
+      quiet: true,
+      refs: () => [],
+      bones: (index) => made.weights[index],
+    });
+  }
   return { pieces, positionOf, garments, colour };
 };
 
@@ -309,14 +360,23 @@ const buildBody = (
   clothes: string[] = [],
   proxy?: string,
   rig?: { keep: Map<string, BoneAnimation> },
+  muscles?: boolean,
 ) => {
-  const { pieces, positionOf, garments, colour } = bodyPieces(values, modifiers, look, clothes, proxy);
+  const { pieces, positionOf, garments, colour } = bodyPieces(values, modifiers, look, clothes, proxy, muscles);
   lookNow(look, colour);
   if (rig) {
     rigNow();
   }
   const context = pluginContext();
-  materialOf(api, skinName(look, colour), colour);
+  if (muscles) {
+    for (const material of [SEE_THROUGH, MUSCLE]) {
+      if (!api.editor.model.material(material.name)) {
+        api.editor.model.materials.push({ ...material });
+      }
+    }
+  } else {
+    materialOf(api, skinName(look, colour), colour);
+  }
   materialOf(api, eyeName(look), '#ffffff');
   for (const garment of garments) {
     if (!api.editor.model.material(garment.material.name)) {
@@ -350,6 +410,7 @@ type GivenValues = Partial<Record<keyof HumanValues, number>> & {
   clothes?: string[];
   proxy?: string | null;
   rig?: boolean;
+  muscles?: boolean;
 };
 
 /** clothes as given – only what the library has and can be worn, each once */
@@ -387,6 +448,7 @@ export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; 
   const clothes = keepClothes(given.clothes);
   const proxy = keepProxy(given.proxy);
   const rig = given.rig ? true : undefined;
+  const muscles = rig && given.muscles ? true : undefined;
   dataNow();
   lookNow(look, skinOf(values));
   clothesNow(clothes);
@@ -395,9 +457,9 @@ export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; 
     rigNow();
   }
   const group = api.group(opts.name ?? t('humans.name'), (inner) =>
-    buildBody(api, inner.ents, values, modifiers, look, clothes, proxy, rig ? { keep: new Map() } : undefined),
+    buildBody(api, inner.ents, values, modifiers, look, clothes, proxy, rig ? { keep: new Map() } : undefined, muscles),
   );
-  pluginContext().data.set(group.inst.definition, { values, modifiers, look, clothes, proxy, rig } satisfies HumanStore);
+  pluginContext().data.set(group.inst.definition, { values, modifiers, look, clothes, proxy, rig, muscles } satisfies HumanStore);
   if (rig) {
     markRig(group.inst, true);
   }
@@ -438,6 +500,7 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   // null takes a proxy off again, undefined keeps it
   const proxy = keepProxy(given.proxy === undefined ? store.proxy : given.proxy);
   const rig = (given.rig ?? store.rig) ? true : undefined;
+  const muscles = rig && (given.muscles ?? store.muscles) ? true : undefined;
   lookNow(look, skinOf(values));
   clothesNow(clothes);
   proxyNow(proxy);
@@ -447,13 +510,13 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   // the bones' keys, limits and partners stay when the body is shaped again
   const keep = keptBones(instance.definition.entities);
   const fresh = api.group(instance.definition.name, (inner) =>
-    buildBody(api, inner.ents, values, modifiers, look, clothes, proxy, rig ? { keep } : undefined),
+    buildBody(api, inner.ents, values, modifiers, look, clothes, proxy, rig ? { keep } : undefined, muscles),
   );
   // the new body goes into the human's own definition: it keeps its place, its name and its copies
   instance.definition.entities = fresh.inst.definition.entities;
   api.ents.instances.delete(fresh.inst.id);
   api.editor.model.definitions.delete(fresh.inst.definition.id);
-  pluginContext().data.set(instance.definition, { values, modifiers, look, clothes, proxy, rig } satisfies HumanStore);
+  pluginContext().data.set(instance.definition, { values, modifiers, look, clothes, proxy, rig, muscles } satisfies HumanStore);
   if (rig !== store.rig) {
     markRig(instance, !!rig);
   }
@@ -492,6 +555,19 @@ export const humanRig = (api: ScriptApi, id: number, on = true): boolean => {
   humanRebuild(api, id, { rig: !!on });
   const instance = findInstance(api.editor.model.root, id);
   return !!(instance && humanOf(instance)?.rig);
+};
+
+/**
+ * s3d.humanMuscles – the muscles of the human of instance `id` with a skeleton, drawn under a see-through skin and
+ * bending with it (false takes them off again); returns each one's names, region, side, bones and length at rest (m)
+ */
+export const humanMuscles = (api: ScriptApi, id: number, on = true) => {
+  const instance = findInstance(api.editor.model.root, id);
+  if (instance && humanOf(instance) && !humanOf(instance)!.rig) {
+    throw new Error(t('humans.errors.noRig'));
+  }
+  humanRebuild(api, id, { muscles: !!on });
+  return on ? lastMuscles!.made.list.map((entry) => ({ ...entry })) : [];
 };
 
 /** s3d.humanProxy – another topology for the human of instance `id`: a proxy from the library, null for the base mesh */

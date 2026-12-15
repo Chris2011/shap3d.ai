@@ -173,7 +173,7 @@ const nearestFinder = (points: Vec3[]) => {
  */
 export const skinBinding = (
   entities: Entities,
-  pieces: { vertices: Vec3[]; refs: (index: number) => [number, number][] }[],
+  pieces: { vertices: Vec3[]; refs: (index: number) => [number, number][]; bones?: (index: number) => [string, number][] }[],
 ): { bones: Instance[]; weights: Map<number, [number, number][]> } | null => {
   const bones = bonesIn(entities);
   if (!bones.size) {
@@ -182,12 +182,20 @@ export const skinBinding = (
   const names = [...bones.keys()];
   const byVertex = weightsByVertex(rigNow(), names);
   const points = pieces.flatMap((piece) => piece.vertices);
-  const refs = pieces.flatMap((piece) => piece.vertices.map((_, index) => () => piece.refs(index)));
+  const indexOf = new Map(names.map((name, index) => [name, index]));
+  const weightsOf = pieces.flatMap((piece) =>
+    piece.vertices.map(
+      (_, index) => (): [number, number][] =>
+        piece.bones
+          ? piece.bones(index).flatMap(([name, weight]): [number, number][] => (indexOf.has(name) ? [[indexOf.get(name)!, weight]] : []))
+          : blendWeights(piece.refs(index), byVertex),
+    ),
+  );
   const nearest = nearestFinder(points);
   const weights = new Map<number, [number, number][]>();
   for (const [id, vertex] of entities.vertices) {
     const found = nearest(vertex.position.x, vertex.position.y, vertex.position.z);
-    const blended = found >= 0 ? blendWeights(refs[found](), byVertex) : [];
+    const blended = found >= 0 ? weightsOf[found]() : [];
     if (blended.length) {
       weights.set(id, blended);
     }

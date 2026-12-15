@@ -50,7 +50,9 @@
         "speak": "Speak…",
         "speakHint": "Type a text and press Enter: the mouth speaks it from frame 1, a key at every frame.",
         "ik": "IK at hands and feet",
-        "ikHint": "A ball at each hand and foot the arm or leg reaches for – elbows bending back, knees forward towards small markers. Move or key a ball to pose the limb."
+        "ikHint": "A ball at each hand and foot the arm or leg reaches for – elbows bending back, knees forward towards small markers. Move or key a ball to pose the limb.",
+        "muscles": "Show muscles",
+        "musclesHint": "The big skeletal muscles under a see-through skin – they bend and stretch with the skeleton. Simplified courses, no simulation."
       },
       "fields": {
         "gender": "Gender",
@@ -89,7 +91,8 @@
         "pose": "A pose for a human with a skeleton, from a BVH file of the library (or its text): stored as a pose of the rig, which the Animation plugin applies and keys; with frame keyed there too – all: true keys every frame of a motion from there on, at: which frame of the file. Returns the pose's name.",
         "expression": "A facial expression for a human with a skeleton, mixed from MakeHuman's 59 face pose units: one of the plugin's (smile, laugh, surprised, angry, sad, kiss, wink, neutral), an .mhpose from the library or its text, or unit weights ({ LeftBrowDown: 0.5, … }); strength scales it, name names the stored pose, frame keys it. Returns the pose's name.",
         "speak": "Lip sync for a human with a skeleton: it speaks text from frame (1) on, rate sounds a second (12) at the scene's frame rate. Every sound becomes a mouth shape (viseme: MBP, AI, E, O, U, WQ, FV, L, etc, rest) from MakeHuman's face pose units, keyed at every frame; strength scales the shapes. Returns the last keyed frame.",
-        "ik": "IK for a human with a skeleton: a ball at each hand and foot (\"IK hand.L <id>\" …) the arm or leg reaches for as an IK chain of the Animation plugin, the elbows bending back and the knees forward towards a marker; the twist bones in upper arm, thigh and shin do not bend. false takes the chains and balls away again. Returns each ball's name and where it is (hand.L, hand.R, foot.L, foot.R) – its keys x, y, z are where it is."
+        "ik": "IK for a human with a skeleton: a ball at each hand and foot (\"IK hand.L <id>\" …) the arm or leg reaches for as an IK chain of the Animation plugin, the elbows bending back and the knees forward towards a marker; the twist bones in upper arm, thigh and shin do not bend. false takes the chains and balls away again. Returns each ball's name and where it is (hand.L, hand.R, foot.L, foot.R) – its keys x, y, z are where it is.",
+        "muscles": "The 47 big muscles of each side for a human with a skeleton, drawn under a see-through skin: strands from origin to insertion that follow the body's shape and bend with the skeleton. Simplified courses, no forces. false takes them off again. Returns each muscle's Latin and English name, region, side, the bones it starts and ends at, and its length at rest (m, first strand)."
       },
       "name": "Human",
       "skin": "Skin",

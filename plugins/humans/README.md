@@ -40,6 +40,10 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ![A woman with a skeleton: her left hand reaching up to an orange ball in front of her chest, the right knee lifted to a ball by her foot, small grey markers the elbows and knees bend towards](docs/humans-ik.png)
 
+**Muscles**: `s3d.humanMuscles(id)` draws 47 big muscles of each side under a see-through skin – strands from origin to insertion that follow the body's shape and bend with the skeleton – and lists them with their names, bones and lengths. Simplified courses, no forces.
+
+![Two people with a see-through skin and red muscles: one from the front with an arm and a knee bent, one from behind](docs/humans-muscles.png)
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts
@@ -97,5 +101,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes and muscles, ARKit face units and export – see
+The anatomy's meshes, the other muscles with their forces, ARKit face units and export – see
 the plan in the repository.

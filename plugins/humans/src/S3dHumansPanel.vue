@@ -125,6 +125,15 @@
             <input type="checkbox" :checked="hasIk" :disabled="busy" @change="setIk(($event.target as HTMLInputElement).checked)" />
             {{ t('humans.panel.ik') }}
           </label>
+          <label class="s3d-hm-check" :title="t('humans.panel.musclesHint')">
+            <input
+              type="checkbox"
+              :checked="!!store.muscles"
+              :disabled="busy"
+              @change="change({ muscles: ($event.target as HTMLInputElement).checked })"
+            />
+            {{ t('humans.panel.muscles') }}
+          </label>
           <select
             v-if="poseList.length"
             class="s3d-input"
@@ -506,6 +515,7 @@ const change = (
     clothes?: string[];
     proxy?: string | null;
     rig?: boolean;
+    muscles?: boolean;
   },
 ) => {
   const instance = selected.value!;
