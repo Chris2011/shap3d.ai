@@ -445,7 +445,8 @@ export interface PluginContext {
     look: (instance: Instance, look: DisplayLook | null) => void;
     /**
      * bends an instance's points with bones (skinning) – each point follows its bones, weighted, as they are shown
-     * against where the model has them (`place` above, or the model); null gives its own shape back. Only the view.
+     * against where the model has them (`place` above, or the model); `shapes` swell it on the way, as a muscle does
+     * when a joint bends; null gives its own shape back. Only the view.
      */
     skin: (instance: Instance, skin: DisplaySkin | null) => void;
     /** shows a material in another colour or opacity wherever it is used – null gives its own back */

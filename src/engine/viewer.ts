@@ -250,6 +250,12 @@ export interface DisplaySkin {
   bones: Instance[];
   /** per vertex id of the instance's own entities: [bone index, weight] pairs, weights summing to 1; points without stay */
   weights: Map<number, [number, number][]>;
+  /**
+   * corrective shapes – a muscle swelling as it shortens: how far each vertex (by id, only weighted ones) is moved at
+   * rest before it is bent, times `amount`, which is asked each time with how every bone has moved from its rest (a
+   * matrix per bone, in the instance's coordinates)
+   */
+  shapes?: { offsets: Map<number, [number, number, number]>; amount: (moved: THREE.Matrix4[]) => number }[];
 }
 
 /** how an instance marked as a hole is shown */
@@ -1286,7 +1292,13 @@ export class Viewer {
   /** per skin: its weighted vertices packed – a dense number per vertex id, and the bones and weights as flat lists */
   private packedSkins = new WeakMap<
     DisplaySkin,
-    { index: Map<number, number>; starts: Int32Array; bones: Int32Array; weights: Float32Array }
+    {
+      index: Map<number, number>;
+      starts: Int32Array;
+      bones: Int32Array;
+      weights: Float32Array;
+      shapes: { vertices: Int32Array; offsets: Float32Array; amount: (moved: THREE.Matrix4[]) => number }[];
+    }
   >();
   private packSkin(skin: DisplaySkin) {
     let packed = this.packedSkins.get(skin);
@@ -1304,7 +1316,15 @@ export class Viewer {
         }
       }
       starts[index.size] = bones.length;
-      packed = { index, starts, bones: Int32Array.from(bones), weights: Float32Array.from(weights) };
+      const shapes = (skin.shapes ?? []).map(({ offsets, amount }) => {
+        const moved = [...offsets].filter(([vertex]) => index.has(vertex));
+        return {
+          vertices: Int32Array.from(moved, ([vertex]) => index.get(vertex)!),
+          offsets: Float32Array.from(moved.flatMap(([, offset]) => offset)),
+          amount,
+        };
+      });
+      packed = { index, starts, bones: Int32Array.from(bones), weights: Float32Array.from(weights), shapes };
       this.packedSkins.set(skin, packed);
     }
     return packed;
@@ -1326,11 +1346,11 @@ export class Viewer {
       }
       const toOwn = shownWorld(skinPath).invert();
       const fromOwn = restWorld(skinPath);
-      const bends = skin.bones.map((bone) => {
+      const moved = skin.bones.map((bone) => {
         const path = paths.get(bone);
-        return (path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4())
-          .elements;
+        return path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4();
       });
+      const bends = moved.map((matrix) => matrix.elements);
       // each vertex's matrix: its bones' mixed by weight (the 12 numbers of a 3 × 4 matrix)
       const packed = this.packSkin(skin);
       const mixed = new Float32Array(packed.index.size * 12);
@@ -1342,6 +1362,23 @@ export class Viewer {
           for (let k = 0; k < 12; k++) {
             mixed[vertex * 12 + k] += bend[ROWS[k]] * weight;
           }
+        }
+      }
+      // a shape's offset goes through the vertex's matrix like the point itself: it adds to the place it ends at
+      // shortcut: normals keep the unswollen shape; work them out again if strong shapes look flat
+      for (const shape of packed.shapes) {
+        const amount = shape.amount(moved);
+        if (!amount) {
+          continue;
+        }
+        for (let k = 0; k < shape.vertices.length; k++) {
+          const m = shape.vertices[k] * 12;
+          const x = shape.offsets[k * 3] * amount,
+            y = shape.offsets[k * 3 + 1] * amount,
+            z = shape.offsets[k * 3 + 2] * amount;
+          mixed[m + 9] += mixed[m] * x + mixed[m + 3] * y + mixed[m + 6] * z;
+          mixed[m + 10] += mixed[m + 1] * x + mixed[m + 4] * y + mixed[m + 7] * z;
+          mixed[m + 11] += mixed[m + 2] * x + mixed[m + 5] * y + mixed[m + 8] * z;
         }
       }
       for (const built of this.builtGroups) {

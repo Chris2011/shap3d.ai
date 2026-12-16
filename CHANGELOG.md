@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.22.0](#0220--unreleased) | –          | Skins swell as they bend – plugins add shapes that follow the bones, like a biceps                                                                                                         |
 | [0.21.1](#0211--unreleased) | –          | Bent skins ten times faster – a whole person keeps up while animating                                                                                                                      |
 | [0.21.0](#0210--unreleased) | –          | Plugins bend a group with bones – a skin over a skeleton, only in the view                                                                                                                 |
 | [0.20.0](#0200--unreleased) | –          | See-through parts of pictures are cut out – hair, leaves, lace                                                                                                                             |
@@ -44,6 +45,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.22.0] – Unreleased
+
+### Added
+
+- **Shapes on skins for plugins** (`shapes` of `context.display.skin`): offsets per point, added at rest before the skin is bent, times an amount the plugin works out from how the bones have moved – a biceps that swells as the elbow bends. Costs next to nothing: the offsets go into the one matrix each point already has _(Humans 1.14.0)_.
 
 ## [0.21.1] – Unreleased
 
