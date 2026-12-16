@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack } from '../src/data.ts';
 import { targetWeights, valuesOf } from '../src/macro.ts';
-import { MUSCLES, shapeMuscles, skinOfBody } from '../src/muscles.ts';
+import { bulgeOf, MUSCLES, shapeMuscles, skinOfBody, widening } from '../src/muscles.ts';
 import { jointsOf, readRig } from '../src/rig.ts';
 
 type Vec3 = [number, number, number];
@@ -80,3 +80,38 @@ for (const [who, values] of [
     assert.ok(outside / sample.length < 0.05, `${outside} of ${sample.length} outside`);
   });
 }
+
+test('a muscle widens as it shortens and pushes out what lies over its belly, not what moves with other bones', () => {
+  const strand = {
+    line: [
+      [0, 0, 0.3],
+      [0, 0, 0],
+    ] as Vec3[],
+    bones: ['upper', 'lower'],
+    middles: [
+      [0, 0, 0.3],
+      [0, 0, 0.15],
+      [0, 0, 0],
+    ] as Vec3[],
+    radii: [0.004, 0.02, 0.004],
+  };
+  const raised = (by: number) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, by, 1];
+  assert.equal(
+    widening(strand, () => undefined),
+    0,
+  );
+  const shorter = widening(strand, (bone) => (bone === 'lower' ? raised(0.1) : raised(0)));
+  assert.ok(Math.abs(shorter - (Math.sqrt(1.5) - 1)) < 1e-9);
+  assert.ok(widening(strand, (bone) => raised(bone === 'lower' ? -0.1 : 0)) < 0);
+  const offsets = bulgeOf(
+    strand,
+    [
+      { id: 1, at: [0.03, 0, 0.15], weights: [['upper', 1]] },
+      { id: 2, at: [0.03, 0, 0.15], weights: [['chest', 1]] },
+      { id: 3, at: [0.5, 0, 0.15], weights: [['upper', 1]] },
+    ],
+    0.5,
+  );
+  assert.deepEqual([...offsets.keys()], [1]);
+  assert.ok(offsets.get(1)![0] > 0.01 && offsets.get(1)![1] === 0);
+});

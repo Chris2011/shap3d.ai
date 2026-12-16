@@ -344,7 +344,7 @@ export const bodyPieces = (
       bones: (index) => made.weights[index],
     });
   }
-  return { pieces, positionOf, garments, colour };
+  return { pieces, positionOf, garments, colour, muscles: () => musclesOf(values, modifiers, vertices, body.triangles, positionOf) };
 };
 
 /**

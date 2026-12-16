@@ -7,6 +7,7 @@ import type { ScriptApi } from '../../../src/scripting/api';
 import { unpack } from './data';
 import { anatomyLimits, boneAxes } from './anatomy';
 import { blendWeights, jointsOf, readRig, sideOf, weightsByVertex, type RigFile } from './rig';
+import { bulgeOf, widening, type LaidStrand } from './muscles';
 import { pluginContext, t } from './runtime';
 
 type Vec3 = [number, number, number];
@@ -174,7 +175,7 @@ const nearestFinder = (points: Vec3[]) => {
 export const skinBinding = (
   entities: Entities,
   pieces: { vertices: Vec3[]; refs: (index: number) => [number, number][]; bones?: (index: number) => [string, number][] }[],
-): { bones: Instance[]; weights: Map<number, [number, number][]> } | null => {
+): { names: string[]; bones: Instance[]; weights: Map<number, [number, number][]> } | null => {
   const bones = bonesIn(entities);
   if (!bones.size) {
     return null;
@@ -200,5 +201,23 @@ export const skinBinding = (
       weights.set(id, blended);
     }
   }
-  return { bones: names.map((name) => bones.get(name)!), weights };
+  return { names, bones: names.map((name) => bones.get(name)!), weights };
+};
+
+/** the swelling of a human's muscles as shapes of its skin: each strand pushes out what lies over it as it shortens */
+export const muscleShapes = (
+  entities: Entities,
+  { names, weights }: NonNullable<ReturnType<typeof skinBinding>>,
+  strands: LaidStrand[],
+  strength: number,
+) => {
+  const points = [...weights].map(([id, list]) => {
+    const { x, y, z } = entities.vertices.get(id)!.position;
+    return { id, at: [x, y, z] as Vec3, weights: list.map(([bone, weight]): [string, number] => [names[bone], weight]) };
+  });
+  const indexOf = new Map(names.map((name, index) => [name, index]));
+  return strands.map((strand) => ({
+    offsets: bulgeOf(strand, points, strength),
+    amount: (moved: { elements: ArrayLike<number> }[]) => widening(strand, (bone) => moved[indexOf.get(bone) ?? -1]?.elements),
+  }));
 };

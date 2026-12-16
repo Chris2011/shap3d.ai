@@ -44,6 +44,10 @@ A proxy from the library takes the place of MakeHuman's base mesh – a low-poly
 
 ![Two people with a see-through skin and red muscles: one from the front with an arm and a knee bent, one from behind](docs/humans-muscles.png)
 
+Shown or not, the muscles **swell under the skin** as the joints bend – a biceps rises when the elbow does, more on a muscular body.
+
+![A strong man with one arm raised and its elbow bent, the biceps swollen, the other arm hanging](docs/humans-bulge.png)
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts

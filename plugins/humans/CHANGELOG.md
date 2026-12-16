@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.14.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Muscles swell under the skin**: bend an elbow and the biceps rises, bend a knee and the back of the thigh does – on every human with a skeleton, whether its muscles are shown or not. Each muscle widens by how much shorter it has become between its bones (it keeps its volume) and pushes out the skin and clothes over its belly; a stretched one flattens. More on a muscular body; how strongly is set by eye, not measured. Worked out a moment after a human was shaped, so the sliders stay as quick as before. Needs Shap3D.ai 0.22.0; older versions show humans without it. Demo `docs/demo-bulge.js`.
+
 ## [1.13.0] – Shap3D.ai 0.21.0
 
 ### Added

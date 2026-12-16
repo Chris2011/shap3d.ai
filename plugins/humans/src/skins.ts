@@ -3,10 +3,13 @@
 import type { Entities, Instance } from '../../../src/core/model';
 import { bodyPieces, humanOf, keepGarments } from './build';
 import { pluginContext } from './runtime';
-import { skinBinding } from './skeleton';
+import { muscleShapes, skinBinding } from './skeleton';
 
 const bound = new Map<Instance, Entities>();
 let waiting = false;
+/** humans whose muscles still have to be worked out, and the timer for it */
+const unswollen = new Map<Instance, () => void>();
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** every human with a skeleton in the model, also inside groups */
 const rigged = () => {
@@ -39,7 +42,8 @@ export const bindSkins = () => {
     }
     const store = humanOf(instance)!;
     try {
-      const { pieces } = bodyPieces(
+      const entities = instance.definition.entities;
+      const { pieces, muscles } = bodyPieces(
         store.values,
         store.modifiers ?? {},
         store.look ?? {},
@@ -47,9 +51,18 @@ export const bindSkins = () => {
         store.proxy,
         store.muscles,
       );
-      const binding = skinBinding(instance.definition.entities, pieces);
+      const binding = skinBinding(entities, pieces);
       context.display.skin(instance, binding);
-      bound.set(instance, instance.definition.entities);
+      bound.set(instance, entities);
+      // the muscles take a moment: they follow once nothing has changed for a while, so sliders stay quick
+      if (binding) {
+        unswollen.set(instance, () => {
+          if (bound.get(instance) === entities && instance.definition.entities === entities) {
+            const shapes = muscleShapes(entities, binding, muscles().strands, store.values.muscle);
+            context.display.skin(instance, { ...binding, shapes });
+          }
+        });
+      }
     } catch (error) {
       // data, clothes or the skeleton still being read: once they are, bind again
       const later = (error as { retryAfter?: Promise<unknown> }).retryAfter;
@@ -65,7 +78,19 @@ export const bindSkins = () => {
       }
     }
   }
+  if (unswollen.size) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const ready = [...unswollen.values()];
+      unswollen.clear();
+      ready.forEach((swell) => swell());
+    }, 400);
+  }
 };
 
 /** forgets what was bound – the app takes the plugin's skins back itself when it stops */
-export const forgetSkins = () => bound.clear();
+export const forgetSkins = () => {
+  clearTimeout(timer);
+  unswollen.clear();
+  bound.clear();
+};
