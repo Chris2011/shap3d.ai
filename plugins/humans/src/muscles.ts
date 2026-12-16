@@ -396,6 +396,9 @@ export interface MuscleBody {
 
 /** a strand laid into a body at rest */
 export interface LaidStrand {
+  ta: string;
+  english: string;
+  side: 'L' | 'R';
   /** where its points are, and the bone each one moves with */
   line: Vec3[];
   bones: string[];
@@ -406,6 +409,20 @@ export interface LaidStrand {
 
 const RING = 6;
 const STEPS = 3;
+
+/** the bones a strand's ring hangs on: those of the two points it lies between */
+export const boneShares = (bones: string[], ring: number): [string, number][] => {
+  const k = Math.min(Math.floor(ring / STEPS), bones.length - 2);
+  const u = ring / STEPS - k;
+  if (bones[k] === bones[k + 1]) {
+    return [[bones[k], 1]];
+  }
+  const shares: [string, number][] = [
+    [bones[k], 1 - u],
+    [bones[k + 1], u],
+  ];
+  return shares.filter(([, weight]) => weight > 0);
+};
 
 const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const along = (a: Vec3, b: Vec3, by: number): Vec3 => [a[0] + b[0] * by, a[1] + b[1] * by, a[2] + b[2] * by];
@@ -519,7 +536,7 @@ export const shapeMuscles = (body: MuscleBody) => {
         const rings = spans * STEPS;
         const middles = Array.from({ length: rings + 1 }, (_, r) => through(line, r / STEPS));
         const first = vertices.length;
-        const own: LaidStrand = { line, bones, middles: [], radii: [] };
+        const own: LaidStrand = { ta, english, side, line, bones, middles: [], radii: [] };
         laid.push(own);
         let across: Vec3 | null = null;
         middles.forEach((middle, r) => {
@@ -547,16 +564,7 @@ export const shapeMuscles = (body: MuscleBody) => {
           for (let j = 0; j < RING; j++) {
             const angle = (j / RING) * 2 * Math.PI;
             vertices.push(along(along(middle, across, radius * Math.cos(angle)), other, radius * Math.sin(angle)));
-            weights.push(
-              bones[k] === bones[k + 1]
-                ? [[bones[k], 1]]
-                : (
-                    [
-                      [bones[k], 1 - u],
-                      [bones[k + 1], u],
-                    ] as [string, number][]
-                  ).filter(([, weight]) => weight > 0),
-            );
+            weights.push(boneShares(bones, r));
           }
         });
         for (let r = 0; r < rings; r++) {
@@ -587,7 +595,7 @@ const swelling = (strength: number) => 2 + 8 * strength;
  * with the distance, and only points that move with its bones – an arm does not push the chest beside it.
  */
 export const bulgeOf = (
-  { bones, middles, radii }: LaidStrand,
+  { bones, middles, radii }: Pick<LaidStrand, 'bones' | 'middles' | 'radii'>,
   points: Iterable<{ id: number; at: Vec3; weights: [string, number][] }>,
   strength: number,
 ) => {
@@ -626,7 +634,7 @@ export const bulgeOf = (
  * how much wider a strand has become (0: as at rest) with its points moved by their bones – a muscle keeps its volume,
  * so it widens with the root of its shortening; `moved` is a column-major 4 × 4 matrix per bone
  */
-export const widening = ({ line, bones }: LaidStrand, moved: (bone: string) => ArrayLike<number> | undefined) => {
+export const widening = ({ line, bones }: Pick<LaidStrand, 'line' | 'bones'>, moved: (bone: string) => ArrayLike<number> | undefined) => {
   const now = line.map((point, k): Vec3 => {
     const m = moved(bones[k]);
     return m ? ([0, 1, 2].map((i) => m[i] * point[0] + m[i + 4] * point[1] + m[i + 8] * point[2] + m[i + 12]) as Vec3) : point;

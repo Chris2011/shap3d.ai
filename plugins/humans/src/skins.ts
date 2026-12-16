@@ -3,16 +3,20 @@
 import type { Entities, Instance } from '../../../src/core/model';
 import { bodyPieces, humanOf, keepGarments } from './build';
 import { pluginContext } from './runtime';
+import type { LaidStrand } from './muscles';
 import { muscleShapes, skinBinding } from './skeleton';
 
 const bound = new Map<Instance, Entities>();
+/** the muscles laid into a human's group – for the anatomy tool */
+const laid = new WeakMap<Entities, LaidStrand[]>();
+export const strandsIn = (entities: Entities) => laid.get(entities) ?? [];
 let waiting = false;
 /** humans whose muscles still have to be worked out, and the timer for it */
 const unswollen = new Map<Instance, () => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** every human with a skeleton in the model, also inside groups */
-const rigged = () => {
+export const rigged = () => {
   const found: Instance[] = [];
   const walk = (entities: Entities) => {
     for (const instance of entities.instances.values()) {
@@ -58,7 +62,8 @@ export const bindSkins = () => {
       if (binding) {
         unswollen.set(instance, () => {
           if (bound.get(instance) === entities && instance.definition.entities === entities) {
-            const shapes = muscleShapes(entities, binding, muscles().strands, store.values.muscle);
+            laid.set(entities, muscles().strands);
+            const shapes = muscleShapes(entities, binding, strandsIn(entities), store.values.muscle);
             context.display.skin(instance, { ...binding, shapes });
           }
         });

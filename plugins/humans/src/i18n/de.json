@@ -413,6 +413,24 @@
         "sad": "Traurig",
         "kiss": "Kuss",
         "wink": "Zwinkern"
+      },
+      "anatomy": {
+        "tool": "Anatomie erkunden",
+        "status": "Zeigen: Name von Knochen oder Muskel. Klicken: markiert lassen. Esc: Markierung weg. Muskeln nur, solange sie gezeigt werden.",
+        "more": "und {count} weitere",
+        "L": "links",
+        "R": "rechts",
+        "length": "Länge {percent} % der Ruhelänge",
+        "kinds": {
+          "ball": "Kugelgelenk",
+          "hinge": "Scharniergelenk",
+          "pivot": "Zapfengelenk",
+          "saddle": "Sattelgelenk",
+          "condyloid": "Eigelenk",
+          "plane": "Gleitgelenk",
+          "cartilaginous": "knorpelig",
+          "fixed": "fest"
+        }
       }
     }
   }

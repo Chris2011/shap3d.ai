@@ -20,6 +20,7 @@ import { humanAnatomy } from './anatomy';
 import { humanPose } from './poses';
 import { humanExpression, humanSpeak } from './expressions';
 import { humanIk } from './ikTargets';
+import { ANATOMY_TOOL_ID, createAnatomyTool } from './anatomyTool';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -30,7 +31,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.14.0',
+  version: '1.15.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -47,6 +48,13 @@ const humansPlugin: S3dPlugin = {
     context.onDispose(forgetSkins);
     bindSkins();
     context.panels.register({ id: 'panel', label: 'humans.plugin.name', component: S3dHumansPanel, icon: 'person' });
+    context.tools.register({ id: 'anatomy', name: 'humans.anatomy.tool', icon: 'person', create: createAnatomyTool });
+    context.commands.register({
+      id: 'anatomy',
+      label: 'humans.anatomy.tool',
+      icon: 'person',
+      run: () => context.editor.setTool(ANATOMY_TOOL_ID),
+    });
     context.script.extend('human', human, {
       category: 'Plugins',
       signature:

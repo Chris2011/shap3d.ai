@@ -413,6 +413,24 @@
         "sad": "Sad",
         "kiss": "Kiss",
         "wink": "Wink"
+      },
+      "anatomy": {
+        "tool": "Explore the anatomy",
+        "status": "Point: the name of a bone or muscle. Click: keep it marked. Esc: unmark. Muscles only while they are shown.",
+        "more": "and {count} more",
+        "L": "left",
+        "R": "right",
+        "length": "length {percent} % of that at rest",
+        "kinds": {
+          "ball": "ball joint",
+          "hinge": "hinge joint",
+          "pivot": "pivot joint",
+          "saddle": "saddle joint",
+          "condyloid": "condyloid joint",
+          "plane": "plane joint",
+          "cartilaginous": "cartilaginous",
+          "fixed": "fixed"
+        }
       }
     }
   }

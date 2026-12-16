@@ -413,6 +413,24 @@
         "sad": "Triste",
         "kiss": "Bisou",
         "wink": "Clin d’œil"
+      },
+      "anatomy": {
+        "tool": "Explorer l’anatomie",
+        "status": "Pointer : le nom d’un os ou d’un muscle. Cliquer : le garder marqué. Échap : retirer la marque. Les muscles seulement quand ils sont montrés.",
+        "more": "et {count} autres",
+        "L": "gauche",
+        "R": "droite",
+        "length": "longueur {percent} % de celle au repos",
+        "kinds": {
+          "ball": "énarthrose",
+          "hinge": "ginglyme",
+          "pivot": "trochoïde",
+          "saddle": "articulation en selle",
+          "condyloid": "condylienne",
+          "plane": "arthrodie",
+          "cartilaginous": "cartilagineuse",
+          "fixed": "fixe"
+        }
       }
     }
   }

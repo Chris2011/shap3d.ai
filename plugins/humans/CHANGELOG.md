@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.15.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Explore the anatomy** (a button under the skeleton, a tool and a command): the bones of every human with a skeleton are drawn as lines over the view, and the bone nearest to the cursor is named – the bones of the anatomy that move with it, in Latin and English, and the joint it turns in with its kind. While the muscles are shown they are named too, each with its side and how long it is now against its rest. A click keeps one marked, so the view can be turned around it; Esc takes the mark off. Everything follows the pose. The bones are lines, not shapes: there are no bone meshes yet. Demo `docs/demo-anatomy.js`.
+
 ## [1.14.0] – Shap3D.ai 0.22.0
 
 ### Added

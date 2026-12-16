@@ -413,6 +413,24 @@
         "sad": "Triste",
         "kiss": "Beso",
         "wink": "Guiño"
+      },
+      "anatomy": {
+        "tool": "Explorar la anatomía",
+        "status": "Señalar: el nombre de un hueso o músculo. Clic: dejarlo marcado. Esc: quitar la marca. Los músculos solo mientras se muestran.",
+        "more": "y {count} más",
+        "L": "izquierda",
+        "R": "derecha",
+        "length": "longitud {percent} % de la de reposo",
+        "kinds": {
+          "ball": "enartrosis",
+          "hinge": "bisagra",
+          "pivot": "trocoide",
+          "saddle": "silla de montar",
+          "condyloid": "condílea",
+          "plane": "artrodia",
+          "cartilaginous": "cartilaginosa",
+          "fixed": "fija"
+        }
       }
     }
   }

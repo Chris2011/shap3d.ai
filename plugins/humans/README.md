@@ -48,6 +48,10 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 ![A strong man with one arm raised and its elbow bent, the biceps swollen, the other arm hanging](docs/humans-bulge.png)
 
+**Explore the anatomy** names what the cursor points at: the bones with their joints, and the muscles – while they are shown – with how much they have shortened. A click keeps one marked.
+
+![A man with his muscles and the lines of his bones shown, one fist lifted: his deltoid is marked yellow and named, with its length](docs/humans-anatomy.png)
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts

@@ -134,6 +134,9 @@
             />
             {{ t('humans.panel.muscles') }}
           </label>
+          <button class="s3d-btn" :title="t('humans.anatomy.status')" @click="editor.setTool(ANATOMY_TOOL_ID)">
+            {{ t('humans.anatomy.tool') }}
+          </button>
           <select
             v-if="poseList.length"
             class="s3d-input"
@@ -261,6 +264,7 @@ import { prepareGarment, prepareTopology, proxies, wearable } from './wear';
 import { defaultOf, mirrorOf, rangeOf, toMhm } from './details';
 import { randomValues, yearsOf, type HumanValues } from './macro';
 import { pluginContext, t } from './runtime';
+import { ANATOMY_TOOL_ID } from './anatomyTool';
 import { LIMBS } from './ikTargets';
 import { ANIMATION_FORMAT, loadRig } from './skeleton';
 import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
