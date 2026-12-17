@@ -3,6 +3,8 @@
 // cut out of the group by hand does not go along, nor does the swelling of its muscles.
 import type { ScriptApi } from '../../../src/scripting/api';
 import { bodyPieces, findInstance, humanOf, keepGarments } from './build';
+import { ARKIT, arkitMorphs } from './arkit';
+import { faceNow } from './expressions';
 import { writeGlb } from './glb';
 import { blendWeights, jointsOf, weightsByVertex } from './rig';
 import { pluginContext, t } from './runtime';
@@ -23,6 +25,7 @@ const glbOf = (api: ScriptApi, id: number) => {
     throw new Error(t('humans.errors.notHuman'));
   }
   const rig = rigNow();
+  const units = faceNow();
   const { pieces, positionOf } = bodyPieces(
     store.values,
     store.modifiers ?? {},
@@ -38,10 +41,20 @@ const glbOf = (api: ScriptApi, id: number) => {
   // a human without a skeleton, or without the Animation plugin, stands still
   const motion = store.rig ? (api as ScriptApi & Sampling).animateSample?.(id) : undefined;
   const name = instance.name || instance.definition.name;
+  const jointList = joints.map((joint) => ({
+    name: joint.name,
+    parent: joint.parent ? indexOf.get(joint.parent)! : -1,
+    head: joint.head!,
+  }));
   const bytes = writeGlb({
     name,
+    morphNames: Object.keys(ARKIT),
     pieces: pieces.map((piece) => {
       const made = api.editor.model.material(piece.material);
+      const weights = (index: number) =>
+        piece.bones
+          ? piece.bones(index).map(([bone, weight]): [number, number] => [indexOf.get(bone)!, weight])
+          : blendWeights(piece.refs(index), byVertex);
       return {
         vertices: piece.vertices,
         faces: piece.faces,
@@ -55,13 +68,12 @@ const glbOf = (api: ScriptApi, id: number) => {
           normal: made?.maps?.normal,
           cutOut: piece.quiet && !!made?.image,
         },
-        weights: (index: number) =>
-          piece.bones
-            ? piece.bones(index).map(([bone, weight]): [number, number] => [indexOf.get(bone)!, weight])
-            : blendWeights(piece.refs(index), byVertex),
+        weights,
+        // the face's shapes come from turning its bones: what hangs on other bones does not move
+        morphs: arkitMorphs(units, jointList, piece.vertices, weights),
       };
     }),
-    joints: joints.map((joint) => ({ name: joint.name, parent: joint.parent ? indexOf.get(joint.parent)! : -1, head: joint.head! })),
+    joints: jointList,
     motion: motion && { fps: motion.fps, frames: motion.frames.map((frame) => names.map((bone) => frame[bone] ?? UNIT)) },
   });
   return { name, bytes };

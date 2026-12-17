@@ -25,6 +25,8 @@ export interface GlbPiece {
   material: GlbMaterial;
   /** [joint, weight] pairs of a vertex – at most four, summing to 1 */
   weights: (index: number) => [number, number][];
+  /** per morph target of the figure: how far vertices move in it, by number (the others stay) */
+  morphs?: Map<number, Vec3>[];
 }
 
 export interface GlbFigure {
@@ -34,6 +36,8 @@ export interface GlbFigure {
   joints: { name: string; parent: number; head: Vec3 }[];
   /** per frame and joint: its matrix in its parent (column-major, the figure's coordinates, the unit matrix at rest) */
   motion?: { fps: number; frames: ArrayLike<number>[][] };
+  /** the names of the morph targets every piece has (ARKit's face shapes …), weights all 0 */
+  morphNames?: string[];
 }
 
 const turned = ([x, y, z]: Vec3): Vec3 => [x, z, -y];
@@ -93,7 +97,7 @@ const VERTICES = 34962;
 const INDICES = 34963;
 const WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 
-export const writeGlb = ({ name, pieces, joints, motion }: GlbFigure): Uint8Array<ArrayBuffer> => {
+export const writeGlb = ({ name, pieces, joints, motion, morphNames = [] }: GlbFigure): Uint8Array<ArrayBuffer> => {
   const chunks: Uint8Array[] = [];
   let size = 0;
   const bufferViews: object[] = [];
@@ -200,6 +204,21 @@ export const writeGlb = ({ name, pieces, joints, motion }: GlbFigure): Uint8Arra
       });
       const flat = (points: Vec3[]) => Float32Array.from(corners.flatMap(({ vertex }) => turned(points[vertex])));
       const uvs = piece.faceUvs.some(Boolean) && Float32Array.from(corners.flatMap(({ u, v }) => [u, v]));
+      // a morph target names only the corners that move (sparse); one where nothing moves is all zeros
+      const targets = morphNames.map((_, target) => {
+        const moved = piece.morphs?.[target] ?? new Map<number, Vec3>();
+        const at = corners.flatMap(({ vertex }, corner) => (moved.has(vertex) ? [corner] : []));
+        const values = at.flatMap((corner) => turned(moved.get(corners[corner].vertex)!));
+        const min = [0, 1, 2].map((i) => Math.min(0, ...values.filter((__, k) => k % 3 === i)));
+        const max = [0, 1, 2].map((i) => Math.max(0, ...values.filter((__, k) => k % 3 === i)));
+        const sparse = at.length && {
+          count: at.length,
+          indices: { bufferView: addView(new Uint8Array(Uint32Array.from(at).buffer)), componentType: UINT },
+          values: { bufferView: addView(new Uint8Array(Float32Array.from(values).buffer)) },
+        };
+        accessors.push({ componentType: FLOAT, count: corners.length, type: 'VEC3', min, max, ...(sparse ? { sparse } : {}) });
+        return { POSITION: accessors.length - 1 };
+      });
       return {
         attributes: {
           POSITION: add('VEC3', flat(piece.vertices), VERTICES, true),
@@ -210,6 +229,7 @@ export const writeGlb = ({ name, pieces, joints, motion }: GlbFigure): Uint8Arra
         },
         indices: add('SCALAR', Uint32Array.from(indices), INDICES),
         material: materialOf(piece.material),
+        ...(targets.length ? { targets } : {}),
       };
     });
 
@@ -273,7 +293,7 @@ export const writeGlb = ({ name, pieces, joints, motion }: GlbFigure): Uint8Arra
     scene: 0,
     scenes: [{ nodes: [joints.length + 1] }],
     nodes,
-    meshes: [{ name, primitives }],
+    meshes: [{ name, primitives, ...(morphNames.length ? { weights: morphNames.map(() => 0), extras: { targetNames: morphNames } } : {}) }],
     skins: [{ joints: joints.map((_, index) => index), inverseBindMatrices: add('MAT4', Float32Array.from(inverse)), skeleton: tops[0] }],
     materials,
     ...(images.length ? { images, textures: images.map((_, source) => ({ source })) } : {}),

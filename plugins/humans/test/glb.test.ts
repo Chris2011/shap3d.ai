@@ -91,3 +91,18 @@ test('turns of nearly half a circle about every axis keep their quaternion', () 
     assert.ok(Math.abs(Math.abs(expected.dot(read)) - 1) < 1e-9, `${about}`);
   }
 });
+
+test('morph targets: named, all 0, and a vertex moves by its offset at full weight', async () => {
+  const arm = figure();
+  arm.morphNames = ['jawOpen', 'still'];
+  arm.pieces[0].morphs = [new Map([[0, [0.1, 0, 0]]])];
+  const { mesh } = await load(writeGlb(arm));
+  assert.deepEqual(Object.keys(mesh.morphTargetDictionary!), ['jawOpen', 'still']);
+  assert.deepEqual(mesh.morphTargetInfluences, [0, 0]);
+  const first = Array.from({ length: mesh.geometry.attributes.position.count }, (_, k) => k).find(
+    (k) => Math.abs(mesh.geometry.attributes.position.getY(k) - 2) < 1e-6 && Math.abs(mesh.geometry.attributes.position.getX(k)) < 1e-6,
+  )!;
+  mesh.updateMatrixWorld(true);
+  mesh.morphTargetInfluences![0] = 1;
+  assert.ok(mesh.getVertexPosition(first, new THREE.Vector3()).distanceTo(new THREE.Vector3(0.1, 2, 0)) < 1e-5);
+});

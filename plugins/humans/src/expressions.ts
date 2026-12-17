@@ -7,6 +7,7 @@ import { libraryState, storedText } from './library';
 import { putPose, skeletonOf } from './poses';
 import { pluginContext, t } from './runtime';
 import { lipSyncFrames, VISEMES } from './visemes';
+import { withArkit } from './arkit';
 
 /** expressions of the plugin's own, as unit weights */
 export const EXPRESSIONS: Record<string, Record<string, number>> = {
@@ -88,7 +89,7 @@ export const prepareExpression = async (id: string) => {
 };
 
 /** the units and a script waits for them (retryAfter) */
-const faceNow = () => {
+export const faceNow = () => {
   if (failed) {
     throw failed;
   }
@@ -116,7 +117,7 @@ export const humanExpression = (
   let weights: Record<string, number>;
   let title = '';
   if (typeof source === 'object' && source) {
-    weights = source;
+    weights = withArkit(source);
   } else if (EXPRESSIONS[String(source)]) {
     weights = EXPRESSIONS[String(source)];
     title = String(source);

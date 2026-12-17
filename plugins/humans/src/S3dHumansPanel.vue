@@ -582,7 +582,7 @@ const saveGlb = async () => {
   const instance = selected.value!;
   busy.value = true;
   try {
-    await loadRig();
+    await Promise.all([loadRig(), loadFace()]);
     run(`s3d.humanGlb(${instance.id});`);
   } catch (failure) {
     error.value = (failure as Error).message;

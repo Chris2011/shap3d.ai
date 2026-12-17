@@ -54,7 +54,7 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 ## For game engines
 
-**Save .glb** (or `s3d.humanGlb(id)`) writes the human for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, the skeleton with its skin weights, and its motion in the scene's range with IK, expressions and lip sync worked out, a key per frame. It needs the Animation plugin (1.5.0) for the motion.
+**Save .glb** (or `s3d.humanGlb(id)`) writes the human for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, the skeleton with its skin weights, and its motion in the scene's range with IK, expressions and lip sync worked out, a key per frame. It needs the Animation plugin (1.5.0) for the motion. Apple's 52 ARKit face shapes go along as morph targets, so face tracking and Live Link Face can drive the face.
 
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 

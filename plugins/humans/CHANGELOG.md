@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.17.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **ARKit's face shapes**: a saved .glb has Apple's 52 face shapes as morph targets, by their names (eyeBlinkLeft … tongueOut) and in Apple's order – what face tracking, Unreal's Live Link Face and many avatar systems drive. Each is mixed from MakeHuman's face pose units and baked from the face's bones turning, so eyebrows, lashes and the eyes follow; only the points that move are written. `s3d.humanExpression` takes them too: `{ jawOpen: 0.5, mouthSmileLeft: 1 }`. The mixes are set by eye, not ARKit's own shapes; `tongueOut` stays still, as the body has no tongue mesh.
+
 ## [1.16.0] – Shap3D.ai 0.22.0
 
 ### Added
