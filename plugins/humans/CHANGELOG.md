@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.16.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Humans for game engines** (_Save .glb_, `s3d.humanGlb(id)`): a binary glTF file for Unity, Unreal, Godot and Blender with the body, eyes, clothes or proxy and their pictures, MakeHuman's skeleton of 163 joints, at most four skin weights per point, and the human's motion in the scene's range – a key per frame, with IK, poses, expressions and lip sync worked out. Joints that never move get no keys. Y up, metres, looking along +z, standing at the origin. The motion needs Animation 1.5.0; without it, or without a skeleton, the human stands still but has its joints. What was drawn on the group by hand, the swelling of the muscles, and a motion of the whole group do not go along.
+
 ## [1.15.0] – Shap3D.ai 0.22.0
 
 ### Added

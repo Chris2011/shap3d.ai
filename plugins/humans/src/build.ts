@@ -473,7 +473,7 @@ export const humanMhm = (api: ScriptApi, text: string, opts: { at?: Pt; name?: s
 };
 
 /** an instance anywhere in the model by its id */
-const findInstance = (root: Entities, id: number): Instance | null => {
+export const findInstance = (root: Entities, id: number): Instance | null => {
   for (const instance of root.instances.values()) {
     if (instance.id === id) {
       return instance;

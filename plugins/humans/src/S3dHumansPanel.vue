@@ -238,6 +238,9 @@
             {{ t('humans.panel.reset') }}
           </button>
           <button class="s3d-btn" @click="saveMhm">{{ t('humans.panel.saveMhm') }}</button>
+          <button class="s3d-btn" :title="t('humans.panel.saveGlbHint')" :disabled="busy" @click="saveGlb">
+            {{ t('humans.panel.saveGlb') }}
+          </button>
         </div>
       </template>
       <p v-else class="s3d-hm-hint">{{ t('humans.panel.select') }}</p>
@@ -573,6 +576,19 @@ const pickMhm = () => {
     }
   };
   input.click();
+};
+/** the selected human as a .glb, downloaded – the skeleton is read first */
+const saveGlb = async () => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    await loadRig();
+    run(`s3d.humanGlb(${instance.id});`);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+  }
 };
 /** the selected human as an .mhm file, downloaded */
 const saveMhm = () => {

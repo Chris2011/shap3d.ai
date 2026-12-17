@@ -52,6 +52,10 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 ![A man with his muscles and the lines of his bones shown, one fist lifted: his deltoid is marked yellow and named, with its length](docs/humans-anatomy.png)
 
+## For game engines
+
+**Save .glb** (or `s3d.humanGlb(id)`) writes the human for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, the skeleton with its skin weights, and its motion in the scene's range with IK, expressions and lip sync worked out, a key per frame. It needs the Animation plugin (1.5.0) for the motion.
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts
@@ -109,5 +113,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes, the other muscles with their forces, ARKit face units and export – see
+The anatomy's meshes, the other muscles with their forces, ARKit face units and FBX – see
 the plan in the repository.

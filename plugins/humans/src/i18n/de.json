@@ -52,7 +52,9 @@
         "ik": "IK an Händen und Füßen",
         "ikHint": "Ein Ball an jeder Hand und jedem Fuß, nach dem Arm oder Bein greift – Ellbogen beugen nach hinten, Knie nach vorn zu kleinen Markern. Ball bewegen oder verschlüsseln, um die Gliedmaße zu posieren.",
         "muscles": "Muskeln zeigen",
-        "musclesHint": "Die großen Skelettmuskeln unter durchscheinender Haut – sie biegen und strecken sich mit dem Skelett. Vereinfachte Verläufe, keine Simulation."
+        "musclesHint": "Die großen Skelettmuskeln unter durchscheinender Haut – sie biegen und strecken sich mit dem Skelett. Vereinfachte Verläufe, keine Simulation.",
+        "saveGlb": "Als .glb speichern",
+        "saveGlbHint": "Für Unity, Unreal, Godot und Blender: Körper, Kleidung, Skelett, Gewichte und die Bewegung im Szenenbereich."
       },
       "fields": {
         "gender": "Geschlecht",
@@ -92,7 +94,8 @@
         "expression": "Ein Gesichtsausdruck für einen Menschen mit Skelett, gemischt aus MakeHumans 59 Gesichts-Einheitsposen: einer des Plugins (smile, laugh, surprised, angry, sad, kiss, wink, neutral), eine .mhpose aus der Bibliothek oder ihr Text, oder Gewichte der Einheiten ({ LeftBrowDown: 0.5, … }); strength skaliert ihn, name benennt die gespeicherte Pose, frame verschlüsselt ihn. Gibt den Namen der Pose zurück.",
         "speak": "Lippensynchronität für einen Menschen mit Skelett: Er spricht text ab frame (1), rate Laute je Sekunde (12) bei der Bildrate der Szene. Jeder Laut wird zu einer Mundform (Viseme: MBP, AI, E, O, U, WQ, FV, L, etc, rest) aus MakeHumans Gesichts-Einheitsposen, jedes Bild bekommt ein Schlüsselbild; strength skaliert die Formen. Gibt das letzte Bild zurück.",
         "ik": "IK für einen Menschen mit Skelett: ein Ball an jeder Hand und jedem Fuß („IK hand.L <id>“ …), nach dem Arm oder Bein als IK-Kette des Animations-Plugins greift, Ellbogen nach hinten und Knie nach vorn zu einem Marker gebeugt; die Drehknochen in Oberarm, Oberschenkel und Schienbein biegen nicht mit. false nimmt Ketten und Bälle wieder weg. Gibt Name und Lage jedes Balls zurück (hand.L, hand.R, foot.L, foot.R) – seine Schlüssel x, y, z sind die Lage.",
-        "muscles": "Die 47 großen Muskeln jeder Seite für einen Menschen mit Skelett, unter durchscheinender Haut gezeichnet: Stränge vom Ursprung zum Ansatz, die der Körperform folgen und mit dem Skelett biegen. Vereinfachte Verläufe, keine Kräfte. false nimmt sie wieder weg. Gibt je Muskel lateinischen und englischen Namen, Region, Seite, Anfangs- und Endknochen und die Länge in Ruhe (m, erster Strang) zurück."
+        "muscles": "Die 47 großen Muskeln jeder Seite für einen Menschen mit Skelett, unter durchscheinender Haut gezeichnet: Stränge vom Ursprung zum Ansatz, die der Körperform folgen und mit dem Skelett biegen. Vereinfachte Verläufe, keine Kräfte. false nimmt sie wieder weg. Gibt je Muskel lateinischen und englischen Namen, Region, Seite, Anfangs- und Endknochen und die Länge in Ruhe (m, erster Strang) zurück.",
+        "glb": "Speichert den Menschen einer Instanz als .glb für Unity, Unreal, Godot und Blender: Körper, Augen und Kleidung mit Bildern, MakeHumans Skelett mit Hautgewichten und – mit dem Animations-Plugin – seine Bewegung im Szenenbereich, ein Schlüsselbild je Bild, IK eingerechnet. Lädt die Datei herunter und gibt ihre Größe in Byte zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
