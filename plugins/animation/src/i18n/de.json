@@ -335,7 +335,8 @@
         "animatePose": "Speichert eine Pose eines Rigs (bones: Drehung jedes Knochens aus der Ruhelage in Grad) und/oder setzt Keys für eine gespeicherte Pose in einem Frame.",
         "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist.",
         "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette.",
-        "animateSkin": "Hülle: Eine Gruppe in einem Rig biegt sich mit seinen Knochen – jeder Punkt folgt gewichtet den nächsten Knochen, nur in der Ansicht; false macht sie wieder starr."
+        "animateSkin": "Hülle: Eine Gruppe in einem Rig biegt sich mit seinen Knochen – jeder Punkt folgt gewichtet den nächsten Knochen, nur in der Ansicht; false macht sie wieder starr.",
+        "animateSample": "Die Bewegung einer Figur Bild für Bild, für andere Programme: je Bild des Szenenbereichs die Matrix jedes Knochens in seinem Elternteil (16 Zahlen, spaltenweise), mit Schlüsselbildern, Pfaden, Blickzielen und IK ausgerechnet. Gibt { fps, start, frames } zurück."
       },
       "demos": {
         "showcase": {

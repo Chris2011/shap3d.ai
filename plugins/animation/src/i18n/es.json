@@ -335,7 +335,8 @@
         "animatePose": "Guarda una pose de un rig (bones: giro de cada hueso desde el reposo en grados) y/o crea las claves de una pose guardada en un fotograma.",
         "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está.",
         "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena.",
-        "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido."
+        "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido.",
+        "animateSample": "El movimiento de una figura fotograma a fotograma, para otros programas: por cada fotograma del rango, la matriz de cada hueso en su padre (16 números, por columnas), con claves, trayectorias, miradas e IK calculados. Devuelve { fps, start, frames }."
       },
       "demos": {
         "showcase": {

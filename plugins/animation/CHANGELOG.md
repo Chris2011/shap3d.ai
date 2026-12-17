@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.5.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- **A figure's motion frame by frame** for other programs (`s3d.animateSample(rig)`): the matrix of every bone in its parent for each frame of the scene's range, with keys, paths, look-ats and IK worked out _(Humans 1.16.0 exports with it)_.
+
 ## [1.4.0] – Shap3D.ai 0.21.0
 
 ### Added

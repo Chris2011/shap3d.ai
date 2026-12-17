@@ -20,7 +20,7 @@ import {
   type Track,
   type Tracks,
 } from './data';
-import { limitRotation, placementAt, placementOf } from './pose';
+import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
 import { chain, findInstance, pivotOf } from './scene';
@@ -478,6 +478,29 @@ export const scriptScene = (_api: ScriptApi, options: { fps?: number; start?: nu
     scene.end = Math.max(scene.start + 1, Math.round(options.end ?? scene.end));
     return { fps: scene.fps, start: scene.start, end: scene.end };
   });
+
+/**
+ * s3d.animateSample(rig) – a figure's motion frame by frame, as other programs need it: keys, paths, look-ats and IK all
+ * worked out. Per frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column).
+ */
+export const scriptSample = (_api: ScriptApi, target: TargetRef) => {
+  const instance = resolveTarget(target);
+  const root = rigRootOf(instance);
+  if (!root) {
+    throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
+  }
+  const names = new Map(bonesOf(root).map((node) => [node.instance, node.bone.name]));
+  const scene = sceneAnimation();
+  const frames = Array.from({ length: scene.end - scene.start + 1 }, (_, k) =>
+    Object.fromEntries(
+      poseAt(scene, scene.start + k).objects.flatMap((object) => {
+        const name = names.get(object.instance);
+        return name ? [[name, object.local.toArray()]] : [];
+      }),
+    ),
+  );
+  return { fps: scene.fps, start: scene.start, frames };
+};
 
 /** s3d.animateClear(target?) – removes a group's animation, or (without one) the whole animation */
 export const scriptClear = (_api: ScriptApi, target?: TargetRef) => {

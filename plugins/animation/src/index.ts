@@ -41,6 +41,7 @@ import {
   scriptPlay,
   scriptRender,
   scriptRigPose,
+  scriptSample,
   scriptIk,
   scriptSkin,
   scriptScene,
@@ -75,7 +76,7 @@ const POSE_ICON =
 const plugin: S3dPlugin = {
   id: 'animation',
   name: 'animation.plugin.name',
-  version: '1.4.0',
+  version: '1.5.0',
   author: 'Shap3D.ai',
   icon: ICON,
   description: 'animation.plugin.description',
@@ -307,6 +308,12 @@ const plugin: S3dPlugin = {
       scriptRigPose,
       's3d.animatePose(rig, name, { bones: { boneName: [rx, ry, rz] }, frame, interp })',
       "s3d.animatePose(puppet, 'Wave', { bones: { 'upperarm.L': [0, 0, 150] } });\ns3d.animatePose(puppet, 'Wave', { frame: 24 });",
+    );
+    extend(
+      'animateSample',
+      scriptSample,
+      's3d.animateSample(rig)',
+      "const { fps, frames } = s3d.animateSample('Puppet');\nconsole.log(fps, frames.length, Object.keys(frames[0]).join(', '));",
     );
     extend(
       'animateIk',

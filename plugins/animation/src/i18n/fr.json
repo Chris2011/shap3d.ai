@@ -335,7 +335,8 @@
         "animatePose": "Enregistre une pose d’un rig (bones : rotation de chaque os depuis le repos en degrés) et/ou crée les clés d’une pose enregistrée à une image.",
         "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel.",
         "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne.",
-        "animateSkin": "Peau : un groupe dans un rig se plie avec ses os – chaque point suit les os les plus proches, pondérés, seulement dans la vue ; false le rend rigide à nouveau."
+        "animateSkin": "Peau : un groupe dans un rig se plie avec ses os – chaque point suit les os les plus proches, pondérés, seulement dans la vue ; false le rend rigide à nouveau.",
+        "animateSample": "Le mouvement d’une figure image par image, pour d’autres programmes : pour chaque image de la plage, la matrice de chaque os dans son parent (16 nombres, par colonnes), clés, trajectoires, regards et IK calculés. Renvoie { fps, start, frames }."
       },
       "demos": {
         "showcase": {
