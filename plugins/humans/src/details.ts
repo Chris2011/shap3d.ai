@@ -101,7 +101,10 @@ export const toMhm = (name: string, values: HumanValues, modifiers: Modifiers) =
     'version v1.1.1',
     `name ${name.replace(/\s+/g, ' ').trim() || 'human'}`,
     ...MACROS.map(([mhm, key]) => `modifier ${mhm} ${values[key].toFixed(6)}`),
-    ...Object.entries(modifiers).map(([mod, value]) => `modifier ${mod} ${value.toFixed(6)}`),
+    // the library's targets are no modifiers MakeHuman knows
+    ...Object.entries(modifiers)
+      .filter(([mod]) => !mod.startsWith('library/'))
+      .map(([mod, value]) => `modifier ${mod} ${value.toFixed(6)}`),
     'subdivide False',
     '',
   ].join('\n');

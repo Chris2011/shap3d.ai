@@ -14,7 +14,8 @@ import { shapeMuscles } from './muscles';
 import { jointsOf } from './rig';
 import SLIDERS from './sliders.json';
 import { garmentOf, garmentReady, prepareGarment, prepareTopology, proxies, topologyOf, wearable } from './wear';
-import { libraryState } from './library';
+import { libraryState, storedText } from './library';
+import { LIBRARY_PREFIX, isLibraryModifier, parseTarget, targetOn } from './libraryTargets';
 import { pluginContext, t } from './runtime';
 import { buildBones, keptBones, markRig, rigNow, type BoneAnimation } from './skeleton';
 
@@ -175,6 +176,45 @@ const proxyNow = (proxy: string | undefined) => {
     throw error;
   }
 };
+/** the library's targets – the animal packs and others: a slider each, modifier "library/<id>" */
+export const targetsInLibrary = () => libraryState().stored.filter((entry) => entry.kind === 'target');
+/** the detail sliders and the library's targets */
+const knownNow = () => new Set([...KNOWN, ...targetsInLibrary().map((entry) => LIBRARY_PREFIX + entry.id)]);
+
+/** the library targets read into the body data, by modifier */
+const readTargets = new Set<string>();
+/** reads a library target (modifier "library/<id>") into the body data – its offsets on the body and on the helpers */
+export const prepareLibraryTarget = async (mod: string) => {
+  if (readTargets.has(mod)) {
+    return;
+  }
+  const ready = await loadHumanData();
+  const entry = libraryState().stored.find((other) => LIBRARY_PREFIX + other.id === mod);
+  if (!entry) {
+    throw new Error(t('humans.errors.notInLibrary'));
+  }
+  const path = Object.entries(entry.files).find(([name]) => name.toLowerCase().endsWith('.target'))?.[1];
+  const text = path && (await storedText(path));
+  if (!text) {
+    throw new Error(t('humans.errors.noTarget', { title: entry.title }));
+  }
+  const offsets = parseTarget(text);
+  ready.body.targets.set(mod, targetOn(offsets, ready.map.body));
+  ready.helpers.targets.set(mod, targetOn(offsets, ready.map.helpers));
+  readTargets.add(mod);
+};
+/** the library targets must be read before the build – a script waits for them (retryAfter) and runs again */
+const libraryTargetsNow = (modifiers: Modifiers) => {
+  const known = knownNow();
+  // one taken out of the library since shapes nothing any more
+  const missing = Object.keys(modifiers).filter((mod) => isLibraryModifier(mod) && known.has(mod) && !readTargets.has(mod));
+  if (missing.length) {
+    const error = new Error(t('humans.errors.loading')) as Error & { retryAfter?: Promise<unknown> };
+    error.retryAfter = Promise.all(missing.map(prepareLibraryTarget));
+    throw error;
+  }
+};
+
 /** a proxy as given – only one the library has */
 const keepProxy = (given: string | null | undefined) => (given && proxies().some((entry) => entry.id === given) ? given : undefined);
 
@@ -251,6 +291,7 @@ export const bodyPieces = (
   muscles?: boolean,
 ) => {
   const { body, helpers, map, eyes } = dataNow();
+  libraryTargetsNow(modifiers);
   clothesNow(clothes);
   proxyNow(proxy);
   const garments = clothes.map((id) => garmentOf(id)!).sort((a, b) => a.mhclo.zDepth - b.mhclo.zDepth);
@@ -443,7 +484,7 @@ const fromScript = (given: GivenValues = {}) => valuesOf({ ...given, ...(given.y
 /** s3d.human – a human group standing at `at` (default the origin), facing −y; returns it */
 export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; name?: string } = {}): GroupHandle => {
   const values = fromScript(given);
-  const modifiers = keepModifiers(given.modifiers, KNOWN);
+  const modifiers = keepModifiers(given.modifiers, knownNow());
   const look = keepLook(given.look);
   const clothes = keepClothes(given.clothes);
   const proxy = keepProxy(given.proxy);
@@ -451,6 +492,7 @@ export const human = (api: ScriptApi, given: GivenValues = {}, opts: { at?: Pt; 
   const muscles = rig && given.muscles ? true : undefined;
   dataNow();
   lookNow(look, skinOf(values));
+  libraryTargetsNow(modifiers);
   clothesNow(clothes);
   proxyNow(proxy);
   if (rig) {
@@ -494,7 +536,7 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
     throw new Error(t('humans.errors.notHuman'));
   }
   const values = fromScript({ ...store.values, ...given });
-  const modifiers = keepModifiers({ ...store.modifiers, ...given.modifiers }, KNOWN);
+  const modifiers = keepModifiers({ ...store.modifiers, ...given.modifiers }, knownNow());
   const look = keepLook(given.look ? { ...store.look, ...given.look } : store.look);
   const clothes = keepClothes(given.clothes ?? store.clothes);
   // null takes a proxy off again, undefined keeps it
@@ -502,6 +544,7 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   const rig = (given.rig ?? store.rig) ? true : undefined;
   const muscles = rig && (given.muscles ?? store.muscles) ? true : undefined;
   lookNow(look, skinOf(values));
+  libraryTargetsNow(modifiers);
   clothesNow(clothes);
   proxyNow(proxy);
   if (rig) {
@@ -575,4 +618,18 @@ export const humanProxy = (api: ScriptApi, id: number, proxy: string | null = nu
   humanRebuild(api, id, { proxy });
   const instance = findInstance(api.editor.model.root, id);
   return (instance && humanOf(instance)?.proxy) ?? null;
+};
+
+/**
+ * s3d.humanTarget – how much of a library target (an animal shape, an ear, a nose …) the human of instance `id` takes,
+ * 0…1 (0 takes it off); returns the amount kept
+ */
+export const humanTarget = (api: ScriptApi, id: number, target: string, amount = 1): number => {
+  const mod = LIBRARY_PREFIX + String(target);
+  if (!knownNow().has(mod)) {
+    throw new Error(t('humans.errors.notInLibrary'));
+  }
+  humanRebuild(api, id, { modifiers: { [mod]: Number(amount) } });
+  const instance = findInstance(api.editor.model.root, id);
+  return (instance && humanOf(instance)?.modifiers?.[mod]) ?? 0;
 };

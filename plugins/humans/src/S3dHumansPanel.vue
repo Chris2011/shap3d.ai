@@ -233,6 +233,25 @@
             </label>
           </template>
         </details>
+        <template v-if="shapeList.length">
+          <div class="s3d-hm-heading">{{ t('humans.panel.shapes') }}</div>
+          <label v-for="entry in shapeList" :key="entry.id" class="s3d-hm-field">
+            <span :title="entry.title">{{ entry.title }}</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              :value="valueOf(LIBRARY_PREFIX + entry.id)"
+              :disabled="busy"
+              :aria-label="entry.title"
+              @change="setShape(entry.id, Number(($event.target as HTMLInputElement).value))"
+              @dblclick="setShape(entry.id, 0)"
+            />
+            <output>{{ Math.round(valueOf(LIBRARY_PREFIX + entry.id) * 100) }} %</output>
+          </label>
+        </template>
+        <p v-else class="s3d-hm-hint">{{ t('humans.panel.shapesFromLibrary') }}</p>
         <div class="s3d-hm-buttons">
           <button class="s3d-btn" :disabled="!Object.keys(store.modifiers ?? {}).length" @click="resetDetails">
             {{ t('humans.panel.reset') }}
@@ -260,7 +279,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import S3dHumansLibrary from './S3dHumansLibrary.vue';
-import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook } from './build';
+import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook, prepareLibraryTarget, targetsInLibrary } from './build';
+import { LIBRARY_PREFIX } from './libraryTargets';
 import { libraryState } from './library';
 import { EYE_COLOURS, type Look } from './look';
 import { prepareGarment, prepareTopology, proxies, wearable } from './wear';
@@ -394,6 +414,25 @@ const setProxy = async (id: string) => {
       await prepareTopology(id);
     }
     change({ proxy: id || null } as Partial<HumanValues>);
+  } catch (failure) {
+    error.value = (failure as Error).message;
+  } finally {
+    busy.value = false;
+    editor.select([{ kind: 'instance', id: instance.id }]);
+  }
+};
+/** the library's targets – animal shapes and others – a slider each */
+const shapeList = computed(() => {
+  void library.stored.length;
+  return targetsInLibrary();
+});
+/** a library target's amount: it is read first, then the human is built again */
+const setShape = async (id: string, amount: number) => {
+  const instance = selected.value!;
+  busy.value = true;
+  try {
+    await prepareLibraryTarget(LIBRARY_PREFIX + id);
+    change({ modifiers: { [LIBRARY_PREFIX + id]: amount } });
   } catch (failure) {
     error.value = (failure as Error).message;
   } finally {

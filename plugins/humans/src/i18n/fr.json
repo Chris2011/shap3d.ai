@@ -54,7 +54,9 @@
         "muscles": "Montrer les muscles",
         "musclesHint": "Les grands muscles du squelette sous une peau translucide – ils plient et s’étirent avec le squelette. Trajets simplifiés, pas de simulation.",
         "saveGlb": "Enregistrer en .glb",
-        "saveGlbHint": "Pour Unity, Unreal, Godot et Blender : corps, vêtements, squelette, poids et le mouvement dans la plage de la scène."
+        "saveGlbHint": "Pour Unity, Unreal, Godot et Blender : corps, vêtements, squelette, poids et le mouvement dans la plage de la scène.",
+        "shapes": "Formes de la bibliothèque",
+        "shapesFromLibrary": "Les formes animales et autres cibles (.target) viennent de la bibliothèque, comme les paquets Animal 01–04 – chacune reçoit ici un curseur."
       },
       "fields": {
         "gender": "Genre",
@@ -77,7 +79,8 @@
         "meshMismatch": "Le .mhclo et le maillage de « {title} » ne correspondent pas.",
         "noProxy": "« {title} » n'a pas de fichier .proxy.",
         "noRig": "L’humain n’a pas de squelette – activez d’abord « Squelette pour animer ».",
-        "noFrames": "Le fichier BVH n’a pas d’images."
+        "noFrames": "Le fichier BVH n’a pas d’images.",
+        "noTarget": "« {title} » n’a pas de fichier .target."
       },
       "script": {
         "human": "Un humain en groupe, debout sur le sol et regardant vers −y, à partir des valeurs macro de MakeHuman : chacune 0…1 (0,5 = moyenne ; gender 0 féminin … 1 masculin ; age 0 = 1 an, 0,5 = 25, 1 = 90 – ou years à la place), les origines african, asian et caucasian en parts. Options : at (les pieds), name. Renvoie le groupe.",
@@ -95,7 +98,8 @@
         "speak": "Synchronisation labiale pour un humain avec squelette : il prononce text à partir de frame (1), rate sons par seconde (12) à la cadence de la scène. Chaque son devient une forme de bouche (visème : MBP, AI, E, O, U, WQ, FV, L, etc, rest) issue des poses unitaires du visage de MakeHuman, en clé à chaque image ; strength dose les formes. Renvoie la dernière image en clé.",
         "ik": "IK pour un humain avec squelette : une balle à chaque main et chaque pied (« IK hand.L <id> » …) que le bras ou la jambe atteint comme chaîne IK du plugin Animation, coudes pliés vers l’arrière et genoux vers l’avant vers un repère ; les os de torsion du bras, de la cuisse et du tibia ne plient pas. false retire chaînes et balles. Renvoie le nom et la position de chaque balle (hand.L, hand.R, foot.L, foot.R) – ses clés x, y, z sont sa position.",
         "muscles": "Les 47 grands muscles de chaque côté pour un humain avec squelette, dessinés sous une peau translucide : des faisceaux de l’origine à l’insertion qui suivent la forme du corps et plient avec le squelette. Trajets simplifiés, sans forces. false les retire. Renvoie pour chaque muscle ses noms latin et anglais, sa région, son côté, ses os de départ et d’arrivée et sa longueur au repos (m, premier faisceau).",
-        "glb": "Enregistre l’humain d’une instance en .glb pour Unity, Unreal, Godot et Blender : corps, yeux et vêtements avec leurs images, le squelette de MakeHuman avec les poids de peau et – avec le plugin Animation – son mouvement dans la plage de la scène, une clé par image, IK calculée. Télécharge le fichier et renvoie sa taille en octets. Les 52 formes du visage d’ARKit (jawOpen, mouthSmileLeft …) suivent comme morph targets."
+        "glb": "Enregistre l’humain d’une instance en .glb pour Unity, Unreal, Godot et Blender : corps, yeux et vêtements avec leurs images, le squelette de MakeHuman avec les poids de peau et – avec le plugin Animation – son mouvement dans la plage de la scène, une clé par image, IK calculée. Télécharge le fichier et renvoie sa taille en octets. Les 52 formes du visage d’ARKit (jawOpen, mouthSmileLeft …) suivent comme morph targets.",
+        "target": "Modèle l’humain d’une instance avec une cible de la bibliothèque (s3d.humanLibrary('target')) – une forme animale des paquets Animal 01–04, une oreille, un nez … –, amount de 0 à 1, 0 la retire. Elle agit comme un curseur de détail, aussi sur les vêtements, le squelette et l’export .glb. Renvoie la valeur posée."
       },
       "name": "Humain",
       "skin": "Peau",

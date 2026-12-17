@@ -54,7 +54,9 @@
         "muscles": "Show muscles",
         "musclesHint": "The big skeletal muscles under a see-through skin – they bend and stretch with the skeleton. Simplified courses, no simulation.",
         "saveGlb": "Save .glb",
-        "saveGlbHint": "For Unity, Unreal, Godot and Blender: body, clothes, skeleton, weights and the motion in the scene's range."
+        "saveGlbHint": "For Unity, Unreal, Godot and Blender: body, clothes, skeleton, weights and the motion in the scene's range.",
+        "shapes": "Shapes from the library",
+        "shapesFromLibrary": "Animal shapes and other targets (.target) come from the library, such as the packs Animal 01–04 – each gets a slider here."
       },
       "fields": {
         "gender": "Gender",
@@ -77,7 +79,8 @@
         "meshMismatch": "The .mhclo and the mesh of “{title}” do not fit together.",
         "noProxy": "“{title}” has no .proxy file.",
         "noRig": "The human has no skeleton – switch on “Skeleton for animating” first.",
-        "noFrames": "The BVH file has no frames."
+        "noFrames": "The BVH file has no frames.",
+        "noTarget": "\"{title}\" has no .target file."
       },
       "script": {
         "human": "A human as a group, standing on the ground and facing −y, from MakeHuman's macro values: each 0…1 (0.5 is average; gender 0 female … 1 male; age 0 = 1 year, 0.5 = 25, 1 = 90 – or years instead), the origins african, asian and caucasian as shares. Options: at (the feet), name. Returns the group.",
@@ -95,7 +98,8 @@
         "speak": "Lip sync for a human with a skeleton: it speaks text from frame (1) on, rate sounds a second (12) at the scene's frame rate. Every sound becomes a mouth shape (viseme: MBP, AI, E, O, U, WQ, FV, L, etc, rest) from MakeHuman's face pose units, keyed at every frame; strength scales the shapes. Returns the last keyed frame.",
         "ik": "IK for a human with a skeleton: a ball at each hand and foot (\"IK hand.L <id>\" …) the arm or leg reaches for as an IK chain of the Animation plugin, the elbows bending back and the knees forward towards a marker; the twist bones in upper arm, thigh and shin do not bend. false takes the chains and balls away again. Returns each ball's name and where it is (hand.L, hand.R, foot.L, foot.R) – its keys x, y, z are where it is.",
         "muscles": "The 47 big muscles of each side for a human with a skeleton, drawn under a see-through skin: strands from origin to insertion that follow the body's shape and bend with the skeleton. Simplified courses, no forces. false takes them off again. Returns each muscle's Latin and English name, region, side, the bones it starts and ends at, and its length at rest (m, first strand).",
-        "glb": "Saves the human of an instance as a .glb for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, MakeHuman's skeleton with skin weights and – with the Animation plugin – its motion in the scene's range, a key per frame, IK worked out. Downloads the file and returns its size in bytes. ARKit's 52 face shapes (jawOpen, mouthSmileLeft …) go along as morph targets."
+        "glb": "Saves the human of an instance as a .glb for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, MakeHuman's skeleton with skin weights and – with the Animation plugin – its motion in the scene's range, a key per frame, IK worked out. Downloads the file and returns its size in bytes. ARKit's 52 face shapes (jawOpen, mouthSmileLeft …) go along as morph targets.",
+        "target": "Shapes the human of an instance with a target from the library (s3d.humanLibrary('target')) – an animal shape from the packs Animal 01–04, an ear, a nose … –, amount from 0 to 1, 0 takes it off again. It works like a detail slider, on clothes, skeleton and the .glb export too. Returns the amount set."
       },
       "name": "Human",
       "skin": "Skin",

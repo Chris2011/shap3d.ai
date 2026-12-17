@@ -54,7 +54,9 @@
         "muscles": "Mostrar músculos",
         "musclesHint": "Los grandes músculos del esqueleto bajo una piel translúcida: se doblan y estiran con el esqueleto. Recorridos simplificados, sin simulación.",
         "saveGlb": "Guardar .glb",
-        "saveGlbHint": "Para Unity, Unreal, Godot y Blender: cuerpo, ropa, esqueleto, pesos y el movimiento en el rango de la escena."
+        "saveGlbHint": "Para Unity, Unreal, Godot y Blender: cuerpo, ropa, esqueleto, pesos y el movimiento en el rango de la escena.",
+        "shapes": "Formas de la biblioteca",
+        "shapesFromLibrary": "Las formas animales y otros objetivos (.target) vienen de la biblioteca, como los paquetes Animal 01–04: cada uno recibe aquí un control deslizante."
       },
       "fields": {
         "gender": "Género",
@@ -77,7 +79,8 @@
         "meshMismatch": "El .mhclo y la malla de «{title}» no encajan.",
         "noProxy": "«{title}» no tiene archivo .proxy.",
         "noRig": "El humano no tiene esqueleto – activa primero «Esqueleto para animar».",
-        "noFrames": "El archivo BVH no tiene fotogramas."
+        "noFrames": "El archivo BVH no tiene fotogramas.",
+        "noTarget": "«{title}» no tiene archivo .target."
       },
       "script": {
         "human": "Un humano como grupo, de pie en el suelo y mirando hacia −y, a partir de los valores macro de MakeHuman: cada uno 0…1 (0,5 es la media; gender 0 femenino … 1 masculino; age 0 = 1 año, 0,5 = 25, 1 = 90 – o years en su lugar), los orígenes african, asian y caucasian como proporciones. Opciones: at (los pies), name. Devuelve el grupo.",
@@ -95,7 +98,8 @@
         "speak": "Sincronización labial para un humano con esqueleto: pronuncia text desde frame (1), rate sonidos por segundo (12) a la velocidad de la escena. Cada sonido se convierte en una forma de boca (visema: MBP, AI, E, O, U, WQ, FV, L, etc, rest) a partir de las poses unitarias de la cara de MakeHuman, con clave en cada fotograma; strength escala las formas. Devuelve el último fotograma con clave.",
         "ik": "IK para un humano con esqueleto: una bola en cada mano y cada pie («IK hand.L <id>» …) que el brazo o la pierna alcanza como cadena IK del plugin Animación, codos hacia atrás y rodillas hacia delante hacia un marcador; los huesos de torsión del brazo, el muslo y la tibia no se doblan. false quita cadenas y bolas. Devuelve el nombre y la posición de cada bola (hand.L, hand.R, foot.L, foot.R) – sus claves x, y, z son su posición.",
         "muscles": "Los 47 grandes músculos de cada lado para un humano con esqueleto, dibujados bajo una piel translúcida: haces del origen a la inserción que siguen la forma del cuerpo y se doblan con el esqueleto. Recorridos simplificados, sin fuerzas. false los quita. Devuelve de cada músculo los nombres latino e inglés, la región, el lado, los huesos inicial y final y la longitud en reposo (m, primer haz).",
-        "glb": "Guarda el humano de una instancia como .glb para Unity, Unreal, Godot y Blender: cuerpo, ojos y ropa con sus imágenes, el esqueleto de MakeHuman con pesos de piel y – con el plugin Animación – su movimiento en el rango de la escena, una clave por fotograma, IK calculada. Descarga el archivo y devuelve su tamaño en bytes. Las 52 formas faciales de ARKit (jawOpen, mouthSmileLeft …) van como morph targets."
+        "glb": "Guarda el humano de una instancia como .glb para Unity, Unreal, Godot y Blender: cuerpo, ojos y ropa con sus imágenes, el esqueleto de MakeHuman con pesos de piel y – con el plugin Animación – su movimiento en el rango de la escena, una clave por fotograma, IK calculada. Descarga el archivo y devuelve su tamaño en bytes. Las 52 formas faciales de ARKit (jawOpen, mouthSmileLeft …) van como morph targets.",
+        "target": "Da forma al humano de una instancia con un objetivo de la biblioteca (s3d.humanLibrary('target')) – una forma animal de los paquetes Animal 01–04, una oreja, una nariz … –, amount de 0 a 1, 0 lo quita de nuevo. Actúa como un control de detalle, también sobre la ropa, el esqueleto y la exportación .glb. Devuelve el valor puesto."
       },
       "name": "Humano",
       "skin": "Piel",

@@ -11,6 +11,7 @@ import {
   humanProxy,
   humanRebuild,
   humanRig,
+  humanTarget,
   humanToMhm,
   humanWear,
   loadHumanData,
@@ -32,7 +33,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.17.0',
+  version: '1.18.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -168,6 +169,14 @@ const humansPlugin: S3dPlugin = {
       signature: 's3d.humanProxy(instanceId, libraryId | null)',
       description: 'humans.script.proxy',
       example: "const person = s3d.human({});\nconst low = s3d.humanLibrary('proxy')[0];\nif (low) s3d.humanProxy(person.inst.id, low.id);",
+    });
+    context.script.extend('humanTarget', humanTarget, {
+      category: 'Plugins',
+      signature: 's3d.humanTarget(instanceId, libraryId, amount = 1)',
+      description: 'humans.script.target',
+      returns: 'number',
+      example:
+        "const person = s3d.human({});\nconst shape = s3d.humanLibrary('target')[0];\nif (shape) s3d.humanTarget(person.inst.id, shape.id, 0.6);",
     });
   },
 };

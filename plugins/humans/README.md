@@ -11,6 +11,7 @@ _Plugins › Humans…_
 - **Add human** places the average person at the origin, **Random human** a random grown-up – or, with a human selected, shapes that one at random.
 - **Select** a human: the panel shows its sliders – gender (0 % female … 100 % male), age in years (1 … 90), muscle, weight, height, proportions – and the shares of its origins, which always add up to 100 %.
 - **Details**: all 313 of MakeHuman's detail sliders – face, torso, arms and legs, breast and genitals, measures, body shapes and asymmetry – by tab and group. **Symmetric** moves a slider's mirror on the other side too; a double click sets a slider back.
+- **Shapes from the library**: each target (`.target`) in the library – the animal packs Animal 01–04, ears, noses … – gets a slider of its own under the details (`s3d.humanTarget(id, libraryId, amount)`).
 - **.mhm**: _Open .mhm…_ makes a human from a MakeHuman file, _Save .mhm_ writes the selected one (its body; clothes, skin and eyes follow with later steps).
 - Every human is a group standing on the ground, facing −y (front view); its values stay with it, so it can be shaped again later.
 
@@ -113,5 +114,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes, the other muscles with their forces, ARKit face units and FBX – see
+The anatomy's meshes, the other muscles with their forces, tongue, visemes and FBX – see
 the plan in the repository.

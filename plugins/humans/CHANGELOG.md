@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.18.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Shapes from the library**: every target (`.target`) in the library gets a slider of its own under the details – the community's animal packs (Animal 01–04), ears, noses, hands or own work. It shapes the body, the helpers and so what is fitted to them (eyes, clothes, proxy, skeleton, the .glb) like a detail slider, 0 … 100 %; a double click takes it off. `s3d.humanTarget(id, libraryId, amount)` does it from scripts. The amounts stay with the human; a target taken out of the library shapes nothing any more. They do not go into a saved .mhm, as MakeHuman would not know them.
+
 ## [1.17.0] – Shap3D.ai 0.22.0
 
 ### Added

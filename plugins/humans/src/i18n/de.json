@@ -54,7 +54,9 @@
         "muscles": "Muskeln zeigen",
         "musclesHint": "Die großen Skelettmuskeln unter durchscheinender Haut – sie biegen und strecken sich mit dem Skelett. Vereinfachte Verläufe, keine Simulation.",
         "saveGlb": "Als .glb speichern",
-        "saveGlbHint": "Für Unity, Unreal, Godot und Blender: Körper, Kleidung, Skelett, Gewichte und die Bewegung im Szenenbereich."
+        "saveGlbHint": "Für Unity, Unreal, Godot und Blender: Körper, Kleidung, Skelett, Gewichte und die Bewegung im Szenenbereich.",
+        "shapes": "Formen aus der Bibliothek",
+        "shapesFromLibrary": "Tier-Formen und andere Targets (.target) kommen aus der Bibliothek, etwa die Pakete Animal 01–04 – jedes bekommt hier einen Regler."
       },
       "fields": {
         "gender": "Geschlecht",
@@ -77,7 +79,8 @@
         "meshMismatch": ".mhclo und Netz von „{title}“ passen nicht zusammen.",
         "noProxy": "„{title}“ hat keine .proxy-Datei.",
         "noRig": "Der Mensch hat kein Skelett – zuerst „Skelett zum Animieren“ einschalten.",
-        "noFrames": "Die BVH-Datei hat keine Bilder."
+        "noFrames": "Die BVH-Datei hat keine Bilder.",
+        "noTarget": "„{title}“ hat keine .target-Datei."
       },
       "script": {
         "human": "Ein Mensch als Gruppe, auf dem Boden stehend und nach −y blickend, aus den Makro-Werten von MakeHuman: je 0…1 (0,5 ist Durchschnitt; gender 0 weiblich … 1 männlich; age 0 = 1 Jahr, 0,5 = 25, 1 = 90 – oder stattdessen years), die Herkunft african, asian und caucasian als Anteile. Optionen: at (die Füße), name. Gibt die Gruppe zurück.",
@@ -95,7 +98,8 @@
         "speak": "Lippensynchronität für einen Menschen mit Skelett: Er spricht text ab frame (1), rate Laute je Sekunde (12) bei der Bildrate der Szene. Jeder Laut wird zu einer Mundform (Viseme: MBP, AI, E, O, U, WQ, FV, L, etc, rest) aus MakeHumans Gesichts-Einheitsposen, jedes Bild bekommt ein Schlüsselbild; strength skaliert die Formen. Gibt das letzte Bild zurück.",
         "ik": "IK für einen Menschen mit Skelett: ein Ball an jeder Hand und jedem Fuß („IK hand.L <id>“ …), nach dem Arm oder Bein als IK-Kette des Animations-Plugins greift, Ellbogen nach hinten und Knie nach vorn zu einem Marker gebeugt; die Drehknochen in Oberarm, Oberschenkel und Schienbein biegen nicht mit. false nimmt Ketten und Bälle wieder weg. Gibt Name und Lage jedes Balls zurück (hand.L, hand.R, foot.L, foot.R) – seine Schlüssel x, y, z sind die Lage.",
         "muscles": "Die 47 großen Muskeln jeder Seite für einen Menschen mit Skelett, unter durchscheinender Haut gezeichnet: Stränge vom Ursprung zum Ansatz, die der Körperform folgen und mit dem Skelett biegen. Vereinfachte Verläufe, keine Kräfte. false nimmt sie wieder weg. Gibt je Muskel lateinischen und englischen Namen, Region, Seite, Anfangs- und Endknochen und die Länge in Ruhe (m, erster Strang) zurück.",
-        "glb": "Speichert den Menschen einer Instanz als .glb für Unity, Unreal, Godot und Blender: Körper, Augen und Kleidung mit Bildern, MakeHumans Skelett mit Hautgewichten und – mit dem Animations-Plugin – seine Bewegung im Szenenbereich, ein Schlüsselbild je Bild, IK eingerechnet. Lädt die Datei herunter und gibt ihre Größe in Byte zurück. ARKits 52 Gesichtsformen (jawOpen, mouthSmileLeft …) gehen als Morph-Targets mit."
+        "glb": "Speichert den Menschen einer Instanz als .glb für Unity, Unreal, Godot und Blender: Körper, Augen und Kleidung mit Bildern, MakeHumans Skelett mit Hautgewichten und – mit dem Animations-Plugin – seine Bewegung im Szenenbereich, ein Schlüsselbild je Bild, IK eingerechnet. Lädt die Datei herunter und gibt ihre Größe in Byte zurück. ARKits 52 Gesichtsformen (jawOpen, mouthSmileLeft …) gehen als Morph-Targets mit.",
+        "target": "Formt den Menschen einer Instanz mit einem Target aus der Bibliothek (s3d.humanLibrary('target')) – einer Tier-Form aus den Paketen Animal 01–04, einem Ohr, einer Nase … –, amount von 0 bis 1, 0 nimmt es wieder weg. Es wirkt wie ein Detail-Regler, auch auf Kleidung, Skelett und den .glb-Export. Gibt den gesetzten Wert zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
