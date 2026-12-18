@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.19.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Save .fbx** (a button next to _Save .glb_, `s3d.humanFbx(id)`): the same human as a binary FBX 7.4 file – one mesh with its materials and the pictures inside the file, MakeHuman's skeleton with bind pose and skin weights, ARKit's 52 face shapes as blend shapes, and the motion in the scene's range with a key per frame. Centimetres, y up, looking along +z. Written by the plugin itself, no Autodesk code. FBX has no setting for pictures with holes: for hair and clothes whose picture is see-through, switch on cut-out in the engine's material. Checked with three.js' FBX reader, not yet in the engines themselves.
+
 ## [1.18.0] – Shap3D.ai 0.22.0
 
 ### Added

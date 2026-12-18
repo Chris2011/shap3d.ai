@@ -257,8 +257,11 @@
             {{ t('humans.panel.reset') }}
           </button>
           <button class="s3d-btn" @click="saveMhm">{{ t('humans.panel.saveMhm') }}</button>
-          <button class="s3d-btn" :title="t('humans.panel.saveGlbHint')" :disabled="busy" @click="saveGlb">
+          <button class="s3d-btn" :title="t('humans.panel.saveGlbHint')" :disabled="busy" @click="saveFigure('humanGlb')">
             {{ t('humans.panel.saveGlb') }}
+          </button>
+          <button class="s3d-btn" :title="t('humans.panel.saveFbxHint')" :disabled="busy" @click="saveFigure('humanFbx')">
+            {{ t('humans.panel.saveFbx') }}
           </button>
         </div>
       </template>
@@ -616,13 +619,13 @@ const pickMhm = () => {
   };
   input.click();
 };
-/** the selected human as a .glb, downloaded – the skeleton is read first */
-const saveGlb = async () => {
+/** the selected human as a .glb or .fbx, downloaded – the skeleton is read first */
+const saveFigure = async (script: 'humanGlb' | 'humanFbx') => {
   const instance = selected.value!;
   busy.value = true;
   try {
     await Promise.all([loadRig(), loadFace()]);
-    run(`s3d.humanGlb(${instance.id});`);
+    run(`s3d.${script}(${instance.id});`);
   } catch (failure) {
     error.value = (failure as Error).message;
   } finally {

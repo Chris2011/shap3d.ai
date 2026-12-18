@@ -1,11 +1,12 @@
-// A human as a .glb for game engines: the meshes it is built from, MakeHuman's skeleton with its skin weights, and its
+// A human as a .glb or .fbx for game engines: the meshes it is built from, MakeHuman's skeleton with its skin weights, and its
 // motion as the Animation plugin works it out. Written from the human's values, not from its group: what was drawn on or
 // cut out of the group by hand does not go along, nor does the swelling of its muscles.
 import type { ScriptApi } from '../../../src/scripting/api';
 import { bodyPieces, findInstance, humanOf, keepGarments } from './build';
 import { ARKIT, arkitMorphs } from './arkit';
 import { faceNow } from './expressions';
-import { writeGlb } from './glb';
+import { writeFbx } from './fbx';
+import { writeGlb, type GlbFigure } from './glb';
 import { blendWeights, jointsOf, weightsByVertex } from './rig';
 import { pluginContext, t } from './runtime';
 import { rigNow } from './skeleton';
@@ -17,8 +18,8 @@ interface Sampling {
   animateSample?: (id: number) => { fps: number; frames: Record<string, number[]>[] };
 }
 
-/** the human of an instance as the bytes of a .glb */
-const glbOf = (api: ScriptApi, id: number) => {
+/** the human of an instance as a figure to write into a file */
+const figureOf = (api: ScriptApi, id: number): GlbFigure => {
   const instance = findInstance(api.editor.model.root, id);
   const store = instance && humanOf(instance);
   if (!instance || !store) {
@@ -46,7 +47,7 @@ const glbOf = (api: ScriptApi, id: number) => {
     parent: joint.parent ? indexOf.get(joint.parent)! : -1,
     head: joint.head!,
   }));
-  const bytes = writeGlb({
+  return {
     name,
     morphNames: Object.keys(ARKIT),
     pieces: pieces.map((piece) => {
@@ -75,18 +76,27 @@ const glbOf = (api: ScriptApi, id: number) => {
     }),
     joints: jointList,
     motion: motion && { fps: motion.fps, frames: motion.frames.map((frame) => names.map((bone) => frame[bone] ?? UNIT)) },
-  });
-  return { name, bytes };
+  };
 };
 
-/** s3d.humanGlb – saves the human of instance `id` as a .glb (downloaded); returns the file's size in bytes */
-export const humanGlb = (api: ScriptApi, id: number): number => {
-  const { name, bytes } = glbOf(api, id);
+const download = (name: string, ending: string, bytes: Uint8Array<ArrayBuffer>, type: string) => {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
-  link.download = `${name.replace(/[^\p{L}\p{N}_\- ]+/gu, '_')}.glb`;
+  link.href = URL.createObjectURL(new Blob([bytes], { type }));
+  link.download = `${name.replace(/[^\p{L}\p{N}_\- ]+/gu, '_')}.${ending}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   pluginContext().ui.toast(link.download);
   return bytes.length;
+};
+
+/** s3d.humanGlb – saves the human of instance `id` as a .glb (downloaded); returns the file's size in bytes */
+export const humanGlb = (api: ScriptApi, id: number): number => {
+  const figure = figureOf(api, id);
+  return download(figure.name, 'glb', writeGlb(figure), 'model/gltf-binary');
+};
+
+/** s3d.humanFbx – the same as a binary .fbx; returns the file's size in bytes */
+export const humanFbx = (api: ScriptApi, id: number): number => {
+  const figure = figureOf(api, id);
+  return download(figure.name, 'fbx', writeFbx(figure), 'application/octet-stream');
 };

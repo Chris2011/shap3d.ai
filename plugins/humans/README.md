@@ -57,6 +57,8 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 **Save .glb** (or `s3d.humanGlb(id)`) writes the human for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, the skeleton with its skin weights, and its motion in the scene's range with IK, expressions and lip sync worked out, a key per frame. It needs the Animation plugin (1.5.0) for the motion. Apple's 52 ARKit face shapes go along as morph targets, so face tracking and Live Link Face can drive the face.
 
+**Save .fbx** (or `s3d.humanFbx(id)`) writes the same as a binary FBX 7.4 file, in centimetres with y up and the pictures inside. FBX cannot say that a picture has holes: switch on cut-out (alpha clip, masked) in the engine's material for hair and clothes that need it.
+
 ![A woman with MakeHuman's skeleton waving: her left arm raised, the bones drawn over the body, the timeline with the keyed poses](docs/humans-rig.png)
 
 ## Clothes, hair and body parts
@@ -114,5 +116,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes, the other muscles with their forces, tongue, visemes and FBX – see
+The anatomy's meshes, the other muscles with their forces, a tongue and the visemes – see
 the plan in the repository.

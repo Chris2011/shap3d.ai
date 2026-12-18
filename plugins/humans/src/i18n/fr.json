@@ -56,7 +56,9 @@
         "saveGlb": "Enregistrer en .glb",
         "saveGlbHint": "Pour Unity, Unreal, Godot et Blender : corps, vêtements, squelette, poids et le mouvement dans la plage de la scène.",
         "shapes": "Formes de la bibliothèque",
-        "shapesFromLibrary": "Les formes animales et autres cibles (.target) viennent de la bibliothèque, comme les paquets Animal 01–04 – chacune reçoit ici un curseur."
+        "shapesFromLibrary": "Les formes animales et autres cibles (.target) viennent de la bibliothèque, comme les paquets Animal 01–04 – chacune reçoit ici un curseur.",
+        "saveFbx": "Enregistrer en .fbx",
+        "saveFbxHint": "La même chose que .glb, en FBX 7.4 pour Unity, Unreal, Maya et Blender."
       },
       "fields": {
         "gender": "Genre",
@@ -99,7 +101,8 @@
         "ik": "IK pour un humain avec squelette : une balle à chaque main et chaque pied (« IK hand.L <id> » …) que le bras ou la jambe atteint comme chaîne IK du plugin Animation, coudes pliés vers l’arrière et genoux vers l’avant vers un repère ; les os de torsion du bras, de la cuisse et du tibia ne plient pas. false retire chaînes et balles. Renvoie le nom et la position de chaque balle (hand.L, hand.R, foot.L, foot.R) – ses clés x, y, z sont sa position.",
         "muscles": "Les 47 grands muscles de chaque côté pour un humain avec squelette, dessinés sous une peau translucide : des faisceaux de l’origine à l’insertion qui suivent la forme du corps et plient avec le squelette. Trajets simplifiés, sans forces. false les retire. Renvoie pour chaque muscle ses noms latin et anglais, sa région, son côté, ses os de départ et d’arrivée et sa longueur au repos (m, premier faisceau).",
         "glb": "Enregistre l’humain d’une instance en .glb pour Unity, Unreal, Godot et Blender : corps, yeux et vêtements avec leurs images, le squelette de MakeHuman avec les poids de peau et – avec le plugin Animation – son mouvement dans la plage de la scène, une clé par image, IK calculée. Télécharge le fichier et renvoie sa taille en octets. Les 52 formes du visage d’ARKit (jawOpen, mouthSmileLeft …) suivent comme morph targets.",
-        "target": "Modèle l’humain d’une instance avec une cible de la bibliothèque (s3d.humanLibrary('target')) – une forme animale des paquets Animal 01–04, une oreille, un nez … –, amount de 0 à 1, 0 la retire. Elle agit comme un curseur de détail, aussi sur les vêtements, le squelette et l’export .glb. Renvoie la valeur posée."
+        "target": "Modèle l’humain d’une instance avec une cible de la bibliothèque (s3d.humanLibrary('target')) – une forme animale des paquets Animal 01–04, une oreille, un nez … –, amount de 0 à 1, 0 la retire. Elle agit comme un curseur de détail, aussi sur les vêtements, le squelette et l’export .glb. Renvoie la valeur posée.",
+        "fbx": "Enregistre l’humain d’une instance en .fbx binaire (FBX 7.4, centimètres, Y vers le haut) avec le même contenu que s3d.humanGlb : un maillage avec matériaux et images intégrées, squelette avec poids de peau, les 52 formes de visage d’ARKit en blend shapes et – avec le plugin Animation – le mouvement, une clé par image. Télécharge le fichier et renvoie sa taille en octets."
       },
       "name": "Humain",
       "skin": "Peau",

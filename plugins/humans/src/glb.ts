@@ -2,7 +2,7 @@
 // materials and pictures, the skeleton, the skin weights and, if there is any, its motion – one key per frame. glTF has
 // y up and looks along +z, the app z up and a human along −y: every point and turn goes over. Pure – tested in node.
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
 export interface GlbMaterial {
   name: string;
@@ -40,7 +40,7 @@ export interface GlbFigure {
   morphNames?: string[];
 }
 
-const turned = ([x, y, z]: Vec3): Vec3 => [x, z, -y];
+export const turned = ([x, y, z]: Vec3): Vec3 => [x, z, -y];
 
 /** the turn of a column-major 4 × 4 matrix without scale, as a glTF quaternion (x, y, z, w) */
 export const quaternionOf = (m: ArrayLike<number>): [number, number, number, number] => {
@@ -71,7 +71,7 @@ const linear = (color: string) =>
   });
 
 /** smooth normals: each vertex the mean of its faces', larger faces counting more */
-const normalsOf = (vertices: Vec3[], faces: number[][]) => {
+export const normalsOf = (vertices: Vec3[], faces: number[][]) => {
   const normals = vertices.map((): Vec3 => [0, 0, 0]);
   for (const face of faces) {
     for (let k = 1; k + 1 < face.length; k++) {
@@ -88,6 +88,40 @@ const normalsOf = (vertices: Vec3[], faces: number[][]) => {
     return size ? [normal[0] / size, normal[1] / size, normal[2] / size] : [0, 0, 1];
   });
 };
+
+/** where a joint stands from its parent at rest, turned to y up */
+export const jointOffset = (joints: GlbFigure['joints'], { parent, head }: GlbFigure['joints'][number]): Vec3 => {
+  const above = parent >= 0 ? joints[parent].head : [0, 0, 0];
+  return turned([head[0] - above[0], head[1] - above[1], head[2] - above[2]]);
+};
+
+/** turns (quaternions) and places of the joints per frame, turned to y up – a joint that never leaves its rest has none */
+export const movingTracks = (joints: GlbFigure['joints'], motion: NonNullable<GlbFigure['motion']>) =>
+  joints
+    .flatMap((joint, node) => {
+      const above = joint.parent >= 0 ? joints[joint.parent].head : [0, 0, 0];
+      const rotations: number[] = [];
+      const translations: number[] = [];
+      let last = [0, 0, 0, 1];
+      for (const frame of motion.frames) {
+        const m = frame[node];
+        let turn: number[] = quaternionOf(m);
+        // the same turn either way round: the one nearer the frame before, or it would spin in between
+        if (turn.reduce((sum, part, k) => sum + part * last[k], 0) < 0) {
+          turn = turn.map((part) => -part);
+        }
+        last = turn;
+        rotations.push(...turn);
+        const [x, y, z] = joint.head;
+        const at = [0, 1, 2].map((i) => m[i] * x + m[i + 4] * y + m[i + 8] * z + m[i + 12] - above[i]);
+        translations.push(...turned(at as Vec3));
+      }
+      return [
+        { node, path: 'rotation' as const, values: rotations, rest: [0, 0, 0, 1] },
+        { node, path: 'translation' as const, values: translations, rest: jointOffset(joints, joint) },
+      ];
+    })
+    .filter(({ values, rest }) => values.some((value, k) => Math.abs(value - rest[k % rest.length]) > 1e-5));
 
 // numbers of the glTF format
 const FLOAT = 5126;
@@ -234,14 +268,9 @@ export const writeGlb = ({ name, pieces, joints, motion, morphNames = [] }: GlbF
     });
 
   // the nodes: the joints first (a joint's number is its node's), then the mesh, then the figure holding both
-  const aboveOf = ({ parent }: GlbFigure['joints'][number]): Vec3 => (parent >= 0 ? joints[parent].head : [0, 0, 0]);
-  const offsetOf = (joint: GlbFigure['joints'][number]): Vec3 => {
-    const above = aboveOf(joint);
-    return turned([joint.head[0] - above[0], joint.head[1] - above[1], joint.head[2] - above[2]]);
-  };
   const nodes: object[] = joints.map((joint, index) => {
     const children = joints.flatMap(({ parent }, child) => (parent === index ? [child] : []));
-    return { name: joint.name, translation: offsetOf(joint), ...(children.length ? { children } : {}) };
+    return { name: joint.name, translation: jointOffset(joints, joint), ...(children.length ? { children } : {}) };
   });
   const tops = joints.flatMap(({ parent }, index) => (parent < 0 ? [index] : []));
   nodes.push({ name: `${name} mesh`, mesh: 0, skin: 0 }, { name, children: [...tops, joints.length] }); // i18n-ignore
@@ -253,37 +282,13 @@ export const writeGlb = ({ name, pieces, joints, motion, morphNames = [] }: GlbF
   const samplers: object[] = [];
   const channels: object[] = [];
   if (motion?.frames.length) {
-    const tracks = joints.flatMap((joint, node) => {
-      const above = aboveOf(joint);
-      const rotations: number[] = [];
-      const translations: number[] = [];
-      let last = [0, 0, 0, 1];
-      for (const frame of motion.frames) {
-        const m = frame[node];
-        let turn: number[] = quaternionOf(m);
-        // the same turn either way round: the one nearer the frame before, or it would spin in between
-        if (turn.reduce((sum, part, k) => sum + part * last[k], 0) < 0) {
-          turn = turn.map((part) => -part);
-        }
-        last = turn;
-        rotations.push(...turn);
-        const [x, y, z] = joint.head;
-        const at = [0, 1, 2].map((i) => m[i] * x + m[i + 4] * y + m[i + 8] * z + m[i + 12] - above[i]);
-        translations.push(...turned(at as Vec3));
-      }
-      return [
-        { node, path: 'rotation', type: 'VEC4' as const, values: rotations, rest: [0, 0, 0, 1] },
-        { node, path: 'translation', type: 'VEC3' as const, values: translations, rest: offsetOf(joint) },
-      ];
-    });
-    // a joint that never leaves its rest needs no keys
-    const moving = tracks.filter(({ values, rest }) => values.some((value, k) => Math.abs(value - rest[k % rest.length]) > 1e-5));
+    const moving = movingTracks(joints, motion);
     if (moving.length) {
       const times = Float32Array.from(motion.frames, (_, frame) => frame / motion.fps);
       const input = add('SCALAR', times, undefined, true);
-      for (const { node, path, type, values } of moving) {
+      for (const { node, path, values } of moving) {
         channels.push({ sampler: samplers.length, target: { node, path } });
-        samplers.push({ input, output: add(type, Float32Array.from(values)), interpolation: 'LINEAR' });
+        samplers.push({ input, output: add(path === 'rotation' ? 'VEC4' : 'VEC3', Float32Array.from(values)), interpolation: 'LINEAR' });
       }
     }
   }

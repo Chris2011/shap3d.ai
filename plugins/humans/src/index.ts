@@ -22,7 +22,7 @@ import { humanPose } from './poses';
 import { humanExpression, humanSpeak } from './expressions';
 import { humanIk } from './ikTargets';
 import { ANATOMY_TOOL_ID, createAnatomyTool } from './anatomyTool';
-import { humanGlb } from './exportGlb';
+import { humanFbx, humanGlb } from './exportGlb';
 import { bindSkins, forgetSkins } from './skins';
 import { humanLibrary } from './library';
 import { MESSAGES, useRuntime } from './runtime';
@@ -33,7 +33,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.18.0',
+  version: '1.19.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -116,6 +116,13 @@ const humansPlugin: S3dPlugin = {
       returns: '{ ta, english, region, side, from, to, length }[]',
       example:
         'const person = s3d.human({ years: 30, rig: true });\nfor (const muscle of s3d.humanMuscles(person.inst.id)) console.log(muscle.ta, muscle.side, muscle.length);',
+    });
+    context.script.extend('humanFbx', humanFbx, {
+      category: 'Plugins',
+      signature: 's3d.humanFbx(instanceId)',
+      description: 'humans.script.fbx',
+      returns: 'number',
+      example: 'const person = s3d.human({ years: 30, rig: true });\ns3d.humanFbx(person.inst.id);',
     });
     context.script.extend('humanGlb', humanGlb, {
       category: 'Plugins',
