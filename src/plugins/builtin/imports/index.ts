@@ -33,7 +33,7 @@ const loaders = () => import('./loaders');
 const importsPlugin: S3dPlugin = {
   id: 'imports',
   name: 'imports.plugin.name',
-  version: '1.2.0',
+  version: '1.3.0',
   author: 'Shap3D.ai',
   icon: 'import',
   description: 'imports.plugin.description',
@@ -46,6 +46,18 @@ const importsPlugin: S3dPlugin = {
       fileName: (editor) => `${editor.model.name || 'model'}.usdz`, // i18n-ignore – file name
       mimeType: 'model/vnd.usdz+zip',
       export: async (editor) => (await loaders()).exportUsdz(editor),
+    });
+    context.files.registerExporter({
+      id: 'fbx',
+      label: 'imports.export.fbx',
+      fileName: (editor) => `${editor.model.name || 'model'}.fbx`, // i18n-ignore – file name
+      export: async (editor) => (await loaders()).exportFbx(editor),
+    });
+    context.script.extend('exportFbx', () => context.commands.run('export-imports.fbx'), {
+      category: 'Plugins',
+      signature: 's3d.exportFbx()',
+      description: 'imports.script.fbx',
+      example: "s3d.box([0, 0, 0], 2, 1, 1, { material: 'Holz' });\ns3d.exportFbx();",
     });
     context.files.registerExporter({
       id: 'view-svg',

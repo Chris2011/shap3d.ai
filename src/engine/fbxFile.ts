@@ -1,0 +1,403 @@
+// The binary FBX 7.4 format: nodes and their bytes, and a document that collects objects – models, meshes, materials with
+// their pictures inside – and how they hang together. Centimetres, y up, looking along +z – what Unity, Unreal, Maya and
+// Blender take without a setting. Used by the model export (plugins/builtin/imports) and the humans package. Pure.
+// The layout is the one Blender's developers wrote down (code.blender.org, "FBX binary file format specification").
+
+type Vec3 = [number, number, number];
+
+// i18n-ignore-start – names of the file format
+
+// ---- nodes and their bytes
+/** a whole number is written as int32, a bigint as int64, { double } as a double, the typed arrays as arrays */
+export type Value =
+  | string
+  | number
+  | bigint
+  | boolean
+  | { double: number }
+  | Uint8Array
+  | Float64Array
+  | Float32Array
+  | Int32Array
+  | BigInt64Array;
+export interface FbxNode {
+  name: string;
+  values: Value[];
+  /** given (even empty): the node is a block and closes with an empty record */
+  children?: FbxNode[];
+}
+export const node = (name: string, values: Value[] = [], children?: FbxNode[]): FbxNode => ({ name, values, children });
+
+const VERSION = 7400;
+const EMPTY_RECORD = 13;
+const encoder = new TextEncoder();
+const letterOf = (value: Float64Array | Float32Array | Int32Array | BigInt64Array) =>
+  value instanceof Float64Array ? 'd' : value instanceof Float32Array ? 'f' : value instanceof Int32Array ? 'i' : 'l';
+
+const valueSize = (value: Value): number => {
+  if (typeof value === 'string') {
+    return 5 + encoder.encode(value).length;
+  }
+  if (typeof value === 'number') {
+    return 5;
+  }
+  if (typeof value === 'boolean') {
+    return 2;
+  }
+  if (typeof value === 'bigint' || 'double' in value) {
+    return 9;
+  }
+  return (value instanceof Uint8Array ? 5 : 13) + value.byteLength;
+};
+const valuesSize = ({ values }: FbxNode) => values.reduce<number>((sum, value) => sum + valueSize(value), 0);
+
+/** the nodes as a file: header, records, footer. Arrays are not packed – every reader takes them so */
+const fileOf = (nodes: FbxNode[]) => {
+  const sizes = new Map<FbxNode, number>();
+  const measure = (entry: FbxNode): number => {
+    const inside = entry.children ? entry.children.reduce((sum, child) => sum + measure(child), EMPTY_RECORD) : 0;
+    const size = 13 + entry.name.length + valuesSize(entry) + inside;
+    sizes.set(entry, size);
+    return size;
+  };
+  const body = 27 + nodes.reduce((sum, entry) => sum + measure(entry), 0) + EMPTY_RECORD;
+  // the footer: its mark, four zeros, zeros up to the next 16 (at least one), version, 120 zeros, the end mark
+  const marked = body + 20;
+  const aligned = marked + 16 - (marked % 16);
+  const file = new Uint8Array(aligned + 140);
+  const view = new DataView(file.buffer);
+  let at = 0;
+  const bytes = (data: Uint8Array) => {
+    file.set(data, at);
+    at += data.length;
+  };
+  const uint = (value: number) => {
+    view.setUint32(at, value, true);
+    at += 4;
+  };
+  const write = (value: Value) => {
+    const letter = (sign: string) => (file[at++] = sign.charCodeAt(0));
+    if (typeof value === 'string') {
+      const text = encoder.encode(value);
+      letter('S');
+      uint(text.length);
+      bytes(text);
+    } else if (typeof value === 'number') {
+      letter('I');
+      view.setInt32(at, value, true);
+      at += 4;
+    } else if (typeof value === 'boolean') {
+      letter('C');
+      file[at++] = value ? 1 : 0;
+    } else if (typeof value === 'bigint') {
+      letter('L');
+      view.setBigInt64(at, value, true);
+      at += 8;
+    } else if ('double' in value) {
+      letter('D');
+      view.setFloat64(at, value.double, true);
+      at += 8;
+    } else if (value instanceof Uint8Array) {
+      letter('R');
+      uint(value.length);
+      bytes(value);
+    } else {
+      letter(letterOf(value));
+      uint(value.length);
+      uint(0); // not packed
+      uint(value.byteLength);
+      bytes(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+    }
+  };
+  const record = (entry: FbxNode) => {
+    uint(at + sizes.get(entry)!);
+    uint(entry.values.length);
+    uint(valuesSize(entry));
+    file[at++] = entry.name.length;
+    bytes(encoder.encode(entry.name));
+    entry.values.forEach(write);
+    if (entry.children) {
+      entry.children.forEach(record);
+      at += EMPTY_RECORD;
+    }
+  };
+  bytes(encoder.encode('Kaydara FBX Binary  \0\x1a\0'));
+  uint(VERSION);
+  nodes.forEach(record);
+  at += EMPTY_RECORD;
+  bytes(FOOTER);
+  at = aligned;
+  uint(VERSION);
+  at += 120;
+  bytes(END);
+  return file;
+};
+// marks every reader expects; the file id and the footer belong to this very creation time
+const hex = (text: string) => Uint8Array.from(text.match(/../g)!, (pair) => parseInt(pair, 16));
+const CREATED = '1970-01-01 10:00:00:000';
+const FILE_ID = hex('28b32aebb624ccc2bfc8b02aa92bfcf1');
+const FOOTER = hex('fabcab09d0c8d466b176fb831cf7267e');
+const END = hex('f85a8c6adef5d97eece90ce3758f290b');
+
+// ---- properties
+const WHOLE = new Set(['int', 'enum', 'bool']);
+/** a property: name, type, its second type name, flags and its numbers, written as the type wants them */
+export const property = (name: string, type: string, second: string, flags: string, ...values: (number | bigint | string)[]) =>
+  node('P', [
+    name,
+    type,
+    second,
+    flags,
+    ...values.map((value): Value => (typeof value === 'number' && !WHOLE.has(type) ? { double: value } : value)),
+  ]);
+export const properties = (...list: FbxNode[]) => node('Properties70', [], list);
+
+/** FBX counts time in these per second */
+const TICKS = 46186158000;
+export const ticks = (seconds: number) => BigInt(Math.round(seconds * TICKS));
+/** centimetres per metre */
+export const CM = 100;
+
+/** a quaternion (x, y, z, w) as turns about x, then y, then z, in degrees */
+export const eulerOf = ([x, y, z, w]: ArrayLike<number> & Iterable<number>): Vec3 => {
+  const sin = 2 * (w * y - z * x);
+  const degrees = 180 / Math.PI;
+  if (Math.abs(sin) > 0.9999999) {
+    // y stands at a right angle: x and z turn about the same line, all of it goes to x
+    return [2 * Math.atan2(x, w) * degrees, Math.sign(sin) * 90, 0];
+  }
+  return [
+    Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y)) * degrees,
+    Math.asin(sin) * degrees,
+    Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) * degrees,
+  ];
+};
+
+export interface FbxMaterial {
+  name: string;
+  /** "#rrggbb" – not used where a picture lies on */
+  color: string;
+  opacity: number;
+  roughness?: number;
+  metalness?: number;
+  /** pictures as data URLs */
+  image?: string;
+  normal?: string;
+}
+
+export interface FbxMesh {
+  /** x, y, z per vertex, in centimetres */
+  vertices: ArrayLike<number>;
+  /** vertex numbers per face */
+  faces: number[][];
+  /** x, y, z per vertex, or per corner of the faces */
+  normals: ArrayLike<number>;
+  normalsBy: 'vertex' | 'corner';
+  /** per face u, v of each corner, v upwards; null: none */
+  faceUvs: (number[] | null)[];
+  /** per face the number of its material, in the order they are connected to the model */
+  faceMaterials: number[];
+}
+
+export const createFbx = () => {
+  const objects: FbxNode[] = [];
+  const connections: FbxNode[] = [];
+  let lastId = 1000n;
+  /** an object of the file; returns its id */
+  const object = (kind: string, title: string, shortKind: string, type: string, children: FbxNode[]) => {
+    lastId += 1n;
+    objects.push(node(kind, [lastId, `${title}\0\x01${shortKind}`, type], children));
+    return lastId;
+  };
+  const connect = (child: bigint, parent: bigint, to?: string) =>
+    connections.push(node('C', to ? ['OP', child, parent, to] : ['OO', child, parent]));
+
+  /** a node of the scene – its place in its parent in centimetres, turns in degrees; connect it to its parent, 0n the scene */
+  const model = (title: string, type: 'Mesh' | 'LimbNode' | 'Null', place: { at?: Vec3; turn?: Vec3; scale?: Vec3 } = {}) => {
+    const lcl = (name: string, values?: Vec3) => (values ? [property(name, name, '', 'A', ...values)] : []);
+    return object('Model', title, 'Model', type, [
+      node('Version', [232]),
+      properties(...lcl('Lcl Translation', place.at), ...lcl('Lcl Rotation', place.turn), ...lcl('Lcl Scaling', place.scale)),
+      node('Shading', [true]),
+      node('Culling', ['CullingOff']),
+    ]);
+  };
+
+  const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceMaterials }: FbxMesh) => {
+    const uvs: number[] = [];
+    const uvNumbers = new Map<string, number>();
+    const uvIndex = faces.flatMap((face, f) =>
+      face.map((_, k) => {
+        const own = faceUvs[f];
+        const [u, v] = own ? [own[k * 2], own[k * 2 + 1]] : [0, 0];
+        const key = `${u} ${v}`;
+        let at = uvNumbers.get(key);
+        if (at === undefined) {
+          at = uvNumbers.size;
+          uvNumbers.set(key, at);
+          uvs.push(u, v);
+        }
+        return at;
+      }),
+    );
+    const layer = (type: string, name: string, mapping: string, reference: string, ...data: FbxNode[]) =>
+      node(
+        type,
+        [0],
+        [
+          node('Version', [101]),
+          node('Name', [name]),
+          node('MappingInformationType', [mapping]),
+          node('ReferenceInformationType', [reference]),
+          ...data,
+        ],
+      );
+    return object('Geometry', title, 'Geometry', 'Mesh', [
+      node('GeometryVersion', [124]),
+      node('Vertices', [Float64Array.from(vertices)]),
+      // the last corner of a face is written as its complement
+      node('PolygonVertexIndex', [
+        Int32Array.from(faces.flatMap((face) => face.map((vertex, k) => (k === face.length - 1 ? ~vertex : vertex)))),
+      ]),
+      layer(
+        'LayerElementNormal',
+        '',
+        normalsBy === 'vertex' ? 'ByVertice' : 'ByPolygonVertex',
+        'Direct',
+        node('Normals', [Float64Array.from(normals)]),
+      ),
+      layer(
+        'LayerElementUV',
+        'UVMap',
+        'ByPolygonVertex',
+        'IndexToDirect',
+        node('UV', [Float64Array.from(uvs)]),
+        node('UVIndex', [Int32Array.from(uvIndex)]),
+      ),
+      layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', node('Materials', [Int32Array.from(faceMaterials)])),
+      node(
+        'Layer',
+        [0],
+        [
+          node('Version', [100]),
+          ...['LayerElementNormal', 'LayerElementUV', 'LayerElementMaterial'].map((type) =>
+            node('LayerElement', [], [node('Type', [type]), node('TypedIndex', [0])]),
+          ),
+        ],
+      ),
+    ]);
+  };
+
+  const fileNames = new Set<string>();
+  const texture = (url: string | undefined, title: string, material: bigint, slot: string) => {
+    const match = /^data:image\/([^;,]+);base64,(.*)$/s.exec(url ?? '');
+    if (!match) {
+      return;
+    }
+    const stem = title.replace(/[^\p{L}\p{N}_-]+/gu, '_');
+    const named = (extra: string) => `${stem}${extra}.${match[1] === 'jpeg' ? 'jpg' : match[1]}`;
+    // readers find a picture by its file name: no two may share one
+    const file = fileNames.has(named('')) ? named(`_${lastId}`) : named('');
+    fileNames.add(file);
+    const video = object('Video', title, 'Video', 'Clip', [
+      node('Type', ['Clip']),
+      properties(property('Path', 'KString', 'XRefUrl', '', file)),
+      node('UseMipMap', [0]),
+      node('Filename', [file]),
+      node('RelativeFilename', [file]),
+      node('Content', [Uint8Array.from(atob(match[2]), (letter) => letter.charCodeAt(0))]),
+    ]);
+    const picture = object('Texture', title, 'Texture', '', [
+      node('Type', ['TextureVideoClip']),
+      node('Version', [202]),
+      node('TextureName', [`${title}\0\x01Texture`]),
+      properties(property('UVSet', 'KString', '', '', 'UVMap'), property('UseMaterial', 'bool', '', '', 1)),
+      node('Media', [`${title}\0\x01Video`]),
+      node('FileName', [file]),
+      node('RelativeFilename', [file]),
+    ]);
+    connect(video, picture);
+    connect(picture, material, slot);
+  };
+  const material = ({ name, color, opacity, roughness = 0.8, metalness = 0, image, normal }: FbxMaterial) => {
+    const [r, g, b] = image ? [1, 1, 1] : [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255 || 0);
+    const id = object('Material', name, 'Material', '', [
+      node('Version', [102]),
+      node('ShadingModel', ['phong']),
+      node('MultiLayer', [0]),
+      properties(
+        property('DiffuseColor', 'Color', '', 'A', r, g, b),
+        property('DiffuseFactor', 'Number', '', 'A', 1),
+        property('TransparencyFactor', 'Number', '', 'A', 1 - opacity),
+        property('Opacity', 'double', 'Number', '', opacity),
+        property('SpecularColor', 'Color', '', 'A', 0.2, 0.2, 0.2),
+        // Blender turns these two back into roughness and metalness
+        property('ShininessExponent', 'Number', '', 'A', 100 * (1 - roughness) ** 2),
+        property('ReflectionFactor', 'Number', '', 'A', metalness),
+      ),
+    ]);
+    texture(image, name, id, 'DiffuseColor');
+    texture(normal, `${name} normal`, id, 'NormalMap');
+    return id;
+  };
+
+  /** the file; `take` names the motion, `stop` its end in ticks */
+  const file = ({ fps = 24, stop = 0n, take = '' } = {}) => {
+    const counts = new Map<string, number>([['GlobalSettings', 1]]);
+    for (const { name: kind } of objects) {
+      counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    }
+    const whole = (key: string, value: number) => property(key, 'int', 'Integer', '', value);
+    return fileOf([
+      node(
+        'FBXHeaderExtension',
+        [],
+        [node('FBXHeaderVersion', [1003]), node('FBXVersion', [VERSION]), node('EncryptionType', [0]), node('Creator', ['Shap3D.ai'])],
+      ),
+      node('FileId', [FILE_ID]),
+      node('CreationTime', [CREATED]),
+      node('Creator', ['Shap3D.ai']),
+      node(
+        'GlobalSettings',
+        [],
+        [
+          node('Version', [1000]),
+          properties(
+            whole('UpAxis', 1),
+            whole('UpAxisSign', 1),
+            whole('FrontAxis', 2),
+            whole('FrontAxisSign', 1),
+            whole('CoordAxis', 0),
+            whole('CoordAxisSign', 1),
+            whole('OriginalUpAxis', 1),
+            whole('OriginalUpAxisSign', 1),
+            property('UnitScaleFactor', 'double', 'Number', '', 1),
+            property('OriginalUnitScaleFactor', 'double', 'Number', '', 1),
+            // 14: the rate stands in CustomFrameRate
+            property('TimeMode', 'enum', '', '', 14),
+            property('TimeSpanStart', 'KTime', 'Time', '', 0n),
+            property('TimeSpanStop', 'KTime', 'Time', '', stop),
+            property('CustomFrameRate', 'double', 'Number', '', fps),
+          ),
+        ],
+      ),
+      node('Documents', [], [node('Count', [1]), node('Document', [1000n, '', 'Scene'], [properties(), node('RootNode', [0n])])]),
+      node('References', [], []),
+      node(
+        'Definitions',
+        [],
+        [
+          node('Version', [100]),
+          node('Count', [objects.length + 1]),
+          ...[...counts].map(([kind, count]) => node('ObjectType', [kind], [node('Count', [count])])),
+        ],
+      ),
+      node('Objects', [], objects),
+      node('Connections', [], connections),
+      node('Takes', [], [node('Current', [take])]),
+    ]);
+  };
+
+  return { object, connect, model, geometry, material, file };
+};
+// i18n-ignore-end

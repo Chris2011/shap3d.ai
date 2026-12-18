@@ -33,6 +33,7 @@
         "description": "Öffnet FBX, Collada (.dae), KMZ, 3DS, PLY, 3MF, AMF, VRML, USD/USDZ und Blender-Dateien (.blend) – ohne die Originalprogramme. Die Leseroutinen werden erst beim ersten Import geladen."
       },
       "export": {
+        "fbx": "FBX (Unity, Unreal, Maya, Blender)",
         "usdz": "USDZ (Apple AR, Pixar USD)",
         "svg": "Ansicht als SVG",
         "dxf": "DXF (CAD, die Linien in Millimetern)",
@@ -45,6 +46,9 @@
       "dxfBlocks": "{count} Blöcke als Komponenten.",
       "undo": {
         "dxf": "DXF importieren"
+      },
+      "script": {
+        "fbx": "Speichert das ganze Modell als .fbx (binär, Zentimeter, Y oben), sobald das Skript fertig ist: Gruppen und Komponenten mit Namen und Lage, Flächen mit Materialien, Bilder in der Datei."
       }
     }
   }

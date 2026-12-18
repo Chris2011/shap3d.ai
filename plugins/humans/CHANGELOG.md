@@ -1,5 +1,15 @@
 # Changelog – Humans
 
+## [1.19.1] – Shap3D.ai 0.22.0
+
+### Fixed
+
+- **Save .fbx**: two materials whose names differ only in signs a file name cannot have no longer share one picture.
+
+### Changed
+
+- The FBX format is written by the app's own module, shared with the export of whole models.
+
 ## [1.19.0] – Shap3D.ai 0.22.0
 
 ### Added

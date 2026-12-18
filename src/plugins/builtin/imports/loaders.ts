@@ -14,6 +14,7 @@ import { VRMLLoader } from 'three/examples/jsm/loaders/VRMLLoader.js';
 import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { svgUnitMetres } from './svgUnits';
+import { fbxOfScene } from './fbxExport';
 import { readBlend } from './blend/blendScene';
 import type { LoadedScene } from '../../fileFormats';
 import { t } from '../../../i18n';
@@ -160,4 +161,28 @@ export const exportUsdz = async (editor: Editor) => {
   await imageTexturesReady();
   const bytes = await new USDZExporter().parseAsync(scene);
   return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'model/vnd.usdz+zip' });
+};
+
+/** a texture as a data URL FBX readers know: an own PNG or JPEG as it is, all else drawn */
+const pictureOf = ({ image, userData }: THREE.Texture) => {
+  const source = image as HTMLImageElement | HTMLCanvasElement;
+  if (source instanceof HTMLImageElement && /^data:image\/(png|jpeg);base64,/.test(source.src)) {
+    return source.src;
+  }
+  if (!source.width) {
+    return undefined;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  canvas.getContext('2d')!.drawImage(source, 0, 0);
+  return canvas.toDataURL(userData.mimeType ?? 'image/png');
+};
+
+/** the model as binary FBX – the same scene and materials as for glTF, its pictures inside the file */
+export const exportFbx = async (editor: Editor) => {
+  const scene = modelToThree(editor);
+  await imageTexturesReady();
+  // inside the turn to y up, which the file writes into its points
+  return new Blob([fbxOfScene(scene.children[0].children[0], pictureOf)]);
 };

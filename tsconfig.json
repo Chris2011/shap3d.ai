@@ -9,6 +9,9 @@
     "jsx": "preserve",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // the checks in scripts/ run some modules in node, which wants the ending
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "lib": ["ES2021", "DOM", "ESNext.Temporal"],
     "types": ["vite/client", "three", "web-bluetooth"]

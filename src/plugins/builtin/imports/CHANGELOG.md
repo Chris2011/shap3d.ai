@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.3.0] – Unreleased
+
+### Added
+
+- Export as **FBX** (_File › Export › FBX_, `s3d.exportFbx()`): the whole model as a binary FBX 7.4 file for Unity, Unreal, Maya and Blender. Groups and components stay a tree with their names and places, the faces of each are one mesh with a material per colour or texture, and the pictures – own images, the procedural textures and baked shader materials – lie inside the file. Centimetres, y up. As in the glTF export hidden things stay out and faces come as triangles with hard edges. Written by the app itself, no Autodesk code. Checked with three.js' FBX reader, not yet in the programs themselves.
+
 ## [1.2.0] – Unreleased
 
 ### Added

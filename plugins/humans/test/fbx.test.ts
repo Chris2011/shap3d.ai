@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
-import { eulerOf, writeFbx } from '../src/fbx.ts';
+import { eulerOf } from '../../../src/engine/fbxFile.ts';
+import { writeFbx } from '../src/fbx.ts';
 import type { GlbFigure } from '../src/glb.ts';
 
 type Vec3 = [number, number, number];

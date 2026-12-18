@@ -33,6 +33,7 @@
         "description": "يفتح ملفات FBX وCollada ‏(.dae‏) وKMZ و3DS وPLY و3MF وAMF وVRML وUSD/USDZ وBlender ‏(.blend‏) – دون البرامج الأصلية. تُحمَّل القارئات عند أول استيراد."
       },
       "export": {
+        "fbx": "FBX (Unity, Unreal, Maya, Blender)",
         "usdz": "USDZ (Apple AR, Pixar USD)",
         "svg": "العرض بصيغة SVG",
         "dxf": "DXF (CAD، الخطوط بالمليمتر)",
@@ -45,6 +46,9 @@
       "dxfBlocks": "{count} كتل كمكوّنات.",
       "undo": {
         "dxf": "استيراد DXF"
+      },
+      "script": {
+        "fbx": "يحفظ النموذج كاملًا بصيغة .fbx (ثنائي، بالسنتيمتر، المحور Y إلى الأعلى) بعد انتهاء السكربت: المجموعات والمكوّنات بأسمائها ومواضعها، والوجوه بموادها، والصور داخل الملف."
       }
     }
   }
