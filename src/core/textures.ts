@@ -252,7 +252,8 @@ export const makeTexture = (kind: TextureKind, color: string): THREE.CanvasTextu
 
 // ---- the user's own images (data URLs saved in the model)
 
-const imageCache = new Map<string, THREE.Texture>();
+/** by data URL, colours and numbers apart – the URL itself is the key: one put together for every face costs seconds */
+const imageCache = { color: new Map<string, THREE.Texture>(), data: new Map<string, THREE.Texture>() };
 const imageListeners = new Set<() => void>();
 
 /** called whenever an image texture has finished loading – the viewer draws again */
@@ -264,8 +265,8 @@ export const onImageTextureLoad = (listener: () => void) => {
 /** A texture of an image (data URL), shared by every material showing it. It stays empty until the image has loaded. */
 export const imageTexture = (url: string, isData = false): THREE.Texture => {
   // normal, roughness … maps are numbers, not colours
-  const key = (isData ? 'data:' : 'color:') + url;
-  let texture = imageCache.get(key);
+  const images = isData ? imageCache.data : imageCache.color;
+  let texture = images.get(url);
   if (texture) {
     return texture;
   }
@@ -286,23 +287,29 @@ export const imageTexture = (url: string, isData = false): THREE.Texture => {
   if (isOwnData) {
     image.src = url;
   }
-  imageCache.set(key, texture);
+  images.set(url, texture);
   return texture;
 };
 
 /** frees the textures of images no longer in use; they come back from the model's data when needed again (undo) */
 export const releaseImageTextures = (used: Set<string>) => {
-  for (const [key, texture] of imageCache) {
-    if (!used.has(key.slice(key.indexOf(':') + 1))) {
-      texture.dispose();
-      imageCache.delete(key);
+  for (const images of Object.values(imageCache)) {
+    for (const [url, texture] of images) {
+      if (!used.has(url)) {
+        texture.dispose();
+        images.delete(url);
+      }
     }
   }
 };
 
 /** resolves once every image texture made so far has loaded (or failed) – exporters need the pixels */
 export const imageTexturesReady = () =>
-  Promise.all([...imageCache.values()].map((texture) => (texture.image as HTMLImageElement).decode().catch(() => undefined)));
+  Promise.all(
+    [...imageCache.color.values(), ...imageCache.data.values()].map((texture) =>
+      (texture.image as HTMLImageElement).decode().catch(() => undefined),
+    ),
+  );
 
 /** How a texture lies on a face: tile size (m), offset (m) and turn. */
 export interface TextureTile {

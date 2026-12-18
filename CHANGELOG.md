@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.22.1](#0221--unreleased) | –          | Big models with pictures of their own build many times faster                                                                                                                              |
 | [0.22.0](#0220--unreleased) | –          | Skins swell as they bend – plugins add shapes that follow the bones, like a biceps                                                                                                         |
 | [0.21.1](#0211--unreleased) | –          | Bent skins ten times faster – a whole person keeps up while animating                                                                                                                      |
 | [0.21.0](#0210--unreleased) | –          | Plugins bend a group with bones – a skin over a skeleton, only in the view                                                                                                                 |
@@ -45,6 +46,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.22.1] – Unreleased
+
+### Fixed
+
+- **Big models with pictures of their own** no longer stall: for every single face the app put together a key as long as the whole picture to find its texture. A person with hair of 16,000 faces took 30 seconds to appear after each change, now as long as one without hair _(Humans 1.20.0)_.
 
 ## [0.22.0] – Unreleased
 
