@@ -34,6 +34,7 @@ const figureOf = (api: ScriptApi, id: number): GlbFigure => {
     keepGarments(store.clothes),
     store.proxy,
     store.muscles,
+    store.hair,
   );
   const joints = jointsOf(rig, positionOf);
   const names = joints.map((joint) => joint.name);

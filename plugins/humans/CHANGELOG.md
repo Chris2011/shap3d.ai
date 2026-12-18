@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.20.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Hair without a download** (_Hair_ in the panel, `s3d.humanHair(id, { style, colour, length, curl, volume, fringe })`): five styles – buzz cut, short, bob, long and curly – in any colour, with sliders for length (up to 80 cm), curls and volume and a switch for a fringe. Strands grow from the scalp of the base mesh, are combed from a parting or fall from the crown, and lie on head, neck and shoulders; they become up to 16,000 faces of hair cards with a picture drawn by the plugin. They follow every slider, also on a proxy, and go along in the .glb and .fbx. The same settings always give the same strands. With a skeleton the hair turns with the head as one piece – it does not swing and does not slide over the shoulders. Hair from the library can still be worn instead. Demo `docs/demo-hair.js`.
+
 ## [1.19.1] – Shap3D.ai 0.22.0
 
 ### Fixed

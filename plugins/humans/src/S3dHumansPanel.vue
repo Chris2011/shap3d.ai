@@ -204,6 +204,72 @@
         </select>
         <p v-else class="s3d-hm-hint">{{ t('humans.panel.clothesFromLibrary') }}</p>
 
+        <div class="s3d-hm-heading">{{ t('humans.hair.name') }}</div>
+        <div class="s3d-hm-row">
+          <select
+            class="s3d-input"
+            :value="store.hair?.style ?? ''"
+            :disabled="busy"
+            :aria-label="t('humans.hair.style')"
+            @change="change({ hair: styleGiven(($event.target as HTMLSelectElement).value) })"
+          >
+            <option value="">{{ t('humans.hair.none') }}</option>
+            <option v-for="style in Object.keys(STYLES)" :key="style" :value="style">{{ t(`humans.hair.styles.${style}`) }}</option>
+          </select>
+          <input
+            v-if="store.hair"
+            type="color"
+            :value="store.hair.colour"
+            :disabled="busy"
+            :aria-label="t('humans.hair.colour')"
+            :title="t('humans.hair.colour')"
+            list="s3d-hm-hair-colours"
+            @change="change({ hair: { colour: ($event.target as HTMLInputElement).value } })"
+          />
+          <datalist id="s3d-hm-hair-colours">
+            <option v-for="colour in HAIR_COLOURS" :key="colour" :value="colour" />
+          </datalist>
+        </div>
+        <template v-if="store.hair && store.hair.style !== 'buzz'">
+          <label class="s3d-hm-field">
+            <span>{{ t('humans.hair.length') }}</span>
+            <input
+              type="range"
+              min="0.02"
+              :max="MAX_LENGTH"
+              step="0.01"
+              :value="store.hair.length"
+              :disabled="busy"
+              :aria-label="t('humans.hair.length')"
+              @change="change({ hair: { length: Number(($event.target as HTMLInputElement).value) } })"
+            />
+            <output>{{ Math.round(store.hair.length * 100) }} cm</output>
+          </label>
+          <label v-for="field in ['curl', 'volume'] as const" :key="field" class="s3d-hm-field">
+            <span>{{ t(`humans.hair.${field}`) }}</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              :value="store.hair[field]"
+              :disabled="busy"
+              :aria-label="t(`humans.hair.${field}`)"
+              @change="change({ hair: { [field]: Number(($event.target as HTMLInputElement).value) } })"
+            />
+            <output>{{ Math.round(store.hair[field] * 100) }} %</output>
+          </label>
+          <label class="s3d-hm-check">
+            <input
+              type="checkbox"
+              :checked="store.hair.fringe"
+              :disabled="busy"
+              @change="change({ hair: { fringe: ($event.target as HTMLInputElement).checked } })"
+            />
+            {{ t('humans.hair.fringe') }}
+          </label>
+        </template>
+
         <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
         <div class="s3d-hm-row">
           <select v-model="tab" class="s3d-input" :aria-label="t('humans.panel.details')">
@@ -283,6 +349,7 @@
 import { computed, ref } from 'vue';
 import S3dHumansLibrary from './S3dHumansLibrary.vue';
 import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook, prepareLibraryTarget, targetsInLibrary } from './build';
+import { HAIR_COLOURS, MAX_LENGTH, STYLES, type Hair } from './hair';
 import { LIBRARY_PREFIX } from './libraryTargets';
 import { libraryState } from './library';
 import { EYE_COLOURS, type Look } from './look';
@@ -424,6 +491,8 @@ const setProxy = async (id: string) => {
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
 };
+/** a style as chosen – none takes the hair off */
+const styleGiven = (style: string) => (style ? { style } : null);
 /** the library's targets – animal shapes and others – a slider each */
 const shapeList = computed(() => {
   void library.stored.length;
@@ -565,6 +634,7 @@ const change = (
     proxy?: string | null;
     rig?: boolean;
     muscles?: boolean;
+    hair?: Partial<Hair> | null;
   },
 ) => {
   const instance = selected.value!;

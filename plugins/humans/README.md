@@ -65,6 +65,10 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, hats … – is put on with one choice and taken off with ✕. It is fitted to the body and follows every slider; the skin it covers is left out. See-through parts of hair cards are cut out.
 
+**Hair** also grows without a download: choose a style – buzz cut, short, bob, long or curly –, a colour, length, curls, volume and a fringe, or use `s3d.humanHair(id, { style: 'long', colour: '#6a4126', length: 0.5 })`; `null` takes it off. It follows the sliders and turns with the head, as one piece.
+
+![Five people with buzz cut, short hair, a bob, long hair and curls, each in another colour](docs/humans-hair.png)
+
 ## Look
 
 - **Skin**: the colour of the origins, or a skin from the library – its pictures lie on by the body's texture coordinates, its normal map gives the pores.

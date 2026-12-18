@@ -54,6 +54,7 @@ export const bindSkins = () => {
         keepGarments(store.clothes),
         store.proxy,
         store.muscles,
+        store.hair,
       );
       const binding = skinBinding(entities, pieces);
       context.display.skin(instance, binding);

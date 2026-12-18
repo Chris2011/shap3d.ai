@@ -102,7 +102,8 @@
         "muscles": "Die 47 großen Muskeln jeder Seite für einen Menschen mit Skelett, unter durchscheinender Haut gezeichnet: Stränge vom Ursprung zum Ansatz, die der Körperform folgen und mit dem Skelett biegen. Vereinfachte Verläufe, keine Kräfte. false nimmt sie wieder weg. Gibt je Muskel lateinischen und englischen Namen, Region, Seite, Anfangs- und Endknochen und die Länge in Ruhe (m, erster Strang) zurück.",
         "glb": "Speichert den Menschen einer Instanz als .glb für Unity, Unreal, Godot und Blender: Körper, Augen und Kleidung mit Bildern, MakeHumans Skelett mit Hautgewichten und – mit dem Animations-Plugin – seine Bewegung im Szenenbereich, ein Schlüsselbild je Bild, IK eingerechnet. Lädt die Datei herunter und gibt ihre Größe in Byte zurück. ARKits 52 Gesichtsformen (jawOpen, mouthSmileLeft …) gehen als Morph-Targets mit.",
         "target": "Formt den Menschen einer Instanz mit einem Target aus der Bibliothek (s3d.humanLibrary('target')) – einer Tier-Form aus den Paketen Animal 01–04, einem Ohr, einer Nase … –, amount von 0 bis 1, 0 nimmt es wieder weg. Es wirkt wie ein Detail-Regler, auch auf Kleidung, Skelett und den .glb-Export. Gibt den gesetzten Wert zurück.",
-        "fbx": "Speichert den Menschen einer Instanz als binäre .fbx (FBX 7.4, Zentimeter, Y oben) mit demselben Inhalt wie s3d.humanGlb: ein Netz mit Materialien und eingebetteten Bildern, Skelett mit Hautgewichten, ARKits 52 Gesichtsformen als Blend Shapes und – mit dem Animations-Plugin – die Bewegung, ein Schlüsselbild je Bild. Lädt die Datei herunter und gibt ihre Größe in Byte zurück."
+        "fbx": "Speichert den Menschen einer Instanz als binäre .fbx (FBX 7.4, Zentimeter, Y oben) mit demselben Inhalt wie s3d.humanGlb: ein Netz mit Materialien und eingebetteten Bildern, Skelett mit Hautgewichten, ARKits 52 Gesichtsformen als Blend Shapes und – mit dem Animations-Plugin – die Bewegung, ein Schlüsselbild je Bild. Lädt die Datei herunter und gibt ihre Größe in Byte zurück.",
+        "hair": "Lässt dem Menschen einer Instanz Haare wachsen, ohne Download: style 'buzz', 'short', 'bob', 'long' oder 'curly', colour als '#rrggbb', length in Metern (bis 0,8), curl und volume von 0 bis 1, fringe für einen Pony. Angegebenes ändert sich, der Rest bleibt; eine andere Frisur bringt ihre eigenen Werte mit, null nimmt die Haare ab. Die Haare folgen Reglern, Kopf und Export. Gibt alle Einstellungen zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
@@ -440,6 +441,23 @@
           "plane": "Gleitgelenk",
           "cartilaginous": "knorpelig",
           "fixed": "fest"
+        }
+      },
+      "hair": {
+        "name": "Haare",
+        "style": "Frisur",
+        "none": "Keine",
+        "colour": "Haarfarbe",
+        "length": "Länge",
+        "curl": "Locken",
+        "volume": "Volumen",
+        "fringe": "Pony",
+        "styles": {
+          "buzz": "Stoppeln",
+          "short": "Kurz",
+          "bob": "Bob",
+          "long": "Lang",
+          "curly": "Locken"
         }
       }
     }

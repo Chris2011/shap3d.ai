@@ -102,7 +102,8 @@
         "muscles": "Los 47 grandes músculos de cada lado para un humano con esqueleto, dibujados bajo una piel translúcida: haces del origen a la inserción que siguen la forma del cuerpo y se doblan con el esqueleto. Recorridos simplificados, sin fuerzas. false los quita. Devuelve de cada músculo los nombres latino e inglés, la región, el lado, los huesos inicial y final y la longitud en reposo (m, primer haz).",
         "glb": "Guarda el humano de una instancia como .glb para Unity, Unreal, Godot y Blender: cuerpo, ojos y ropa con sus imágenes, el esqueleto de MakeHuman con pesos de piel y – con el plugin Animación – su movimiento en el rango de la escena, una clave por fotograma, IK calculada. Descarga el archivo y devuelve su tamaño en bytes. Las 52 formas faciales de ARKit (jawOpen, mouthSmileLeft …) van como morph targets.",
         "target": "Da forma al humano de una instancia con un objetivo de la biblioteca (s3d.humanLibrary('target')) – una forma animal de los paquetes Animal 01–04, una oreja, una nariz … –, amount de 0 a 1, 0 lo quita de nuevo. Actúa como un control de detalle, también sobre la ropa, el esqueleto y la exportación .glb. Devuelve el valor puesto.",
-        "fbx": "Guarda el humano de una instancia como .fbx binario (FBX 7.4, centímetros, Y hacia arriba) con el mismo contenido que s3d.humanGlb: una malla con materiales e imágenes incluidas, esqueleto con pesos de piel, las 52 formas faciales de ARKit como blend shapes y – con el plugin Animación – el movimiento, una clave por fotograma. Descarga el archivo y devuelve su tamaño en bytes."
+        "fbx": "Guarda el humano de una instancia como .fbx binario (FBX 7.4, centímetros, Y hacia arriba) con el mismo contenido que s3d.humanGlb: una malla con materiales e imágenes incluidas, esqueleto con pesos de piel, las 52 formas faciales de ARKit como blend shapes y – con el plugin Animación – el movimiento, una clave por fotograma. Descarga el archivo y devuelve su tamaño en bytes.",
+        "hair": "Hace crecer pelo al humano de una instancia, sin descarga: style 'buzz', 'short', 'bob', 'long' o 'curly', colour como '#rrggbb', length en metros (hasta 0,8), curl y volume de 0 a 1, fringe para un flequillo. Cambia lo indicado, el resto queda; otro peinado trae sus propios ajustes, null quita el pelo. Sigue los controles, la cabeza y la exportación. Devuelve todos los ajustes."
       },
       "name": "Humano",
       "skin": "Piel",
@@ -440,6 +441,23 @@
           "plane": "artrodia",
           "cartilaginous": "cartilaginosa",
           "fixed": "fija"
+        }
+      },
+      "hair": {
+        "name": "Pelo",
+        "style": "Peinado",
+        "none": "Ninguno",
+        "colour": "Color del pelo",
+        "length": "Longitud",
+        "curl": "Rizos",
+        "volume": "Volumen",
+        "fringe": "Flequillo",
+        "styles": {
+          "buzz": "Rapado",
+          "short": "Corto",
+          "bob": "Media melena",
+          "long": "Largo",
+          "curly": "Rizado"
         }
       }
     }

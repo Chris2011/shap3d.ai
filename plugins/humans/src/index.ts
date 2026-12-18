@@ -5,6 +5,7 @@ import type { S3dPlugin } from '../../../src/plugins/types';
 import S3dHumansPanel from './S3dHumansPanel.vue';
 import {
   human,
+  humanHair,
   humanLook,
   humanMhm,
   humanMuscles,
@@ -33,7 +34,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.19.1',
+  version: '1.20.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -176,6 +177,14 @@ const humansPlugin: S3dPlugin = {
       signature: 's3d.humanProxy(instanceId, libraryId | null)',
       description: 'humans.script.proxy',
       example: "const person = s3d.human({});\nconst low = s3d.humanLibrary('proxy')[0];\nif (low) s3d.humanProxy(person.inst.id, low.id);",
+    });
+    context.script.extend('humanHair', humanHair, {
+      category: 'Plugins',
+      signature:
+        "s3d.humanHair(instanceId, { style: 'buzz' | 'short' | 'bob' | 'long' | 'curly', colour, length, curl, volume, fringe } | null)",
+      description: 'humans.script.hair',
+      example:
+        "const person = s3d.human({ gender: 0, years: 30 });\ns3d.humanHair(person.inst.id, { style: 'long', colour: '#6a4126', length: 0.5 });",
     });
     context.script.extend('humanTarget', humanTarget, {
       category: 'Plugins',
