@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.6.0] – Shap3D.ai 0.21.0
+
+### Added
+
+- `s3d.animateSample(rig)` also says where the figure itself is in every frame (`places`: its matrix in the model) _(Humans 1.22.0 lets hair swing with it)_.
+
 ## [1.5.0] – Shap3D.ai 0.21.0
 
 ### Added

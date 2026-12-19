@@ -481,7 +481,8 @@ export const scriptScene = (_api: ScriptApi, options: { fps?: number; start?: nu
 
 /**
  * s3d.animateSample(rig) – a figure's motion frame by frame, as other programs need it: keys, paths, look-ats and IK all
- * worked out. Per frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column).
+ * worked out. Per frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column), and in
+ * `places` that of the figure itself in the model.
  */
 export const scriptSample = (_api: ScriptApi, target: TargetRef) => {
   const instance = resolveTarget(target);
@@ -491,15 +492,18 @@ export const scriptSample = (_api: ScriptApi, target: TargetRef) => {
   }
   const names = new Map(bonesOf(root).map((node) => [node.instance, node.bone.name]));
   const scene = sceneAnimation();
-  const frames = Array.from({ length: scene.end - scene.start + 1 }, (_, k) =>
+  const poses = Array.from({ length: scene.end - scene.start + 1 }, (_, k) => poseAt(scene, scene.start + k).objects);
+  const frames = poses.map((objects) =>
     Object.fromEntries(
-      poseAt(scene, scene.start + k).objects.flatMap((object) => {
+      objects.flatMap((object) => {
         const name = names.get(object.instance);
         return name ? [[name, object.local.toArray()]] : [];
       }),
     ),
   );
-  return { fps: scene.fps, start: scene.start, frames };
+  const standing = chain([...(findInstance(root.id)?.ancestors ?? []), root]);
+  const places = poses.map((objects) => (objects.find((object) => object.instance === root)?.world ?? standing).toArray());
+  return { fps: scene.fps, start: scene.start, frames, places };
 };
 
 /** s3d.animateClear(target?) – removes a group's animation, or (without one) the whole animation */
