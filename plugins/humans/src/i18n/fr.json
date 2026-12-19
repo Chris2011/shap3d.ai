@@ -103,7 +103,7 @@
         "glb": "Enregistre l’humain d’une instance en .glb pour Unity, Unreal, Godot et Blender : corps, yeux et vêtements avec leurs images, le squelette de MakeHuman avec les poids de peau et – avec le plugin Animation – son mouvement dans la plage de la scène, une clé par image, IK calculée. Télécharge le fichier et renvoie sa taille en octets. Les 52 formes du visage d’ARKit (jawOpen, mouthSmileLeft …) suivent comme morph targets.",
         "target": "Modèle l’humain d’une instance avec une cible de la bibliothèque (s3d.humanLibrary('target')) – une forme animale des paquets Animal 01–04, une oreille, un nez … –, amount de 0 à 1, 0 la retire. Elle agit comme un curseur de détail, aussi sur les vêtements, le squelette et l’export .glb. Renvoie la valeur posée.",
         "fbx": "Enregistre l’humain d’une instance en .fbx binaire (FBX 7.4, centimètres, Y vers le haut) avec le même contenu que s3d.humanGlb : un maillage avec matériaux et images intégrées, squelette avec poids de peau, les 52 formes de visage d’ARKit en blend shapes et – avec le plugin Animation – le mouvement, une clé par image. Télécharge le fichier et renvoie sa taille en octets.",
-        "hair": "Fait pousser des cheveux à l’humain d’une instance, sans téléchargement : style 'buzz', 'short', 'bob', 'long' ou 'curly', colour en '#rrggbb', length en mètres (jusqu’à 0,8), curl et volume de 0 à 1, fringe pour une frange. Ce qui est donné change, le reste demeure ; une autre coiffure apporte ses propres réglages, null enlève les cheveux. Ils suivent les curseurs, la tête et l’export. Renvoie tous les réglages."
+        "hair": "Fait pousser des cheveux à l’humain d’une instance, sans téléchargement : style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' ou 'bald', colour en '#rrggbb', length en mètres (jusqu’à 0,8), curl et volume de 0 à 1, fringe pour une frange ; beard 'stubble', 'moustache', 'goatee' ou 'full' ('' pour aucune), beardLength en mètres (jusqu’à 0,3), brows pour les sourcils de 0 à 1. Ce qui est donné change, le reste demeure ; une autre coiffure apporte ses propres réglages (couleur, barbe et sourcils restent), null enlève les cheveux. Ils suivent les curseurs, la tête et l’export. Renvoie tous les réglages."
       },
       "name": "Humain",
       "skin": "Peau",
@@ -457,7 +457,19 @@
           "short": "Courts",
           "bob": "Carré",
           "long": "Longs",
-          "curly": "Bouclés"
+          "curly": "Bouclés",
+          "ponytail": "Queue-de-cheval",
+          "bald": "Chauve"
+        },
+        "beard": "Barbe",
+        "noBeard": "Sans barbe",
+        "beardLength": "Longueur de la barbe",
+        "brows": "Sourcils",
+        "beards": {
+          "stubble": "Barbe de trois jours",
+          "moustache": "Moustache",
+          "goatee": "Bouc",
+          "full": "Barbe pleine"
         }
       }
     }

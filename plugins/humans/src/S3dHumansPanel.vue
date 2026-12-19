@@ -208,13 +208,13 @@
         <div class="s3d-hm-row">
           <select
             class="s3d-input"
-            :value="store.hair?.style ?? ''"
+            :value="headStyle"
             :disabled="busy"
             :aria-label="t('humans.hair.style')"
             @change="change({ hair: styleGiven(($event.target as HTMLSelectElement).value) })"
           >
             <option value="">{{ t('humans.hair.none') }}</option>
-            <option v-for="style in Object.keys(STYLES)" :key="style" :value="style">{{ t(`humans.hair.styles.${style}`) }}</option>
+            <option v-for="style in HEAD_STYLES" :key="style" :value="style">{{ t(`humans.hair.styles.${style}`) }}</option>
           </select>
           <input
             v-if="store.hair"
@@ -230,7 +230,7 @@
             <option v-for="colour in HAIR_COLOURS" :key="colour" :value="colour" />
           </datalist>
         </div>
-        <template v-if="store.hair && store.hair.style !== 'buzz'">
+        <template v-if="store.hair && headStyle && headStyle !== 'buzz'">
           <label class="s3d-hm-field">
             <span>{{ t('humans.hair.length') }}</span>
             <input
@@ -269,6 +269,46 @@
             {{ t('humans.hair.fringe') }}
           </label>
         </template>
+        <div class="s3d-hm-row">
+          <select
+            class="s3d-input"
+            :value="store.hair?.beard ?? ''"
+            :disabled="busy"
+            :aria-label="t('humans.hair.beard')"
+            @change="change({ hair: onFace({ beard: ($event.target as HTMLSelectElement).value }) })"
+          >
+            <option value="">{{ t('humans.hair.noBeard') }}</option>
+            <option v-for="beard in Object.keys(BEARDS)" :key="beard" :value="beard">{{ t(`humans.hair.beards.${beard}`) }}</option>
+          </select>
+        </div>
+        <label v-if="store.hair?.beard && store.hair.beard !== 'stubble'" class="s3d-hm-field">
+          <span>{{ t('humans.hair.beardLength') }}</span>
+          <input
+            type="range"
+            min="0.005"
+            :max="MAX_BEARD"
+            step="0.005"
+            :value="store.hair.beardLength"
+            :disabled="busy"
+            :aria-label="t('humans.hair.beardLength')"
+            @change="change({ hair: { beardLength: Number(($event.target as HTMLInputElement).value) } })"
+          />
+          <output>{{ ((store.hair.beardLength ?? 0) * 100).toFixed(1) }} cm</output>
+        </label>
+        <label class="s3d-hm-field">
+          <span>{{ t('humans.hair.brows') }}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            :value="store.hair?.brows ?? 0"
+            :disabled="busy"
+            :aria-label="t('humans.hair.brows')"
+            @change="change({ hair: onFace({ brows: Number(($event.target as HTMLInputElement).value) }) })"
+          />
+          <output>{{ Math.round((store.hair?.brows ?? 0) * 100) }} %</output>
+        </label>
 
         <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
         <div class="s3d-hm-row">
@@ -349,7 +389,7 @@
 import { computed, ref } from 'vue';
 import S3dHumansLibrary from './S3dHumansLibrary.vue';
 import { TABS, humanDataReady, humanOf, loadHumanData, prepareHumanLook, prepareLibraryTarget, targetsInLibrary } from './build';
-import { HAIR_COLOURS, MAX_LENGTH, STYLES, type Hair } from './hair';
+import { BEARDS, HAIR_COLOURS, MAX_BEARD, MAX_LENGTH, STYLES, type Hair } from './hair';
 import { LIBRARY_PREFIX } from './libraryTargets';
 import { libraryState } from './library';
 import { EYE_COLOURS, type Look } from './look';
@@ -491,8 +531,16 @@ const setProxy = async (id: string) => {
     editor.select([{ kind: 'instance', id: instance.id }]);
   }
 };
-/** a style as chosen – none takes the hair off */
-const styleGiven = (style: string) => (style ? { style } : null);
+const HEAD_STYLES = Object.keys(STYLES).filter((style) => style !== 'bald');
+/** the style on the head – bald counts as none */
+const headStyle = computed(() => (store.value?.hair?.style === 'bald' ? '' : (store.value?.hair?.style ?? '')));
+/** a style as chosen – none takes the hair off, beard and eyebrows stay */
+const styleGiven = (style: string) => {
+  const { beard, brows } = store.value?.hair ?? {};
+  return style ? { style } : beard || brows ? { style: 'bald' } : null;
+};
+/** beard or eyebrows as chosen – also where no hair grows yet */
+const onFace = (given: Partial<Hair>) => (store.value?.hair ? given : { style: 'bald', ...given });
 /** the library's targets – animal shapes and others – a slider each */
 const shapeList = computed(() => {
   void library.stored.length;

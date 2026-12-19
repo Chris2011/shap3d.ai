@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.21.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Beard, eyebrows and a ponytail**, without a download (_Hair_ in the panel, `s3d.humanHair(id, { beard, beardLength, brows })`): stubble, moustache, goatee or full beard up to 30 cm long, eyebrows from thin to bushy, and the style `ponytail`, gathered at the back of the head. They share the hair's colour, also grow on a bald head (style `bald`), leave the lips free and follow the sliders, the jaw and facial expressions. Another hairstyle keeps beard and eyebrows; another beard comes with its own length. A ponytail does not swing, and a long beard moves with the jaw as one piece. Demo `docs/demo-beard.js`.
+
 ## [1.20.0] – Shap3D.ai 0.22.0
 
 ### Added

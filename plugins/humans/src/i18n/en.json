@@ -103,7 +103,7 @@
         "glb": "Saves the human of an instance as a .glb for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, MakeHuman's skeleton with skin weights and – with the Animation plugin – its motion in the scene's range, a key per frame, IK worked out. Downloads the file and returns its size in bytes. ARKit's 52 face shapes (jawOpen, mouthSmileLeft …) go along as morph targets.",
         "target": "Shapes the human of an instance with a target from the library (s3d.humanLibrary('target')) – an animal shape from the packs Animal 01–04, an ear, a nose … –, amount from 0 to 1, 0 takes it off again. It works like a detail slider, on clothes, skeleton and the .glb export too. Returns the amount set.",
         "fbx": "Saves the human of an instance as a binary .fbx (FBX 7.4, centimetres, y up) with the same content as s3d.humanGlb: one mesh with materials and embedded pictures, skeleton with skin weights, ARKit's 52 face shapes as blend shapes and – with the Animation plugin – the motion, a key per frame. Downloads the file and returns its size in bytes.",
-        "hair": "Grows hair on the human of an instance, without a download: style 'buzz', 'short', 'bob', 'long' or 'curly', colour as '#rrggbb', length in metres (up to 0.8), curl and volume from 0 to 1, fringe for hair over the forehead. What is given changes, the rest stays; another style brings its own settings, null takes the hair off. The hair follows sliders, head and export. Returns all settings."
+        "hair": "Grows hair on the human of an instance, without a download: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' or 'bald', colour as '#rrggbb', length in metres (up to 0.8), curl and volume from 0 to 1, fringe for hair over the forehead; beard 'stubble', 'moustache', 'goatee' or 'full' ('' for none), beardLength in metres (up to 0.3), brows for eyebrows from 0 to 1. What is given changes, the rest stays; another style brings its own settings (colour, beard and eyebrows stay), null takes the hair off. The hair follows sliders, head and export. Returns all settings."
       },
       "name": "Human",
       "skin": "Skin",
@@ -457,7 +457,19 @@
           "short": "Short",
           "bob": "Bob",
           "long": "Long",
-          "curly": "Curly"
+          "curly": "Curly",
+          "ponytail": "Ponytail",
+          "bald": "Bald"
+        },
+        "beard": "Beard",
+        "noBeard": "No beard",
+        "beardLength": "Beard length",
+        "brows": "Eyebrows",
+        "beards": {
+          "stubble": "Stubble",
+          "moustache": "Moustache",
+          "goatee": "Goatee",
+          "full": "Full beard"
         }
       }
     }

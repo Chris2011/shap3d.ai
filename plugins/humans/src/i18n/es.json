@@ -103,7 +103,7 @@
         "glb": "Guarda el humano de una instancia como .glb para Unity, Unreal, Godot y Blender: cuerpo, ojos y ropa con sus imágenes, el esqueleto de MakeHuman con pesos de piel y – con el plugin Animación – su movimiento en el rango de la escena, una clave por fotograma, IK calculada. Descarga el archivo y devuelve su tamaño en bytes. Las 52 formas faciales de ARKit (jawOpen, mouthSmileLeft …) van como morph targets.",
         "target": "Da forma al humano de una instancia con un objetivo de la biblioteca (s3d.humanLibrary('target')) – una forma animal de los paquetes Animal 01–04, una oreja, una nariz … –, amount de 0 a 1, 0 lo quita de nuevo. Actúa como un control de detalle, también sobre la ropa, el esqueleto y la exportación .glb. Devuelve el valor puesto.",
         "fbx": "Guarda el humano de una instancia como .fbx binario (FBX 7.4, centímetros, Y hacia arriba) con el mismo contenido que s3d.humanGlb: una malla con materiales e imágenes incluidas, esqueleto con pesos de piel, las 52 formas faciales de ARKit como blend shapes y – con el plugin Animación – el movimiento, una clave por fotograma. Descarga el archivo y devuelve su tamaño en bytes.",
-        "hair": "Hace crecer pelo al humano de una instancia, sin descarga: style 'buzz', 'short', 'bob', 'long' o 'curly', colour como '#rrggbb', length en metros (hasta 0,8), curl y volume de 0 a 1, fringe para un flequillo. Cambia lo indicado, el resto queda; otro peinado trae sus propios ajustes, null quita el pelo. Sigue los controles, la cabeza y la exportación. Devuelve todos los ajustes."
+        "hair": "Hace crecer pelo al humano de una instancia, sin descarga: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' o 'bald', colour como '#rrggbb', length en metros (hasta 0,8), curl y volume de 0 a 1, fringe para un flequillo; beard 'stubble', 'moustache', 'goatee' o 'full' ('' para ninguna), beardLength en metros (hasta 0,3), brows para las cejas de 0 a 1. Cambia lo indicado, el resto queda; otro peinado trae sus propios ajustes (color, barba y cejas quedan), null quita el pelo. Sigue los controles, la cabeza y la exportación. Devuelve todos los ajustes."
       },
       "name": "Humano",
       "skin": "Piel",
@@ -457,7 +457,19 @@
           "short": "Corto",
           "bob": "Media melena",
           "long": "Largo",
-          "curly": "Rizado"
+          "curly": "Rizado",
+          "ponytail": "Cola de caballo",
+          "bald": "Calvo"
+        },
+        "beard": "Barba",
+        "noBeard": "Sin barba",
+        "beardLength": "Longitud de la barba",
+        "brows": "Cejas",
+        "beards": {
+          "stubble": "Barba de tres días",
+          "moustache": "Bigote",
+          "goatee": "Perilla",
+          "full": "Barba completa"
         }
       }
     }

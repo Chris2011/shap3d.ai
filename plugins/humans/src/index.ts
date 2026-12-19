@@ -34,7 +34,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.20.0',
+  version: '1.21.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -181,10 +181,10 @@ const humansPlugin: S3dPlugin = {
     context.script.extend('humanHair', humanHair, {
       category: 'Plugins',
       signature:
-        "s3d.humanHair(instanceId, { style: 'buzz' | 'short' | 'bob' | 'long' | 'curly', colour, length, curl, volume, fringe } | null)",
+        "s3d.humanHair(instanceId, { style: 'buzz' | 'short' | 'bob' | 'long' | 'curly' | 'ponytail' | 'bald', colour, length, curl, volume, fringe, beard: '' | 'stubble' | 'moustache' | 'goatee' | 'full', beardLength, brows } | null)",
       description: 'humans.script.hair',
       example:
-        "const person = s3d.human({ gender: 0, years: 30 });\ns3d.humanHair(person.inst.id, { style: 'long', colour: '#6a4126', length: 0.5 });",
+        "const person = s3d.human({ gender: 0, years: 30 });\ns3d.humanHair(person.inst.id, { style: 'ponytail', colour: '#6a4126', length: 0.4, brows: 0.4 });\nconst man = s3d.human({ gender: 1, years: 40 }, { at: [1, 0, 0] });\ns3d.humanHair(man.inst.id, { style: 'short', beard: 'full', beardLength: 0.04, brows: 0.6 });",
     });
     context.script.extend('humanTarget', humanTarget, {
       category: 'Plugins',

@@ -565,12 +565,15 @@ export const humanRebuild = (api: ScriptApi, id: number, given: GivenValues = {}
   const proxy = keepProxy(given.proxy === undefined ? store.proxy : given.proxy);
   const rig = (given.rig ?? store.rig) ? true : undefined;
   const muscles = rig && (given.muscles ?? store.muscles) ? true : undefined;
-  // null takes the hair off; another style comes with its own settings, only the colour stays
+  // null takes the hair off; another style or beard comes with its own settings, colour and face stay
   const sameStyle = !given.hair?.style || given.hair.style === store.hair?.style;
-  const hair =
-    given.hair === undefined
+  const worn = store.hair && {
+    ...(sameStyle
       ? store.hair
-      : keepHair(given.hair && { ...(sameStyle ? store.hair : { colour: store.hair?.colour }), ...given.hair });
+      : { colour: store.hair.colour, beard: store.hair.beard, beardLength: store.hair.beardLength, brows: store.hair.brows }),
+    ...((given.hair?.beard ?? store.hair.beard) === store.hair.beard ? {} : { beardLength: undefined }),
+  };
+  const hair = given.hair === undefined ? store.hair : keepHair(given.hair && { ...worn, ...given.hair });
   lookNow(look, skinOf(values));
   libraryTargetsNow(modifiers);
   clothesNow(clothes);
