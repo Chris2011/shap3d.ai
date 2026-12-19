@@ -65,11 +65,15 @@ Shown or not, the muscles **swell under the skin** as the joints bend – a bice
 
 Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, eyelashes, teeth, hats … – is put on with one choice and taken off with ✕. It is fitted to the body and follows every slider; the skin it covers is left out. See-through parts of hair cards are cut out.
 
-**Hair** also grows without a download: choose a style – buzz cut, short, bob, long, curly or ponytail –, a colour, length, curls, volume and a fringe, or use `s3d.humanHair(id, { style: 'long', colour: '#6a4126', length: 0.5 })`; `null` takes it off. It follows the sliders and turns with the head, as one piece.
+**Hair** also grows without a download: choose a style – buzz cut, short, bob, long, curly or ponytail –, a colour, length, curls, volume and a fringe, or use `s3d.humanHair(id, { style: 'long', colour: '#6a4126', length: 0.5 })`; `null` takes it off. It follows the sliders and turns with the head.
 
 ![Five people with buzz cut, short hair, a bob, long hair and curls, each in another colour](docs/humans-hair.png)
 
 **Beard and eyebrows** grow the same way: stubble, moustache, goatee or full beard with its length, and eyebrows from thin to bushy, in the hair's colour – `s3d.humanHair(id, { beard: 'full', beardLength: 0.04, brows: 0.6 })`, also on a bald head. They follow the jaw and facial expressions.
+
+**Swinging**: with a skeleton and the Animation plugin, _Let it swing_ or `s3d.humanHairSwing(id, { softness: 0.6 })` works out how ponytail, long hair and a long beard follow the motion and keys it on bones of their own, so it goes into the .glb and .fbx too. Do it again after changing the motion.
+
+![Three people turning their heads, ponytail, long hair and beard swinging behind](docs/humans-swing.png)
 
 ![Stubble, a moustache, a ponytail, a goatee and a long grey full beard](docs/humans-beard.png)
 

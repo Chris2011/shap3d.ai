@@ -10,7 +10,8 @@ import { detailWeights, fromMhm, keepModifiers, toMhm, type Modifiers } from './
 import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
 import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
 import { coveredFaces, fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
-import { growHair, hairMaterial, keepHair, type Hair } from './hair';
+import { hairChains, type HairJoint } from './hairRig';
+import { growHair, headOf, hairMaterial, keepHair, type Hair } from './hair';
 import { shapeMuscles } from './muscles';
 import { jointsOf } from './rig';
 import SLIDERS from './sliders.json';
@@ -246,7 +247,7 @@ export interface BodyPiece {
   /** clothes and hair draw no lines */
   quiet?: boolean;
   refs: (index: number) => [number, number][];
-  /** muscles hang on bones directly, by name, instead of on base vertices */
+  /** muscles and swinging hair hang on bones directly, by name – what is missing to 1 on the base vertices */
   bones?: (index: number) => [string, number][];
 }
 
@@ -378,14 +379,18 @@ export const bodyPieces = (
       refs: fittedRefs(garment.mhclo),
     });
   }
+  let hairJoints: HairJoint[] = [];
   if (hair) {
-    const { refs, ...mesh } = growHair(hair, body.positions, body.triangles, vertices);
+    const { refs, hangs, ...mesh } = growHair(hair, body.positions, body.triangles, vertices);
+    const chains = hairChains({ vertices: mesh.vertices, hangs }, headOf(body.positions, vertices));
+    hairJoints = chains.joints;
     pieces.push({
       ...mesh,
       material: hairName(hair),
       smooth: 180,
       quiet: true,
       refs: (index) => refs[index].map(([vertex, share]) => [map.body[vertex], share]),
+      bones: (index) => chains.weights.get(index) ?? [],
     });
   }
   if (muscles) {
@@ -401,7 +406,14 @@ export const bodyPieces = (
       bones: (index) => made.weights[index],
     });
   }
-  return { pieces, positionOf, garments, colour, muscles: () => musclesOf(values, modifiers, vertices, body.triangles, positionOf) };
+  return {
+    pieces,
+    positionOf,
+    garments,
+    colour,
+    hairJoints,
+    muscles: () => musclesOf(values, modifiers, vertices, body.triangles, positionOf),
+  };
 };
 
 /**
@@ -420,7 +432,7 @@ const buildBody = (
   muscles?: boolean,
   hair?: Hair,
 ) => {
-  const { pieces, positionOf, garments, colour } = bodyPieces(values, modifiers, look, clothes, proxy, muscles, hair);
+  const { pieces, positionOf, garments, colour, hairJoints } = bodyPieces(values, modifiers, look, clothes, proxy, muscles, hair);
   lookNow(look, colour);
   if (rig) {
     rigNow();
@@ -459,7 +471,7 @@ const buildBody = (
     }
   }
   if (rig) {
-    buildBones(api, positionOf, rig.keep);
+    buildBones(api, positionOf, rig.keep, hairJoints);
   }
 };
 

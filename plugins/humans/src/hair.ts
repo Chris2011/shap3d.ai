@@ -171,6 +171,8 @@ export interface Grown {
   faceUvs: number[][];
   /** per vertex the body vertices it hangs on with their shares – the three corners its strand grows between */
   refs: [number, number][][];
+  /** per vertex of a strand that may swing: what it belongs to, and for a ponytail how far past the tie (metres) */
+  hangs: ({ part: 'loose' | 'tail' | 'beard'; far: number } | undefined)[];
 }
 
 /** a triangle hairs grow on */
@@ -205,6 +207,8 @@ interface Growth {
   plan: (at0: Vec3, root: Vec3) => Strand;
   /** points outside grow nothing */
   inside?: Inside;
+  /** what hangs long enough may swing */
+  part?: 'loose' | 'tail' | 'beard';
 }
 
 // the picture: four columns of strands beside the cap's
@@ -231,7 +235,7 @@ export const growHair = (
   vertices: Vec3[],
 ): Grown => {
   const style = STYLES[hair.style];
-  const grown: Grown = { vertices: [], faces: [], faceUvs: [], refs: [] };
+  const grown: Grown = { vertices: [], faces: [], faceUvs: [], refs: [], hangs: [] };
   const normals = vertices.map((): Vec3 => [0, 0, 0]);
   const restAt = (k: number): Vec3 => [rest[k * 3], rest[k * 3 + 1], rest[k * 3 + 2]];
   const patches: Patch[] = [];
@@ -317,7 +321,7 @@ export const growHair = (
   const random = dice();
   const strands = (
     area: Patch[],
-    { count, steps, width, curl, volume, fall, held = 0.09, from = 1, clear: off = [0.003, 0.004], plan, inside }: Growth,
+    { count, steps, width, curl, volume, fall, held = 0.09, from = 1, clear: off = [0.003, 0.004], plan, inside, part }: Growth,
   ) => {
     const curly = curl > 0.4;
     const whole = area.reduce((sum, patch) => sum + patch.area, 0);
@@ -413,6 +417,11 @@ export const growHair = (
         const half = (width / 2) * (1 - 0.35 * t) * (tie && k === tied ? 0.5 : 1);
         grown.vertices.push(add(centre, across, -half), add(centre, across, half));
         grown.refs.push(refs, refs);
+        if (part) {
+          const hang = { part, far: tie ? (k - tied) * step : k * step };
+          grown.hangs[grown.vertices.length - 2] = hang;
+          grown.hangs[grown.vertices.length - 1] = hang;
+        }
         if (k) {
           const [a, b, c, d] = [first + k * 2 - 2, first + k * 2 - 1, first + k * 2 + 1, first + k * 2];
           const [v0, v1] = [(1 - (k - 1) / steps) * from, (1 - t) * from];
@@ -438,6 +447,7 @@ export const growHair = (
       curl: hair.curl,
       volume: hair.volume,
       fall: style.fall,
+      part: style.tied ? 'tail' : 'loose',
       plan: (at0, root) => {
         const side = at0[0] - style.part;
         const sign = Math.sign(side) || 1;
@@ -534,6 +544,7 @@ export const growHair = (
         clear: [0.0015, 0.002],
         plan: beardPlan(longest),
         inside: beard,
+        part: 'beard',
       });
     }
   }
@@ -558,7 +569,26 @@ export const growHair = (
       inside: brow,
     });
   }
+  // every vertex has its place in the list
+  grown.hangs.length = grown.vertices.length;
   return grown;
+};
+
+/** the middle of the head and the height of the chin on a shaped body – the skin's points nearest to those of the base mesh */
+export const headOf = (rest: ArrayLike<number>, vertices: Vec3[]) => {
+  const at = (x: number, y: number, z: number) => {
+    let best = 0;
+    let least = Infinity;
+    for (let k = 0; k < vertices.length; k++) {
+      const far = Math.hypot(rest[k * 3] - x, rest[k * 3 + 1] - y, rest[k * 3 + 2] - z);
+      if (far < least) {
+        [best, least] = [k, far];
+      }
+    }
+    return vertices[best];
+  };
+  const [left, right, front, back] = [at(0.075, MIDDLE, 0.76), at(-0.075, MIDDLE, 0.76), at(0, -0.155, 0.76), at(0, 0.05, 0.76)];
+  return { middle: [(left[0] + right[0]) / 2, (front[1] + back[1]) / 2, left[2]] as Vec3, chin: at(0, -0.145, 0.625)[2] };
 };
 
 /** radius of a ponytail at its tie */

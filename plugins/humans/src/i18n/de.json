@@ -82,7 +82,9 @@
         "noProxy": "„{title}“ hat keine .proxy-Datei.",
         "noRig": "Der Mensch hat kein Skelett – zuerst „Skelett zum Animieren“ einschalten.",
         "noFrames": "Die BVH-Datei hat keine Bilder.",
-        "noTarget": "„{title}“ hat keine .target-Datei."
+        "noTarget": "„{title}“ hat keine .target-Datei.",
+        "noSwing": "Das Haar hängt nicht lang genug, um zu schwingen – oder der Mensch hat noch keine Haarknochen: Frisur neu wählen.",
+        "noAnimation": "Dafür muss das Animation-Plugin eingeschaltet sein."
       },
       "script": {
         "human": "Ein Mensch als Gruppe, auf dem Boden stehend und nach −y blickend, aus den Makro-Werten von MakeHuman: je 0…1 (0,5 ist Durchschnitt; gender 0 weiblich … 1 männlich; age 0 = 1 Jahr, 0,5 = 25, 1 = 90 – oder stattdessen years), die Herkunft african, asian und caucasian als Anteile. Optionen: at (die Füße), name. Gibt die Gruppe zurück.",
@@ -103,7 +105,8 @@
         "glb": "Speichert den Menschen einer Instanz als .glb für Unity, Unreal, Godot und Blender: Körper, Augen und Kleidung mit Bildern, MakeHumans Skelett mit Hautgewichten und – mit dem Animations-Plugin – seine Bewegung im Szenenbereich, ein Schlüsselbild je Bild, IK eingerechnet. Lädt die Datei herunter und gibt ihre Größe in Byte zurück. ARKits 52 Gesichtsformen (jawOpen, mouthSmileLeft …) gehen als Morph-Targets mit.",
         "target": "Formt den Menschen einer Instanz mit einem Target aus der Bibliothek (s3d.humanLibrary('target')) – einer Tier-Form aus den Paketen Animal 01–04, einem Ohr, einer Nase … –, amount von 0 bis 1, 0 nimmt es wieder weg. Es wirkt wie ein Detail-Regler, auch auf Kleidung, Skelett und den .glb-Export. Gibt den gesetzten Wert zurück.",
         "fbx": "Speichert den Menschen einer Instanz als binäre .fbx (FBX 7.4, Zentimeter, Y oben) mit demselben Inhalt wie s3d.humanGlb: ein Netz mit Materialien und eingebetteten Bildern, Skelett mit Hautgewichten, ARKits 52 Gesichtsformen als Blend Shapes und – mit dem Animations-Plugin – die Bewegung, ein Schlüsselbild je Bild. Lädt die Datei herunter und gibt ihre Größe in Byte zurück.",
-        "hair": "Lässt dem Menschen einer Instanz Haare wachsen, ohne Download: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' oder 'bald', colour als '#rrggbb', length in Metern (bis 0,8), curl und volume von 0 bis 1, fringe für einen Pony; beard 'stubble', 'moustache', 'goatee' oder 'full' ('' für keinen), beardLength in Metern (bis 0,3), brows für Augenbrauen von 0 bis 1. Angegebenes ändert sich, der Rest bleibt; eine andere Frisur bringt ihre eigenen Werte mit (Farbe, Bart und Brauen bleiben), null nimmt die Haare ab. Die Haare folgen Reglern, Kopf und Export. Gibt alle Einstellungen zurück."
+        "hair": "Lässt dem Menschen einer Instanz Haare wachsen, ohne Download: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' oder 'bald', colour als '#rrggbb', length in Metern (bis 0,8), curl und volume von 0 bis 1, fringe für einen Pony; beard 'stubble', 'moustache', 'goatee' oder 'full' ('' für keinen), beardLength in Metern (bis 0,3), brows für Augenbrauen von 0 bis 1. Angegebenes ändert sich, der Rest bleibt; eine andere Frisur bringt ihre eigenen Werte mit (Farbe, Bart und Brauen bleiben), null nimmt die Haare ab. Die Haare folgen Reglern, Kopf und Export. Gibt alle Einstellungen zurück.",
+        "hairSwing": "Lässt Pferdeschwanz, lange Haare und langen Bart eines Menschen mit Skelett zu seiner Bewegung schwingen: über den Szenenbereich ausgerechnet und je Bild auf die Haarknochen gekeyt, frühere Schlüssel ersetzt. softness von 0 (steif) bis 1 (weich). null nimmt die Schlüssel weg. Nach einer geänderten Bewegung erneut aufrufen. Braucht das Animation-Plugin. Gibt die Zahl der Bilder zurück."
       },
       "name": "Mensch",
       "skin": "Haut",
@@ -470,7 +473,11 @@
           "moustache": "Schnurrbart",
           "goatee": "Kinnbart",
           "full": "Vollbart"
-        }
+        },
+        "softness": "Weichheit",
+        "swing": "Schwingen lassen",
+        "swingHint": "Berechnet aus der jetzigen Bewegung, wie die Haare schwingen, und keyt sie. Nach geänderter Bewegung erneut drücken.",
+        "still": "Stillhalten"
       }
     }
   }

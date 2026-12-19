@@ -7,7 +7,7 @@ import { ARKIT, arkitMorphs } from './arkit';
 import { faceNow } from './expressions';
 import { writeFbx } from './fbx';
 import { writeGlb, type GlbFigure } from './glb';
-import { blendWeights, jointsOf, weightsByVertex } from './rig';
+import { jointsOf, weightsByVertex, weightsOfPiece } from './rig';
 import { pluginContext, t } from './runtime';
 import { rigNow } from './skeleton';
 
@@ -27,7 +27,7 @@ const figureOf = (api: ScriptApi, id: number): GlbFigure => {
   }
   const rig = rigNow();
   const units = faceNow();
-  const { pieces, positionOf } = bodyPieces(
+  const { pieces, positionOf, hairJoints } = bodyPieces(
     store.values,
     store.modifiers ?? {},
     store.look ?? {},
@@ -36,7 +36,7 @@ const figureOf = (api: ScriptApi, id: number): GlbFigure => {
     store.muscles,
     store.hair,
   );
-  const joints = jointsOf(rig, positionOf);
+  const joints = [...jointsOf(rig, positionOf), ...hairJoints];
   const names = joints.map((joint) => joint.name);
   const indexOf = new Map(names.map((bone, index) => [bone, index]));
   const byVertex = weightsByVertex(rig, names);
@@ -53,10 +53,7 @@ const figureOf = (api: ScriptApi, id: number): GlbFigure => {
     morphNames: Object.keys(ARKIT),
     pieces: pieces.map((piece) => {
       const made = api.editor.model.material(piece.material);
-      const weights = (index: number) =>
-        piece.bones
-          ? piece.bones(index).map(([bone, weight]): [number, number] => [indexOf.get(bone)!, weight])
-          : blendWeights(piece.refs(index), byVertex);
+      const weights = (index: number) => weightsOfPiece(piece, index, byVertex, indexOf);
       return {
         vertices: piece.vertices,
         faces: piece.faces,

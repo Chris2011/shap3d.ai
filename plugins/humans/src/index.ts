@@ -21,6 +21,7 @@ import { animationFormat } from './skeleton';
 import { humanAnatomy } from './anatomy';
 import { humanPose } from './poses';
 import { humanExpression, humanSpeak } from './expressions';
+import { humanHairSwing } from './hairSwing';
 import { humanIk } from './ikTargets';
 import { ANATOMY_TOOL_ID, createAnatomyTool } from './anatomyTool';
 import { humanFbx, humanGlb } from './exportGlb';
@@ -34,7 +35,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const humansPlugin: S3dPlugin = {
   id: 'humans',
   name: 'humans.plugin.name',
-  version: '1.21.0',
+  version: '1.22.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'humans.plugin.description',
@@ -185,6 +186,14 @@ const humansPlugin: S3dPlugin = {
       description: 'humans.script.hair',
       example:
         "const person = s3d.human({ gender: 0, years: 30 });\ns3d.humanHair(person.inst.id, { style: 'ponytail', colour: '#6a4126', length: 0.4, brows: 0.4 });\nconst man = s3d.human({ gender: 1, years: 40 }, { at: [1, 0, 0] });\ns3d.humanHair(man.inst.id, { style: 'short', beard: 'full', beardLength: 0.04, brows: 0.6 });",
+    });
+    context.script.extend('humanHairSwing', humanHairSwing, {
+      category: 'Plugins',
+      signature: 's3d.humanHairSwing(instanceId, { softness = 0.5 } | null)',
+      description: 'humans.script.hairSwing',
+      returns: 'number',
+      example:
+        "s3d.animateScene({ fps: 24, start: 1, end: 48 });\nconst person = s3d.human({ gender: 0, years: 25, rig: true, hair: { style: 'ponytail' } });\ns3d.animatePose(person, 'Left', { bones: { head: [0, 0, 50] }, frame: 1 });\ns3d.animatePose(person, 'Right', { bones: { head: [0, 0, -50] }, frame: 14 });\ns3d.humanHairSwing(person.inst.id, { softness: 0.6 });\ns3d.animatePlay({ frame: 1 });",
     });
     context.script.extend('humanTarget', humanTarget, {
       category: 'Plugins',

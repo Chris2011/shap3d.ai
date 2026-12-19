@@ -1,5 +1,11 @@
 # Changelog – Humans
 
+## [1.22.0] – Shap3D.ai 0.22.0
+
+### Added
+
+- **Swinging hair**: with a skeleton, a ponytail, hair that hangs below the chin and a long beard get bones of their own (up to five in a row; loose hair in three parts – back, left and right). _Let it swing_ in the panel or `s3d.humanHairSwing(id, { softness })` works out from the motion in the scene's range how they trail, swing and hang down, keeps them out of head, neck and shoulders, and keys them on every frame – so they play, scrub and go along in the .glb and .fbx. The keys follow the motion there was: press again after changing it; _Hold still_ (`null`) takes them off. Needs the Animation plugin; from 1.6.0 on the hair also follows the figure when the whole of it moves. A human built earlier gets its hair bones when its hairstyle is chosen again. Demo `docs/demo-swing.js`.
+
 ## [1.21.0] – Shap3D.ai 0.22.0
 
 ### Added

@@ -6,7 +6,8 @@ import type { Entities, Instance } from '../../../src/core/model';
 import type { ScriptApi } from '../../../src/scripting/api';
 import { unpack } from './data';
 import { anatomyLimits, boneAxes } from './anatomy';
-import { blendWeights, jointsOf, readRig, sideOf, weightsByVertex, type RigFile } from './rig';
+import type { HairJoint } from './hairRig';
+import { jointsOf, readRig, sideOf, weightsByVertex, weightsOfPiece, type RigFile } from './rig';
 import { bulgeOf, widening, type LaidStrand } from './muscles';
 import { pluginContext, t } from './runtime';
 
@@ -82,8 +83,13 @@ export const bonesIn = (entities: Entities) => {
 export const keptBones = (entities: Entities) => new Map([...bonesIn(entities)].map(([name, instance]) => [name, read(instance)!]));
 
 /** the skeleton into the group being built (api's current entities): a group per bone inside its parent's */
-export const buildBones = (api: ScriptApi, positionOf: (index: number) => Vec3 | undefined, keep: Map<string, BoneAnimation>) => {
-  const joints = jointsOf(rigNow(), positionOf);
+export const buildBones = (
+  api: ScriptApi,
+  positionOf: (index: number) => Vec3 | undefined,
+  keep: Map<string, BoneAnimation>,
+  hair: HairJoint[] = [],
+) => {
+  const joints: ReturnType<typeof jointsOf> = [...jointsOf(rigNow(), positionOf), ...hair];
   const byName = new Map(joints.map((joint) => [joint.name, joint]));
   const children = new Map<string | null, typeof joints>();
   for (const joint of joints) {
@@ -184,14 +190,7 @@ export const skinBinding = (
   const byVertex = weightsByVertex(rigNow(), names);
   const points = pieces.flatMap((piece) => piece.vertices);
   const indexOf = new Map(names.map((name, index) => [name, index]));
-  const weightsOf = pieces.flatMap((piece) =>
-    piece.vertices.map(
-      (_, index) => (): [number, number][] =>
-        piece.bones
-          ? piece.bones(index).flatMap(([name, weight]): [number, number][] => (indexOf.has(name) ? [[indexOf.get(name)!, weight]] : []))
-          : blendWeights(piece.refs(index), byVertex),
-    ),
-  );
+  const weightsOf = pieces.flatMap((piece) => piece.vertices.map((_, index) => () => weightsOfPiece(piece, index, byVertex, indexOf)));
   const nearest = nearestFinder(points);
   const weights = new Map<number, [number, number][]>();
   for (const [id, vertex] of entities.vertices) {

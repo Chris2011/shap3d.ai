@@ -309,6 +309,19 @@
           />
           <output>{{ Math.round((store.hair?.brows ?? 0) * 100) }} %</output>
         </label>
+        <template v-if="swings">
+          <label class="s3d-hm-field">
+            <span>{{ t('humans.hair.softness') }}</span>
+            <input v-model.number="softness" type="range" min="0" max="1" step="0.05" :aria-label="t('humans.hair.softness')" />
+            <output>{{ Math.round(softness * 100) }} %</output>
+          </label>
+          <div class="s3d-hm-row">
+            <button type="button" class="s3d-btn" :disabled="busy" :title="t('humans.hair.swingHint')" @click="setSwing(true)">
+              {{ t('humans.hair.swing') }}
+            </button>
+            <button type="button" class="s3d-btn" :disabled="busy" @click="setSwing(false)">{{ t('humans.hair.still') }}</button>
+          </div>
+        </template>
 
         <div class="s3d-hm-heading">{{ t('humans.panel.details') }}</div>
         <div class="s3d-hm-row">
@@ -400,7 +413,9 @@ import { pluginContext, t } from './runtime';
 import { ANATOMY_TOOL_ID } from './anatomyTool';
 import { LIMBS } from './ikTargets';
 import { ANIMATION_FORMAT, loadRig } from './skeleton';
+import { canSwing } from './hairSwing';
 import { hasBoneKeys, posesInLibrary, preparePose } from './poses';
+import { bonesIn } from './skeleton';
 import { EXPRESSIONS, expressionsInLibrary, loadFace, prepareExpression } from './expressions';
 
 /** Humans: the selected one's sliders – macros, origins and the details by tab and group – and buttons for a new one. */
@@ -584,6 +599,18 @@ const hasIk = computed(() => {
 const setIk = (on: boolean) => {
   const instance = selected.value!;
   run(`s3d.humanIk(${instance.id}, ${on});`);
+  editor.select([{ kind: 'instance', id: instance.id }]);
+};
+/** hair that hangs long enough has bones of its own, with a skeleton */
+const swings = computed(() => {
+  void editor.ui.revision;
+  return !!selected.value && canSwing(bonesIn(selected.value.definition.entities).keys());
+});
+const softness = ref(0.5);
+/** the hair follows the motion there is now – or hangs still again */
+const setSwing = (on: boolean) => {
+  const instance = selected.value!;
+  run(`s3d.humanHairSwing(${instance.id}, ${on ? `{ softness: ${softness.value} }` : 'null'});`);
   editor.select([{ kind: 'instance', id: instance.id }]);
 };
 const poseList = computed(() => {

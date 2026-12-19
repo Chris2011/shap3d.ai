@@ -82,7 +82,9 @@
         "noProxy": "“{title}” has no .proxy file.",
         "noRig": "The human has no skeleton – switch on “Skeleton for animating” first.",
         "noFrames": "The BVH file has no frames.",
-        "noTarget": "\"{title}\" has no .target file."
+        "noTarget": "\"{title}\" has no .target file.",
+        "noSwing": "The hair does not hang long enough to swing – or the human has no hair bones yet: choose the hairstyle again.",
+        "noAnimation": "This needs the Animation plugin switched on."
       },
       "script": {
         "human": "A human as a group, standing on the ground and facing −y, from MakeHuman's macro values: each 0…1 (0.5 is average; gender 0 female … 1 male; age 0 = 1 year, 0.5 = 25, 1 = 90 – or years instead), the origins african, asian and caucasian as shares. Options: at (the feet), name. Returns the group.",
@@ -103,7 +105,8 @@
         "glb": "Saves the human of an instance as a .glb for Unity, Unreal, Godot and Blender: body, eyes and clothes with their pictures, MakeHuman's skeleton with skin weights and – with the Animation plugin – its motion in the scene's range, a key per frame, IK worked out. Downloads the file and returns its size in bytes. ARKit's 52 face shapes (jawOpen, mouthSmileLeft …) go along as morph targets.",
         "target": "Shapes the human of an instance with a target from the library (s3d.humanLibrary('target')) – an animal shape from the packs Animal 01–04, an ear, a nose … –, amount from 0 to 1, 0 takes it off again. It works like a detail slider, on clothes, skeleton and the .glb export too. Returns the amount set.",
         "fbx": "Saves the human of an instance as a binary .fbx (FBX 7.4, centimetres, y up) with the same content as s3d.humanGlb: one mesh with materials and embedded pictures, skeleton with skin weights, ARKit's 52 face shapes as blend shapes and – with the Animation plugin – the motion, a key per frame. Downloads the file and returns its size in bytes.",
-        "hair": "Grows hair on the human of an instance, without a download: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' or 'bald', colour as '#rrggbb', length in metres (up to 0.8), curl and volume from 0 to 1, fringe for hair over the forehead; beard 'stubble', 'moustache', 'goatee' or 'full' ('' for none), beardLength in metres (up to 0.3), brows for eyebrows from 0 to 1. What is given changes, the rest stays; another style brings its own settings (colour, beard and eyebrows stay), null takes the hair off. The hair follows sliders, head and export. Returns all settings."
+        "hair": "Grows hair on the human of an instance, without a download: style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' or 'bald', colour as '#rrggbb', length in metres (up to 0.8), curl and volume from 0 to 1, fringe for hair over the forehead; beard 'stubble', 'moustache', 'goatee' or 'full' ('' for none), beardLength in metres (up to 0.3), brows for eyebrows from 0 to 1. What is given changes, the rest stays; another style brings its own settings (colour, beard and eyebrows stay), null takes the hair off. The hair follows sliders, head and export. Returns all settings.",
+        "hairSwing": "Lets ponytail, long hair and a long beard of a human with a skeleton swing with its motion: worked out over the scene's range and keyed on the hair bones frame by frame, replacing earlier keys. softness from 0 (stiff) to 1 (soft). null takes the keys off. Call it again after changing the motion. Needs the Animation plugin. Returns the number of frames."
       },
       "name": "Human",
       "skin": "Skin",
@@ -470,7 +473,11 @@
           "moustache": "Moustache",
           "goatee": "Goatee",
           "full": "Full beard"
-        }
+        },
+        "softness": "Softness",
+        "swing": "Let it swing",
+        "swingHint": "Works out from the motion there is now how the hair swings, and keys it. Press again after changing the motion.",
+        "still": "Hold still"
       }
     }
   }

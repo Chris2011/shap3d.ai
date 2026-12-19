@@ -82,7 +82,9 @@
         "noProxy": "« {title} » n'a pas de fichier .proxy.",
         "noRig": "L’humain n’a pas de squelette – activez d’abord « Squelette pour animer ».",
         "noFrames": "Le fichier BVH n’a pas d’images.",
-        "noTarget": "« {title} » n’a pas de fichier .target."
+        "noTarget": "« {title} » n’a pas de fichier .target.",
+        "noSwing": "Les cheveux ne sont pas assez longs pour se balancer – ou l’humain n’a pas encore d’os de cheveux : choisissez de nouveau la coiffure.",
+        "noAnimation": "Il faut pour cela activer l’extension Animation."
       },
       "script": {
         "human": "Un humain en groupe, debout sur le sol et regardant vers −y, à partir des valeurs macro de MakeHuman : chacune 0…1 (0,5 = moyenne ; gender 0 féminin … 1 masculin ; age 0 = 1 an, 0,5 = 25, 1 = 90 – ou years à la place), les origines african, asian et caucasian en parts. Options : at (les pieds), name. Renvoie le groupe.",
@@ -103,7 +105,8 @@
         "glb": "Enregistre l’humain d’une instance en .glb pour Unity, Unreal, Godot et Blender : corps, yeux et vêtements avec leurs images, le squelette de MakeHuman avec les poids de peau et – avec le plugin Animation – son mouvement dans la plage de la scène, une clé par image, IK calculée. Télécharge le fichier et renvoie sa taille en octets. Les 52 formes du visage d’ARKit (jawOpen, mouthSmileLeft …) suivent comme morph targets.",
         "target": "Modèle l’humain d’une instance avec une cible de la bibliothèque (s3d.humanLibrary('target')) – une forme animale des paquets Animal 01–04, une oreille, un nez … –, amount de 0 à 1, 0 la retire. Elle agit comme un curseur de détail, aussi sur les vêtements, le squelette et l’export .glb. Renvoie la valeur posée.",
         "fbx": "Enregistre l’humain d’une instance en .fbx binaire (FBX 7.4, centimètres, Y vers le haut) avec le même contenu que s3d.humanGlb : un maillage avec matériaux et images intégrées, squelette avec poids de peau, les 52 formes de visage d’ARKit en blend shapes et – avec le plugin Animation – le mouvement, une clé par image. Télécharge le fichier et renvoie sa taille en octets.",
-        "hair": "Fait pousser des cheveux à l’humain d’une instance, sans téléchargement : style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' ou 'bald', colour en '#rrggbb', length en mètres (jusqu’à 0,8), curl et volume de 0 à 1, fringe pour une frange ; beard 'stubble', 'moustache', 'goatee' ou 'full' ('' pour aucune), beardLength en mètres (jusqu’à 0,3), brows pour les sourcils de 0 à 1. Ce qui est donné change, le reste demeure ; une autre coiffure apporte ses propres réglages (couleur, barbe et sourcils restent), null enlève les cheveux. Ils suivent les curseurs, la tête et l’export. Renvoie tous les réglages."
+        "hair": "Fait pousser des cheveux à l’humain d’une instance, sans téléchargement : style 'buzz', 'short', 'bob', 'long', 'curly', 'ponytail' ou 'bald', colour en '#rrggbb', length en mètres (jusqu’à 0,8), curl et volume de 0 à 1, fringe pour une frange ; beard 'stubble', 'moustache', 'goatee' ou 'full' ('' pour aucune), beardLength en mètres (jusqu’à 0,3), brows pour les sourcils de 0 à 1. Ce qui est donné change, le reste demeure ; une autre coiffure apporte ses propres réglages (couleur, barbe et sourcils restent), null enlève les cheveux. Ils suivent les curseurs, la tête et l’export. Renvoie tous les réglages.",
+        "hairSwing": "Fait balancer la queue-de-cheval, les cheveux longs et la longue barbe d’un humain avec squelette selon son mouvement : calculé sur la plage de la scène et posé en clés image par image sur les os des cheveux, en remplaçant les anciennes. softness de 0 (raide) à 1 (souple). null enlève les clés. À rappeler après un changement du mouvement. Nécessite l’extension Animation. Renvoie le nombre d’images."
       },
       "name": "Humain",
       "skin": "Peau",
@@ -470,7 +473,11 @@
           "moustache": "Moustache",
           "goatee": "Bouc",
           "full": "Barbe pleine"
-        }
+        },
+        "softness": "Souplesse",
+        "swing": "Faire balancer",
+        "swingHint": "Calcule d’après le mouvement actuel comment les cheveux se balancent et pose les clés. À refaire après un changement du mouvement.",
+        "still": "Immobiliser"
       }
     }
   }

@@ -70,6 +70,30 @@ export const blendWeights = (refs: [number, number][], byVertex: Map<number, [nu
   return total > 0 ? strongest.map(([bone, weight]) => [bone, weight / total]) : [];
 };
 
+/**
+ * the weights of a piece's vertex: the bones it hangs on by name (muscles, swinging hair), and for what is missing to 1
+ * those of the base vertices it lies on
+ */
+export const weightsOfPiece = (
+  piece: { refs: (index: number) => [number, number][]; bones?: (index: number) => [string, number][] },
+  index: number,
+  byVertex: Map<number, [number, number][]>,
+  indexOf: Map<string, number>,
+  most = 4,
+): [number, number][] => {
+  const own = (piece.bones?.(index) ?? []).flatMap(([name, weight]): [number, number][] =>
+    indexOf.has(name) ? [[indexOf.get(name)!, weight]] : [],
+  );
+  const left = 1 - own.reduce((sum, [, weight]) => sum + weight, 0);
+  const base = left > 1e-3 ? blendWeights(piece.refs(index), byVertex, most) : [];
+  if (!own.length || !base.length) {
+    return own.length ? own : base;
+  }
+  const all = [...own, ...base.map(([bone, weight]): [number, number] => [bone, weight * left])].sort((a, b) => b[1] - a[1]).slice(0, most);
+  const total = all.reduce((sum, [, weight]) => sum + weight, 0);
+  return all.map(([bone, weight]) => [bone, weight / total]);
+};
+
 /** a bone's side from its name ("upperarm01.L") and the name of its partner */
 export const sideOf = (name: string): { side?: 'L' | 'R'; mirror?: string } => {
   const match = /^(.*)\.(L|R)$/.exec(name);
