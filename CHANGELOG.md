@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.23.0](#0230--unreleased) | –          | Quality levels for the view – studio light and fine shadows on strong graphics cards – and a benchmark that finds the right one                                                            |
 | [0.22.1](#0221--unreleased) | –          | Big models with pictures of their own build many times faster                                                                                                                              |
 | [0.22.0](#0220--unreleased) | –          | Skins swell as they bend – plugins add shapes that follow the bones, like a biceps                                                                                                         |
 | [0.21.1](#0211--unreleased) | –          | Bent skins ten times faster – a whole person keeps up while animating                                                                                                                      |
@@ -46,6 +47,21 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.23.0] – Unreleased
+
+### Added
+
+- **Quality of the view** (_Display_ panel, `s3d.quality('standard' | 'high' | 'ultra')`): _Standard_ is the plain look for drawing as before. _High_ and _Ultra_ light the model like a photo studio with reflections and physically based faces, hold back bright spots, darken corners, draw soft shadows from a map of 4096 or 8192 pixels that keeps closely to the model, and draw 1.5 × or 2 × the pixels each way, which smooths hair and edges. Hidden line stays plain white paper. The choice belongs to the computer, not to the model: files are the same everywhere.
+- **Benchmark** (_Display_ panel, command palette): draws each level for a moment at 1920 × 1080, in a fixed test scene to compare computers or with your own model, and shows pictures per second, the slow frames, the graphics card and a picture of each level side by side. It names the finest level that runs smoothly, sets it with a click and copies the figures as text.
+
+### Changed
+
+- On computers with two graphics cards the app asks the browser for the strong one; which one is used is up to the browser and the system – the benchmark shows it.
+
+### Fixed
+
+- **Ambient occlusion** no longer lays grain over flat ground and a dark band along the horizon.
 
 ## [0.22.1] – Unreleased
 

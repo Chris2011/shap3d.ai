@@ -444,6 +444,14 @@ const ENTRIES: ApiEntry[] = [
     example: 's3d.box([0, 0, 0], 1, 1, 2);\nsu.shadows(true, 15);',
   },
   {
+    id: 'quality',
+    category: 'Ansicht & Szene',
+    title: 'api.quality.title',
+    signature: "s3d.quality('standard' | 'high' | 'ultra')",
+    desc: 'api.quality.desc',
+    example: "s3d.sphere([0, 0, 1], 1);\ns3d.shadows(true, 10);\ns3d.quality('high');",
+  },
+  {
     id: 'annot',
     category: 'Ansicht & Szene',
     title: 'api.annot.title',

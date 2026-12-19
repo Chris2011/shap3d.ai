@@ -109,6 +109,7 @@
       "toggleSectionPlanes": "Schnittebenen",
       "toggleSectionCuts": "Schnitte",
       "xray": "Röntgen",
+      "benchmark": "Benchmark…",
       "style-wireframe": "Drahtgitter",
       "style-hiddenline": "Verdeckte Linien",
       "style-shaded": "Schattiert",
@@ -879,6 +880,33 @@
       "sectionDepthAll": "alles",
       "sectionTags": "Nur diese Tags schneiden (keiner = alles)"
     },
+    "quality": {
+      "title": "Qualität der Ansicht",
+      "standard": "Standard",
+      "high": "Hoch",
+      "ultra": "Ultra",
+      "standardHint": "Schlichte Darstellung zum Zeichnen – schnell auf jedem Rechner",
+      "highHint": "Studiolicht, Spiegelungen, feine weiche Schatten und glattere Kanten – für eine gute Grafikkarte",
+      "ultraHint": "Dasselbe mit den feinsten Schatten und vier Pixeln für jeden – für eine starke Grafikkarte",
+      "measure": "Benchmark…"
+    },
+    "benchmark": {
+      "title": "Benchmark",
+      "intro": "Zeichnet jede Qualitätsstufe kurz, immer in 1920 × 1080, und misst, wie schnell dein Rechner ist. Die Stufen ändern nur die Ansicht auf diesem Rechner, nie das Modell.",
+      "subject": "Was gezeichnet wird",
+      "scene": "Testszene",
+      "model": "Mein Modell",
+      "start": "Starten",
+      "running": "„{level}“ wird gemessen …",
+      "rate": "{rate} Bilder/s",
+      "times": "{frame} ms pro Bild, langsame {slow} ms",
+      "use": "Verwenden",
+      "inUse": "In Verwendung",
+      "best": "Läuft flüssig bis: {level}. Die Testszene vergleicht Rechner, dein Modell zeigt, was dafür passt.",
+      "card": "{card} · {faces} Dreiecke",
+      "copy": "Ergebnis kopieren",
+      "copied": "Kopiert"
+    },
     "modelInfo": {
       "units": "Einheiten",
       "format": "Format",
@@ -1446,6 +1474,10 @@
         "title": "Schatten & Stil",
         "desc": "Schatten an/aus mit Uhrzeit; Darstellung ändern – faceStyle: 'textured' | 'shaded' | 'monochrome' | 'hiddenline' | 'wireframe', xray: true = Röntgen."
       },
+      "quality": {
+        "title": "Qualität der Ansicht",
+        "desc": "Wie gut die Ansicht auf diesem Rechner gezeichnet wird: 'standard' (schlicht, schnell), 'high' (Studiolicht, Spiegelungen, feine weiche Schatten) oder 'ultra' (das Feinste, für starke Grafikkarten). Eine Einstellung der App wie im Panel Anzeige – das Modell ändert sich nicht."
+      },
       "annot": {
         "title": "Bemaßung, Text, Hilfslinie",
         "desc": "Maßlinie zwischen zwei Punkten, Beschriftung mit Pfeil, Hilfslinie oder Hilfspunkt."
@@ -1852,7 +1884,8 @@
         "languageExists": "Skriptsprache „{id}“ gibt es schon",
         "unknownCommand": "s3d.{name} gibt es nicht.",
         "didYouMean": "Meintest du s3d.{name}?",
-        "line": "(Zeile {line})"
+        "line": "(Zeile {line})",
+        "quality": "Unbekannte Qualitätsstufe „{level}“ – es gibt {levels}."
       }
     },
     "codeExport": {

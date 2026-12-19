@@ -109,6 +109,7 @@
       "toggleSectionPlanes": "Section planes",
       "toggleSectionCuts": "Section cuts",
       "xray": "X-ray",
+      "benchmark": "Benchmark…",
       "style-wireframe": "Wireframe",
       "style-hiddenline": "Hidden line",
       "style-shaded": "Shaded",
@@ -879,6 +880,33 @@
       "sectionDepthAll": "all",
       "sectionTags": "Cut only these tags (none = everything)"
     },
+    "quality": {
+      "title": "Quality of the view",
+      "standard": "Standard",
+      "high": "High",
+      "ultra": "Ultra",
+      "standardHint": "The plain look for drawing – quick on every computer",
+      "highHint": "Studio light, reflections, soft fine shadows and smoother edges – for a good graphics card",
+      "ultraHint": "The same with the finest shadows and four pixels for every one – for a strong graphics card",
+      "measure": "Benchmark…"
+    },
+    "benchmark": {
+      "title": "Benchmark",
+      "intro": "Draws each quality level for a moment, always at 1920 × 1080, and measures how fast this computer is. The levels only change the view on this computer, never the model.",
+      "subject": "What is drawn",
+      "scene": "Test scene",
+      "model": "My model",
+      "start": "Start",
+      "running": "Measuring “{level}” …",
+      "rate": "{rate} pictures/s",
+      "times": "{frame} ms per picture, slow ones {slow} ms",
+      "use": "Use",
+      "inUse": "In use",
+      "best": "Runs smoothly up to: {level}. The test scene compares computers, your model shows what suits it.",
+      "card": "{card} · {faces} triangles",
+      "copy": "Copy result",
+      "copied": "Copied"
+    },
     "modelInfo": {
       "units": "Units",
       "format": "Format",
@@ -1446,6 +1474,10 @@
         "title": "Shadows & style",
         "desc": "Shadows on/off with time of day; change the display – faceStyle: 'textured' | 'shaded' | 'monochrome' | 'hiddenline' | 'wireframe', xray: true = X-ray."
       },
+      "quality": {
+        "title": "Quality of the view",
+        "desc": "How well the view is drawn on this computer: 'standard' (plain, quick), 'high' (studio light, reflections, fine soft shadows) or 'ultra' (the finest, for strong graphics cards). A setting of the app like in the Display panel – the model is not changed."
+      },
       "annot": {
         "title": "Dimension, text, guide",
         "desc": "Dimension line between two points, label with arrow, guide line or guide point."
@@ -1852,7 +1884,8 @@
         "languageExists": "Script language “{id}” already exists",
         "unknownCommand": "s3d.{name} does not exist.",
         "didYouMean": "Did you mean s3d.{name}?",
-        "line": "(line {line})"
+        "line": "(line {line})",
+        "quality": "Unknown quality level “{level}” – there are {levels}."
       }
     },
     "codeExport": {

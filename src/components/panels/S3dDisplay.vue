@@ -9,6 +9,9 @@
     @update:model-value="toggle(option.id)"
     >{{ t(option.label) }}</S3dCheckbox
   >
+  <S3dSectionTitle>{{ t('quality.title') }}</S3dSectionTitle>
+  <S3dSegmentedControl v-model="viewQuality" :aria-label="t('quality.title')" :options="QUALITIES" />
+  <S3dButton class="mt-2" small @click="runCommand(editor, 'benchmark')">{{ t('quality.measure') }}</S3dButton>
   <S3dSectionTitle>{{ t('commands.toggleSectionPlanes') }}</S3dSectionTitle>
   <div v-for="section in sections" :key="section.id" class="flex items-center gap-1 [&_.s3d-btn]:px-1.75">
     <S3dRadio class="flex-1" name="activesec" :checked="section.active" @select="activate(section.id)">{{ section.name }}</S3dRadio>
@@ -28,14 +31,20 @@
 import S3dButton from '../ui/S3dButton.vue';
 import S3dCheckbox from '../ui/S3dCheckbox.vue';
 import S3dRadio from '../ui/S3dRadio.vue';
+import S3dSegmentedControl from '../ui/S3dSegmentedControl.vue';
 import S3dSectionTitle from '../ui/S3dSectionTitle.vue';
 import S3dSectionOptions from './S3dSectionOptions.vue';
+import { computed } from 'vue';
 import { useEditor } from '../keys';
+import { QUALITY_LEVELS, viewQuality } from '../../engine/viewQuality';
 import { runCommand, findCommand } from '../../engine/commands';
 import { useModel } from '../../composables/useModel';
 import { t } from '../../i18n';
 
 const editor = useEditor();
+const QUALITIES = computed(() =>
+  QUALITY_LEVELS.map((value) => ({ value, label: t(`quality.${value}`), title: t(`quality.${value}Hint`) })),
+);
 /** command ids with the message key of their label here; options with a parent only take effect while the parent is on */
 const OPTS: { id: string; label: string; parent?: string }[] = [
   { id: 'toggleAxes', label: 'commands.toggleAxes' },

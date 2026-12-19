@@ -1,3 +1,4 @@
+import { viewQuality } from '../engine/viewQuality';
 import * as THREE from 'three';
 import type { Editor } from '../engine/editor';
 import { ScriptApi } from './scriptApi/scriptApi';
@@ -130,6 +131,9 @@ const runScriptInWorker = async (editor: Editor, code: string, label: string): P
         editor.viewer.rig.applyState(view.state);
       } else if (view?.kind === 'zoom') {
         editor.zoomExtents(false);
+      }
+      if (response.quality) {
+        viewQuality.value = response.quality;
       }
       return { ok: true, logs: response.logs ?? [], durationMs: response.durationMs };
     } finally {

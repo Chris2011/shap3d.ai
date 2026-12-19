@@ -28,6 +28,8 @@ import { meshView } from './meshView';
 import { measureView } from './measureView';
 import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
+import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from './viewQuality';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { drawingAxesMatrix } from './drawingAxes';
 import { sectionScope, cutsPath } from './sectionScope';
 import { hatchOf, hatchTexture } from './hatches';
@@ -219,8 +221,9 @@ const sunDirection = (hour: number, month: number, latitude: number, north: numb
 /** Full quality first, then cheaper settings – weak or software GPUs sometimes refuse antialias/preserveDrawingBuffer. */
 const createRenderer = (canvas: HTMLCanvasElement): THREE.WebGLRenderer => {
   const tries: THREE.WebGLRendererParameters[] = [
-    { antialias: true, preserveDrawingBuffer: true, stencil: true },
-    { antialias: false, preserveDrawingBuffer: true, stencil: true },
+    // a computer with two graphics cards is asked for the strong one – the browser and the system decide
+    { antialias: true, preserveDrawingBuffer: true, stencil: true, powerPreference: 'high-performance' },
+    { antialias: false, preserveDrawingBuffer: true, stencil: true, powerPreference: 'high-performance' },
     { antialias: false, preserveDrawingBuffer: false, stencil: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false },
   ];
   let last: unknown;
@@ -233,6 +236,9 @@ const createRenderer = (canvas: HTMLCanvasElement): THREE.WebGLRenderer => {
   }
   throw new WebGLUnavailableError(String((last as Error)?.message ?? last));
 };
+
+/** strength of the studio's light on the finer quality levels */
+const STUDIO_LIGHT = 0.55;
 
 /** an instance shown for now in another colour (CSS), see-through (0 … 1, multiplies with its own) or hidden */
 export interface DisplayLook {
@@ -367,14 +373,14 @@ export class Viewer {
   constructor(
     public canvas: HTMLCanvasElement,
     overlayCanvas: HTMLCanvasElement,
+    /** `alone`: a view of its own beside the app's (the benchmark's) – drawn only when told to, one pixel per point, the app's pictures left alone */
+    private alone = false,
   ) {
     this.renderer = createRenderer(canvas);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.autoClear = false;
     this.renderer.localClippingEnabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.overlay = new Overlay(overlayCanvas, this);
 
     this.bgMat = new THREE.ShaderMaterial({
@@ -410,9 +416,6 @@ export class Viewer {
     this.bgScene.add(mesh);
 
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.02;
     this.scene.add(this.ambient, this.sun, this.sun.target, this.content, this.helpers, this.highlight, this.pluginLighting.group);
     this.shadowGround = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.25 }));
     this.shadowGround.receiveShadow = true;
@@ -428,6 +431,7 @@ export class Viewer {
       this.needsRender = true;
     });
     this.buildAxes();
+    this.setQuality(alone ? 'standard' : viewQuality.value);
     const loop = () => {
       if (this.disposed) {
         return;
@@ -441,7 +445,46 @@ export class Viewer {
         this.render();
       }
     };
-    loop();
+    if (!alone) {
+      loop();
+    }
+  }
+
+  private look: QualityLook = QUALITY_LOOKS.standard;
+  /** how well the view is drawn – its faces take it on with the next build */
+  setQuality(quality: ViewQuality) {
+    this.look = QUALITY_LOOKS[quality];
+    this.renderer.setPixelRatio(Math.max(this.look.pixels, this.alone ? 1 : Math.min(window.devicePixelRatio, 2)));
+    // holds back what is brighter than white and leaves the colours below it as they are
+    this.renderer.toneMapping = this.look.studio ? THREE.NeutralToneMapping : THREE.NoToneMapping;
+    const { shadow } = this.sun;
+    const size = Math.min(this.look.shadowMap, this.renderer.capabilities.maxTextureSize);
+    shadow.mapSize.set(size, size);
+    shadow.radius = this.look.shadowSoftness;
+    shadow.map?.dispose();
+    shadow.map = null;
+    this.needsRender = true;
+  }
+
+  /** the light of a photo studio for views without an environment of their own – made once, when first needed */
+  private studioLight: THREE.WebGLRenderTarget | null = null;
+  private studio() {
+    if (!this.studioLight) {
+      const room = new RoomEnvironment();
+      const generator = new THREE.PMREMGenerator(this.renderer);
+      this.studioLight = generator.fromScene(room, 0.04);
+      generator.dispose();
+      room.dispose();
+    }
+    return this.studioLight.texture;
+  }
+
+  /** shows what another view of the same model shows for now: places, looks and bent skins */
+  showLike(other: Viewer) {
+    this.displayPlaces = new Map(other.displayPlaces);
+    this.displayLooks = new Map(other.displayLooks);
+    this.displayMaterials = new Map(other.displayMaterials);
+    this.displaySkins = new Map(other.displaySkins);
   }
 
   private raf = 0;
@@ -455,6 +498,7 @@ export class Viewer {
     this.stopImageListener();
     cancelAnimationFrame(this.raf);
     this.ambientOcclusion?.dispose();
+    this.studioLight?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
@@ -608,9 +652,13 @@ export class Viewer {
     this.applyDisplayLooks();
     this.skinsStale = this.displaySkins.size > 0;
     this.content.updateMatrixWorld(true);
-    releaseImageTextures(
-      new Set(model.materials.flatMap((material) => [...(material.image ? [material.image] : []), ...Object.values(material.maps ?? {})])),
-    );
+    if (!this.alone) {
+      releaseImageTextures(
+        new Set(
+          model.materials.flatMap((material) => [...(material.image ? [material.image] : []), ...Object.values(material.maps ?? {})]),
+        ),
+      );
+    }
     this.applyEnvironment(state);
     this.buildGuides();
     this.rebuildHighlight(state);
@@ -642,13 +690,21 @@ export class Viewer {
       }
     }
     const loaded = this.loadedEnvironment;
-    this.scene.environment = loaded?.lighting.texture ?? null;
-    this.scene.environmentIntensity = settings.environmentIntensity;
+    this.scene.environment = loaded?.lighting.texture ?? (this.look.studio ? this.studio() : null);
+    this.lightEnvironment();
     this.scene.background = loaded && settings.environmentBackground ? loaded.background : null;
     this.scene.backgroundIntensity = settings.environmentIntensity;
     // the pictures have Y up, the model Z
     this.scene.environmentRotation.set(Math.PI / 2, 0, 0);
     this.scene.backgroundRotation.set(Math.PI / 2, 0, 0);
+  }
+
+  /** how bright the environment is – the studio's light dims with the day, a picture's is set with the model */
+  private lightEnvironment() {
+    const daylight = this.pluginLighting.daylight() * (0.25 + 0.75 * (this.pluginLighting.sun?.daylight ?? 1));
+    this.scene.environmentIntensity = this.loadedEnvironment
+      ? this.model.settings.environmentIntensity
+      : STUDIO_LIGHT * daylight * (theme.night ? 0.3 : 1);
   }
 
   /**
@@ -669,7 +725,10 @@ export class Viewer {
     );
     const box = model.bounds();
     const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
-    const radius = box.isEmpty() ? 10 : Math.max(10, box.getBoundingSphere(new THREE.Sphere()).radius * 1.5);
+    // the finer shadows keep closely to the model – a person gets the whole map, not a spot in it
+    const fine = this.look.studio;
+    const reach = box.isEmpty() ? 0 : box.getBoundingSphere(new THREE.Sphere()).radius;
+    const radius = fine ? Math.max(0.5, reach * 1.05) : Math.max(10, reach * 1.5);
     this.sun.position.copy(center).addScaledVector(sunDir, radius * 2);
     this.sun.target.position.copy(center);
     const camera = this.sun.shadow.camera as THREE.OrthographicCamera;
@@ -678,8 +737,11 @@ export class Viewer {
     camera.top = radius;
     camera.bottom = -radius;
     camera.near = 0.1;
-    camera.far = radius * 5;
+    camera.far = radius * (fine ? 12 : 5);
     camera.updateProjectionMatrix();
+    // enough also for a coarse round shape not to show its triangles where the light passes it by
+    this.sun.shadow.normalBias = fine ? Math.min(0.02, radius * 0.012) : 0.02;
+    this.sun.shadow.bias = fine ? -0.0001 : -0.0005;
     // the model's sun shadows – or the shadows of lights a plugin brought
     this.renderer.shadowMap.enabled = model.settings.shadows || this.pluginLighting.casts();
     this.sun.castShadow = model.settings.shadows;
@@ -691,6 +753,10 @@ export class Viewer {
     } else {
       this.ambient.intensity = 1.85;
       this.sun.intensity = 1.55;
+    }
+    // the studio brings most of the light that comes from all around
+    if (this.look.studio && !this.loadedEnvironment) {
+      this.ambient.intensity *= 0.1;
     }
     if (theme.night) {
       this.ambient.intensity *= 0.4;
@@ -711,6 +777,7 @@ export class Viewer {
       const night = pluginSun.hour < 4 || pluginSun.hour > 22;
       this.sun.intensity *= night ? 0 : Math.min(1, Math.max(0, (height - 0.05) / 0.2) + 0.15);
     }
+    this.lightEnvironment();
     this.needsRender = true;
   }
 
@@ -826,9 +893,9 @@ export class Viewer {
     const unlit = style.faceStyle === 'hiddenline';
     let material: THREE.Material;
     // lit materials with shadows – and while plugins bring lights or an atmosphere, so they fall on the faces
-    if (unlit || this.model.settings.shadows || this.pluginLighting.active() || setup.pbr || this.loadedEnvironment) {
+    if (unlit || this.model.settings.shadows || this.pluginLighting.active() || setup.pbr || this.loadedEnvironment || this.look.studio) {
       // the environment only lights physically based materials
-      const physical = !unlit && (setup.pbr || this.loadedEnvironment);
+      const physical = !unlit && (setup.pbr || this.loadedEnvironment || this.look.studio);
       const Mat: any = unlit ? THREE.MeshBasicMaterial : physical ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial;
       const maps = setup.pbr?.maps;
       const physicalParameters = physical
@@ -854,6 +921,8 @@ export class Viewer {
         depthWrite: !setup.transparent,
         clippingPlanes: this.clipPlanes,
         side,
+        // a drawing on white paper stays white
+        toneMapped: !unlit,
         ...physicalParameters,
       });
       if (setup.surface) {
@@ -2097,7 +2166,8 @@ export class Viewer {
     this.renderer.render(this.bgScene, this.bgCam);
     this.renderer.render(this.scene, cam);
     this.renderSectionFills(cam);
-    if (style?.ao && style.faceStyle !== 'wireframe' && !style.xray) {
+    const darkCorners = style?.ao || (this.look.studio && style?.faceStyle !== 'hiddenline');
+    if (style && darkCorners && style.faceStyle !== 'wireframe' && !style.xray) {
       this.renderOcclusion(cam);
     }
     for (const pass of this.renderPasses) {

@@ -27,6 +27,7 @@ import { rebuildChangedProcedures } from '../core/procedures';
 import { runCommand } from './commands';
 import { installDefaults } from './defaults';
 import { onThemeChange } from '../theme';
+import { viewQuality } from './viewQuality';
 import { localized, shortcutLabel, t } from '../i18n';
 
 export interface ToolInfo {
@@ -149,6 +150,10 @@ export const createEditor = (): Editor => {
   installDefaults(editor);
   // edge colours and lights depend on day/night – rebuild the scene, not just redraw it
   onThemeChange(() => editor.invalidate());
+  watch(viewQuality, (quality) => {
+    editor.viewer?.setQuality(quality);
+    editor.invalidate();
+  });
   return editor;
 };
 

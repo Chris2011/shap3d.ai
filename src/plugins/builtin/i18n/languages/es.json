@@ -109,6 +109,7 @@
       "toggleSectionPlanes": "Planos de sección",
       "toggleSectionCuts": "Cortes de sección",
       "xray": "Rayos X",
+      "benchmark": "Prueba de rendimiento…",
       "style-wireframe": "Estructura alámbrica",
       "style-hiddenline": "Líneas ocultas",
       "style-shaded": "Sombreado",
@@ -879,6 +880,33 @@
       "sectionDepthAll": "todo",
       "sectionTags": "Cortar solo estas etiquetas (ninguna = todo)"
     },
+    "quality": {
+      "title": "Calidad de la vista",
+      "standard": "Estándar",
+      "high": "Alta",
+      "ultra": "Ultra",
+      "standardHint": "Aspecto sencillo para dibujar – rápido en cualquier ordenador",
+      "highHint": "Luz de estudio, reflejos, sombras finas y suaves y bordes más lisos – para una buena tarjeta gráfica",
+      "ultraHint": "Lo mismo con las sombras más finas y cuatro píxeles por cada uno – para una tarjeta gráfica potente",
+      "measure": "Prueba de rendimiento…"
+    },
+    "benchmark": {
+      "title": "Prueba de rendimiento",
+      "intro": "Dibuja un momento cada nivel de calidad, siempre a 1920 × 1080, y mide la velocidad de este ordenador. Los niveles solo cambian la vista en este ordenador, nunca el modelo.",
+      "subject": "Qué se dibuja",
+      "scene": "Escena de prueba",
+      "model": "Mi modelo",
+      "start": "Empezar",
+      "running": "Midiendo «{level}» …",
+      "rate": "{rate} imágenes/s",
+      "times": "{frame} ms por imagen, las lentas {slow} ms",
+      "use": "Usar",
+      "inUse": "En uso",
+      "best": "Fluido hasta: {level}. La escena de prueba compara ordenadores, tu modelo muestra lo que le conviene.",
+      "card": "{card} · {faces} triángulos",
+      "copy": "Copiar resultado",
+      "copied": "Copiado"
+    },
     "modelInfo": {
       "units": "Unidades",
       "format": "Formato",
@@ -1446,6 +1474,10 @@
         "title": "Sombras y estilo",
         "desc": "Sombras sí/no con hora del día; cambiar la visualización – faceStyle: 'textured' | 'shaded' | 'monochrome' | 'hiddenline' | 'wireframe', xray: true = rayos X."
       },
+      "quality": {
+        "title": "Calidad de la vista",
+        "desc": "Con qué calidad se dibuja la vista en este ordenador: 'standard' (sencilla, rápida), 'high' (luz de estudio, reflejos, sombras finas y suaves) o 'ultra' (la más fina, para tarjetas gráficas potentes). Un ajuste de la aplicación como en el panel Mostrar; el modelo no cambia."
+      },
       "annot": {
         "title": "Cota, texto, guía",
         "desc": "Línea de cota entre dos puntos, etiqueta con flecha, línea o punto guía."
@@ -1852,7 +1884,8 @@
         "languageExists": "El lenguaje de script «{id}» ya existe",
         "unknownCommand": "s3d.{name} no existe.",
         "didYouMean": "¿Querías decir s3d.{name}?",
-        "line": "(línea {line})"
+        "line": "(línea {line})",
+        "quality": "Nivel de calidad desconocido «{level}»: hay {levels}."
       }
     },
     "codeExport": {

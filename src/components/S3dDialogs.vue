@@ -1,5 +1,6 @@
 <template>
-  <S3dModalDialog v-if="dialog" panel-class="w-95 overflow-auto px-4.5 py-4" @close="cancel">
+  <S3dBenchmark v-if="dialog?.kind === 'benchmark'" />
+  <S3dModalDialog v-else-if="dialog" panel-class="w-95 overflow-auto px-4.5 py-4" @close="cancel">
     <!-- prompt -->
     <template v-if="dialog.kind === 'prompt'">
       <div class="mb-3 text-[0.9375rem] font-semibold">{{ dialog.data.title }}</div>
@@ -81,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+import S3dBenchmark from './S3dBenchmark.vue';
 import S3dButton from './ui/S3dButton.vue';
 import S3dCheckbox from './ui/S3dCheckbox.vue';
 import S3dModalDialog from './ui/S3dModalDialog.vue';

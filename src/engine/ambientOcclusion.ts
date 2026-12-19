@@ -41,8 +41,8 @@ const viewPositionChunk = `uniform sampler2D tGeometry; uniform mat4 invProj;
   vec3 viewPosition(vec2 uv, float distance){
     vec2 ndc = uv * 2.0 - 1.0;
     vec4 a = invProj * vec4(ndc, -1.0, 1.0); a /= a.w;
-    vec4 b = invProj * vec4(ndc, 1.0, 1.0); b /= b.w;
-    return mix(a.xyz, b.xyz, (-distance - a.z) / (b.z - a.z));
+    // along the line of sight from the near plane – the far one is so far out that the ground would turn grainy
+    return invProj[2][3] == 0.0 ? vec3(a.xy, -distance) : a.xyz * (distance / -a.z);
   }
   bool isBackground(vec4 g){ return dot(g.xyz, g.xyz) < 0.25; }`;
 
@@ -72,14 +72,20 @@ const occlusionMaterial = () =>
         vec4 c0 = proj * vec4(p, 1.0); vec4 c1 = proj * vec4(p + vec3(radius, 0.0, 0.0), 1.0);
         float reach = min(abs(c1.x / c1.w - c0.x / c0.w) * 0.5, 0.2);
         // two decorrelated per-pixel noises turn and shift the spiral – the blur then hides the grain
+        // a reach of a pixel or two finds nothing but grain: far away it fades out
+        float seen = smoothstep(2.0, 8.0, reach / fwidth(vUv.x));
+        if (seen == 0.0) { gl_FragColor = vec4(0.0); return; }
         float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
         float shift = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
         float r2 = radius * radius;
+        vec2 size = vec2(textureSize(tGeometry, 0));
         float occlusion = 0.0;
         for (int i = 0; i < ${SAMPLES}; i++) {
           float f = (float(i) + shift) / ${SAMPLES}.0;
           float angle = (noise + f * 11.0) * 6.2831853;
           vec2 uv = vUv + vec2(cos(angle), sin(angle) * aspect) * f * reach;
+          // the middle of the pixel read – beside it, its distance would belong to another place and flat ground look rough
+          uv = (floor(uv * size) + 0.5) / size;
           vec4 s = texture2D(tGeometry, uv);
           if (isBackground(s) || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { continue; }
           vec3 v = viewPosition(uv, s.a) - p;
@@ -87,7 +93,7 @@ const occlusionMaterial = () =>
           float falloff = max(r2 - vv, 0.0) / r2;
           occlusion += falloff * max(dot(v, n) / sqrt(vv + 1e-6) - 0.1, 0.0);
         }
-        gl_FragColor = vec4(clamp(occlusion * 4.0 / ${SAMPLES}.0 * intensity, 0.0, 1.0), 0.0, 0.0, 1.0);
+        gl_FragColor = vec4(clamp(occlusion * 4.0 / ${SAMPLES}.0 * intensity * seen, 0.0, 1.0), 0.0, 0.0, 1.0);
       }`,
     depthTest: false,
     depthWrite: false,

@@ -4,15 +4,18 @@ import { parseExpression } from '../../core/units';
 import { isVariableName } from '../../core/variables';
 import { applyVariables } from '../../core/variableProcedures';
 import { t } from '../../i18n';
+import { isQuality, QUALITY_LEVELS, viewQuality, type ViewQuality } from '../../engine/viewQuality';
 import { toVec, type Pt } from '../points';
 import { ScriptRoundSolids } from './scriptRoundSolids';
 import { recordParametricShapes } from '../parametric';
 
 /**
  * The `s3d` object available to scripts. Units are meters unless strings like "50cm" are used.
- * Built in layers (base, groups, sketch, solids, round solids); this last one adds guides, dimensions, labels, camera, view, shadows and style.
+ * Built in layers (base, groups, sketch, solids, round solids); this last one adds guides, dimensions, labels, camera, view, shadows, style and quality.
  */
 export class ScriptApi extends ScriptRoundSolids {
+  /** a quality level the script asked for – set on the main thread when the script is done */
+  wantedQuality?: ViewQuality;
   private cameraAfter: (() => void) | null = null;
   guide(point: Pt, dir?: Pt) {
     if (dir) {
@@ -92,11 +95,21 @@ export class ScriptApi extends ScriptRoundSolids {
       this.editor.model.settings.shadowHour = hour;
     }
   }
+  /** how well the view is drawn on this computer: 'standard', 'high' or 'ultra' – a setting of the app, not of the model */
+  quality(level: ViewQuality) {
+    if (!isQuality(level)) {
+      throw new Error(t('script.errors.quality', { level: String(level), levels: QUALITY_LEVELS.join(', ') }));
+    }
+    this.wantedQuality = level;
+  }
   style(settings: Partial<StyleSettings>) {
     Object.assign(this.editor.model.settings.style, settings);
   }
   afterRun() {
     this.cameraAfter?.();
+    if (this.wantedQuality) {
+      viewQuality.value = this.wantedQuality;
+    }
   }
 }
 

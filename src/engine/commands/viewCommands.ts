@@ -17,6 +17,7 @@ export const VIEW_COMMANDS: CommandDefinition[] = [
   { id: 'sceneNight', group: 'view', run: () => setScene('night'), checked: () => theme.scene === 'night' },
   { id: 'sceneDay', group: 'view', run: () => setScene('day'), checked: () => theme.scene === 'day' },
   { id: 'sceneAuto', group: 'view', run: () => setScene('auto'), checked: () => theme.scene === 'auto' },
+  { id: 'benchmark', group: 'view', run: (editor) => (editor.ui.dialog = { kind: 'benchmark' }) },
   { id: 'tour', group: 'view', run: () => openTour() },
   { id: 'commandPalette', shortcut: 'Ctrl+Shift+P', group: 'view', run: () => openPalette() },
   { id: 'managePlugins', group: 'plugins', run: () => showPanel('plugins') },

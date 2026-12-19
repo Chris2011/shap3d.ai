@@ -29,6 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Prompt: Story = showing((editor) => editor.prompt('Name der Gruppe', 'Haus'));
 export const Confirm: Story = showing((editor) => editor.confirm('Ungespeicherte Änderungen verwerfen?'));
+export const Benchmark: Story = showing((editor) => (editor.ui.dialog = { kind: 'benchmark' }));
 export const Options: Story = showing((editor) =>
   editor.askOptions('Export', [
     { id: 'edges', label: 'Kanten mit exportieren', value: true },

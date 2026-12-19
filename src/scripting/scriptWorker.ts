@@ -1,3 +1,4 @@
+import type { ViewQuality } from '../engine/viewQuality';
 import * as THREE from 'three';
 import { ScriptApi } from './scriptApi/scriptApi';
 import { scriptErrorText } from './scriptErrors';
@@ -34,6 +35,8 @@ export interface ScriptWorkerResponse {
   /** the built model as a plain snapshot (same format as `Model.toJSON()`) */
   model?: any;
   view?: RecordedView;
+  /** the quality level the script asked for */
+  quality?: ViewQuality;
   /** plausible plugin-only s3d extension (only registered on the main thread) → the caller reruns synchronously there */
   retriable?: boolean;
 }
@@ -111,7 +114,14 @@ export const run = (request: ScriptWorkerRequest): ScriptWorkerResponse => {
       api.logs.push({ kind: 'result', text: typeof result === 'string' ? result : JSON.stringify(result) });
     }
     api.afterRun(); // harmless here: routes the camera command through the stub rig above
-    return { ok: true, logs: api.logs.slice(), durationMs: performance.now() - startedAt, model: model.toJSON(), view };
+    return {
+      ok: true,
+      logs: api.logs.slice(),
+      durationMs: performance.now() - startedAt,
+      model: model.toJSON(),
+      view,
+      quality: api.wantedQuality,
+    };
   } catch (error: any) {
     const message = error?.message ?? String(error);
     return {
