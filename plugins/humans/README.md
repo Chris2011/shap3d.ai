@@ -80,6 +80,10 @@ Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, e
 ## Look
 
 - **Skin**: the colour of the origins, or a skin from the library – its pictures lie on by the body's texture coordinates, its normal map gives the pores.
+- **Skin** has lips, red cheeks and knuckles and lighter palms without a download; on the app's quality levels _High_ and _Ultra_ (_Display_ panel) light goes into it and it has pores:
+
+![Three faces of different origins close up in the finest quality](docs/humans-skin.png)
+
 - **Eyes**: MakeHuman's eyes, fitted into the head and following every slider; brown, blue, green, grey, hazel, amber or dark brown, or eyes from the library.
 - **Make-up**: pictures from the library laid over the skin, each with its strength.
 

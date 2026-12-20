@@ -6,6 +6,7 @@ import type { MaterialDef } from '../../../src/core/document';
 import { colourPicturePath, libraryState } from './library';
 import { fileNameOf, parseMhmat } from './proxy';
 import { pluginContext, t } from './runtime';
+import { mapSkin, paintSkin, type SkinMap, type SkinMesh } from './skinPaint';
 
 export interface Look {
   /** a skin from the library (its id) – missing: the colour of the origins */
@@ -29,6 +30,8 @@ export const EYE_COLOURS: Record<string, string> = {
 
 /** the size skin pictures are mixed at – a model keeps them, so they stay moderate */
 const SKIN_SIZE = 1024;
+/** light goes into skin, and it has pores – the app shows both on its finer quality levels */
+const ALIVE = { subsurface: 0.65, pores: 0.6 };
 const EYE_SIZE = 512;
 
 /** materials made ahead, by the name the build gives them */
@@ -106,11 +109,33 @@ export const skinName = (look: Look, colour: string) =>
 export const eyeName = (look: Look) =>
   `${t('humans.eyes')} ${look.eyes && !EYE_COLOURS[look.eyes] && look.eyes !== 'brown' ? titleOf(look.eyes) : t(`humans.eyeColours.${look.eyes ?? 'brown'}`)}`;
 
+let skinMesh: SkinMesh | null = null;
+let skinMap: SkinMap | null = null;
+/** the base mesh the plugin's own skin is worked out on */
+export const useSkinMesh = (mesh: SkinMesh) => {
+  skinMesh = mesh;
+};
+/** the plugin's own skin in a colour */
+const paintedSkin = (colour: string) => {
+  const { canvas, context } = canvasOf(SKIN_SIZE);
+  skinMap ??= mapSkin(skinMesh!, SKIN_SIZE);
+  context.putImageData(new ImageData(paintSkin(skinMap, colour), SKIN_SIZE, SKIN_SIZE), 0, 0);
+  return canvas;
+};
+
 /** the skin material: the skin's picture (or its colour), the make-up laid over it, its normal map */
 const makeSkin = async (look: Look, colour: string): Promise<MaterialDef> => {
   const name = skinName(look, colour);
   if (!look.skin && !look.makeup?.length) {
-    return { name, color: colour, opacity: 1 };
+    return {
+      name,
+      color: colour,
+      opacity: 1,
+      ...ALIVE,
+      image: await pictureUrl(paintedSkin(colour), 'image/jpeg'),
+      imageAspect: 1,
+      textureSize: 1,
+    };
   }
   const { canvas, context } = canvasOf(SKIN_SIZE);
   let normal: string | undefined;
@@ -127,8 +152,7 @@ const makeSkin = async (look: Look, colour: string): Promise<MaterialDef> => {
     normal = normalFile ? await blobToDataUrl(normalFile) : undefined;
     roughness = read ? 1 - read.shininess * 0.6 : undefined;
   } else {
-    context.fillStyle = colour;
-    context.fillRect(0, 0, SKIN_SIZE, SKIN_SIZE);
+    context.drawImage(paintedSkin(colour), 0, 0, SKIN_SIZE, SKIN_SIZE);
   }
   for (const layer of look.makeup ?? []) {
     const { picture } = await pictureOf(layer.id);
@@ -145,6 +169,7 @@ const makeSkin = async (look: Look, colour: string): Promise<MaterialDef> => {
     image: await pictureUrl(canvas, 'image/jpeg'),
     imageAspect: 1,
     textureSize: 1,
+    ...ALIVE,
     ...(roughness !== undefined ? { roughness } : {}),
     ...(normal ? { maps: { normal } } : {}),
   };

@@ -1,5 +1,12 @@
 # Changelog – Humans
 
+## [1.23.0] – Shap3D.ai 0.24.0
+
+### Added
+
+- **Skin of the plugin's own**, without a download: instead of one plain colour, lips, cheeks, nose, ears, knuckles, elbows and knees are redder, palms and soles lighter (above all on dark skin), and all of it is a little uneven. It is worked out on the base mesh, follows every slider, takes make-up from the library, and goes along in the .glb and .fbx as a picture of 1024 pixels.
+- Skins – also those from the library – let light in and have **pores**: on the app's quality levels _High_ and _Ultra_ the edge between light and shadow is soft and reddish, thin parts like ears glow with the light behind them, and from near there are pores, fine creases and changing gloss. Demo `docs/demo-skin.js`.
+
 ## [1.22.0] – Shap3D.ai 0.22.0
 
 ### Added

@@ -8,7 +8,7 @@ import type { GroupHandle, Pt, ScriptApi } from '../../../src/scripting/api';
 import { lift, lowestOf, readHumanData, readHumanMap, shapeVertices, unpack, type HumanData, type HumanMap } from './data';
 import { detailWeights, fromMhm, keepModifiers, toMhm, type Modifiers } from './details';
 import { ageOf, targetWeights, valuesOf, type HumanValues } from './macro';
-import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, type Look } from './look';
+import { EYE_COLOURS, eyeName, lookReady, madeMaterial, prepareLook, skinName, useSkinMesh, type Look } from './look';
 import { coveredFaces, fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjMesh } from './proxy';
 import { hairChains, type HairJoint } from './hairRig';
 import { growHair, headOf, hairMaterial, keepHair, type Hair } from './hair';
@@ -113,6 +113,7 @@ export const loadHumanData = () =>
       map: readHumanMap(await unpack(map)),
       eyes: { mhclo: parseMhclo(await mhclo.text()), mesh: await opaqueFaces(parseObjMesh(await obj.text()), eyePicture) },
     };
+    useSkinMesh({ positions: ready.body.positions, triangles: ready.body.triangles, uvs: ready.map.uvs });
     // the brown eyes everyone starts with
     await prepareLook({}, '#000000');
     return (data = ready);
@@ -137,7 +138,7 @@ const dataNow = () => {
 
 // ---------------------------------------------------------------- skin and mesh
 const SKINS = { african: [0x5c, 0x3a, 0x2a], asian: [0xd8, 0xaa, 0x84], caucasian: [0xec, 0xc4, 0xab] } as const;
-/** a skin colour from the origins – one plain colour until skins come (step 4) */
+/** a skin colour from the origins */
 export const skinOf = (values: HumanValues) => {
   const channel = (k: number) =>
     Math.round(SKINS.african[k] * values.african + SKINS.asian[k] * values.asian + SKINS.caucasian[k] * values.caucasian);
@@ -147,8 +148,13 @@ export const skinOf = (values: HumanValues) => {
 /** a material of the look into the model (made ahead by prepareLook) – the plain colour when it has no pictures */
 const materialOf = (api: ScriptApi, name: string, colour: string) => {
   const { model } = api.editor;
-  if (!model.material(name)) {
-    model.materials.push(madeMaterial(name) ?? { name, color: colour, opacity: 1 });
+  const made = madeMaterial(name);
+  const there = model.materials.find((material) => material.name === name);
+  if (!there) {
+    model.materials.push(made ?? { name, color: colour, opacity: 1 });
+  } else if (made?.image && !there.image) {
+    // a skin from before it had a picture
+    Object.assign(there, made);
   }
   return name;
 };
