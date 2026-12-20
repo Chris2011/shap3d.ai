@@ -154,6 +154,8 @@ export const photoOnFaces = (editor: Editor, materialName: string) => {
         textureOffset: [uMin, vMin],
       });
       face.material = name;
+      // a picture it brought along lies elsewhere
+      face.uv = undefined;
     });
   });
   return faces.length;

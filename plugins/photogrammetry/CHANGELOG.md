@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.4.1] – Unreleased
+
+### Fixed
+
+- **Photo onto selected faces** lies right on faces of an imported model with pictures (since Shap3D.ai 0.26.0 they keep the texture coordinates of their file).
+
 ## [1.4.0] – 2026-11-29 · Shap3D.ai 0.13.0
 
 ### Changed
