@@ -1669,6 +1669,14 @@
       "roughness#en": "Roughness",
       "metalness": "",
       "metalness#en": "Metal",
+      "subsurface": "",
+      "subsurface#en": "Light goes in",
+      "subsurfaceHint": "",
+      "subsurfaceHint#en": "Skin, wax, leaves: soft reddish edges between light and shadow, thin parts glow – seen from quality “High” on",
+      "pores": "",
+      "pores#en": "Skin pores",
+      "poresHint": "",
+      "poresHint#en": "Pores, fine creases and changing gloss – seen close up from quality “High” on",
       "mapNormal": "",
       "mapNormal#en": "Normal map",
       "mapAo": "",
@@ -2813,7 +2821,7 @@
         "title": "",
         "title#en": "Own material",
         "desc": "",
-        "desc#en": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }."
+        "desc#en": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on."
       },
       "materials": {
         "title": "",

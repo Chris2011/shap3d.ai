@@ -106,12 +106,25 @@ export class ScriptBase {
   /**
    * Define or update a material. Third argument: opacity (0..1) or options
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
-   *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … } }.
+   *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
+   *   roughness, metalness, subsurface (light goes into it), pores (of skin) – 0 … 1 each }.
    */
   material(
     name: string,
     color?: string,
-    opts: number | { opacity?: number; texture?: string; size?: number; shader?: string; params?: Record<string, number | string> } = 1,
+    opts:
+      | number
+      | {
+          opacity?: number;
+          texture?: string;
+          size?: number;
+          shader?: string;
+          params?: Record<string, number | string>;
+          roughness?: number;
+          metalness?: number;
+          subsurface?: number;
+          pores?: number;
+        } = 1,
   ) {
     if (color == null) {
       const materialName = this.ensureMaterial(name);
@@ -142,6 +155,11 @@ export class ScriptBase {
       material.shaderParams = undefined;
       if (material.shader) {
         material.texture = undefined;
+      }
+    }
+    for (const key of ['roughness', 'metalness', 'subsurface', 'pores'] as const) {
+      if (options[key] !== undefined) {
+        material[key] = Math.min(1, Math.max(0, Number(options[key]) || 0));
       }
     }
     if (options.params) {

@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.24.0](#0240--unreleased) | –          | Materials light goes into – skin with pores on the finer quality levels                                                                                                                    |
 | [0.23.0](#0230--unreleased) | –          | Quality levels for the view – studio light and fine shadows on strong graphics cards – and a benchmark that finds the right one                                                            |
 | [0.22.1](#0221--unreleased) | –          | Big models with pictures of their own build many times faster                                                                                                                              |
 | [0.22.0](#0220--unreleased) | –          | Skins swell as they bend – plugins add shapes that follow the bones, like a biceps                                                                                                         |
@@ -47,6 +48,17 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.24.0] – Unreleased
+
+### Added
+
+- **Materials light goes into** (_Materials › Physical_: _Light goes in_ and _Skin pores_; `s3d.material(name, colour, { subsurface, pores })`): on the quality levels _High_ and _Ultra_ the edge between light and shadow turns soft and reddish, thin parts glow with the light behind them – how thick a body is gets measured when the view is built –, and pores, fine creases and changing gloss are worked out at every point without a picture. They lie on the shape at rest, so they go along when a skin bends _(Humans 1.23.0)_.
+- `s3d.material` also takes `roughness` and `metalness`.
+
+### Changed
+
+- On _High_ and _Ultra_ corners darken only half as much as with ambient occlusion set in the style.
 
 ## [0.23.0] – Unreleased
 

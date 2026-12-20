@@ -793,6 +793,10 @@
       "physical": "Physikalisch (PBR)",
       "roughness": "Rauheit",
       "metalness": "Metall",
+      "subsurface": "Durchscheinend",
+      "subsurfaceHint": "Haut, Wachs, Blätter: weiche, rötliche Kanten zwischen Licht und Schatten, dünne Stellen leuchten – ab Qualität „Hoch“ zu sehen",
+      "pores": "Hautporen",
+      "poresHint": "Poren, feine Fältchen und wechselnder Glanz – ab Qualität „Hoch“ aus der Nähe zu sehen",
       "mapNormal": "Normal-Map",
       "mapAo": "Umgebungsverdeckung",
       "loadMap": "Bild laden…",
@@ -1456,7 +1460,7 @@
       },
       "material": {
         "title": "Eigenes Material",
-        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }."
+        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen."
       },
       "materials": {
         "title": "Materialien auflisten",

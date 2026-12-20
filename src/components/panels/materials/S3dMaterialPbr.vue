@@ -1,6 +1,6 @@
 <template>
   <S3dSectionTitle>{{ t('materials.physical') }}</S3dSectionTitle>
-  <S3dFieldRow v-for="value in PBR_VALUES" :key="value.key" :label="t(value.label)">
+  <S3dFieldRow v-for="value in PBR_VALUES" :key="value.key" :label="t(value.label)" :title="value.hint && t(value.hint)">
     <S3dRangeSlider
       class="flex-1"
       min="0"
@@ -31,12 +31,14 @@ import { useModel } from '../../../composables/useModel';
 import { useLiveEdit } from '../../../composables/useLiveEdit';
 import { t } from '../../../i18n';
 
-/** Physically based values (roughness, metalness) and their picture maps. */
+/** Physically based values (roughness, metalness, skin) and their picture maps. */
 const props = defineProps<{ material: MaterialDef }>();
-const PBR_VALUES = [
+const PBR_VALUES: { key: 'roughness' | 'metalness' | 'subsurface' | 'pores'; label: string; standard: number; hint?: string }[] = [
   { key: 'roughness', label: 'materials.roughness', standard: 0.8 },
   { key: 'metalness', label: 'materials.metalness', standard: 0 },
-] as const;
+  { key: 'subsurface', label: 'materials.subsurface', standard: 0, hint: 'materials.subsurfaceHint' },
+  { key: 'pores', label: 'materials.pores', standard: 0, hint: 'materials.poresHint' },
+];
 const PBR_MAPS = [
   { key: 'normal', label: 'materials.mapNormal' },
   { key: 'roughness', label: 'materials.roughness' },

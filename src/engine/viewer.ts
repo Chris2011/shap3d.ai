@@ -28,6 +28,7 @@ import { meshView } from './meshView';
 import { measureView } from './measureView';
 import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
+import { applySkin, thickness, type SkinLook } from './skinShading';
 import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from './viewQuality';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { drawingAxesMatrix } from './drawingAxes';
@@ -279,6 +280,8 @@ interface FaceMaterialSetup {
   surface?: SurfaceSetup;
   /** physically based: its values and pictures */
   pbr?: MaterialDef;
+  /** light goes into it (finer quality levels) */
+  skin?: SkinLook;
   transparent: boolean;
   opacity: number;
 }
@@ -451,6 +454,14 @@ export class Viewer {
   }
 
   private look: QualityLook = QUALITY_LOOKS.standard;
+  /** how deep the sun's shadow map reaches (metres) – skin asks for the sun a little nearer to it */
+  private sunRange = { value: 1 };
+  /** what a material has of skin, where the level shows it */
+  private skinLook(material: MaterialDef | undefined): SkinLook | undefined {
+    return this.look.studio && (material?.subsurface || material?.pores)
+      ? { subsurface: material.subsurface ?? 0, pores: material.pores ?? 0 }
+      : undefined;
+  }
   /** how well the view is drawn – its faces take it on with the next build */
   setQuality(quality: ViewQuality) {
     this.look = QUALITY_LOOKS[quality];
@@ -739,6 +750,7 @@ export class Viewer {
     camera.near = 0.1;
     camera.far = radius * (fine ? 12 : 5);
     camera.updateProjectionMatrix();
+    this.sunRange.value = camera.far - camera.near;
     // enough also for a coarse round shape not to show its triangles where the light passes it by
     this.sun.shadow.normalBias = fine ? Math.min(0.02, radius * 0.012) : 0.02;
     this.sun.shadow.bias = fine ? -0.0001 : -0.0005;
@@ -900,7 +912,7 @@ export class Viewer {
       const maps = setup.pbr?.maps;
       const physicalParameters = physical
         ? {
-            roughness: setup.pbr?.roughness ?? (maps?.roughness ? 1 : 0.8),
+            roughness: setup.pbr?.roughness ?? (maps?.roughness ? 1 : setup.skin ? 0.5 : 0.8),
             metalness: setup.pbr?.metalness ?? (maps?.metalness ? 1 : 0),
             ...(maps?.normal ? { normalMap: imageTexture(maps.normal, true) } : {}),
             ...(maps?.roughness ? { roughnessMap: imageTexture(maps.roughness, true) } : {}),
@@ -927,6 +939,8 @@ export class Viewer {
       });
       if (setup.surface) {
         applySurface(material as any, setup.surface);
+      } else if (setup.skin && physical) {
+        applySkin(material as THREE.MeshStandardMaterial, setup.skin, this.sunRange);
       }
     } else {
       material = makeShadeMaterial({
@@ -972,6 +986,7 @@ export class Viewer {
       map?: THREE.Texture;
       surface?: SurfaceSetup;
       pbr?: MaterialDef;
+      skin?: SkinLook;
     };
     const bucket = (): Bucket => ({
       positions: [],
@@ -1048,7 +1063,7 @@ export class Viewer {
           textured.set(key, shaderBucket);
         }
         target = shaderBucket;
-      } else if (mdef && isPbrMaterial(mdef)) {
+      } else if (mdef && (isPbrMaterial(mdef) || this.skinLook(mdef))) {
         const key = 'pbr:' + mdef.name + (frontLook.opacity < 1 ? ':t' : '');
         let pbrBucket = textured.get(key);
         const colorTile = textureTile(fitted(mdef));
@@ -1056,6 +1071,7 @@ export class Viewer {
           pbrBucket = bucket();
           pbrBucket.map = colorTile?.map;
           pbrBucket.pbr = mdef;
+          pbrBucket.skin = this.skinLook(mdef);
           textured.set(key, pbrBucket);
         }
         target = pbrBucket;
@@ -1113,9 +1129,11 @@ export class Viewer {
         map: data.map,
         surface: data.surface,
         pbr: data.pbr,
+        skin: data.skin,
         transparent: transparent || xray,
         opacity: xray ? Math.min(opacity, 0.5) : opacity,
       };
+      const thick = data.skin ? new THREE.Float32BufferAttribute(thickness(data.positions, data.normals, data.vertices), 1) : null;
       const addSide = (side: THREE.Side, colors: number[], materials: (string | undefined)[]) => {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', position);
@@ -1124,6 +1142,11 @@ export class Viewer {
           geometry.setAttribute('uv', uv);
         }
         geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        if (thick) {
+          // a bent skin gets positions of its own – these stay, so pores do not swim
+          geometry.setAttribute('s3dRest', position);
+          geometry.setAttribute('s3dThick', thick);
+        }
         geometry.userData.vertices = data.vertices;
         const material = this.faceMaterial(setup, side);
         parts.faces.push({
@@ -2286,7 +2309,8 @@ export class Viewer {
     try {
       this.ambientOcclusion.render(this.renderer, this.scene, cam, meshes, this.clipPlanes, {
         distance: style.aoDistance,
-        intensity: style.aoIntensity,
+        // of the finer levels' own accord it only grounds things; asked for in the style it is as strong as set there
+        intensity: style.aoIntensity * (style.ao ? 1 : 0.5),
         color: style.aoColor,
       });
     } finally {

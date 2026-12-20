@@ -30,6 +30,10 @@ export interface MaterialDef {
   metalness?: number;
   /** physically based: pictures (data URLs, saved with the model) laid out like the texture */
   maps?: Partial<Record<MaterialMapKind, string>>;
+  /** 0 (missing) … 1: light goes into it – skin, wax, leaves – seen on the finer quality levels of the view */
+  subsurface?: number;
+  /** 0 (missing) … 1: pores, fine creases and changing gloss of skin, seen on the finer quality levels */
+  pores?: number;
   /** kg/m³ – gives solids their mass in Entity Info; missing = unknown */
   density?: number;
 }
