@@ -14,7 +14,7 @@ type Point = [number, number, number];
 const decalsPlugin: S3dPlugin = {
   id: 'decals',
   name: 'decals.plugin.name',
-  version: '1.0.0',
+  version: '1.0.1',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'decals.plugin.description',

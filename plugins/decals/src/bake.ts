@@ -5,7 +5,7 @@ import type { Editor } from '../../../src/engine/editor';
 import type { FaceHit } from '../../../src/engine/viewer';
 import type { MaterialDef } from '../../../src/core/document';
 import type { Vector3 } from 'three';
-import { decalFrame, decalPoint, over, type Vec } from './decalMath';
+import { decalFrame, decalPoint, over, picturePlace, type Vec } from './decalMath';
 import { THREE } from './runtime';
 
 /** the decal's picture, as pixels */
@@ -52,7 +52,14 @@ export const readMaterialPictures = async (materials: (MaterialDef | undefined)[
 };
 
 /** the colour of a material at a point of a face (its own coordinates along the face's axes) – r, g, b 0 … 255 */
-const materialColour = (material: MaterialDef | undefined, fallback: string, along: number, across: number): [number, number, number] => {
+const materialColour = (
+  material: MaterialDef | undefined,
+  fallback: string,
+  along: number,
+  across: number,
+  /** where the face itself shows the picture, for one that came with a file */
+  own: ((along: number, across: number) => [number, number]) | null,
+): [number, number, number] => {
   const pixels = material?.image ? materialPixels.get(material.image) : undefined;
   if (material && pixels) {
     // as the app lays a picture on a face (textureTile, tileUv in src/core/textures.ts)
@@ -60,8 +67,10 @@ const materialColour = (material: MaterialDef | undefined, fallback: string, alo
     const height = width * (material.imageAspect ?? 1);
     const angle = ((material.textureRotation ?? 0) * Math.PI) / 180;
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-    const u = (along * cos + across * sin - (material.textureOffset?.[0] ?? 0)) / width;
-    const v = (across * cos - along * sin - (material.textureOffset?.[1] ?? 0)) / height;
+    const [u, v] = own?.(along, across) ?? [
+      (along * cos + across * sin - (material.textureOffset?.[0] ?? 0)) / width,
+      (across * cos - along * sin - (material.textureOffset?.[1] ?? 0)) / height,
+    ];
     const fraction = (value: number) => value - Math.floor(value);
     const x = Math.min(pixels.width - 1, Math.floor(fraction(u) * pixels.width));
     const y = Math.min(pixels.height - 1, Math.floor((1 - fraction(v)) * pixels.height));
@@ -123,6 +132,7 @@ export const bakeDecal = (editor: Editor, hit: FaceHit, decal: DecalPicture, wid
       const scale = Math.min(perMetre, PICTURE_LIMIT / Math.max(across, up));
       const [columns, rows] = [Math.max(1, Math.round(across * scale)), Math.max(1, Math.round(up * scale))];
       const material = editor.model.material(face.material ?? inherited);
+      const own = face.uv ? picturePlace(us, vs, face.uv) : null;
       const canvas = document.createElement('canvas');
       [canvas.width, canvas.height] = [columns, rows];
       const context = canvas.getContext('2d')!;
@@ -132,7 +142,7 @@ export const bakeDecal = (editor: Editor, hit: FaceHit, decal: DecalPicture, wid
         const alongV = vMin + (1 - (row + 0.5) / rows) * up;
         for (let column = 0; column < columns; column++) {
           const alongU = uMin + ((column + 0.5) / columns) * across;
-          let colour = materialColour(material, fallback, alongU, alongV);
+          let colour = materialColour(material, fallback, alongU, alongV, own);
           point.copy(u).multiplyScalar(alongU).addScaledVector(v, alongV).addScaledVector(normal, offset).applyMatrix4(world);
           const place = decalPoint(frame, point.toArray() as Vec, depth);
           if (place) {
@@ -160,6 +170,7 @@ export const bakeDecal = (editor: Editor, hit: FaceHit, decal: DecalPicture, wid
         textureOffset: [uMin, vMin],
       });
       face.material = name;
+      face.uv = undefined;
     }
   });
   return count;

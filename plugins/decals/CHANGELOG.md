@@ -4,6 +4,12 @@
 
 Nothing yet.
 
+## [1.0.1] – Unreleased
+
+### Fixed
+
+- A decal on an imported model lies over the picture the model shows there (needs Shap3D.ai 0.26.0 to matter: since then faces keep the texture coordinates of their file).
+
 ## [1.0.0] – 2026-11-30 · Shap3D.ai 0.13.0
 
 ### Added

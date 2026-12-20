@@ -60,3 +60,30 @@ export const over = (base: [number, number, number], [r, g, b, a]: [number, numb
   const share = a / 255;
   return [base[0] + (r - base[0]) * share, base[1] + (g - base[1]) * share, base[2] + (b - base[2]) * share];
 };
+
+/**
+ * Where a face shows the picture it brought along: from its corners (`along`, `across` in its plane) and their texture
+ * coordinates (u, v one after another). Null for a face without area.
+ */
+export const picturePlace = (along: number[], across: number[], uv: number[]) => {
+  const area = (b: number, c: number) => (along[b] - along[0]) * (across[c] - across[0]) - (along[c] - along[0]) * (across[b] - across[0]);
+  let [second, third] = [1, 2];
+  for (let b = 1; b < along.length; b++) {
+    for (let c = b + 1; c < along.length; c++) {
+      if (Math.abs(area(b, c)) > Math.abs(area(second, third))) {
+        [second, third] = [b, c];
+      }
+    }
+  }
+  const whole = area(second, third);
+  if (!whole) {
+    return null;
+  }
+  return (x: number, y: number): [number, number] => {
+    const [dx, dy] = [x - along[0], y - across[0]];
+    const s = (dx * (across[third] - across[0]) - (along[third] - along[0]) * dy) / whole;
+    const t = ((along[second] - along[0]) * dy - dx * (across[second] - across[0])) / whole;
+    const at = (axis: 0 | 1) => uv[axis] + s * (uv[second * 2 + axis] - uv[axis]) + t * (uv[third * 2 + axis] - uv[axis]);
+    return [at(0), at(1)];
+  };
+};
