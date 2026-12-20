@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cutOutMipmaps } from './cutOutMipmaps';
 import { localized } from '../i18n';
 import type { MaterialDef } from './document';
 import { planeBasis } from './geometry';
@@ -262,6 +263,36 @@ export const onImageTextureLoad = (listener: () => void) => {
   return () => imageListeners.delete(listener);
 };
 
+/** the largest picture whose smaller versions are made here – more takes too long */
+const MOST_CUT_OUT = 2048 * 2048;
+/** a picture with holes gets smaller versions that keep them as they are, so hair and leaves do not thin out from afar */
+const keepHoles = (texture: THREE.Texture, image: HTMLImageElement) => {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  if (!width || !height || width * height > MOST_CUT_OUT) {
+    return;
+  }
+  const canvasOf = (w: number, h: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    return { canvas, context: canvas.getContext('2d', { willReadFrequently: true })! };
+  };
+  const full = canvasOf(width, height);
+  full.context.drawImage(image, 0, 0);
+  const levels = cutOutMipmaps({ width, height, data: full.context.getImageData(0, 0, width, height).data });
+  if (levels) {
+    texture.mipmaps = [
+      full.canvas,
+      ...levels.map((level) => {
+        const { canvas, context } = canvasOf(level.width, level.height);
+        context.putImageData(new ImageData(new Uint8ClampedArray(level.data), level.width, level.height), 0, 0);
+        return canvas;
+      }),
+    ] as unknown as THREE.Texture['mipmaps'];
+    texture.generateMipmaps = false;
+  }
+};
+
 /** A texture of an image (data URL), shared by every material showing it. It stays empty until the image has loaded. */
 export const imageTexture = (url: string, isData = false): THREE.Texture => {
   // normal, roughness … maps are numbers, not colours
@@ -281,6 +312,9 @@ export const imageTexture = (url: string, isData = false): THREE.Texture => {
   texture.userData.mimeType = url.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
   const loaded = texture;
   image.onload = () => {
+    if (!isData && loaded.userData.mimeType !== 'image/jpeg') {
+      keepHoles(loaded, image);
+    }
     loaded.needsUpdate = true;
     imageListeners.forEach((listener) => listener());
   };

@@ -797,6 +797,8 @@
       "subsurfaceHint": "Piel, cera, hojas: bordes suaves y rojizos entre luz y sombra, las partes finas brillan; se ve desde la calidad «Alta»",
       "pores": "Poros de la piel",
       "poresHint": "Poros, pliegues finos y brillo variable; se ven de cerca desde la calidad «Alta»",
+      "hair": "Pelo",
+      "hairHint": "La imagen muestra pelos, con las raíces arriba: las tiras brillan como pelo y parecen más densas, desde la calidad «Alta»",
       "mapNormal": "Mapa de normales",
       "mapAo": "Oclusión ambiental",
       "loadMap": "Cargar imagen…",
@@ -1460,7 +1462,7 @@
       },
       "material": {
         "title": "Material propio",
-        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'."
+        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'."
       },
       "materials": {
         "title": "Listar materiales",

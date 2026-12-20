@@ -28,6 +28,7 @@ import { meshView } from './meshView';
 import { measureView } from './measureView';
 import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
+import { applyHair, moreStrands } from './hairShading';
 import { applySkin, thickness, type SkinLook } from './skinShading';
 import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from './viewQuality';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -941,6 +942,8 @@ export class Viewer {
         applySurface(material as any, setup.surface);
       } else if (setup.skin && physical) {
         applySkin(material as THREE.MeshStandardMaterial, setup.skin, this.sunRange);
+      } else if (setup.pbr?.hair && setup.map && this.look.studio) {
+        applyHair(material as THREE.MeshStandardMaterial);
       }
     } else {
       material = makeShadeMaterial({
@@ -1063,7 +1066,7 @@ export class Viewer {
           textured.set(key, shaderBucket);
         }
         target = shaderBucket;
-      } else if (mdef && (isPbrMaterial(mdef) || this.skinLook(mdef))) {
+      } else if (mdef && (isPbrMaterial(mdef) || this.skinLook(mdef) || (mdef.hair && this.look.studio))) {
         const key = 'pbr:' + mdef.name + (frontLook.opacity < 1 ? ':t' : '');
         let pbrBucket = textured.get(key);
         const colorTile = textureTile(fitted(mdef));
@@ -1121,6 +1124,9 @@ export class Viewer {
     const mkMesh = (data: Bucket, transparent: boolean, opacity: number) => {
       if (!data.positions.length) {
         return;
+      }
+      if (data.pbr?.hair && data.map && this.look.strands > 1) {
+        moreStrands(data, this.look.strands);
       }
       const position = new THREE.Float32BufferAttribute(data.positions, 3);
       const normal = new THREE.Float32BufferAttribute(data.normals, 3);

@@ -11,6 +11,13 @@
       @update:model-value="liveEdit(() => (material[value.key] = $event))"
     /><span class="w-9 text-end tabular-nums">{{ (shown[value.key] ?? value.standard).toFixed(2) }}</span>
   </S3dFieldRow>
+  <S3dCheckbox
+    v-if="shown.image"
+    :title="t('materials.hairHint')"
+    :model-value="!!shown.hair"
+    @update:model-value="liveEdit(() => (material.hair = $event || undefined))"
+    >{{ t('materials.hair') }}</S3dCheckbox
+  >
   <S3dFieldRow v-for="map in PBR_MAPS" :key="map.key" :label="t(map.label)">
     <S3dButton small @click="loadMap(map.key)">
       {{ shown.maps?.[map.key] ? t('materials.replaceImage') : t('materials.loadMap') }}
@@ -21,6 +28,7 @@
 
 <script setup lang="ts">
 import S3dButton from '../../ui/S3dButton.vue';
+import S3dCheckbox from '../../ui/S3dCheckbox.vue';
 import S3dFieldRow from '../../ui/S3dFieldRow.vue';
 import S3dRangeSlider from '../../ui/S3dRangeSlider.vue';
 import S3dSectionTitle from '../../ui/S3dSectionTitle.vue';

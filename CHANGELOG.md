@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.25.0](#0250--unreleased) | –          | Hair that shines like hair, denser on the finer quality levels, and pictures with holes that do not thin out from afar                                                                     |
 | [0.24.0](#0240--unreleased) | –          | Materials light goes into – skin with pores on the finer quality levels                                                                                                                    |
 | [0.23.0](#0230--unreleased) | –          | Quality levels for the view – studio light and fine shadows on strong graphics cards – and a benchmark that finds the right one                                                            |
 | [0.22.1](#0221--unreleased) | –          | Big models with pictures of their own build many times faster                                                                                                                              |
@@ -48,6 +49,20 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.25.0] – Unreleased
+
+### Added
+
+- **Hair** (_Materials › Physical_ for materials with a picture; `s3d.material(name, colour, { hair: true })`): strips with a picture of hairs, roots at its top, shine the way hair does on the quality levels _High_ and _Ultra_ – a band of light across the strands and a second one in their own colour –, let light through from behind and have soft edges. Every strip is drawn two or four times beside itself, only in the view: the model does not get heavier _(Humans 1.24.0)_.
+
+### Fixed
+
+- **Pictures with holes** – hair, leaves, lace – no longer thin out or vanish from afar, and their edges no longer turn dark.
+
+### Changed
+
+- The benchmark's test scene has skin and hair too; its figures do not compare with those of 0.23.
 
 ## [0.24.0] – Unreleased
 

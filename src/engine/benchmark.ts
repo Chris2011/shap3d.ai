@@ -64,9 +64,9 @@ export const benchmarkScene = () => {
   model.settings.style.edges = false;
   model.settings.style.profiles = false;
   model.materials.push(
-    { name: 'Bench skin', color: '#d9a98a', opacity: 1, roughness: 0.45 },
+    { name: 'Bench skin', color: '#d9a98a', opacity: 1, roughness: 0.45, subsurface: 0.65, pores: 0.6 },
     { name: 'Bench metal', color: '#b98a4a', opacity: 1, roughness: 0.25, metalness: 1 },
-    { name: 'Bench hair', color: '#ffffff', opacity: 1, roughness: 0.6, image: tuftImage(), imageAspect: 1, textureSize: 1 },
+    { name: 'Bench hair', color: '#ffffff', opacity: 1, roughness: 0.6, image: tuftImage(), imageAspect: 1, textureSize: 1, hair: true },
   );
   const part = (name: string, mesh: ReturnType<typeof triangles>, material: string) => {
     const definition = model.newDefinition(name, true);

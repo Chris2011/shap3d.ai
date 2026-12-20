@@ -17,13 +17,15 @@ export interface QualityLook {
   shadowSoftness: number;
   /** pixels drawn per point of the screen at least (a sharp screen has more of its own) – more smooths hair and edges */
   pixels: number;
+  /** how many times every strip of hair is drawn beside itself */
+  strands: number;
   /** studio light with reflections, physically based faces, bright spots held back, and corners darkened */
   studio: boolean;
 }
 export const QUALITY_LOOKS: Record<ViewQuality, QualityLook> = {
-  standard: { shadowMap: 2048, shadowSoftness: 1, pixels: 0, studio: false },
-  high: { shadowMap: 4096, shadowSoftness: 4, pixels: 1.5, studio: true },
-  ultra: { shadowMap: 8192, shadowSoftness: 9, pixels: 2, studio: true },
+  standard: { shadowMap: 2048, shadowSoftness: 1, pixels: 0, strands: 1, studio: false },
+  high: { shadowMap: 4096, shadowSoftness: 4, pixels: 1.5, strands: 2, studio: true },
+  ultra: { shadowMap: 8192, shadowSoftness: 9, pixels: 2, strands: 4, studio: true },
 };
 
 // screenshots are the same on every computer: the address says which level, the stored choice stays untouched

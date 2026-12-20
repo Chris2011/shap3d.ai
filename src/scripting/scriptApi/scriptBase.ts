@@ -107,7 +107,8 @@ export class ScriptBase {
    * Define or update a material. Third argument: opacity (0..1) or options
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
    *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
-   *   roughness, metalness, subsurface (light goes into it), pores (of skin) – 0 … 1 each }.
+   *   roughness, metalness, subsurface (light goes into it), pores (of skin) – 0 … 1 each,
+   *   hair: true for strips with a picture of hairs }.
    */
   material(
     name: string,
@@ -124,6 +125,7 @@ export class ScriptBase {
           metalness?: number;
           subsurface?: number;
           pores?: number;
+          hair?: boolean;
         } = 1,
   ) {
     if (color == null) {
@@ -161,6 +163,9 @@ export class ScriptBase {
       if (options[key] !== undefined) {
         material[key] = Math.min(1, Math.max(0, Number(options[key]) || 0));
       }
+    }
+    if (options.hair !== undefined) {
+      material.hair = !!options.hair || undefined;
     }
     if (options.params) {
       material.shaderParams = { ...material.shaderParams, ...options.params };
