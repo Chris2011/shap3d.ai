@@ -454,8 +454,15 @@ const buildBody = (
     materialOf(api, skinName(look, colour), colour);
   }
   materialOf(api, eyeName(look), '#ffffff');
-  if (hair && !api.editor.model.material(hairName(hair))) {
-    api.editor.model.materials.push(hairMaterial(hair.colour, hairName(hair)));
+  if (hair) {
+    const { materials } = api.editor.model;
+    const there = materials.find((material) => material.name === hairName(hair));
+    if (!there) {
+      materials.push(hairMaterial(hair.colour, hairName(hair)));
+    } else if (!there.hair) {
+      // hair from before it had single hairs and shone
+      Object.assign(there, hairMaterial(hair.colour, hairName(hair)));
+    }
   }
   for (const garment of garments) {
     if (!api.editor.model.material(garment.material.name)) {

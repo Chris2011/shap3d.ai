@@ -200,8 +200,8 @@ interface Growth {
   fall: number;
   /** how far along the strand the comb still holds it, in metres */
   held?: number;
-  /** the part of the picture's strip they show, from the root – short hairs only its thin ends */
-  from?: number;
+  /** single hairs side by side instead of a dense strand */
+  single?: boolean;
   /** how far they lie off the skin at least, and by chance on top */
   clear?: [number, number];
   plan: (at0: Vec3, root: Vec3) => Strand;
@@ -211,7 +211,7 @@ interface Growth {
   part?: 'loose' | 'tail' | 'beard';
 }
 
-// the picture: four columns of strands beside the cap's
+// the picture: four columns beside the cap's – three of dense strands, the last of single hairs for stubble and eyebrows
 const CARDS = 4;
 const CAP_AT = 0.75;
 /** cards and steps stay below this many faces */
@@ -321,7 +321,7 @@ export const growHair = (
   const random = dice();
   const strands = (
     area: Patch[],
-    { count, steps, width, curl, volume, fall, held = 0.09, from = 1, clear: off = [0.003, 0.004], plan, inside, part }: Growth,
+    { count, steps, width, curl, volume, fall, held = 0.09, single, clear: off = [0.003, 0.004], plan, inside, part }: Growth,
   ) => {
     const curly = curl > 0.4;
     const whole = area.reduce((sum, patch) => sum + patch.area, 0);
@@ -395,7 +395,7 @@ export const growHair = (
       }
 
       // ---- a strip along the strand, lying flat on the head, its curls wound about it
-      const column = Math.floor(random() * CARDS);
+      const column = single ? CARDS - 1 : Math.floor(random() * (CARDS - 1));
       const [left, right] = [column / CARDS, (column + 1) / CARDS].map((u) => u * CAP_AT);
       const first = grown.vertices.length;
       const wave = curl * (curly ? 0.011 : 0.016);
@@ -424,7 +424,7 @@ export const growHair = (
         }
         if (k) {
           const [a, b, c, d] = [first + k * 2 - 2, first + k * 2 - 1, first + k * 2 + 1, first + k * 2];
-          const [v0, v1] = [(1 - (k - 1) / steps) * from, (1 - t) * from];
+          const [v0, v1] = [1 - (k - 1) / steps, 1 - t];
           grown.faces.push([a, b, c], [a, c, d]);
           grown.faceUvs.push([left, v0, right, v0, right, v1], [left, v0, right, v1, left, v1]);
         }
@@ -502,6 +502,21 @@ export const growHair = (
     }
   }
 
+  if (hair.style === 'buzz') {
+    // hairs of a few millimetres on the cap, forwards from the crown
+    strands(scalp, {
+      count: 2400,
+      steps: 1,
+      width: 0.01,
+      curl: 0,
+      volume: 0.15,
+      fall: 0,
+      single: true,
+      clear: [0.0012, 0.001],
+      plan: ([x]) => ({ comb: [x * 6, -0.7, -0.4], length: 0.007 }),
+    });
+  }
+
   // ---- the face: short cards as stubble, longer ones over them
   const partOf = (inside: Inside) => patches.filter(({ corners }) => corners.some((corner) => inside(...restAt(corner)) > -0.004));
   const beard = AREAS[hair.beard ?? ''];
@@ -520,13 +535,13 @@ export const growHair = (
         };
       };
     strands(area, {
-      count: Math.min(1800, Math.round(size * 130000)),
+      count: Math.min(1400, Math.round(size * 90000)),
       steps: 1,
-      width: 0.007,
+      width: 0.008,
       curl: 0,
       volume: 0,
       fall: 0,
-      from: 0.45,
+      single: true,
       clear: [0.0006, 0.0006],
       plan: beardPlan(0.005),
       inside: beard,
@@ -557,15 +572,15 @@ export const growHair = (
       return y < -0.1 ? Math.min(half - Math.abs(z - along(BROW, aside)), aside - BROW[0][0], BROW[BROW.length - 1][0] - aside) : -1;
     };
     strands(partOf(brow), {
-      count: 900,
+      count: 700,
       steps: 2,
-      width: 0.003,
+      width: 0.004,
       curl: 0,
       volume: 0,
       fall: 0,
-      from: 0.7,
+      single: true,
       clear: [0.0004, 0.0006],
-      plan: ([x]) => ({ comb: [Math.sign(x), 0, x * Math.sign(x) < 0.02 ? 0.9 : -0.15], length: 0.005 + hair.brows! * 0.004 }),
+      plan: ([x]) => ({ comb: [Math.sign(x), 0, x * Math.sign(x) < 0.02 ? 0.9 : -0.15], length: 0.006 + hair.brows! * 0.005 }),
       inside: brow,
     });
   }
@@ -621,7 +636,7 @@ export const hairMaterial = (colour: string, name: string): MaterialDef => {
   const random = dice();
   const shade = (by: number) => `rgb(${[r, g, b].map((part) => Math.min(255, Math.round(part * by + (by - 0.8) * 14))).join(',')})`;
   const columnWidth = (WIDTH * CAP_AT) / CARDS;
-  for (let column = 0; column < CARDS; column++) {
+  for (let column = 0; column < CARDS - 1; column++) {
     context.save();
     context.beginPath();
     context.rect(column * columnWidth + 1, 0, columnWidth - 2, HEIGHT);
@@ -647,6 +662,21 @@ export const hairMaterial = (colour: string, name: string): MaterialDef => {
     }
     context.restore();
   }
+  // single hairs, each thick at its root and pointed at its tip
+  const SINGLE = 14;
+  for (let hair = 0; hair < SINGLE; hair++) {
+    const from = (CARDS - 1 + (hair + 0.3 + random() * 0.4) / SINGLE) * columnWidth;
+    const end = HEIGHT * (0.6 + random() * 0.38);
+    const to = from + (random() - 0.5) * 16;
+    const wide = 2.2 + random() * 1.4;
+    context.fillStyle = shade(0.6 + random() * 0.5);
+    context.beginPath();
+    context.moveTo(from - wide, 0);
+    context.lineTo(from + wide, 0);
+    context.quadraticCurveTo((from + to) / 2 + wide + 3, end * 0.6, to, end);
+    context.quadraticCurveTo((from + to) / 2 - wide + 3, end * 0.6, from - wide, 0);
+    context.fill();
+  }
   // the cap: dense above, single short hairs at the hairline
   const capFrom = WIDTH * CAP_AT;
   context.fillStyle = shade(0.75);
@@ -668,7 +698,8 @@ export const hairMaterial = (colour: string, name: string): MaterialDef => {
     image: canvas.toDataURL('image/png'),
     imageAspect: HEIGHT / WIDTH,
     textureSize: 1,
-    roughness: 0.8,
+    roughness: 0.6,
+    hair: true,
   };
   made.set(name, material);
   return material;

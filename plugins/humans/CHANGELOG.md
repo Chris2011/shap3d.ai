@@ -1,5 +1,13 @@
 # Changelog – Humans
 
+## [1.24.0] – Shap3D.ai 0.25.0
+
+### Changed
+
+- **Stubble, eyebrows and the buzz cut** are made of single pointed hairs instead of small tufts; the buzz cut got hairs of its own over the cap.
+- **Hair shines like hair** and looks two or four times as dense on the app's quality levels _High_ and _Ultra_; the model stays as light as before.
+- Hair of a human made earlier gets the new picture when the human is built again (move a slider).
+
 ## [1.23.0] – Shap3D.ai 0.24.0
 
 ### Added
