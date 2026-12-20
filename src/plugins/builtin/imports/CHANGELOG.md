@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.4.0] – Unreleased
+
+### Added
+
+- Pictures inside **FBX, Collada, KMZ, 3MF, USDZ** files come in with their faces. The import used to read the materials before their pictures had loaded, so they stayed grey. A picture that only lies next to the file cannot be read: such a material keeps a neutral tone.
+
 ## [1.3.0] – Unreleased
 
 ### Added

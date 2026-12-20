@@ -33,7 +33,7 @@ const loaders = () => import('./loaders');
 const importsPlugin: S3dPlugin = {
   id: 'imports',
   name: 'imports.plugin.name',
-  version: '1.3.0',
+  version: '1.4.0',
   author: 'Shap3D.ai',
   icon: 'import',
   description: 'imports.plugin.description',

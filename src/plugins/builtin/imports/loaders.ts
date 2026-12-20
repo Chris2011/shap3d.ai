@@ -90,14 +90,51 @@ const readSvg = (text: string): LoadedScene => {
   return { object: group, upY: false, scale: svgUnitMetres(text) };
 };
 
-/** Reads one file into a three.js scene (with its up axis and unit). */
+/** this long the import waits for pictures of a file whose loader does not say when they are there (ms) */
+const PICTURE_WAIT = 3000;
+
+/** Reads one file into a three.js scene (with its up axis and unit), its pictures loaded. */
 export const loadScene = async (ext: string, file: File): Promise<LoadedScene> => {
+  // the loaders hand back the scene while its pictures still load – the import reads them right away
+  const manager = new THREE.LoadingManager();
+  let loading = false;
+  manager.onStart = () => (loading = true);
+  const loaded = new Promise<void>((resolve) => {
+    // also called when a picture is missing
+    manager.onLoad = () => {
+      loading = false;
+      resolve();
+    };
+  });
+  const scene = await readScene(ext, file, manager);
+  if (loading) {
+    await loaded;
+  }
+  if (ext === 'kmz' || ext.startsWith('usd')) {
+    // shortcut: the loaders of KMZ and USD load pictures without the manager – drop this when three.js passes it on
+    const pictures: THREE.Texture[] = [];
+    scene.object.traverse((object) => {
+      for (const material of [(object as THREE.Mesh).material].flat() as (THREE.MeshStandardMaterial | undefined)[]) {
+        if (material?.map) {
+          pictures.push(material.map);
+        }
+      }
+    });
+    const end = performance.now() + PICTURE_WAIT;
+    while (performance.now() < end && pictures.some((map) => !(map.image as HTMLImageElement | null)?.width)) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+  return scene;
+};
+
+const readScene = async (ext: string, file: File, manager: THREE.LoadingManager): Promise<LoadedScene> => {
   const buffer = () => file.arrayBuffer(),
     text = () => file.text();
   switch (ext) {
     // Collada handles its own unit (<unit meter>) and up axis (<up_axis>) and hands back a Y-up scene in metres
     case 'dae': {
-      const collada = new ColladaLoader().parse(await text(), '');
+      const collada = new ColladaLoader(manager).parse(await text(), '');
       if (!collada?.scene) {
         throw new Error(t('imports.errors.collada'));
       }
@@ -108,11 +145,11 @@ export const loadScene = async (ext: string, file: File): Promise<LoadedScene> =
     // FBX (3ds Max, Blender, Maya): the loader turns Z-up files to Y-up, units vary (often cm)
     case 'fbx': {
       const data = await buffer();
-      return { object: new FBXLoader().parse(data, ''), upY: true, scale: fbxUnitScale(data) };
+      return { object: new FBXLoader(manager).parse(data, ''), upY: true, scale: fbxUnitScale(data) };
     }
     // 3DS (old 3ds Max format): stays in its own Z-up space, units vary
     case '3ds':
-      return { object: new TDSLoader().parse(await buffer(), ''), upY: false, scale: null };
+      return { object: new TDSLoader(manager).parse(await buffer(), ''), upY: false, scale: null };
     case 'ply': {
       const geometry = new PLYLoader().parse(await buffer());
       geometry.computeVertexNormals();
@@ -124,18 +161,20 @@ export const loadScene = async (ext: string, file: File): Promise<LoadedScene> =
     }
     // 3MF and AMF (3D printing) are Z-up in millimetres
     case '3mf':
-      return { object: new ThreeMFLoader().parse(await buffer()), upY: false, scale: 0.001 };
+      return { object: new ThreeMFLoader(manager).parse(await buffer()), upY: false, scale: 0.001 };
     case 'amf':
       return { object: new AMFLoader().parse(await buffer()), upY: false, scale: 0.001 };
     case 'wrl':
     case 'vrml':
-      return { object: new VRMLLoader().parse(await text(), ''), upY: true, scale: 1 };
+      return { object: new VRMLLoader(manager).parse(await text(), ''), upY: true, scale: 1 };
     case 'usdz':
     case 'usda':
     case 'usdc':
     case 'usd': {
       const data = await buffer();
-      const object = await new Promise<THREE.Object3D>((resolve, reject) => new USDLoader().parse(data, '', resolve as any, reject as any));
+      const object = await new Promise<THREE.Object3D>((resolve, reject) =>
+        new USDLoader(manager).parse(data, '', resolve as any, reject as any),
+      );
       return { object, upY: true, scale: 1 };
     }
     case 'svg':
