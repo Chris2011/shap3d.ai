@@ -18,12 +18,20 @@ export interface FlatMesh {
   smooth: number;
 }
 
+/** Imported triangles of one group: x, y, z of 3 corners per triangle, a material per triangle and u, v per corner. */
+export interface TriangleGroup {
+  positions: Float64Array;
+  materials: Int32Array;
+  /** NaN where a triangle shows no picture */
+  uvs: Float32Array;
+}
+
 /** Slow work on meshes that needs nothing of the app – it runs in a worker. */
 export type MeshJob =
   /** polygon meshes → faces */
   | { kind: 'meshes'; meshes: FlatMesh[]; materialNames: string[] }
-  /** imported triangles → faces: per group x, y, z of 3 corners per triangle and a material per triangle */
-  | { kind: 'triangles'; groups: { positions: Float64Array; materials: Int32Array }[]; materialNames: string[] }
+  /** imported triangles → faces */
+  | { kind: 'triangles'; groups: TriangleGroup[]; materialNames: string[] }
   /** more or fewer polygons for a triangle mesh */
   | {
       kind: 'reshape';
@@ -53,7 +61,7 @@ const buildFlatMesh = (mesh: FlatMesh, materialNames: string[]) => {
   return packEntities(entities);
 };
 
-const buildTriangles = (positions: Float64Array, materials: Int32Array, materialNames: string[]) => {
+const buildTriangles = ({ positions, materials, uvs }: TriangleGroup, materialNames: string[]) => {
   const entities = new Entities();
   // faces keyed by their (unordered) vertex set: the second copy of a double-sided face becomes its back side
   const seen = new Map<string, number>();
@@ -83,12 +91,13 @@ const buildTriangles = (positions: Float64Array, materials: Int32Array, material
       }
       continue;
     }
-    const face = entities.createFaceRaw(ids, [], { material: name });
+    const uv = Number.isNaN(uvs[triangle * 6]) ? undefined : Array.from(uvs.subarray(triangle * 6, triangle * 6 + 6));
+    const face = entities.createFaceRaw(ids, [], { material: name, uv });
     if (face) {
       seen.set(key, face.id);
     }
   }
-  entities.mergeMeshFaces();
+  entities.mergeMeshFaces({ pictures: true });
   entities.softenFlatEdges(entities.edges.keys());
   entities.autoSoften([...entities.edges.keys()], 25);
   return packEntities(entities);
@@ -117,7 +126,7 @@ export const doMeshJob = async (job: MeshJob): Promise<PreparedMesh[]> => {
     case 'meshes':
       return job.meshes.map((mesh) => buildFlatMesh(mesh, job.materialNames));
     case 'triangles':
-      return job.groups.map((group) => buildTriangles(group.positions, group.materials, job.materialNames));
+      return job.groups.map((group) => buildTriangles(group, job.materialNames));
     case 'reshape':
       return reshape(job);
   }
@@ -128,7 +137,7 @@ const jobBuffers = (job: MeshJob): ArrayBuffer[] => {
     job.kind === 'meshes'
       ? job.meshes.flatMap((mesh) => [mesh.positions, mesh.faceSizes, mesh.faceIndices, mesh.faceMaterials])
       : job.kind === 'triangles'
-        ? job.groups.flatMap((group) => [group.positions, group.materials])
+        ? job.groups.flatMap((group) => [group.positions, group.materials, group.uvs])
         : [job.positions, job.triangles, job.materials, job.backMaterials];
   return [...new Set(arrays.map((array) => array.buffer as ArrayBuffer))];
 };

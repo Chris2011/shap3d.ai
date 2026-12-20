@@ -1366,7 +1366,7 @@
       },
       "mesh": {
         "title": "Maillage depuis du texte OBJ",
-        "desc": "Maillage triangulaire à partir de lignes « v x y z » et « f a b c » (p. ex. LLaMA-Mesh). size = plus grand côté."
+        "desc": "Maillage triangulaire à partir de lignes « v x y z » et « f a b c » (p. ex. LLaMA-Mesh). size = plus grand côté. Les lignes « vt u v » placent la texture du matériau."
       },
       "rect": {
         "title": "Rectangle",

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../../engine/editor';
-import type { Entities } from '../../core/model';
+import { paintFace, type Entities } from '../../core/model';
 import { parseLength } from '../../core/units';
 import { offsetPolygon } from '../../core/geometry';
 import { TEXTURES, isTextureKind } from '../../core/textures';
@@ -191,7 +191,7 @@ export class ScriptBase {
   protected paintAll(entities: Entities, material: string) {
     const materialName = this.ensureMaterial(material);
     for (const face of entities.faces.values()) {
-      face.material = materialName;
+      paintFace(face, materialName);
     }
   }
   offsetFace(entities: Entities, faceId: number, distance: number) {

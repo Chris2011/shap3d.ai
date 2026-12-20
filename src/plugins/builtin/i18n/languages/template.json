@@ -2681,7 +2681,7 @@
         "title": "",
         "title#en": "Mesh from OBJ text",
         "desc": "",
-        "desc#en": "Triangle mesh from “v x y z” and “f a b c” lines (e.g. LLaMA-Mesh). size = longest side."
+        "desc#en": "Triangle mesh from “v x y z” and “f a b c” lines (e.g. LLaMA-Mesh). size = longest side. “vt u v” lines lay the texture of the material on."
       },
       "rect": {
         "title": "",

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { copyInstanceDetails, isProcedureInput, type Entities, type EntityRef, type Instance } from '../core/model';
+import { copyInstanceDetails, isProcedureInput, paintFace, type Entities, type EntityRef, type Instance } from '../core/model';
 import {
   createEdgeProcedure,
   createShellProcedure,
@@ -88,7 +88,7 @@ export class FaceHandle {
   material(name: string) {
     const face = this.ents.faces.get(this.id);
     if (face) {
-      face.material = this.api.ensureMaterial(name);
+      paintFace(face, this.api.ensureMaterial(name));
     }
     return this;
   }

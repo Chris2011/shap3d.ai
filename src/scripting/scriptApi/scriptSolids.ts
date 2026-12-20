@@ -139,16 +139,17 @@ export class ScriptSolids extends ScriptSketch {
       }
     });
   }
-  /** OBJ mesh text (`v …` / `f …` lines, e.g. from LLaMA-Mesh) as a group; `size` = largest side. */
+  /** OBJ mesh text (`v …` / `f …` lines, e.g. from LLaMA-Mesh) as a group; `size` = largest side. `vt u v` lines lay the material's texture on. */
   mesh(
     obj: string,
     opts: { at?: Pt; size?: number | string; yUp?: boolean; smooth?: number; name?: string; material?: string } = {},
   ): GroupHandle {
     const group = this.group(opts.name ?? 'Mesh', () => {
-      buildMesh(this.ents, parseObj(obj), { size: this.length(opts.size ?? 1), yUp: opts.yUp, smooth: opts.smooth });
-      if (opts.material) {
-        this.paintAll(this.ents, opts.material);
-      }
+      const mesh = parseObj(obj);
+      // named while building: painted afterwards, the faces would lose their texture coordinates
+      const material = opts.material && this.ensureMaterial(opts.material);
+      const materials = mesh.faces.map(() => material);
+      buildMesh(this.ents, { ...mesh, materials }, { size: this.length(opts.size ?? 1), yUp: opts.yUp, smooth: opts.smooth });
     });
     if (opts.at) {
       group.move(opts.at);

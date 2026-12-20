@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { importedImage, type ImportedImage } from './importTexture';
-import { simplifyToLimit } from './meshSimplify';
+import { simplifyToLimit, uvAttribute } from './meshSimplify';
 
 /**
  * Turns a loaded three.js scene (Collada, glTF, OBJ, STL) into our entities: one group per named node,
@@ -34,7 +34,7 @@ const MAX_SAMPLES = 20_000;
  * shortcut: only the first mesh using a material is looked at, a material shared by many meshes could differ – count them all if that shows.
  */
 const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, start: number, count: number) => {
-  const uv = geometry.getAttribute('uv');
+  const uv = uvAttribute(geometry, map);
   const image = map.image as CanvasImageSource | null;
   if (!uv || !image) {
     return null;
@@ -58,7 +58,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   const step = Math.max(1, Math.ceil(count / MAX_SAMPLES));
   let weight = 0;
   for (let i = start; i < start + count; i += step) {
-    point.fromBufferAttribute(uv as THREE.BufferAttribute, index ? index.getX(i) : i).applyMatrix3(map.matrix);
+    point.fromBufferAttribute(uv, index ? index.getX(i) : i).applyMatrix3(map.matrix);
     const u = point.x - Math.floor(point.x);
     const v = point.y - Math.floor(point.y);
     const x = Math.min(SAMPLE_SIZE - 1, Math.floor(u * SAMPLE_SIZE));
@@ -98,6 +98,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   const matName = new Map<string, string | undefined>();
   /** materials the model does not have yet – added in its undo step */
   const newMaterials: ({ name: string; color: string; opacity: number } & Partial<ImportedImage>)[] = [];
+  /** those that show a picture */
+  const pictured = new Set<string>();
   const known = () => [...model.materials, ...newMaterials];
   const materialFor = (
     mat: THREE.Material | undefined,
@@ -142,6 +144,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     if (!known().some((material) => material.name === name)) {
       newMaterials.push({ name, color, opacity, ...picture });
     }
+    if (picture) {
+      pictured.add(name);
+    }
     matName.set(mat.uuid, name);
     return name;
   };
@@ -153,6 +158,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   const collect = (list: THREE.Mesh[]) => {
     const positions: number[] = [];
     const materials: number[] = [];
+    const uvs: number[] = [];
+    const place = new THREE.Vector2();
     const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     for (const mesh of list) {
       const geometry = mesh.geometry as THREE.BufferGeometry;
@@ -172,6 +179,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         if (name && material < 0) {
           material = materialNames.push(name) - 1;
         }
+        // the picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over
+        const map = name && pictured.has(name) ? (mats[group.materialIndex ?? 0] as THREE.MeshStandardMaterial).map : null;
+        const uv = map && uvAttribute(geometry, map);
         for (let i = group.start; i + 2 < group.start + group.count; i += 3) {
           if (triangles >= MAX_TRIANGLES) {
             skipped++;
@@ -181,13 +191,19 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
             const corner = i + (flip ? 2 - k : k);
             corners[k].fromBufferAttribute(pos, index ? index.getX(corner) : corner).applyMatrix4(matrix);
             positions.push(corners[k].x, corners[k].y, corners[k].z);
+            if (uv) {
+              place.fromBufferAttribute(uv, index ? index.getX(corner) : corner).applyMatrix3(map.matrix);
+              uvs.push(place.x, map.flipY ? place.y : 1 - place.y);
+            } else {
+              uvs.push(NaN, NaN);
+            }
           }
           materials.push(material);
           triangles++;
         }
       }
     }
-    return { positions: Float64Array.from(positions), materials: Int32Array.from(materials) };
+    return { positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
   };
 
   const parts = useGroups ? [...owners] : [[null, meshes] as const];

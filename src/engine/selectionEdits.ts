@@ -1,5 +1,5 @@
 import type { Editor } from './editor';
-import type { EntityRef } from '../core/model';
+import { paintFace, type EntityRef } from '../core/model';
 import { parseLength } from '../core/units';
 
 type Entities = Editor['entities'];
@@ -30,7 +30,11 @@ export const paintSelection = (editor: Editor, side: 'material' | 'backMaterial'
     if (entityRef.kind === 'face') {
       const face = entities.faces.get(entityRef.id);
       if (face) {
-        face[side] = material;
+        if (side === 'material') {
+          paintFace(face, material);
+        } else {
+          face.backMaterial = material;
+        }
       }
     }
     if (entityRef.kind === 'instance' && side === 'material') {

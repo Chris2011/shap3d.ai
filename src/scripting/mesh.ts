@@ -5,8 +5,8 @@ import type { RunResult } from './api';
 import { t } from '../i18n';
 
 /**
- * OBJ meshes (e.g. raw LLaMA-Mesh output: only `v x y z` and `f a b c` lines).
- * Everything else – prose, code fences, normals, texture coords, groups – is ignored.
+ * OBJ meshes (e.g. raw LLaMA-Mesh output: only `v x y z` and `f a b c` lines), with texture coordinates (`vt u v`,
+ * `f a/ta b/tb c/tc`) where they have some. Everything else – prose, code fences, normals, groups – is ignored.
  */
 export interface ObjMesh {
   verts: THREE.Vector3[];
@@ -37,20 +37,23 @@ export const looksLikeObj = (text: string): boolean => {
 export const parseObj = (text: string): ObjMesh => {
   const verts: THREE.Vector3[] = [];
   const faces: number[][] = [];
+  const places: [number, number][] = [];
+  const uvs: (number[] | null)[] = [];
   for (const line of text.split(/\r?\n/)) {
     const parts = line.trim().split(/\s+/);
     if (parts[0] === 'v' && parts.length >= 4) {
       verts.push(new THREE.Vector3(+parts[1], +parts[2], +parts[3]));
+    } else if (parts[0] === 'vt' && parts.length >= 3) {
+      places.push([+parts[1], +parts[2]]);
     } else if (parts[0] === 'f' && parts.length >= 4) {
-      faces.push(
-        parts
-          .slice(1)
-          .map((x) => parseInt(x.split('/')[0], 10))
-          .map((i) => (i < 0 ? verts.length + i : i - 1)),
-      );
+      const corners = parts.slice(1).map((corner) => corner.split('/').map((number) => parseInt(number, 10)));
+      const at = (number: number, count: number) => (number < 0 ? count + number : number - 1);
+      faces.push(corners.map(([vertex]) => at(vertex, verts.length)));
+      const uv = corners.flatMap(([, place]) => places[at(place, places.length)] ?? []);
+      uvs.push(uv.length === corners.length * 2 && uv.every(Number.isFinite) ? uv : null);
     }
   }
-  return { verts, faces };
+  return { verts, faces, uvs };
 };
 
 /** Builds the mesh into `ents`: scaled to `size`, centred in X/Y, standing on z = 0 (or kept in place with `fit: false`). Returns the face count. */

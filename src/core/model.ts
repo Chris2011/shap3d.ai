@@ -14,6 +14,7 @@ import {
   polygonArea,
   isCollinear,
 } from './geometry';
+import { uvFits, uvMapOf, type UvMap } from './faceUv';
 import { simpleLoops } from './loops';
 
 let NEXT_ID = 1;
@@ -55,6 +56,13 @@ export interface Face {
    */
   uv?: number[];
 }
+/** Paints a face's front; texture coordinates belong to the picture they came with and go with it. */
+export const paintFace = (face: Face, material: string | undefined) => {
+  if (face.material !== material) {
+    face.uv = undefined;
+  }
+  face.material = material;
+};
 
 export interface Instance {
   id: number;
@@ -527,6 +535,27 @@ export class Entities {
     }
   }
 
+  /** how the picture a face brought along lies in its plane; null without one, or when it is bent */
+  private uvMap(face: Face): UvMap | null {
+    return face.uv ? uvMapOf(this.cornersOf(face), face.uv) : null;
+  }
+  private cornersOf(face: Pick<Face, 'outer' | 'holes'>) {
+    return [...face.outer, ...face.holes.flat()].map((vertex) => this.positionOf(vertex));
+  }
+  /** the texture coordinates of a new outline in the plane of `map` */
+  private uvOn(map: UvMap | null, outer: number[], holes: number[][]) {
+    return map ? this.cornersOf({ outer, holes }).flatMap(map) : undefined;
+  }
+  /** does the picture run on from one face to the other (or has neither one of its own)? */
+  private samePicture(faceA: Face, faceB: Face) {
+    if (!faceA.uv || !faceB.uv) {
+      return !faceA.uv && !faceB.uv;
+    }
+    const [large, small] = this.faceArea(faceA) >= this.faceArea(faceB) ? [faceA, faceB] : [faceB, faceA];
+    const map = this.uvMap(large);
+    return !!map && uvFits(map, this.cornersOf(small), small.uv!);
+  }
+
   reverseFace(face: Face) {
     if (face.uv) {
       // the texture coordinates turn with their corners, loop by loop
@@ -554,16 +583,31 @@ export class Entities {
     }
     const faces = this.facesOfEdge(edgeId);
     const props = { soft: targetEdge.soft, hidden: targetEdge.hidden, tag: targetEdge.tag };
+    const [from, to] = [this.positionOf(targetEdge.start), this.positionOf(targetEdge.end)];
+    const share = this.positionOf(vertexId).distanceTo(from) / (from.distanceTo(to) || 1);
     for (const face of faces) {
+      let first = 0;
       for (const loop of this.loops(face)) {
         for (let i = 0; i < loop.length; i++) {
+          const next = (i + 1) % loop.length;
           const x = loop[i],
-            y = loop[(i + 1) % loop.length];
+            y = loop[next];
           if ((x === targetEdge.start && y === targetEdge.end) || (x === targetEdge.end && y === targetEdge.start)) {
+            if (face.uv) {
+              const at = x === targetEdge.start ? share : 1 - share;
+              const between = [0, 1].map((axis) => {
+                const [left, right] = [face.uv![(first + i) * 2 + axis], face.uv![(first + next) * 2 + axis]];
+                return left + (right - left) * at;
+              });
+              const corner = (first + i + 1) * 2;
+              // a new array: copies of a face share theirs
+              face.uv = [...face.uv.slice(0, corner), ...between, ...face.uv.slice(corner)];
+            }
             loop.splice(i + 1, 0, vertexId);
             break;
           }
         }
+        first += loop.length;
       }
     }
     // detach faces from old edge before removing it
@@ -994,6 +1038,7 @@ export class Entities {
     const inside = (point: V3) => this.pointInLoops(snapshot.outer, snapshot.holes, normal, point);
     const regions = this.extractCycles([...own, ...inner.map((edge) => edge.id)], normal, anchor);
     const props = { material: face.material, backMaterial: face.backMaterial, tag: face.tag };
+    const picture = this.uvMap(face);
     const valid = regions.filter((region) => {
       const sample = this.samplePoint(region.outer, region.holes);
       return sample && inside(sample);
@@ -1003,7 +1048,7 @@ export class Entities {
     }
     this.removeFace(face.id);
     for (const region of valid) {
-      this.createFaceRaw(region.outer, region.holes, props);
+      this.createFaceRaw(region.outer, region.holes, { ...props, uv: this.uvOn(picture, region.outer, region.holes) });
     }
   }
 
@@ -1073,6 +1118,8 @@ export class Entities {
       }
       const props = { material: faceA.material, backMaterial: faceA.backMaterial, tag: faceA.tag };
       const area = this.faceArea(faceA) + this.faceArea(faceB);
+      // the larger face says how the picture goes on
+      const picture = this.uvMap(this.faceArea(faceA) >= this.faceArea(faceB) ? faceA : faceB);
       const keep1 = { ...faceA, outer: [...faceA.outer], holes: faceA.holes.map((hole) => [...hole]) },
         keep2 = { ...faceB, outer: [...faceB.outer], holes: faceB.holes.map((hole) => [...hole]) };
       const removed = shared.map((x) => ({ id: x.id, start: x.start, end: x.end, props: { soft: x.soft, hidden: x.hidden, tag: x.tag } }));
@@ -1090,7 +1137,10 @@ export class Entities {
           this.pointInLoops(shapeA.outer, shapeA.holes, normal, sample) ||
           this.pointInLoops(shapeB.outer, shapeB.holes, normal, sample)
         ) {
-          const face = this.createFaceRaw(region.outer, region.holes, props);
+          const face = this.createFaceRaw(region.outer, region.holes, {
+            ...props,
+            uv: this.uvOn(picture, region.outer, region.holes),
+          });
           if (face) {
             made.push(face);
           }
@@ -1108,13 +1158,13 @@ export class Entities {
         this.createFaceRaw(
           keep1.outer,
           keep1.holes,
-          { material: keep1.material, backMaterial: keep1.backMaterial, tag: keep1.tag, hidden: keep1.hidden },
+          { material: keep1.material, backMaterial: keep1.backMaterial, tag: keep1.tag, hidden: keep1.hidden, uv: keep1.uv },
           keep1.id,
         );
         this.createFaceRaw(
           keep2.outer,
           keep2.holes,
-          { material: keep2.material, backMaterial: keep2.backMaterial, tag: keep2.tag, hidden: keep2.hidden },
+          { material: keep2.material, backMaterial: keep2.backMaterial, tag: keep2.tag, hidden: keep2.hidden, uv: keep2.uv },
           keep2.id,
         );
         return;
@@ -1178,11 +1228,14 @@ export class Entities {
         }
       }
       for (const face of faces) {
+        let first = 0;
         for (const loop of this.loops(face)) {
           const i = loop.indexOf(vertexId);
           if (i >= 0) {
             loop.splice(i, 1);
+            face.uv = face.uv?.filter((_, at) => at >> 1 !== first + i);
           }
+          first += loop.length;
         }
       }
       this.eFaces.set(edges[0].id, new Set());
@@ -1214,7 +1267,12 @@ export class Entities {
         continue;
       }
       const faces = this.facesOfEdge(id);
-      if (faces.length === 2 && this.coplanarSame(faces[0], faces[1]) && faces[0].material === faces[1].material) {
+      if (
+        faces.length === 2 &&
+        this.coplanarSame(faces[0], faces[1]) &&
+        faces[0].material === faces[1].material &&
+        this.samePicture(faces[0], faces[1])
+      ) {
         this.eraseEdge(id, true);
       }
     }
@@ -1223,9 +1281,10 @@ export class Entities {
   /**
    * Merges a whole mesh at once: triangles in one plane are grouped, and each group's outline is found once. Merging
    * edge by edge (`mergeCoplanar`) goes over the growing outline each time – minutes for a detailed part. A group whose
-   * outline is not simple (it touches itself in a point) stays as it is.
+   * outline is not simple (it touches itself in a point) stays as it is. Faces with texture coordinates only join with
+   * `pictures`, where the picture runs on: plugins count on the corners they gave.
    */
-  mergeMeshFaces() {
+  mergeMeshFaces({ pictures = false } = {}) {
     const leader = new Map<number, number>();
     const leaderOf = (id: number): number => {
       let root = id;
@@ -1241,15 +1300,14 @@ export class Entities {
       const faces = this.facesOfEdge(edge.id);
       if (
         faces.length === 2 &&
-        // texture coordinates are a face's own – merged, they would no longer fit the corners
-        !faces[0].uv &&
-        !faces[1].uv &&
         faces[0].material === faces[1].material &&
         faces[0].backMaterial === faces[1].backMaterial &&
         // opposite normals too: slivers folded over by rounding in the file would pinch the outline
         Math.abs(this.faceNormal(faces[0]).dot(this.faceNormal(faces[1]))) > 1 - 1e-6 &&
         Math.abs(this.positionOf(faces[1].outer[0]).clone().sub(this.positionOf(faces[0].outer[0])).dot(this.faceNormal(faces[0]))) <
-          PLANE_TOL
+          PLANE_TOL &&
+        (pictures || !(faces[0].uv || faces[1].uv)) &&
+        this.samePicture(faces[0], faces[1])
       ) {
         const [first, second] = [leaderOf(faces[0].id), leaderOf(faces[1].id)];
         if (first !== second) {
@@ -1279,6 +1337,11 @@ export class Entities {
       }
       const outline = [...inGroup].filter(([, count]) => count === 1).map(([id]) => id);
       const first = group.reduce((largest, face) => (this.faceArea(face) > this.faceArea(largest) ? face : largest));
+      // small steps of the picture from face to face may add up: then they stay apart
+      const picture = this.uvMap(first);
+      if (first.uv && !(picture && group.every((face) => uvFits(picture, this.cornersOf(face), face.uv!)))) {
+        continue;
+      }
       const normal = this.faceNormal(first);
       const cycles = this.extractCycles(outline, normal, this.positionOf(first.outer[0]).clone(), true);
       // a hole also comes back as a region of its own (its inside)
@@ -1305,7 +1368,7 @@ export class Entities {
         }
       }
       for (const { outer, holes } of regions) {
-        this.createFaceRaw(outer, holes, props);
+        this.createFaceRaw(outer, holes, { ...props, uv: this.uvOn(picture, outer, holes) });
       }
       this.removeOrphanVertices(vertices);
     }
@@ -1402,7 +1465,13 @@ export class Entities {
       if (new Set(outer).size !== outer.length) {
         continue;
       }
-      this.createFaceRaw(outer, holes, { material: face.material, backMaterial: face.backMaterial, tag: face.tag }, face.id);
+      // each corner keeps its place in the picture
+      const places = new Map<number, number[]>();
+      [...face.outer, ...face.holes.flat()].forEach((vertex, corner) =>
+        places.set(vertex === src ? dst : vertex, face.uv?.slice(corner * 2, corner * 2 + 2) ?? []),
+      );
+      const uv = face.uv && [...outer, ...holes.flat()].flatMap((vertex) => places.get(vertex)!);
+      this.createFaceRaw(outer, holes, { material: face.material, backMaterial: face.backMaterial, tag: face.tag, uv }, face.id);
     }
   }
 
@@ -1567,7 +1636,7 @@ export class Entities {
     const top = this.addPushPullFace(
       sourceOuter.map((vertex) => map.get(vertex)!),
       sourceHoles.map((hole) => hole.map((vertex) => map.get(vertex)!)),
-      props,
+      { ...props, uv: sourceFace.uv },
       orphanCandidates,
     );
     if (top) {
@@ -1791,13 +1860,18 @@ export class Entities {
     }
     const propsA = { material: created.material, backMaterial: created.backMaterial, tag: created.tag };
     const propsB = { material: existing.material, backMaterial: existing.backMaterial, tag: existing.tag, hidden: existing.hidden };
+    const picture = this.uvMap(existing);
     this.removeFace(created.id);
     this.removeFace(existing.id);
     for (const region of regions) {
       if (region.inCreated === region.inExisting) {
         continue;
       }
-      const face = this.createFaceRaw(region.outer, region.holes, region.inExisting ? propsB : propsA);
+      const face = this.createFaceRaw(
+        region.outer,
+        region.holes,
+        region.inExisting ? { ...propsB, uv: this.uvOn(picture, region.outer, region.holes) } : propsA,
+      );
       // regions follow the existing face's normal; the created face pointed the other way
       if (face && region.inCreated) {
         this.reverseFace(face);
@@ -2191,7 +2265,12 @@ export class Entities {
       const face = this.createFaceRaw(
         sourceFace.outer.map(mapVertex),
         sourceFace.holes.map((hole) => hole.map(mapVertex)),
-        { material: sourceFace.material ?? materialOverride, backMaterial: sourceFace.backMaterial, tag: sourceFace.tag },
+        {
+          material: sourceFace.material ?? materialOverride,
+          backMaterial: sourceFace.backMaterial,
+          tag: sourceFace.tag,
+          uv: sourceFace.uv,
+        },
       );
       if (face) {
         if (flip) {

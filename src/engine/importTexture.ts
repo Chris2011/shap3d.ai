@@ -1,6 +1,7 @@
 // The picture of an imported textured material, kept in the model, and how large it lies on the faces.
 import * as THREE from 'three';
 import { IMAGE_LIMIT } from '../utils/imageFile';
+import { uvAttribute } from './meshSimplify';
 
 /** this many triangles of a mesh are looked at to find how large the picture lies */
 const MAX_SAMPLES = 2000;
@@ -43,7 +44,7 @@ const median = (values: number[]) => {
  * triangles do not count); null without texture coordinates.
  */
 const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start: number, count: number, matrix: THREE.Matrix4) => {
-  const uv = geometry.getAttribute('uv');
+  const uv = uvAttribute(geometry, map);
   const position = geometry.getAttribute('position');
   if (!uv || !position) {
     return null;
@@ -59,7 +60,7 @@ const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start
   for (let i = start; i + 2 < start + count; i += step) {
     for (let k = 0; k < 3; k++) {
       points[k].fromBufferAttribute(position as THREE.BufferAttribute, corner(i + k)).applyMatrix4(matrix);
-      coords[k].fromBufferAttribute(uv as THREE.BufferAttribute, corner(i + k)).applyMatrix3(map.matrix);
+      coords[k].fromBufferAttribute(uv, corner(i + k)).applyMatrix3(map.matrix);
     }
     const edge1 = points[1].clone().sub(points[0]),
       edge2 = points[2].clone().sub(points[0]);
@@ -83,9 +84,7 @@ const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start
 /**
  * The picture of a textured material and its tile size from where `geometry` uses it (triangles `start` … `start + count`,
  * placed by `matrix`). Null when the picture cannot be read – the caller then keeps the mean colour.
- * shortcut: faces map pictures flat (like SketchUp), so only the size is taken over, not where and how turned each
- * triangle shows its part of the picture – an atlas or a photo-scanned model will look scrambled; per-face texture
- * positions would be needed for that.
+ * Where each face shows its part of the picture goes along as texture coordinates; the size is for faces drawn later.
  */
 export const importedImage = (
   map: THREE.Texture,

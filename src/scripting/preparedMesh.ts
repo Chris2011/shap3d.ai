@@ -19,13 +19,17 @@ export interface PreparedMesh {
   faceMaterials: Int32Array;
   /** the same for the backs */
   backMaterials: Int32Array;
+  /** texture coordinates, u and v per corner in the order of `loops`, NaN for faces without – missing when none has any */
+  uvs?: Float32Array;
 }
 
 export const isPreparedMesh = (mesh: unknown): mesh is PreparedMesh => (mesh as PreparedMesh | undefined)?.prepared === true;
 
 /** the buffers of a prepared mesh – they move between threads instead of being copied */
 export const preparedBuffers = (mesh: PreparedMesh): ArrayBuffer[] =>
-  [mesh.positions, mesh.edges, mesh.loops, mesh.faceMaterials, mesh.backMaterials].map((array) => array.buffer as ArrayBuffer);
+  [mesh.positions, mesh.edges, mesh.loops, mesh.faceMaterials, mesh.backMaterials, ...(mesh.uvs ? [mesh.uvs] : [])].map(
+    (array) => array.buffer as ArrayBuffer,
+  );
 
 export const packEntities = (entities: Entities): PreparedMesh => {
   const vertexIndex = new Map<number, number>();
@@ -43,6 +47,8 @@ export const packEntities = (entities: Entities): PreparedMesh => {
     edges[edgeNumber++] = edge.soft ? 1 : 0;
   }
   const loops: number[] = [];
+  const uvs: number[] = [];
+  let hasUvs = false;
   const materialNames: string[] = [];
   const materialIndex = new Map<string, number>();
   const faceMaterials = new Int32Array(entities.faces.size);
@@ -62,12 +68,15 @@ export const packEntities = (entities: Entities): PreparedMesh => {
   let faceNumber = 0;
   for (const face of entities.faces.values()) {
     loops.push(1 + face.holes.length);
+    const firstUv = uvs.length;
     for (const loop of [face.outer, ...face.holes]) {
       loops.push(loop.length);
       for (const vertex of loop) {
         loops.push(vertexIndex.get(vertex)!);
+        uvs.push(face.uv?.[uvs.length - firstUv] ?? NaN, face.uv?.[uvs.length - firstUv + 1] ?? NaN);
       }
     }
+    hasUvs ||= !!face.uv;
     backMaterials[faceNumber] = indexOfMaterial(face.backMaterial);
     faceMaterials[faceNumber++] = indexOfMaterial(face.material);
   }
@@ -80,6 +89,7 @@ export const packEntities = (entities: Entities): PreparedMesh => {
     materialNames,
     faceMaterials,
     backMaterials,
+    ...(hasUvs && { uvs: Float32Array.from(uvs) }),
   };
 };
 
@@ -97,9 +107,11 @@ export const unpackInto = (entities: Entities, mesh: PreparedMesh): number => {
   }
   let made = 0;
   let cursor = 0;
+  let corner = 0;
   for (let faceNumber = 0; faceNumber < mesh.faceCount; faceNumber++) {
     const loopCount = mesh.loops[cursor++];
     const loops: number[][] = [];
+    const firstCorner = corner;
     for (let loopNumber = 0; loopNumber < loopCount; loopNumber++) {
       const size = mesh.loops[cursor++];
       const loop = new Array<number>(size);
@@ -107,10 +119,13 @@ export const unpackInto = (entities: Entities, mesh: PreparedMesh): number => {
         loop[i] = vertexIds[mesh.loops[cursor++]];
       }
       loops.push(loop);
+      corner += size;
     }
+    const uv = mesh.uvs && !Number.isNaN(mesh.uvs[firstCorner * 2]) && Array.from(mesh.uvs.subarray(firstCorner * 2, corner * 2));
     const material = mesh.materialNames[mesh.faceMaterials[faceNumber]];
     const backMaterial = mesh.materialNames[mesh.backMaterials[faceNumber]];
-    if (entities.createFaceRaw(loops[0], loops.slice(1), { ...(material && { material }), ...(backMaterial && { backMaterial }) })) {
+    const props = { ...(material && { material }), ...(backMaterial && { backMaterial }), ...(uv && { uv }) };
+    if (entities.createFaceRaw(loops[0], loops.slice(1), props)) {
       made++;
     }
   }

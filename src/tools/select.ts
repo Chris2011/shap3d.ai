@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Tool, type PEvt, type Editor } from '../engine/editor';
 import type { Overlay } from '../engine/overlay';
 import type { EdgeRec } from '../engine/viewer';
-import { SMOOTH_MIN_COS, type EntityRef, type Entities } from '../core/model';
+import { SMOOTH_MIN_COS, paintFace, type EntityRef, type Entities } from '../core/model';
 import { t } from '../i18n';
 import { Gumball } from './modify/gumball';
 import { clickSketchDimension } from '../engine/sketchDimensions';
@@ -460,7 +460,7 @@ export class PaintTool extends Tool {
           if (back && (targets.length === 1 || !inSelection) && !pointer.ctrl && !pointer.shift) {
             face.backMaterial = mat;
           } else {
-            face.material = mat;
+            paintFace(face, mat);
           }
         }
         if (entityRef.kind === 'instance') {

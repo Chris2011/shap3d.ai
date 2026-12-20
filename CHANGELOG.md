@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.26.0](#0260--unreleased) | –          | Imported models show their pictures as the file lays them on – also after drawing on them, pushing and joining |
 | [0.25.0](#0250--unreleased) | –          | Hair that shines like hair, denser on the finer quality levels, and pictures with holes that do not thin out from afar                                                                     |
 | [0.24.0](#0240--unreleased) | –          | Materials light goes into – skin with pores on the finer quality levels                                                                                                                    |
 | [0.23.0](#0230--unreleased) | –          | Quality levels for the view – studio light and fine shadows on strong graphics cards – and a benchmark that finds the right one                                                            |
@@ -49,6 +50,22 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.26.0] – Unreleased
+
+### Added
+
+- **Imported models show their pictures exactly as the file lays them on** (glTF/GLB, SketchUp through the converter, and all formats of _Import formats_): every face keeps its texture coordinates, so atlases, scans and generated models no longer look scrambled. Flat parts still become one face to push and pull where the picture runs on.
+- `s3d.mesh` reads texture coordinates (`vt` lines of the OBJ text).
+
+### Changed
+
+- A picture a face brought along stays in place when you draw on the face, push it, erase a line between two faces, explode its group or weld corners. Painting another material onto it lays that one on as usual.
+- Models too fine to import are made coarser along the seams of their picture instead of across them, and small parts (up to 200 triangles) next to fine ones stay as they are.
+
+### Fixed
+
+- A new corner on the edge of a face with texture coordinates shifted its picture.
 
 ## [0.25.0] – Unreleased
 

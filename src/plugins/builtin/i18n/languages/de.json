@@ -1366,7 +1366,7 @@
       },
       "mesh": {
         "title": "Mesh aus OBJ-Text",
-        "desc": "Dreiecksnetz aus „v x y z“- und „f a b c“-Zeilen (z. B. LLaMA-Mesh). size = größte Seite."
+        "desc": "Dreiecksnetz aus „v x y z“- und „f a b c“-Zeilen (z. B. LLaMA-Mesh). size = größte Seite. Zeilen mit „vt u v“ legen die Textur des Materials auf."
       },
       "rect": {
         "title": "Rechteck",
