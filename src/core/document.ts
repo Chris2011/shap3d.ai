@@ -34,6 +34,8 @@ export interface MaterialDef {
   subsurface?: number;
   /** 0 (missing) … 1: pores, fine creases and changing gloss of skin, seen on the finer quality levels */
   pores?: number;
+  /** 0 (missing) … 1: a clear wet or lacquered layer over it that mirrors the light – eyes, varnish, car paint */
+  wet?: number;
   /** strips with a picture of hairs, root at its top: they shine like hair and look denser on the finer quality levels */
   hair?: boolean;
   /** kg/m³ – gives solids their mass in Entity Info; missing = unknown */

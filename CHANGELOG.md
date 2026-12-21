@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.30.0](#0300--unreleased) | –          | A wet layer for materials – eyes, varnish and car paint mirror the light                                                                                                                   |
 | [0.29.1](#0291--unreleased) | –          | Fine and coarsened imported models no longer show short lines scattered over their curves                                                                                                  |
 | [0.29.0](#0290--unreleased) | –          | Colours per point of scans, PLY and OBJ files come in as the faces' colours                                                                                                                |
 | [0.28.0](#0280--unreleased) | –          | A 3D file picked or dropped together with its .mtl, .bin and pictures brings them all along                                                                                                |
@@ -54,6 +55,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.30.0] – Unreleased
+
+### Added
+
+- **Wet layer** (_Materials › Physical_, 0 to 1): a clear layer over the material that mirrors the light and, on the quality levels with studio light or an environment, the room around it – the tear film of eyes, varnish, car paint. Only materials that have it use the costlier shading.
+- `s3d.material(name, colour, { wet })` sets it.
 
 ## [0.29.1] – Unreleased
 

@@ -110,7 +110,7 @@ export class ScriptBase {
    * Define or update a material. Third argument: opacity (0..1) or options
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
    *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
-   *   roughness, metalness, subsurface (light goes into it), pores (of skin) – 0 … 1 each,
+   *   roughness, metalness, wet (a clear layer that mirrors: eyes, varnish), subsurface (light goes into it), pores (of skin) – 0 … 1 each,
    *   hair: true for strips with a picture of hairs,
    *   maps: { normal, roughness, metalness, ao } – pictures as data URLs, laid on like the colour picture; null removes one }.
    */
@@ -127,6 +127,7 @@ export class ScriptBase {
           params?: Record<string, number | string>;
           roughness?: number;
           metalness?: number;
+          wet?: number;
           subsurface?: number;
           pores?: number;
           hair?: boolean;
@@ -164,7 +165,7 @@ export class ScriptBase {
         material.texture = undefined;
       }
     }
-    for (const key of ['roughness', 'metalness', 'subsurface', 'pores'] as const) {
+    for (const key of ['roughness', 'metalness', 'wet', 'subsurface', 'pores'] as const) {
       if (options[key] !== undefined) {
         material[key] = Math.min(1, Math.max(0, Number(options[key]) || 0));
       }

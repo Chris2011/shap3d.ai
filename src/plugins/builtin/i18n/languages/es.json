@@ -793,6 +793,8 @@
       "physical": "Físico (PBR)",
       "roughness": "Rugosidad",
       "metalness": "Metal",
+      "wet": "Capa húmeda",
+      "wetHint": "Una capa clara encima que refleja la luz: ojos, barniz, pintura de coche",
       "subsurface": "Translúcido",
       "subsurfaceHint": "Piel, cera, hojas: bordes suaves y rojizos entre luz y sombra, las partes finas brillan; se ve desde la calidad «Alta»",
       "pores": "Poros de la piel",
@@ -1462,7 +1464,7 @@
       },
       "material": {
         "title": "Material propio",
-        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'. maps = { normal, roughness, metalness, ao }: imágenes como data URL, puestas como la imagen de color; null quita una."
+        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'. maps = { normal, roughness, metalness, ao }: imágenes como data URL, puestas como la imagen de color; null quita una. wet (0 a 1): una capa clara encima que refleja la luz: ojos, barniz, pintura de coche."
       },
       "materials": {
         "title": "Listar materiales",

@@ -367,8 +367,9 @@ export const defaultTextureSize = (material: Pick<MaterialDef, 'texture' | 'imag
 
 /** the material's image or procedural texture with its layout – undefined for plain colours */
 /** is the material physically based? */
-export const isPbrMaterial = (material: Pick<MaterialDef, 'roughness' | 'metalness' | 'maps'> | undefined) =>
-  !!material && (material.roughness !== undefined || material.metalness !== undefined || !!Object.keys(material.maps ?? {}).length);
+export const isPbrMaterial = (material: Pick<MaterialDef, 'roughness' | 'metalness' | 'maps' | 'wet'> | undefined) =>
+  !!material &&
+  (material.roughness !== undefined || material.metalness !== undefined || !!material.wet || !!Object.keys(material.maps ?? {}).length);
 
 /** how a physically based material's pictures lie on a face, without a colour picture too */
 export const mapTile = (material: TexturedMaterial): Omit<TextureTile, 'map'> => {

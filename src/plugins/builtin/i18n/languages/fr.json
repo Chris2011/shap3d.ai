@@ -793,6 +793,8 @@
       "physical": "Physique (PBR)",
       "roughness": "Rugosité",
       "metalness": "Métal",
+      "wet": "Couche humide",
+      "wetHint": "Une couche claire par-dessus qui reflète la lumière – yeux, vernis, peinture de voiture",
       "subsurface": "Translucide",
       "subsurfaceHint": "Peau, cire, feuilles : transitions douces et rougeâtres entre lumière et ombre, les parties fines luisent – visible dès la qualité « Élevée »",
       "pores": "Pores de la peau",
@@ -1462,7 +1464,7 @@
       },
       "material": {
         "title": "Matériau personnalisé",
-        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'. maps = { normal, roughness, metalness, ao } : images en data URL, posées comme l'image de couleur ; null en retire une."
+        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'. maps = { normal, roughness, metalness, ao } : images en data URL, posées comme l'image de couleur ; null en retire une. wet (0 à 1) : une couche claire par-dessus qui reflète la lumière – yeux, vernis, peinture de voiture."
       },
       "materials": {
         "title": "Lister les matériaux",

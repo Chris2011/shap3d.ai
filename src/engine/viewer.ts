@@ -909,10 +909,19 @@ export class Viewer {
     if (unlit || this.model.settings.shadows || this.pluginLighting.active() || setup.pbr || this.loadedEnvironment || this.look.studio) {
       // the environment only lights physically based materials
       const physical = !unlit && (setup.pbr || this.loadedEnvironment || this.look.studio);
-      const Mat: any = unlit ? THREE.MeshBasicMaterial : physical ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial;
+      const wet = physical ? (setup.pbr?.wet ?? 0) : 0;
+      // a wet layer needs the costlier physical material – only where it is wanted
+      const Mat: any = unlit
+        ? THREE.MeshBasicMaterial
+        : wet > 0
+          ? THREE.MeshPhysicalMaterial
+          : physical
+            ? THREE.MeshStandardMaterial
+            : THREE.MeshLambertMaterial;
       const maps = setup.pbr?.maps;
       const physicalParameters = physical
         ? {
+            ...(wet > 0 ? { clearcoat: Math.min(1, wet), clearcoatRoughness: 0.03 } : {}),
             roughness: setup.pbr?.roughness ?? (maps?.roughness ? 1 : setup.skin ? 0.5 : 0.8),
             metalness: setup.pbr?.metalness ?? (maps?.metalness ? 1 : 0),
             ...(maps?.normal ? { normalMap: imageTexture(maps.normal, true) } : {}),

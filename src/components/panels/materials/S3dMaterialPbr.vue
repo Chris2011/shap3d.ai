@@ -41,9 +41,10 @@ import { t } from '../../../i18n';
 
 /** Physically based values (roughness, metalness, skin) and their picture maps. */
 const props = defineProps<{ material: MaterialDef }>();
-const PBR_VALUES: { key: 'roughness' | 'metalness' | 'subsurface' | 'pores'; label: string; standard: number; hint?: string }[] = [
+const PBR_VALUES: { key: 'roughness' | 'metalness' | 'wet' | 'subsurface' | 'pores'; label: string; standard: number; hint?: string }[] = [
   { key: 'roughness', label: 'materials.roughness', standard: 0.8 },
   { key: 'metalness', label: 'materials.metalness', standard: 0 },
+  { key: 'wet', label: 'materials.wet', standard: 0, hint: 'materials.wetHint' },
   { key: 'subsurface', label: 'materials.subsurface', standard: 0, hint: 'materials.subsurfaceHint' },
   { key: 'pores', label: 'materials.pores', standard: 0, hint: 'materials.poresHint' },
 ];

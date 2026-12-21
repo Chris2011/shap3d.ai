@@ -793,6 +793,8 @@
       "physical": "Physikalisch (PBR)",
       "roughness": "Rauheit",
       "metalness": "Metall",
+      "wet": "Nasse Schicht",
+      "wetHint": "Eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack",
       "subsurface": "Durchscheinend",
       "subsurfaceHint": "Haut, Wachs, Blätter: weiche, rötliche Kanten zwischen Licht und Schatten, dünne Stellen leuchten – ab Qualität „Hoch“ zu sehen",
       "pores": "Hautporen",
@@ -1462,7 +1464,7 @@
       },
       "material": {
         "title": "Eigenes Material",
-        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg."
+        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg. wet (0 bis 1): eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack."
       },
       "materials": {
         "title": "Materialien auflisten",
