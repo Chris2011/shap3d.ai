@@ -40,6 +40,11 @@ try {
     ),
     group('Wrapper', {}, box('Table', -3, 0.5)),
   );
+  // a part turned in the file: a plank in a group turned by 30° about z, standing at (10, 0, 0)
+  const tilted = group('Tilted', {}, box('Plank', 1, 0.5), box('Board', -1, 0.5));
+  tilted.position.set(10, 0, 0);
+  tilted.rotation.z = Math.PI / 6;
+  scene.add(tilted);
   // a camera 10 m in front of the house, looking at it
   const camera = new THREE.PerspectiveCamera(30);
   camera.name = 'Front';
@@ -54,13 +59,27 @@ try {
 
   const names = (entities: InstanceType<typeof Model>['entities']) =>
     [...entities.instances.values()].map((instance) => instance.name).sort();
-  assert.deepEqual(names(root), ['House', 'Table'], 'the wrapper around the table is no group of its own');
+  assert.deepEqual(names(root), ['House', 'Table', 'Tilted'], 'the wrapper around the table is no group of its own');
+  // the turned group keeps its turn and its origin; the plank lies in it as in the file
+  const turned = [...root.instances.values()].find((instance) => instance.name === 'Tilted')!;
+  const at = new THREE.Vector3(),
+    turn = new THREE.Quaternion();
+  turned.matrix.decompose(at, turn, new THREE.Vector3());
+  assert.ok(at.distanceTo(new THREE.Vector3(10, 0, 0)) < 1e-9, `turned group at ${at.toArray()}`);
+  assert.ok(Math.abs(new THREE.Euler().setFromQuaternion(turn).z - Math.PI / 6) < 1e-9, 'turned by 30°');
+  const plank = [...turned.definition.entities.instances.values()].find((instance) => instance.name === 'Plank')!;
+  assert.ok(new THREE.Vector3().setFromMatrixPosition(plank.matrix).distanceTo(new THREE.Vector3(1, 0, 0.5)) < 1e-9);
+  const plankBox = plank.definition.entities.bounds();
+  assert.ok(
+    plankBox.getSize(new THREE.Vector3()).distanceTo(new THREE.Vector3(1, 1, 1)) < 1e-9,
+    'the plank is not slanted in its own axes',
+  );
   const house = [...root.instances.values()].find((instance) => instance.name === 'House')!;
   assert.deepEqual(names(house.definition.entities), ['Roof', 'Wall']);
   const roof = [...house.definition.entities.instances.values()].find((instance) => instance.name === 'Roof')!;
   assert.deepEqual(names(roof.definition.entities), ['Ridge', 'Tiles']);
   assert.deepEqual(house.definition.attributes, { built: '1990', listed: 'true' }, 'plain values only');
-  assert.equal(result.groups, 6);
+  assert.equal(result.groups, 9);
 
   // every face where it was: the ridge's centre at (6, 0, 4)
   const ridge = [...roof.definition.entities.instances.values()].find((instance) => instance.name === 'Ridge')!;
@@ -81,6 +100,18 @@ try {
     `looks along ${looking.toArray()}`,
   );
   assert.ok(Math.abs(looking.length() - 10) < 1e-6, 'as far as the middle');
+  // a y-up file (glTF): a turn about its y is one about our z
+  const yUp = new THREE.Group();
+  const swung = group('Swung', {}, box('A', 0, 0), box('B', 1, 0));
+  swung.rotation.y = Math.PI / 6;
+  yUp.add(swung);
+  yUp.updateMatrixWorld(true);
+  const upright = (await sceneToEntities(yUp, new Model(), new THREE.Matrix4().makeRotationX(Math.PI / 2), 'y')).build();
+  const swungTurn = new THREE.Quaternion();
+  [...upright.instances.values()][0].matrix.decompose(new THREE.Vector3(), swungTurn, new THREE.Vector3());
+  const swungEuler = new THREE.Euler().setFromQuaternion(swungTurn);
+  assert.ok(Math.abs(swungEuler.x) < 1e-9 && Math.abs(swungEuler.y) < 1e-9, `turned only about z: ${swungEuler.toArray()}`);
+  assert.ok(Math.abs(swungEuler.z - Math.PI / 6) < 1e-9);
   // each group stands on its own origin
   assert.ok(Math.abs(roof.definition.entities.bounds().min.z) < 1e-9);
 } finally {

@@ -320,21 +320,41 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         (boxes.get(at) ?? boxes.set(at, new THREE.Box3()).get(at)!).union(box);
       }
     });
-    // each group keeps its own origin at the centre of its geometry, standing on it
-    const pivotOf = (node: THREE.Object3D) => {
-      const box = boxes.get(node)!;
-      const pivot = box.getCenter(new THREE.Vector3());
-      pivot.z = box.min.z;
-      return pivot;
+    // where each group lies in the model: a node turned in the file keeps its turn and its own origin (its pivot), so
+    // a slanted part has slanted axes; any other stands on its own origin at the centre of its geometry
+    const frames = new Map<THREE.Object3D, THREE.Matrix4>();
+    const frameOf = (node: THREE.Object3D) => {
+      let frame = frames.get(node);
+      if (!frame) {
+        const position = new THREE.Vector3(),
+          turn = new THREE.Quaternion(),
+          size = new THREE.Vector3();
+        node.matrixWorld.decompose(position, turn, size);
+        // shortcut: a mirrored node is only moved – its turn alone would not put it back
+        if (Math.abs(turn.w) < 1 - 1e-9 && node.matrixWorld.determinant() > 0) {
+          // the turn seen in the model's axes (a y-up file's turn about its y is one about our z), the origin where the
+          // file's lies
+          const axes = new THREE.Quaternion();
+          conv.decompose(new THREE.Vector3(), axes, new THREE.Vector3());
+          turn.premultiply(axes).multiply(axes.clone().invert());
+          frame = new THREE.Matrix4().compose(position.applyMatrix4(conv), turn, new THREE.Vector3(1, 1, 1));
+        } else {
+          const box = boxes.get(node)!;
+          const pivot = box.getCenter(new THREE.Vector3());
+          frame = new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, box.min.z);
+        }
+        frames.set(node, frame);
+      }
+      return frame;
     };
     const made = new Map<THREE.Object3D, Definition>();
     const definitionOf = (node: THREE.Object3D): Definition => {
       let def = made.get(node);
       if (!def) {
         const entities = own.get(node)!;
-        const pivot = pivotOf(node);
+        const into = frameOf(node).clone().invert();
         for (const vertex of entities.vertices.values()) {
-          vertex.position.sub(pivot);
+          vertex.position.applyMatrix4(into);
         }
         entities.invalidateHash();
         def = model.newDefinition(model.uniqueDefName(node.name || `${baseName} ${t('import.part')}`), false, entities);
@@ -352,13 +372,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         continue;
       }
       const above = parentOf(node!);
-      const pivot = pivotOf(node!);
-      const at = above ? pivot.clone().sub(pivotOf(above)) : pivot;
-      (above ? definitionOf(above).entities : root).addInstance(
-        definitionOf(node!),
-        new THREE.Matrix4().makeTranslation(at.x, at.y, at.z),
-        node!.name || '',
-      );
+      const place = above ? frameOf(above).clone().invert().multiply(frameOf(node!)) : frameOf(node!).clone();
+      (above ? definitionOf(above).entities : root).addInstance(definitionOf(node!), place, node!.name || '');
     }
     return root;
   };

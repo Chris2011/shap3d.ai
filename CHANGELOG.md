@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.33.0](#0330--unreleased) | –          | Parts turned in an imported file keep their turn – a slanted beam has slanted axes                                                                                                         |
 | [0.32.0](#0320--unreleased) | –          | The cameras of an imported file become scenes                                                                                                                                              |
 | [0.31.0](#0310--unreleased) | –          | Imported models keep their tree of groups and the values of their nodes; scripts find groups and read their attributes                                                                     |
 | [0.30.0](#0300--unreleased) | –          | A wet layer for materials – eyes, varnish and car paint mirror the light                                                                                                                   |
@@ -57,6 +58,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.33.0] – Unreleased
+
+### Changed
+
+- **Groups of an imported file keep the turn of their node**: a part turned in the file (a slanted beam, a door standing open) lies in its group as it was modelled, and the group's axes and origin are the node's – moving and scaling it along its own axes works as in the program it came from. A y-up file's turn about its up axis becomes one about the model's. Groups without a turn stand on their own origin at the centre of their geometry, as before; a mirrored node is only moved.
 
 ## [0.32.0] – Unreleased
 
