@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.5.0] – Unreleased
+
+### Added
+
+- Pictures that lie next to an **FBX, Collada, 3DS or VRML** file come in when you pick or drop them together with it – found by their file name, whatever folder the file names.
+
 ## [1.4.0] – Unreleased
 
 ### Added

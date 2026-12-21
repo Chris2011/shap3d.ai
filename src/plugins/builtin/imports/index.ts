@@ -33,7 +33,7 @@ const loaders = () => import('./loaders');
 const importsPlugin: S3dPlugin = {
   id: 'imports',
   name: 'imports.plugin.name',
-  version: '1.4.0',
+  version: '1.5.0',
   author: 'Shap3D.ai',
   icon: 'import',
   description: 'imports.plugin.description',
@@ -108,7 +108,7 @@ const importsPlugin: S3dPlugin = {
       context.files.registerImporter({
         extensions: format.extensions,
         label: format.label,
-        loadScene: async (file) => (await loaders()).loadScene(file.name.split('.').pop()!.toLowerCase(), file),
+        loadScene: async (file, companions) => (await loaders()).loadScene(file.name.split('.').pop()!.toLowerCase(), file, companions),
       });
     }
   },

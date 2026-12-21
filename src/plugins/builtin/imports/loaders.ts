@@ -18,6 +18,7 @@ import { fbxOfScene } from './fbxExport';
 import { readBlend } from './blend/blendScene';
 import type { LoadedScene } from '../../fileFormats';
 import { t } from '../../../i18n';
+import { companionLoading } from '../../../engine/companionFiles';
 
 /**
  * The file readers of the "Importformate" plugin. This module (and the three.js loaders it pulls
@@ -93,22 +94,15 @@ const readSvg = (text: string): LoadedScene => {
 /** this long the import waits for pictures of a file whose loader does not say when they are there (ms) */
 const PICTURE_WAIT = 3000;
 
-/** Reads one file into a three.js scene (with its up axis and unit), its pictures loaded. */
-export const loadScene = async (ext: string, file: File): Promise<LoadedScene> => {
+/** Reads one file into a three.js scene (with its up axis and unit), its pictures loaded – those beside it from `companions`. */
+export const loadScene = async (ext: string, file: File, companions?: File[]): Promise<LoadedScene> => {
   // the loaders hand back the scene while its pictures still load – the import reads them right away
-  const manager = new THREE.LoadingManager();
-  let loading = false;
-  manager.onStart = () => (loading = true);
-  const loaded = new Promise<void>((resolve) => {
-    // also called when a picture is missing
-    manager.onLoad = () => {
-      loading = false;
-      resolve();
-    };
-  });
-  const scene = await readScene(ext, file, manager);
-  if (loading) {
-    await loaded;
+  const files = companionLoading(companions);
+  let scene: LoadedScene;
+  try {
+    scene = await readScene(ext, file, files.manager);
+  } finally {
+    await files.settled();
   }
   if (ext === 'kmz' || ext.startsWith('usd')) {
     // shortcut: the loaders of KMZ and USD load pictures without the manager – drop this when three.js passes it on
