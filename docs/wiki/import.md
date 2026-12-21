@@ -21,7 +21,7 @@ OBJ, STL, glTF/GLB and SketchUp are read by the app itself. IFC comes from the p
 
 What the importer takes care of:
 
-- **Units**: read from the file where it says (Collada `<unit>`, FBX `UnitScaleFactor`, 3MF/AMF millimetres). Otherwise anything bigger than 100 units is treated as centimetres (or millimetres beyond 10,000). The import message tells you which unit was used.
+- **Units**: read from the file where it says (Collada `<unit>`, FBX through [ufbx](https://github.com/ufbx/ufbx), which also turns its axes, 3MF/AMF millimetres). Otherwise anything bigger than 100 units is treated as centimetres (or millimetres beyond 10,000). The import message tells you which unit was used.
 - **Orientation**: Y-up formats are turned to the app's Z-up world.
 - **Structure and materials**: every named node becomes its own group, and material colours and transparency are kept. Faces exported twice (front and back, as SketchUp does) become one face with a back material.
 - **Pictures**: textures inside the file come in and lie on the faces as the file says. A picture that lies next to the file (OBJ with `.mtl`, a `.gltf` with its `.bin`, many FBX) comes in when you pick or drop it together with the file – it is found by its name. Without it the material keeps a neutral tone.

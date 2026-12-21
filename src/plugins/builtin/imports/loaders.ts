@@ -5,7 +5,6 @@ import { imageTexturesReady } from '../../../core/textures';
 import * as THREE from 'three';
 import { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js';
 import { KMZLoader } from 'three/examples/jsm/loaders/KMZLoader.js';
-import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { TDSLoader } from 'three/examples/jsm/loaders/TDSLoader.js';
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
@@ -16,6 +15,7 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { svgUnitMetres } from './svgUnits';
 import { fbxOfScene } from './fbxExport';
 import { readBlend } from './blend/blendScene';
+import { loadUfbx, readFbx } from './ufbxScene';
 import type { LoadedScene } from '../../fileFormats';
 import { t } from '../../../i18n';
 import { companionLoading } from '../../../engine/companionFiles';
@@ -24,42 +24,6 @@ import { companionLoading } from '../../../engine/companionFiles';
  * The file readers of the "Importformate" plugin. This module (and the three.js loaders it pulls
  * in) is only loaded the first time one of these formats is imported.
  */
-
-/**
- * FBX stores its unit in GlobalSettings › UnitScaleFactor (centimetres per unit: cm = 1, m = 100, inch = 2.54).
- * Returns the factor to metres, or null if the file does not say.
- */
-const fbxUnitScale = (data: ArrayBuffer): number | null => {
-  const bytes = new Uint8Array(data);
-  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 23));
-  if (!head.startsWith('Kaydara FBX Binary')) {
-    const match = new TextDecoder().decode(bytes).match(/"UnitScaleFactor"[^\n]*?,\s*([-\d.eE+]+)\s*$/m);
-    return match ? parseFloat(match[1]) / 100 : null;
-  }
-  // binary: P: "UnitScaleFactor", "double", "Number", "", <double> – three 'S' string props, then a 'D'
-  const key = new TextEncoder().encode('UnitScaleFactor');
-  outer: for (let i = 0; i < bytes.length - key.length; i++) {
-    for (let k = 0; k < key.length; k++) {
-      if (bytes[i + k] !== key[k]) {
-        continue outer;
-      }
-    }
-    const view = new DataView(data);
-    let cursor = i + key.length;
-    for (let skip = 0; skip < 3; skip++) {
-      if (bytes[cursor] !== 0x53) {
-        return null;
-      }
-      cursor += 5 + view.getUint32(cursor + 1, true);
-    }
-    if (bytes[cursor] !== 0x44) {
-      return null;
-    }
-    const value = view.getFloat64(cursor + 1, true);
-    return value > 0 ? value / 100 : null;
-  }
-  return null;
-};
 
 /**
  * SVG (logos, lettering, laser templates): every closed shape of a path becomes a flat face on the ground – holes
@@ -136,11 +100,9 @@ const readScene = async (ext: string, file: File, manager: THREE.LoadingManager)
     }
     case 'kmz':
       return { object: new KMZLoader().parse(await buffer()).scene, upY: true, scale: 1 };
-    // FBX (3ds Max, Blender, Maya): the loader turns Z-up files to Y-up, units vary (often cm)
-    case 'fbx': {
-      const data = await buffer();
-      return { object: new FBXLoader(manager).parse(data, ''), upY: true, scale: fbxUnitScale(data) };
-    }
+    // FBX (3ds Max, Blender, Maya) read by ufbx: it turns every file to Y-up in metres, whatever axes and unit it has
+    case 'fbx':
+      return { object: readFbx(await loadUfbx(), await buffer(), manager), upY: true, scale: 1 };
     // 3DS (old 3ds Max format): stays in its own Z-up space, units vary
     case '3ds':
       return { object: new TDSLoader(manager).parse(await buffer(), ''), upY: false, scale: null };

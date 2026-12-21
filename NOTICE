@@ -13,6 +13,9 @@ Third-party content bundled with this product (under its own license):
 * Helvetiker and Optimer typefaces (src/assets/fonts)
   Copyright 2004 MAGENTA Ltd. – MgOpen license, see src/assets/fonts/LICENSE
 
+* ufbx v0.25.0 (src/plugins/builtin/imports/ufbx, also built into ufbx.wasm)
+  Copyright (c) 2020 Samuli Raivio – MIT license, see src/plugins/builtin/imports/ufbx/LICENSE
+
 * Reference people (src/assets/people), built from the "Humaaans"
   illustrations by Pablo Stanley – CC0 1.0 (public domain),
   see src/assets/people/LICENSE.md

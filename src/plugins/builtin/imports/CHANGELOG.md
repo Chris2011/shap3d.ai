@@ -1,5 +1,12 @@
 # Changelog – Import formats
 
+## [1.6.0] – Unreleased
+
+### Changed
+
+- **FBX is read by [ufbx](https://github.com/ufbx/ufbx)** (MIT, v0.25.0, as WebAssembly of 263 KB, loaded with the first FBX) instead of three.js' FBXLoader: binary and ASCII files from version 6100 on, every axis and unit the file names turned right (no more guessing centimetres), and normal, roughness, metalness and ao pictures besides the colour one. Reading Ted (8625 triangles) takes 50 ms.
+- The source (`ufbx/ufbx.c`, `ufbx.h`, `glue.c`) lies beside the plugin; `node scripts/build-ufbx.mjs <zig>` builds the wasm again.
+
 ## [1.5.0] – Unreleased
 
 ### Added

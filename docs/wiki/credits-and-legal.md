@@ -3,6 +3,7 @@
 ## Credits
 
 - [fzstd](https://github.com/101arrowz/fzstd) (MIT) – zstd decompression for compressed Blender files
+- [ufbx](https://github.com/ufbx/ufbx) (MIT, v0.25.0, copied into `src/plugins/builtin/imports/ufbx`) – reading FBX files
 - [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (MPL-2.0) by That Open Company – reads IFC files in the IFC plugin package (not part of the app)
 - [three.js](https://threejs.org) (MIT), [three-bvh-csg](https://github.com/gkjohnson/three-bvh-csg) and [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT), [manifold-3d](https://github.com/elalish/manifold) (Apache-2.0), [Vue](https://vuejs.org) (MIT), [Vite](https://vitejs.dev) (MIT), [Tailwind CSS](https://tailwindcss.com) (MIT)
 - Reference people built from the [Humaaans](https://www.humaaans.com) illustrations by Pablo Stanley (CC0) – see `src/assets/people/LICENSE.md`

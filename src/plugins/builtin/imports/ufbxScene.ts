@@ -1,0 +1,170 @@
+// FBX read by ufbx (WebAssembly, ufbx/glue.c): binary and ASCII files of every version from 6100 on, units and axes
+// as the file says, materials with their pictures – embedded ones, or the files beside it.
+import * as THREE from 'three';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
+
+/** what ufbx.wasm exports (see glue.c) */
+export interface UfbxExports {
+  memory: WebAssembly.Memory;
+  _initialize?: () => void;
+  glue_alloc(size: number): number;
+  glue_free(pointer: number): void;
+  glue_load(pointer: number, size: number): number;
+  glue_error(): number;
+  glue_close(): void;
+  glue_node_count(): number;
+  glue_node_name(node: number): number;
+  glue_node_has_mesh(node: number): number;
+  glue_node_matrix(node: number): number;
+  glue_mesh_triangles(node: number): number;
+  glue_mesh_has_uvs(node: number): number;
+  glue_positions(): number;
+  glue_normals(): number;
+  glue_uvs(): number;
+  glue_materials(): number;
+  glue_material_count(): number;
+  glue_material_name(material: number): number;
+  glue_material_color(material: number): number;
+  glue_material_roughness(material: number): number;
+  glue_material_metalness(material: number): number;
+  glue_material_texture(material: number, slot: number): number;
+  glue_texture_filename(texture: number): number;
+  glue_texture_content(texture: number): number;
+  glue_texture_content_size(texture: number): number;
+}
+
+/** ufbx from its wasm bytes – it imports nothing */
+export const ufbxFrom = async (bytes: BufferSource) => {
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const exports = instance.exports as unknown as UfbxExports;
+  exports._initialize?.();
+  return exports;
+};
+
+let loaded: Promise<UfbxExports> | null = null;
+/** ufbx in the browser, loaded on the first FBX */
+export const loadUfbx = () =>
+  (loaded ??= import('./ufbx/ufbx.wasm?url')
+    .then(({ default: url }) => fetch(url))
+    .then((response) => response.arrayBuffer())
+    .then(ufbxFrom));
+
+const SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const;
+
+/** a picture by its URL (an embedded one's blob) or file name; `done` lets the blob go */
+type PictureLoader = (url: string, name: string, done: () => void) => THREE.Texture;
+const loadPicture =
+  (manager: THREE.LoadingManager): PictureLoader =>
+  (url, name, done) =>
+    (/\.tga$/i.test(name) ? new TGALoader(manager) : new THREE.TextureLoader(manager)).load(url, done, undefined, done);
+
+/** the scene of an FBX file, y up in metres; pictures load through `manager` (it finds those beside the file) */
+export const readFbx = (
+  ufbx: UfbxExports,
+  data: ArrayBuffer,
+  manager: THREE.LoadingManager,
+  load: PictureLoader = loadPicture(manager),
+): THREE.Group => {
+  const text = (pointer: number) => {
+    const bytes = new Uint8Array(ufbx.memory.buffer, pointer);
+    return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+  };
+  const input = ufbx.glue_alloc(data.byteLength);
+  new Uint8Array(ufbx.memory.buffer, input, data.byteLength).set(new Uint8Array(data));
+  const ok = ufbx.glue_load(input, data.byteLength);
+  ufbx.glue_free(input);
+  if (!ok) {
+    throw new Error(text(ufbx.glue_error()));
+  }
+  try {
+    // pictures: embedded ones as they are, the others by their file name
+    const textures = new Map<number, THREE.Texture>();
+    const textureOf = (index: number, colour: boolean) => {
+      let texture = textures.get(index);
+      if (!texture) {
+        const size = ufbx.glue_texture_content_size(index);
+        const name = text(ufbx.glue_texture_filename(index));
+        const own = size
+          ? URL.createObjectURL(new Blob([new Uint8Array(ufbx.memory.buffer, ufbx.glue_texture_content(index), size).slice()]))
+          : null;
+        texture = load(own ?? name, name, () => own && URL.revokeObjectURL(own));
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        textures.set(index, texture);
+      }
+      if (colour) {
+        texture.colorSpace = THREE.SRGBColorSpace;
+      }
+      return texture;
+    };
+    const materials = Array.from({ length: ufbx.glue_material_count() }, (_, index) => {
+      const [r, g, b, opacity] = new Float32Array(ufbx.memory.buffer, ufbx.glue_material_color(index), 4);
+      const material = new THREE.MeshStandardMaterial({
+        name: text(ufbx.glue_material_name(index)),
+        color: new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace),
+        opacity,
+        transparent: opacity < 1,
+        roughness: ufbx.glue_material_roughness(index),
+        metalness: ufbx.glue_material_metalness(index),
+      });
+      SLOTS.forEach((slot, number) => {
+        const texture = ufbx.glue_material_texture(index, number);
+        if (texture >= 0) {
+          material[slot] = textureOf(texture, slot === 'map');
+        }
+      });
+      return material;
+    });
+    const plain = new THREE.MeshStandardMaterial();
+
+    const root = new THREE.Group();
+    for (let node = 0; node < ufbx.glue_node_count(); node++) {
+      if (!ufbx.glue_node_has_mesh(node)) {
+        continue;
+      }
+      const count = ufbx.glue_mesh_triangles(node);
+      if (!count) {
+        continue;
+      }
+      const memory = ufbx.memory.buffer;
+      const positions = new Float32Array(memory, ufbx.glue_positions(), count * 9);
+      const normals = new Float32Array(memory, ufbx.glue_normals(), count * 9);
+      const uvs = new Float32Array(memory, ufbx.glue_uvs(), count * 6);
+      const ofTriangle = new Int32Array(memory, ufbx.glue_materials(), count);
+      // one group per material: the triangles sorted by it
+      const order = Array.from({ length: count }, (_, triangle) => triangle).sort((left, right) => ofTriangle[left] - ofTriangle[right]);
+      const geometry = new THREE.BufferGeometry();
+      const pick = (source: Float32Array, width: number) => {
+        const out = new Float32Array(count * width);
+        order.forEach((triangle, at) => out.set(source.subarray(triangle * width, (triangle + 1) * width), at * width));
+        return out;
+      };
+      geometry.setAttribute('position', new THREE.BufferAttribute(pick(positions, 9), 3));
+      geometry.setAttribute('normal', new THREE.BufferAttribute(pick(normals, 9), 3));
+      if (ufbx.glue_mesh_has_uvs(node)) {
+        geometry.setAttribute('uv', new THREE.BufferAttribute(pick(uvs, 6), 2));
+      }
+      const used: THREE.Material[] = [];
+      for (let at = 0; at < count;) {
+        const material = ofTriangle[order[at]];
+        let end = at;
+        while (end < count && ofTriangle[order[end]] === material) {
+          end++;
+        }
+        geometry.addGroup(at * 3, (end - at) * 3, used.push(materials[material] ?? plain) - 1);
+        at = end;
+      }
+      const mesh = new THREE.Mesh(geometry, used.length === 1 ? used[0] : used);
+      if (used.length === 1) {
+        geometry.clearGroups();
+      }
+      mesh.name = text(ufbx.glue_node_name(node));
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16));
+      root.add(mesh);
+    }
+    root.updateMatrixWorld(true);
+    return root;
+  } finally {
+    ufbx.glue_close();
+  }
+};

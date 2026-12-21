@@ -1,0 +1,100 @@
+// Self-check of reading FBX with ufbx – our own FBX export read back. Run with: node scripts/checks/ufbx.check.mts
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
+import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
+
+const ufbx = await ufbxFrom(readFileSync(new URL('../../src/plugins/builtin/imports/ufbx/ufbx.wasm', import.meta.url)));
+
+const material = (name: string, color: string, opacity = 1) => {
+  const made = new THREE.MeshStandardMaterial({ color, opacity, transparent: opacity < 1, roughness: 0.3 });
+  made.name = name;
+  return made;
+};
+const red = material('Red', '#ff0000');
+const glass = material('Glass', '#336699', 0.25);
+const pictured = material('Picture', '#ffffff');
+pictured.map = new THREE.Texture();
+// a 1 × 1 PNG
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const box = (size: number, look: THREE.Material) => new THREE.Mesh(new THREE.BoxGeometry(size, size, size).toNonIndexed(), look);
+
+// z up in metres, as the app has it: moved, turned, one part mirrored and stretched
+const root = new THREE.Group();
+root.name = 'House';
+root.add(box(1, red), box(0.5, glass));
+const inner = new THREE.Group();
+inner.name = 'Inner';
+inner.position.set(-0.5, 0.25, 4);
+inner.rotation.set(-1, 0.3, 0.2);
+inner.scale.set(-1, 2, 0.5);
+inner.add(box(0.8, pictured));
+root.add(inner);
+root.updateMatrixWorld(true);
+
+const bytes = fbxOfScene(root, () => `data:image/png;base64,${PNG}`);
+const pictures: string[] = [];
+const read = readFbx(ufbx, bytes.buffer as ArrayBuffer, new THREE.LoadingManager(), (url, name, done) => {
+  pictures.push(name || url);
+  done();
+  return new THREE.Texture();
+});
+const named = (name: string) => read.getObjectByName(name) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+
+// two materials on one mesh, by colour, opacity and roughness
+const house = named('House');
+assert.deepEqual(house.material.map((made) => [made.name, made.color.getHexString(THREE.SRGBColorSpace), made.opacity]).sort(), [
+  ['Glass', '336699', 0.25],
+  ['Red', 'ff0000', 1],
+]);
+assert.ok(Math.abs(house.material[0].roughness - 0.3) < 0.05, `roughness ${house.material[0].roughness}`);
+assert.equal(house.geometry.groups.length, 2);
+assert.equal(house.geometry.attributes.position.count, 72);
+// the picture is embedded and comes back
+const box3 = named('Inner').material as unknown as THREE.MeshStandardMaterial;
+assert.ok(box3.map, 'picture');
+assert.equal(pictures.length, 1);
+assert.ok(named('Inner').geometry.attributes.uv, 'texture coordinates');
+
+// every corner where it was: our z up in metres, ufbx hands y up in metres
+const before = (inner.children[0] as THREE.Mesh).geometry.attributes.position;
+const after = named('Inner').geometry.attributes.position;
+assert.equal(after.count, before.count);
+const wanted = Array.from({ length: before.count }, (_, k) => {
+  const { x, y, z } = new THREE.Vector3().fromBufferAttribute(before, k).applyMatrix4(inner.matrixWorld);
+  return new THREE.Vector3(x, z, -y);
+});
+for (let k = 0; k < after.count; k++) {
+  const point = new THREE.Vector3().fromBufferAttribute(after, k).applyMatrix4(named('Inner').matrixWorld);
+  assert.ok(
+    wanted.some((corner) => corner.distanceTo(point) < 1e-4),
+    `corner ${k} at ${point.toArray()}`,
+  );
+}
+
+// a file from elsewhere: Ted (made by Tripo), its picture embedded
+const ted = readFileSync(new URL('../../src/plugins/builtin/ted/ted.fbx', import.meta.url));
+let tedTriangles = 0,
+  tedPictures = 0;
+const tedScene = readFbx(
+  ufbx,
+  ted.buffer.slice(ted.byteOffset, ted.byteOffset + ted.byteLength),
+  new THREE.LoadingManager(),
+  (url, _name, done) => {
+    tedPictures += url.startsWith('blob:') ? 1 : 0;
+    done();
+    return new THREE.Texture();
+  },
+);
+tedScene.traverse((object) => {
+  tedTriangles += (object as THREE.Mesh).isMesh ? (object as THREE.Mesh).geometry.attributes.position.count / 3 : 0;
+});
+assert.equal(tedTriangles, 8625);
+assert.equal(tedPictures, 1, 'the embedded picture');
+const tedSize = new THREE.Box3().setFromObject(tedScene).getSize(new THREE.Vector3());
+assert.ok(Math.abs(tedSize.y - 1) < 0.01, `Ted stands ${tedSize.y} m`);
+
+// a broken file says why
+assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
+console.log('ufbx: ok');

@@ -1,0 +1,162 @@
+// Flat calls into ufbx for the FBX import (built to ufbx.wasm by scripts/build-ufbx.mjs).
+// One scene at a time: load, read nodes, meshes, materials and textures through these functions, free.
+#include "ufbx.h"
+#include <stdlib.h>
+#include <string.h>
+
+#define EXPORT __attribute__((visibility("default")))
+
+static ufbx_scene *scene;
+static ufbx_error error;
+
+EXPORT void *glue_alloc(size_t size) { return malloc(size); }
+EXPORT void glue_free(void *pointer) { free(pointer); }
+
+/** reads the file; 0 when it is no FBX ufbx can read (glue_error says why) */
+EXPORT int glue_load(const void *data, size_t size) {
+  if (scene) {
+    ufbx_free_scene(scene);
+    scene = NULL;
+  }
+  ufbx_load_opts opts = {0};
+  // y up in metres, as three.js has it – the import turns it to z up
+  opts.target_axes = ufbx_axes_right_handed_y_up;
+  opts.target_unit_meters = 1.0f;
+  opts.space_conversion = UFBX_SPACE_CONVERSION_MODIFY_GEOMETRY;
+  opts.generate_missing_normals = true;
+  scene = ufbx_load_memory(data, size, &opts, &error);
+  return scene != NULL;
+}
+EXPORT const char *glue_error(void) { return error.info_length ? error.info : error.description.data; }
+EXPORT void glue_close(void) {
+  if (scene) {
+    ufbx_free_scene(scene);
+    scene = NULL;
+  }
+}
+
+// ---------- nodes: the ones with a mesh
+
+EXPORT size_t glue_node_count(void) { return scene->nodes.count; }
+EXPORT const char *glue_node_name(size_t node) { return scene->nodes.data[node]->name.data; }
+EXPORT int glue_node_has_mesh(size_t node) { return scene->nodes.data[node]->mesh != NULL && scene->nodes.data[node]->visible; }
+static double matrix[16];
+/** where the node's mesh lies in the scene: a column-major 4 × 4 matrix */
+EXPORT const double *glue_node_matrix(size_t node) {
+  const ufbx_matrix *m = &scene->nodes.data[node]->geometry_to_world;
+  for (int column = 0; column < 4; column++) {
+    for (int row = 0; row < 3; row++) {
+      matrix[column * 4 + row] = m->cols[column].v[row];
+    }
+    matrix[column * 4 + 3] = column == 3 ? 1.0 : 0.0;
+  }
+  return matrix;
+}
+
+// ---------- the triangles of a node's mesh: 3 corners each, flat arrays
+
+static float *positions, *normals, *uvs;
+static int32_t *materials;
+static size_t capacity;
+
+/** triangulates the node's mesh into the arrays below; returns the number of triangles */
+EXPORT size_t glue_mesh_triangles(size_t node) {
+  const ufbx_node *owner = scene->nodes.data[node];
+  const ufbx_mesh *mesh = owner->mesh;
+  size_t count = mesh->num_triangles;
+  if (count > capacity) {
+    free(positions), free(normals), free(uvs), free(materials);
+    positions = malloc(count * 9 * sizeof(float));
+    normals = malloc(count * 9 * sizeof(float));
+    uvs = malloc(count * 6 * sizeof(float));
+    materials = malloc(count * sizeof(int32_t));
+    capacity = count;
+  }
+  uint32_t *corners = malloc(mesh->max_face_triangles * 3 * sizeof(uint32_t));
+  size_t triangle = 0;
+  for (size_t face = 0; face < mesh->num_faces; face++) {
+    uint32_t made = ufbx_triangulate_face(corners, mesh->max_face_triangles * 3, mesh, mesh->faces.data[face]);
+    // the material as the node has it (a material may differ per placement), as an index of the scene's materials
+    int32_t material = -1;
+    if (mesh->face_material.count) {
+      uint32_t slot = mesh->face_material.data[face];
+      const ufbx_material *used = slot < owner->materials.count   ? owner->materials.data[slot]
+                                  : slot < mesh->materials.count ? mesh->materials.data[slot]
+                                                                 : NULL;
+      material = used ? (int32_t)used->typed_id : -1;
+    }
+    for (uint32_t k = 0; k < made * 3 && triangle < count; k++) {
+      uint32_t index = corners[k];
+      size_t at = triangle * 3 + k % 3;
+      ufbx_vec3 position = ufbx_get_vertex_vec3(&mesh->vertex_position, index);
+      positions[at * 3] = (float)position.x, positions[at * 3 + 1] = (float)position.y, positions[at * 3 + 2] = (float)position.z;
+      ufbx_vec3 normal = mesh->vertex_normal.exists ? ufbx_get_vertex_vec3(&mesh->vertex_normal, index) : (ufbx_vec3){0};
+      normals[at * 3] = (float)normal.x, normals[at * 3 + 1] = (float)normal.y, normals[at * 3 + 2] = (float)normal.z;
+      ufbx_vec2 uv = mesh->vertex_uv.exists ? ufbx_get_vertex_vec2(&mesh->vertex_uv, index) : (ufbx_vec2){0};
+      uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
+      if (k % 3 == 2) {
+        materials[triangle++] = material;
+      }
+    }
+  }
+  free(corners);
+  return triangle;
+}
+EXPORT const float *glue_positions(void) { return positions; }
+EXPORT const float *glue_normals(void) { return normals; }
+EXPORT const float *glue_uvs(void) { return uvs; }
+EXPORT const int32_t *glue_materials(void) { return materials; }
+EXPORT int glue_mesh_has_uvs(size_t node) { return scene->nodes.data[node]->mesh->vertex_uv.exists; }
+
+// ---------- materials
+
+EXPORT size_t glue_material_count(void) { return scene->materials.count; }
+EXPORT const char *glue_material_name(size_t material) { return scene->materials.data[material]->name.data; }
+static float values[4];
+/** colour (r, g, b as the file has them) and opacity */
+EXPORT const float *glue_material_color(size_t material) {
+  const ufbx_material *m = scene->materials.data[material];
+  ufbx_vec4 color = m->pbr.base_color.value_vec4;
+  values[0] = (float)color.x, values[1] = (float)color.y, values[2] = (float)color.z;
+  float opacity = m->pbr.opacity.has_value ? (float)m->pbr.opacity.value_real : 1.0f;
+  // Phong materials (3ds Max, our own export) keep it as a transparency: factor times colour – 3ds Max writes
+  // factor 1 with a black colour for opaque ones
+  if (opacity >= 1.0f && m->fbx.transparency_factor.has_value) {
+    ufbx_vec4 tint = m->fbx.transparency_color.value_vec4;
+    float colour = m->fbx.transparency_color.has_value ? (float)(tint.x + tint.y + tint.z) / 3.0f : 1.0f;
+    opacity = 1.0f - (float)m->fbx.transparency_factor.value_real * colour;
+  }
+  values[3] = opacity < 0.0f ? 0.0f : opacity > 1.0f ? 1.0f : opacity;
+  return values;
+}
+EXPORT float glue_material_roughness(size_t material) { return (float)scene->materials.data[material]->pbr.roughness.value_real; }
+EXPORT float glue_material_metalness(size_t material) { return (float)scene->materials.data[material]->pbr.metalness.value_real; }
+
+static const ufbx_material_map *map_of(const ufbx_material *m, int slot) {
+  switch (slot) {
+    case 0: return &m->pbr.base_color;
+    case 1: return m->pbr.normal_map.texture ? &m->pbr.normal_map : &m->fbx.normal_map;
+    case 2: return &m->pbr.roughness;
+    case 3: return &m->pbr.metalness;
+    case 4: return &m->pbr.ambient_occlusion;
+    default: return NULL;
+  }
+}
+/** the texture (index of the scene's textures) of a slot: 0 colour, 1 normal, 2 roughness, 3 metalness, 4 ao – −1 none */
+EXPORT int32_t glue_material_texture(size_t material, int slot) {
+  const ufbx_material_map *map = map_of(scene->materials.data[material], slot);
+  const ufbx_texture *texture = map ? map->texture : NULL;
+  if (texture && texture->type != UFBX_TEXTURE_FILE && texture->file_textures.count) {
+    texture = texture->file_textures.data[0];
+  }
+  return texture ? (int32_t)texture->typed_id : -1;
+}
+
+// ---------- textures: embedded pictures, or the name of the file beside the FBX
+
+EXPORT const char *glue_texture_filename(size_t texture) {
+  const ufbx_texture *t = scene->textures.data[texture];
+  return t->relative_filename.length ? t->relative_filename.data : t->filename.data;
+}
+EXPORT const void *glue_texture_content(size_t texture) { return scene->textures.data[texture]->content.data; }
+EXPORT size_t glue_texture_content_size(size_t texture) { return scene->textures.data[texture]->content.size; }
