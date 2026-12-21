@@ -206,6 +206,24 @@ export class GroupHandle {
     this.inst.hidden = true;
     return this;
   }
+  /** its attributes (from a file's node, or set in Entity Info) as a plain object */
+  attributes(): Record<string, string> {
+    return { ...this.inst.definition.attributes };
+  }
+  /** one attribute: read it, or set it (null or '' removes it) – returns the value, or the group when set */
+  attribute(key: string, value?: string | number | boolean | null) {
+    if (value === undefined) {
+      return this.inst.definition.attributes?.[key];
+    }
+    const attributes = { ...this.inst.definition.attributes };
+    if (value === null || value === '') {
+      delete attributes[key];
+    } else {
+      attributes[key] = String(value);
+    }
+    this.inst.definition.attributes = Object.keys(attributes).length ? attributes : undefined;
+    return this;
+  }
   copy(offset?: Pt): GroupHandle {
     const def = this.inst.definition.isComponent ? this.inst.definition : this.api.editor.model.cloneDefinition(this.inst.definition);
     const instance = copyInstanceDetails(this.inst, this.parent.addInstance(def, this.inst.matrix.clone(), this.inst.name));

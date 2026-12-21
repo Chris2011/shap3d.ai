@@ -1295,6 +1295,7 @@
     "api": {
       "returns": {
         "gruppe": "Group",
+        "gruppen": "Groups",
         "flaeche": "Face",
         "anzahlFlaechen": "Number of faces",
         "punkte": "Points",
@@ -1421,6 +1422,10 @@
       "group": {
         "title": "Group",
         "desc": "Everything created in the callback is combined into one group."
+      },
+      "groups": {
+        "title": "Find groups and their attributes",
+        "desc": "The groups and components already in the model, in every depth – with a name only those called so. g.attributes() gives a group's attributes (from an imported file or Entity Info), g.attribute(key) one of them, g.attribute(key, value) sets it (null removes it)."
       },
       "component": {
         "title": "Component",
@@ -1573,6 +1578,8 @@
           "material": "Material for the whole group.",
           "tag": "Assign a tag (layer) – created when needed.",
           "hide": "Hide.",
+          "attributes": "All attributes as an object.",
+          "attribute": "Reads an attribute, or sets it with a value (null removes it).",
           "copy": "Copy with offset – returns the copy.",
           "explode": "Explode into loose geometry. Returns the number of parts.",
           "name": "Name of the group or component.",

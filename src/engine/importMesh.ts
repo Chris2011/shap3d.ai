@@ -86,14 +86,55 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   });
   const simplifiedFrom = await simplifyToLimit(meshes, MAX_TRIANGLES);
 
-  // one group per node that owns geometry (SketchUp/Collada: a node per group or component)
+  // one group per node that owns geometry (SketchUp/Collada: a node per group or component), in the groups of the
+  // named nodes above it, as the file nests them
   const owner = (mesh: THREE.Mesh) => (mesh.name ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh);
   const owners = new Map<THREE.Object3D, THREE.Mesh[]>();
   for (const mesh of meshes) {
     const object = owner(mesh);
     (owners.get(object) ?? owners.set(object, []).get(object)!).push(mesh);
   }
-  const useGroups = owners.size > 1 && owners.size <= 400;
+  const nodes = new Set<THREE.Object3D>(owners.keys());
+  for (const object of owners.keys()) {
+    for (let above = object.parent; above && above !== obj; above = above.parent) {
+      if (above.name) {
+        nodes.add(above);
+      }
+    }
+  }
+  /** the file's own values of a node (glTF extras, FBX user properties) – they become the group's attributes */
+  const ownValues = (node: THREE.Object3D) =>
+    Object.entries(node.userData ?? {}).filter(
+      // glTF's loader keeps the node's name there too
+      ([key, value]) => ['string', 'number', 'boolean'].includes(typeof value) && !(key === 'name' && value === node.name),
+    );
+  /** the group a node's group lies in – null: the import's own */
+  const parentOf = (node: THREE.Object3D) => {
+    for (let above = node.parent; above && above !== obj; above = above.parent) {
+      if (nodes.has(above)) {
+        return above;
+      }
+    }
+    return null;
+  };
+  // a node with nothing of its own around a single one is no group of its own – files wrap parts in such chains
+  for (let dropped = true; dropped;) {
+    dropped = false;
+    const children = new Map<THREE.Object3D, number>();
+    for (const node of nodes) {
+      const above = parentOf(node);
+      if (above) {
+        children.set(above, (children.get(above) ?? 0) + 1);
+      }
+    }
+    for (const node of nodes) {
+      if (!owners.has(node) && (children.get(node) ?? 0) <= 1 && !ownValues(node).length) {
+        nodes.delete(node);
+        dropped = true;
+      }
+    }
+  }
+  const useGroups = nodes.size > 1 && nodes.size <= 400;
 
   // materials: three.js material → model material name
   const matName = new Map<string, string | undefined>();
@@ -231,35 +272,68 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     return { positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
   };
 
-  const parts = useGroups ? [...owners] : [[null, meshes] as const];
+  const parts = useGroups ? [...nodes].map((node) => [node, owners.get(node) ?? []] as const) : [[null, meshes] as const];
   const prepared = await runMeshJob({ kind: 'triangles', materialNames, groups: parts.map(([, list]) => collect(list)) });
   let groups = 0;
   const build = () => {
     model.materials.push(...newMaterials);
     const root = new Entities();
-    prepared.forEach((mesh, number) => {
-      const node = parts[number][0];
-      if (!node) {
-        unpackInto(root, mesh);
-        return;
+    if (!useGroups) {
+      unpackInto(root, prepared[0]);
+      return root;
+    }
+    // each node's own faces where the scene has them, and the box of all that lies in it
+    const own = new Map<THREE.Object3D, Entities>();
+    const boxes = new Map<THREE.Object3D, THREE.Box3>();
+    parts.forEach(([node], number) => {
+      const entities = new Entities();
+      unpackInto(entities, prepared[number]);
+      own.set(node!, entities);
+      const box = entities.faces.size ? entities.bounds() : new THREE.Box3();
+      for (let at: THREE.Object3D | null = node; at; at = parentOf(at)) {
+        (boxes.get(at) ?? boxes.set(at, new THREE.Box3()).get(at)!).union(box);
       }
-      // each group keeps its own origin at the centre of its geometry
-      const tmp = new Entities();
-      unpackInto(tmp, mesh);
-      if (!tmp.faces.size) {
-        return;
-      }
-      const box = tmp.bounds();
+    });
+    // each group keeps its own origin at the centre of its geometry, standing on it
+    const pivotOf = (node: THREE.Object3D) => {
+      const box = boxes.get(node)!;
       const pivot = box.getCenter(new THREE.Vector3());
       pivot.z = box.min.z;
-      for (const vertex of tmp.vertices.values()) {
-        vertex.position.sub(pivot);
+      return pivot;
+    };
+    const made = new Map<THREE.Object3D, Definition>();
+    const definitionOf = (node: THREE.Object3D): Definition => {
+      let def = made.get(node);
+      if (!def) {
+        const entities = own.get(node)!;
+        const pivot = pivotOf(node);
+        for (const vertex of entities.vertices.values()) {
+          vertex.position.sub(pivot);
+        }
+        entities.invalidateHash();
+        def = model.newDefinition(model.uniqueDefName(node.name || `${baseName} ${t('import.part')}`), false, entities);
+        const attributes = ownValues(node);
+        if (attributes.length) {
+          def.attributes = Object.fromEntries(attributes.map(([key, value]) => [key, String(value)]));
+        }
+        made.set(node, def);
+        groups++;
       }
-      tmp.invalidateHash();
-      const def: Definition = model.newDefinition(model.uniqueDefName(node.name || `${baseName} ${t('import.part')}`), false, tmp);
-      root.addInstance(def, new THREE.Matrix4().makeTranslation(pivot.x, pivot.y, pivot.z), node.name || '');
-      groups++;
-    });
+      return def;
+    };
+    for (const [node] of parts) {
+      if (boxes.get(node!)!.isEmpty()) {
+        continue;
+      }
+      const above = parentOf(node!);
+      const pivot = pivotOf(node!);
+      const at = above ? pivot.clone().sub(pivotOf(above)) : pivot;
+      (above ? definitionOf(above).entities : root).addInstance(
+        definitionOf(node!),
+        new THREE.Matrix4().makeTranslation(at.x, at.y, at.z),
+        node!.name || '',
+      );
+    }
     return root;
   };
   return {

@@ -1295,6 +1295,7 @@
     "api": {
       "returns": {
         "gruppe": "Grupo",
+        "gruppen": "Grupos",
         "flaeche": "Cara",
         "anzahlFlaechen": "Número de caras",
         "punkte": "Puntos",
@@ -1421,6 +1422,10 @@
       "group": {
         "title": "Grupo",
         "desc": "Todo lo que se crea en el callback se reúne en un grupo."
+      },
+      "groups": {
+        "title": "Buscar grupos y sus atributos",
+        "desc": "Los grupos y componentes que ya están en el modelo, a cualquier profundidad; con un nombre, solo los que se llaman así. g.attributes() da los atributos de un grupo (de un archivo importado o de la Información de entidad), g.attribute(key) uno de ellos, g.attribute(key, valor) lo fija (null lo quita)."
       },
       "component": {
         "title": "Componente",
@@ -1573,6 +1578,8 @@
           "material": "Material para todo el grupo.",
           "tag": "Asignar una etiqueta (capa) – se crea si hace falta.",
           "hide": "Ocultar.",
+          "attributes": "Todos los atributos como objeto.",
+          "attribute": "Lee un atributo, o lo fija con un valor (null lo quita).",
           "copy": "Copia con desplazamiento – devuelve la copia.",
           "explode": "Descomponer en geometría suelta. Devuelve el número de partes.",
           "name": "Nombre del grupo o componente.",

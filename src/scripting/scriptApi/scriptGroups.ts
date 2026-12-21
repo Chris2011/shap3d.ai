@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Definition } from '../../core/model';
+import type { Definition, Entities } from '../../core/model';
 import { AXIS_VECTORS, toVec, type Pt } from '../points';
 import { GroupHandle } from '../handles';
 import { ScriptBase } from './scriptBase';
@@ -44,6 +44,25 @@ export class ScriptGroups extends ScriptBase {
       return new GroupHandle(this, this.ents, this.ents.addInstance(def, matrix, ''));
     };
     return { def, place };
+  }
+  /** The groups and components already in the model, in every depth – only those of that name (theirs or their definition's) with `name`. */
+  groups(name?: string): GroupHandle[] {
+    const found: GroupHandle[] = [];
+    const seen = new Set<Definition>();
+    const walk = (entities: Entities) => {
+      for (const instance of entities.instances.values()) {
+        if (name === undefined || instance.name === name || instance.definition.name === name) {
+          found.push(new GroupHandle(this, entities, instance));
+        }
+        // a component placed twice is looked into once
+        if (!seen.has(instance.definition)) {
+          seen.add(instance.definition);
+          walk(instance.definition.entities);
+        }
+      }
+    };
+    walk(this.editor.model.root);
+    return found;
   }
   // ---------------- geometry ----------------
   clear() {

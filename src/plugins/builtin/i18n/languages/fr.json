@@ -1295,6 +1295,7 @@
     "api": {
       "returns": {
         "gruppe": "Groupe",
+        "gruppen": "Groupes",
         "flaeche": "Face",
         "anzahlFlaechen": "Nombre de faces",
         "punkte": "Points",
@@ -1421,6 +1422,10 @@
       "group": {
         "title": "Groupe",
         "desc": "Tout ce qui est créé dans le callback est réuni en un groupe."
+      },
+      "groups": {
+        "title": "Trouver des groupes et leurs attributs",
+        "desc": "Les groupes et composants déjà dans le modèle, à toute profondeur – avec un nom, seulement ceux qui le portent. g.attributes() donne les attributs d'un groupe (d'un fichier importé ou des Infos sur l'entité), g.attribute(key) l'un d'eux, g.attribute(key, valeur) le définit (null le retire)."
       },
       "component": {
         "title": "Composant",
@@ -1573,6 +1578,8 @@
           "material": "Matériau pour tout le groupe.",
           "tag": "Attribuer une balise (calque) – créée si nécessaire.",
           "hide": "Masquer.",
+          "attributes": "Tous les attributs sous forme d’objet.",
+          "attribute": "Lit un attribut, ou le définit avec une valeur (null le retire).",
           "copy": "Copie avec décalage – renvoie la copie.",
           "explode": "Éclater en géométrie libre. Renvoie le nombre de parties.",
           "name": "Nom du groupe ou du composant.",

@@ -8,6 +8,7 @@
 - The description of `s3d.mesh` names texture coordinates and colours per point in all languages.
 - German, French, Spanish and Arabic texts for the `maps` option of `s3d.material` and its two error messages.
 - German, French, Spanish and Arabic texts for the wet layer of materials (_Materials › Physical_, `wet` in `s3d.material`).
+- German, French, Spanish and Arabic texts for `s3d.groups`, `g.attributes()` and `g.attribute()`.
 
 ## [1.0.4] – 2026-11-28
 

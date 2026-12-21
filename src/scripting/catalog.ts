@@ -313,6 +313,16 @@ const ENTRIES: ApiEntry[] = [
       "const tisch = s3d.group('Tisch', () => {\n  s3d.box([0, 0, 0.72], 1.4, 0.8, 0.04, { material: 'Holz' });\n  for (const [x, y] of [[0.05, 0.05], [1.3, 0.05], [0.05, 0.7], [1.3, 0.7]]) s3d.box([x, y, 0], 0.05, 0.05, 0.72, { material: 'Holz' });\n});",
   },
   {
+    id: 'groups',
+    category: 'Gruppen & Komponenten',
+    title: 'api.groups.title',
+    signature: 's3d.groups(name?)   g.attributes()   g.attribute(key, value?)',
+    returns: 'api.returns.gruppen',
+    desc: 'api.groups.desc',
+    example:
+      "for (const g of s3d.groups()) {\n  if (g.attribute('Baujahr')) s3d.log(g.name, g.attribute('Baujahr'));\n}\ns3d.groups('Dach')[0]?.attribute('geprüft', 'ja');",
+  },
+  {
     id: 'component',
     category: 'Gruppen & Komponenten',
     title: 'api.component.title',

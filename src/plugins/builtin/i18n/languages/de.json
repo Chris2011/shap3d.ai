@@ -1295,6 +1295,7 @@
     "api": {
       "returns": {
         "gruppe": "Gruppe",
+        "gruppen": "Gruppen",
         "flaeche": "Fläche",
         "anzahlFlaechen": "Anzahl Flächen",
         "punkte": "Punkte",
@@ -1421,6 +1422,10 @@
       "group": {
         "title": "Gruppe",
         "desc": "Alles, was im Callback entsteht, wird zu einer Gruppe zusammengefasst."
+      },
+      "groups": {
+        "title": "Gruppen und ihre Attribute finden",
+        "desc": "Die Gruppen und Komponenten, die schon im Modell sind, in jeder Tiefe – mit Namen nur die so genannten. g.attributes() gibt die Attribute einer Gruppe (aus einer importierten Datei oder den Elementinformationen), g.attribute(key) eines davon, g.attribute(key, wert) setzt es (null nimmt es weg)."
       },
       "component": {
         "title": "Komponente",
@@ -1573,6 +1578,8 @@
           "material": "Material für die ganze Gruppe.",
           "tag": "Tag (Ebene) zuweisen – wird bei Bedarf angelegt.",
           "hide": "Ausblenden.",
+          "attributes": "Alle Attribute als Objekt.",
+          "attribute": "Liest ein Attribut oder setzt es mit einem Wert (null nimmt es weg).",
           "copy": "Kopie mit Versatz – gibt die Kopie zurück.",
           "explode": "In lose Geometrie auflösen. Gibt die Anzahl der Teile zurück.",
           "name": "Name der Gruppe oder Komponente.",

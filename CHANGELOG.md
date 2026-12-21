@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.31.0](#0310--unreleased) | –          | Imported models keep their tree of groups and the values of their nodes; scripts find groups and read their attributes                                                                     |
 | [0.30.0](#0300--unreleased) | –          | A wet layer for materials – eyes, varnish and car paint mirror the light                                                                                                                   |
 | [0.29.1](#0291--unreleased) | –          | Fine and coarsened imported models no longer show short lines scattered over their curves                                                                                                  |
 | [0.29.0](#0290--unreleased) | –          | Colours per point of scans, PLY and OBJ files come in as the faces' colours                                                                                                                |
@@ -55,6 +56,14 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.31.0] – Unreleased
+
+### Added
+
+- **Imported models keep their tree**: groups lie in groups as the file nests them (glTF, FBX, Collada and the other formats of _Import formats_), instead of all side by side. A node that only wraps a single other one is left out. Every face stays where it was.
+- **The values of a file's nodes become the group's attributes** (Entity Info): glTF `extras`, FBX user properties (3ds Max, Blender custom properties).
+- `s3d.groups(name?)` finds the groups and components already in the model, in every depth; `g.attributes()` and `g.attribute(key, value?)` read and set their attributes.
 
 ## [0.30.0] – Unreleased
 

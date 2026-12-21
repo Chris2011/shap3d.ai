@@ -432,6 +432,20 @@ const GROUP_MEMBERS: Member[] = [
     detail: 'completion.types.gruppe',
   },
   {
+    name: 'attributes',
+    call: true,
+    signature: 'g.attributes()',
+    description: 'completion.members.group.attributes',
+    detail: 'completion.types.gruppe',
+  },
+  {
+    name: 'attribute',
+    call: true,
+    signature: 'g.attribute(key, value?)',
+    description: 'completion.members.group.attribute',
+    detail: 'completion.types.gruppe',
+  },
+  {
     name: 'copy',
     call: true,
     signature: 'g.copy([dx, dy, dz])',

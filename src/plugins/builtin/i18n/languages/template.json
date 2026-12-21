@@ -2568,6 +2568,8 @@
       "returns": {
         "gruppe": "",
         "gruppe#en": "Group",
+        "gruppen": "",
+        "gruppen#en": "Groups",
         "flaeche": "",
         "flaeche#en": "Face",
         "anzahlFlaechen": "",
@@ -2764,6 +2766,12 @@
         "title#en": "Group",
         "desc": "",
         "desc#en": "Everything created in the callback is combined into one group."
+      },
+      "groups": {
+        "title": "",
+        "title#en": "Find groups and their attributes",
+        "desc": "",
+        "desc#en": "The groups and components already in the model, in every depth – with a name only those called so. g.attributes() gives a group's attributes (from an imported file or Entity Info), g.attribute(key) one of them, g.attribute(key, value) sets it (null removes it)."
       },
       "component": {
         "title": "",
@@ -3009,6 +3017,10 @@
           "tag#en": "Assign a tag (layer) – created when needed.",
           "hide": "",
           "hide#en": "Hide.",
+          "attributes": "",
+          "attributes#en": "All attributes as an object.",
+          "attribute": "",
+          "attribute#en": "Reads an attribute, or sets it with a value (null removes it).",
           "copy": "",
           "copy#en": "Copy with offset – returns the copy.",
           "explode": "",
