@@ -99,6 +99,22 @@ try {
   assert.equal(inPlace(whole, depth), 1, 'the pushed part takes its picture along');
 
   // a mesh from a script or a plugin keeps its corners and takes `vt` lines
+  // a small triangle of a fine mesh (0.03 × 1.5 mm, as at the pole of a sphere) is kept – a lost one leaves a hole whose rim shows
+  const [small] = await doMeshJob({
+    kind: 'triangles',
+    materialNames: [],
+    groups: [
+      {
+        positions: Float64Array.from([0, 0, 0, 0.00003, 0, 0, 0, 0.0015, 0]),
+        materials: Int32Array.from([-1]),
+        uvs: new Float32Array(6).fill(NaN),
+      },
+    ],
+  });
+  const kept = new Entities();
+  unpackInto(kept, small);
+  assert.equal(kept.faces.size, 1, 'small triangle kept');
+
   const { buildMesh, parseObj } = await load<typeof MeshModule>('/src/scripting/mesh.ts');
   const obj = parseObj('v 0 0 0\nv 2 0 0\nv 2 0 1\nv 0 0 1\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nf 1/1 2/2 3/-2\nf 1/1/9 3/3/9 4/4/9\nf 1 2 4');
   assert.deepEqual(obj.uvs, [[0, 0, 1, 0, 1, 1], [0, 0, 1, 1, 0, 1], null]);

@@ -74,7 +74,12 @@ const buildTriangles = ({ positions, materials, uvs }: TriangleGroup, materialNa
     cornerA.fromArray(positions, triangle * 9);
     cornerB.fromArray(positions, triangle * 9 + 3);
     cornerC.fromArray(positions, triangle * 9 + 6);
-    if (sideA.subVectors(cornerB, cornerA).cross(sideB.subVectors(cornerC, cornerA)).lengthSq() < 1e-14) {
+    // only a triangle with its corners in a line is none – a fixed least area dropped the small ones of fine
+    // meshes, and the holes they left showed as lines
+    sideA.subVectors(cornerB, cornerA);
+    sideB.subVectors(cornerC, cornerA);
+    const longest = Math.max(sideA.lengthSq(), sideB.lengthSq(), cornerC.distanceToSquared(cornerB));
+    if (sideA.cross(sideB).lengthSq() <= 1e-20 * longest * longest) {
       continue;
     }
     const ids = [cornerA, cornerB, cornerC].map((corner) => entities.addVertex(corner, MESH_POINT_TOLERANCE));

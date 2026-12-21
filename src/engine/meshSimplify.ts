@@ -10,6 +10,9 @@ export const uvAttribute = (geometry: THREE.BufferGeometry, map: THREE.Texture) 
  * meshoptimizer – the whole shape comes in with less detail, instead of only the part up to the limit.
  */
 
+/** even triangles: slivers lean away from the surface and showed as hard edges scattered over curved parts */
+const SIMPLIFY_FLAGS = ['Regularize'];
+
 /** up to this many triangles a mesh is small */
 const SMALL_MESH = 200;
 
@@ -29,7 +32,14 @@ const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute) => {
     points[vertex * 3 + 1] = position.getY(vertex);
     points[vertex * 3 + 2] = position.getZ(vertex);
   }
-  const remap = MeshoptSimplifier.generatePositionRemap(points, 3);
+  // points a millionth of the size apart are one: seams that are a rounding apart would come open as cracks
+  geometry.computeBoundingBox();
+  const size = geometry.boundingBox!.getSize(new THREE.Vector3());
+  const step = Math.max(size.x, size.y, size.z) * 1e-6 || 1;
+  const remap = MeshoptSimplifier.generatePositionRemap(
+    points.map((value) => Math.round(value / step) * step),
+    3,
+  );
   if (uv) {
     const places = new Float32Array(position.count * 3);
     for (let vertex = 0; vertex < position.count; vertex++) {
@@ -62,7 +72,7 @@ const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number
     try {
       worker = new Worker(new URL('./meshSimplifyWorker.ts', import.meta.url), { type: 'module' });
     } catch {
-      resolve(MeshoptSimplifier.simplify(indices, points, 3, target, 0.05, [])[0]);
+      resolve(MeshoptSimplifier.simplify(indices, points, 3, target, 0.05, SIMPLIFY_FLAGS)[0]);
       return;
     }
     worker.onmessage = (event: MessageEvent<Uint32Array>) => {
@@ -74,7 +84,7 @@ const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number
       reject(new Error(event.message));
     };
     // the points stay here: the new geometry uses them
-    worker.postMessage({ points, indices, target }, [indices.buffer]);
+    worker.postMessage({ points, indices, target, flags: SIMPLIFY_FLAGS }, [indices.buffer]);
   });
 
 /**

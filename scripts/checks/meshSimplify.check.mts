@@ -18,6 +18,20 @@ assert.ok(triangles(sphere) > 500, 'not thrown away');
 const after = new THREE.Box3().setFromObject(sphere);
 assert.ok(after.min.distanceTo(box.min) < 0.1 && after.max.distanceTo(box.max) < 0.1, 'same size and place');
 assert.ok(sphere.geometry.getAttribute('uv'), 'keeps its texture coordinates');
+// closed: the seam's corners are a rounding apart, yet no crack opens (every edge has two triangles)
+const uses = new Map<string, number>();
+const at = (vertex: number) => {
+  const position = sphere.geometry.getAttribute('position');
+  return [position.getX(vertex), position.getY(vertex), position.getZ(vertex)].map((value) => value.toFixed(6)).join();
+};
+for (let corner = 0; corner < sphere.geometry.index!.count; corner += 3) {
+  const keys = [0, 1, 2].map((k) => at(sphere.geometry.index!.getX(corner + k)));
+  for (let k = 0; k < 3; k++) {
+    const edge = [keys[k], keys[(k + 1) % 3]].sort().join('|');
+    uses.set(edge, (uses.get(edge) ?? 0) + 1);
+  }
+}
+assert.equal([...uses.values()].filter((count) => count !== 2).length, 0, 'no crack along the seam');
 
 // with a picture the seam stays: no triangle reaches across the whole picture from one side to the other
 const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.MeshStandardMaterial({ map: new THREE.Texture() }));

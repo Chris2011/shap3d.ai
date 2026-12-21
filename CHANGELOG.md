@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.29.1](#0291--unreleased) | –          | Fine and coarsened imported models no longer show short lines scattered over their curves                                                                                                  |
 | [0.29.0](#0290--unreleased) | –          | Colours per point of scans, PLY and OBJ files come in as the faces' colours                                                                                                                |
 | [0.28.0](#0280--unreleased) | –          | A 3D file picked or dropped together with its .mtl, .bin and pictures brings them all along                                                                                                |
 | [0.27.0](#0270--unreleased) | –          | Imported models bring their normal, roughness, metalness and ao pictures along                                                                                                             |
@@ -53,6 +54,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.29.1] – Unreleased
+
+### Fixed
+
+- **Short lines scattered over imported curved models are gone.** Three causes: very small triangles of fine meshes (below about 0.05 mm²) were dropped, and the holes they left showed their rims; seams whose points were a rounding apart came open as cracks when a model too fine to import was made coarser; and coarsening left thin slivers that lean away from the surface, so their edges counted as hard. Now only triangles with their corners in a line are dropped, seams are welded within a millionth of the model's size, and coarsening keeps the triangles even.
 
 ## [0.29.0] – Unreleased
 
