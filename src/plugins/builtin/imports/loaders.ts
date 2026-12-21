@@ -179,5 +179,11 @@ export const exportFbx = async (editor: Editor) => {
   const scene = modelToThree(editor);
   await imageTexturesReady();
   // inside the turn to y up, which the file writes into its points
-  return new Blob([fbxOfScene(scene.children[0].children[0], pictureOf)]);
+  return new Blob([
+    fbxOfScene(
+      scene.children[0].children[0],
+      pictureOf,
+      editor.model.scenes.map(({ name, camera }) => ({ name, ...camera })),
+    ),
+  ]);
 };

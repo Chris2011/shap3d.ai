@@ -153,6 +153,28 @@ const view = new THREE.Vector3(0, 0, -1).transformDirection(eye.matrixWorld);
 assert.ok(view.distanceTo(new THREE.Vector3(1, 0, 0)) < 1e-6, `looks along ${view.toArray()}`);
 assert.ok(eye.fov > 1 && eye.fov < 90, `fov ${eye.fov}`);
 
+// scenes go out as cameras and come back: 10 m in front at eye height, looking at the middle; one from straight above
+const withCameras = fbxOfScene(root, () => undefined, [
+  { name: 'Gate', position: [0, -10, 1.5], target: [0, 0, 1.5], fov: 40, ortho: false },
+  { name: 'Plan', position: [0, 0, 20], target: [0, 0, 0], fov: 30, ortho: false },
+]);
+const back = readFbx(
+  ufbx,
+  withCameras.buffer as ArrayBuffer,
+  new THREE.LoadingManager(),
+  (_url, _name, done) => (done(), new THREE.Texture()),
+);
+back.updateMatrixWorld(true);
+const cameraOf = (name: string) =>
+  back.getObjectByName(name)!.children.find((child) => (child as THREE.Camera).isCamera) as THREE.PerspectiveCamera;
+const along = (camera: THREE.Camera) => new THREE.Vector3(0, 0, -1).transformDirection(camera.matrixWorld);
+// y up in metres: our (0, −10, 1.5) is (0, 1.5, 10), looking along our +y is along −z
+const gate = cameraOf('Gate');
+assert.ok(new THREE.Vector3().setFromMatrixPosition(gate.matrixWorld).distanceTo(new THREE.Vector3(0, 1.5, 10)) < 1e-6, 'gate stands');
+assert.ok(along(gate).distanceTo(new THREE.Vector3(0, 0, -1)) < 1e-6, `gate looks along ${along(gate).toArray()}`);
+assert.ok(Math.abs(gate.fov - 40) < 1e-3, `gate sees ${gate.fov}°`);
+assert.ok(along(cameraOf('Plan')).distanceTo(new THREE.Vector3(0, -1, 0)) < 1e-6, 'plan looks down');
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

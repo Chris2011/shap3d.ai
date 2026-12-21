@@ -1,16 +1,32 @@
 // Writing a three.js scene of the model (z up, metres) as FBX: every group a node with its name and place, its faces one
 // mesh with a material per colour or picture. Read back by three.js' loader in scripts/checks/fbx.check.mts.
-// shortcut: a component placed many times is written each time, and no cameras of scenes – share the geometry of equal
-// definitions when files get too big.
-import type * as THREE from 'three';
+// Scenes become cameras.
+// shortcut: a component placed many times is written each time – share the geometry of equal definitions when files
+// get too big.
+import * as THREE from 'three';
 import { CM, createFbx, eulerOf } from '../../../engine/fbxFile.ts';
+import type { CameraState } from '../../../core/document.ts';
 
 type Vec3 = [number, number, number];
 const turned = (x: number, y: number, z: number): Vec3 => [x, z, -y];
+/** an FBX camera looks along its +x, a three.js one along its −z: a quarter turn about y between them */
+const FBX_CAMERA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 
-/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG) */
-export const fbxOfScene = (root: THREE.Object3D, pictureOf: (texture: THREE.Texture) => string | undefined) => {
+/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras */
+export const fbxOfScene = (
+  root: THREE.Object3D,
+  pictureOf: (texture: THREE.Texture) => string | undefined,
+  cameras: (CameraState & { name: string })[] = [],
+) => {
   const fbx = createFbx();
+  for (const { name, position, target, fov, ortho } of cameras) {
+    const eye = new THREE.Vector3(...turned(position[0], position[1], position[2])).multiplyScalar(CM);
+    const look = new THREE.Vector3(...turned(target[0], target[1], target[2])).multiplyScalar(CM);
+    // up is y – straight down or up a view needs another one
+    const up = Math.abs(look.clone().sub(eye).normalize().y) > 0.999 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+    const turn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, look, up)).multiply(FBX_CAMERA);
+    fbx.connect(fbx.camera(name, { at: eye.toArray(), turn: eulerOf([turn.x, turn.y, turn.z, turn.w]) }, fov, ortho), 0n);
+  }
   const materials = new Map<THREE.Material, bigint>();
   const materialOf = (material: THREE.MeshStandardMaterial) => {
     let id = materials.get(material);

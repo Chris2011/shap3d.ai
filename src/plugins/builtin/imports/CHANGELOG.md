@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.10.0] – Shap3D.ai 0.34.0
+
+### Added
+
+- **The FBX export writes the scenes as cameras** – where they stand, where they look and their field of view – so 3ds Max, Maya, Blender or Unreal open the file with the views of the model. `s3d.exportFbx()` does the same. Importing the file again gives the scenes back.
+
 ## [1.9.0] – Shap3D.ai 0.33.0
 
 ### Changed
