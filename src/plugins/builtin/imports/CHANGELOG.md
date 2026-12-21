@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.9.0] – Shap3D.ai 0.33.0
+
+### Changed
+
+- FBX nodes hand their place and turn to their groups, so a part turned in 3ds Max, Maya or Blender keeps its axes.
+
 ## [1.8.0] – Shap3D.ai 0.32.0
 
 ### Added

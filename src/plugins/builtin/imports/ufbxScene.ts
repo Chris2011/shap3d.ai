@@ -126,13 +126,19 @@ export const readFbx = (
     });
     const plain = new THREE.MeshStandardMaterial();
 
-    // the node tree: a group per node, named, with its own properties – the meshes lie in it where the scene has them
-    // (the groups stay unmoved, so a mesh's matrix is where it lies in the scene)
+    // the node tree: a group per node where the node lies (its turn is the group's axes), named, with its own
+    // properties – the meshes lie in it as the node has them
     const root = new THREE.Group();
+    const worlds = Array.from({ length: ufbx.glue_node_count() }, (_, node) =>
+      new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_world(node), 16)),
+    );
+    /** `world` seen from the node */
+    const inside = (node: number, world: THREE.Matrix4) => (node >= 0 ? worlds[node].clone().invert().multiply(world) : world.clone());
     const groups = Array.from({ length: ufbx.glue_node_count() }, (_, node) => {
       const group = new THREE.Group();
       group.name = text(ufbx.glue_node_name(node));
       group.matrixAutoUpdate = false;
+      group.matrix.copy(inside(ufbx.glue_node_is_root(node) ? -1 : ufbx.glue_node_parent(node), worlds[node]));
       const attributes: Record<string, string> = {};
       for (let number = 0; number < ufbx.glue_node_prop_count(node); number++) {
         const kind = ufbx.glue_node_prop_kind(node, number);
@@ -153,9 +159,8 @@ export const readFbx = (
       const kind = ufbx.glue_node_camera(node);
       if (kind) {
         const camera = kind === 1 ? new THREE.PerspectiveCamera(ufbx.glue_node_camera_fov(node) || 40) : new THREE.OrthographicCamera();
+        // it lies where its node does
         camera.name = groups[node].name;
-        camera.matrixAutoUpdate = false;
-        camera.matrix.fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_world(node), 16));
         groups[node].add(camera);
       }
       if (!ufbx.glue_node_has_mesh(node)) {
@@ -198,7 +203,7 @@ export const readFbx = (
         geometry.clearGroups();
       }
       mesh.matrixAutoUpdate = false;
-      mesh.matrix.fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16));
+      mesh.matrix.copy(inside(node, new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16))));
       groups[node].add(mesh);
     }
     root.updateMatrixWorld(true);
