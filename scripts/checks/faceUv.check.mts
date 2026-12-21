@@ -106,6 +106,16 @@ try {
   buildMesh(made, { ...obj, faces: obj.faces.slice(0, 2) }, { yUp: false });
   assert.equal(made.faces.size, 2);
 
+  // colours per point: each face their mean, in steps of 8; two flat faces of one colour join
+  const tinted = parseObj('v 0 0 0 1 0 0\nv 1 0 0 1 0 0\nv 1 1 0 1 0.02 0\nv 0 1 0 1 0 0\nv 2 0 0\nf 1 2 3\nf 1 3 4\nf 2 5 3');
+  assert.deepEqual(tinted.materials, ['#ff0000', '#ff0000', null]);
+  const joined = new Entities();
+  buildMesh(joined, { ...tinted, faces: tinted.faces.slice(0, 2) }, { yUp: false });
+  assert.deepEqual(
+    [...joined.faces.values()].map((face) => face.material),
+    ['#ff0000'],
+  );
+
   // another material does not take the place of the old picture
   const [wallFace] = whole.faces.values();
   paintFace(wallFace, wallFace.material);

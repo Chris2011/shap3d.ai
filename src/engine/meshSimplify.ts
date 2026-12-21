@@ -110,7 +110,8 @@ export const simplifyToLimit = async (meshes: THREE.Mesh[], limit: number) => {
     const coarse = new THREE.BufferGeometry();
     coarse.setAttribute('position', new THREE.BufferAttribute(points, 3));
     for (const [name, attribute] of Object.entries(geometry.attributes)) {
-      if (name.startsWith('uv')) {
+      // the corners keep their numbers, so pictures and vertex colours stay as they were
+      if (name.startsWith('uv') || name === 'color') {
         coarse.setAttribute(name, attribute);
       }
     }

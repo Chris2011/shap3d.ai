@@ -3,10 +3,11 @@ import type { Editor } from '../engine/editor';
 import { Entities, MESH_POINT_TOLERANCE } from '../core/model';
 import type { RunResult } from './api';
 import { t } from '../i18n';
+import { plainColor } from '../core/plainColor';
 
 /**
  * OBJ meshes (e.g. raw LLaMA-Mesh output: only `v x y z` and `f a b c` lines), with texture coordinates (`vt u v`,
- * `f a/ta b/tb c/tc`) where they have some. Everything else – prose, code fences, normals, groups – is ignored.
+ * `f a/ta b/tb c/tc`) and colours per point (`v x y z r g b`, a face gets their mean) where they have some. Everything else – prose, code fences, normals, groups – is ignored.
  */
 export interface ObjMesh {
   verts: THREE.Vector3[];
@@ -39,21 +40,29 @@ export const parseObj = (text: string): ObjMesh => {
   const faces: number[][] = [];
   const places: [number, number][] = [];
   const uvs: (number[] | null)[] = [];
+  const colors: (number[] | null)[] = [];
+  const materials: (string | null)[] = [];
   for (const line of text.split(/\r?\n/)) {
     const parts = line.trim().split(/\s+/);
     if (parts[0] === 'v' && parts.length >= 4) {
       verts.push(new THREE.Vector3(+parts[1], +parts[2], +parts[3]));
+      const rgb = parts.slice(4, 7).map(Number);
+      colors.push(rgb.length === 3 && rgb.every(Number.isFinite) ? rgb : null);
     } else if (parts[0] === 'vt' && parts.length >= 3) {
       places.push([+parts[1], +parts[2]]);
     } else if (parts[0] === 'f' && parts.length >= 4) {
       const corners = parts.slice(1).map((corner) => corner.split('/').map((number) => parseInt(number, 10)));
       const at = (number: number, count: number) => (number < 0 ? count + number : number - 1);
-      faces.push(corners.map(([vertex]) => at(vertex, verts.length)));
+      const face = corners.map(([vertex]) => at(vertex, verts.length));
+      faces.push(face);
+      const tints = face.map((vertex) => colors[vertex]);
+      const part = (k: number) => tints.reduce((sum, tint) => sum + tint![k], 0) / tints.length;
+      materials.push(tints.every(Boolean) ? plainColor(part(0), part(1), part(2)) : null);
       const uv = corners.flatMap(([, place]) => places[at(place, places.length)] ?? []);
       uvs.push(uv.length === corners.length * 2 && uv.every(Number.isFinite) ? uv : null);
     }
   }
-  return { verts, faces, uvs };
+  return { verts, faces, uvs, ...(materials.some(Boolean) && { materials }) };
 };
 
 /** Builds the mesh into `ents`: scaled to `size`, centred in X/Y, standing on z = 0 (or kept in place with `fit: false`). Returns the face count. */

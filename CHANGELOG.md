@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.29.0](#0290--unreleased) | –          | Colours per point of scans, PLY and OBJ files come in as the faces' colours                                                                                                                |
 | [0.28.0](#0280--unreleased) | –          | A 3D file picked or dropped together with its .mtl, .bin and pictures brings them all along                                                                                                |
 | [0.27.0](#0270--unreleased) | –          | Imported models bring their normal, roughness, metalness and ao pictures along                                                                                                             |
 | [0.26.0](#0260--unreleased) | –          | Imported models show their pictures as the file lays them on – also after drawing on them, pushing and joining                                                                             |
@@ -52,6 +53,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.29.0] – Unreleased
+
+### Added
+
+- **Vertex colours come in**: models that colour their points instead of using a picture (scans, PLY, glTF with `COLOR_0`, OBJ with `v x y z r g b`) show their colours. Each face gets the mean of its corners as a plain colour – no material per colour in the _Materials_ panel – and flat parts of one colour still join into one face. Making a model too fine to import coarser keeps them.
+- `s3d.mesh` reads colours per point (`v x y z r g b`).
 
 ## [0.28.0] – Unreleased
 

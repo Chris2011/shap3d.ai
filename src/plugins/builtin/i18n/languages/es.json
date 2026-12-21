@@ -1366,7 +1366,7 @@
       },
       "mesh": {
         "title": "Malla desde texto OBJ",
-        "desc": "Malla de triángulos a partir de líneas «v x y z» y «f a b c» (p. ej. LLaMA-Mesh). size = lado más largo. Las líneas «vt u v» colocan la textura del material."
+        "desc": "Malla de triángulos a partir de líneas «v x y z» y «f a b c» (p. ej. LLaMA-Mesh). size = lado más largo. Las líneas «vt u v» colocan la textura del material. Las líneas «v x y z r g b» colorean las caras (cada una la media de sus puntos)."
       },
       "rect": {
         "title": "Rectángulo",
