@@ -223,6 +223,34 @@ export const createFbx = () => {
     ]);
   };
 
+  /**
+   * a camera: its place (centimetres), its turn (degrees – FBX cameras look along their +x, up their +y) and its field
+   * of view from top to bottom; connect it to its parent like a model
+   */
+  const camera = (title: string, place: { at: Vec3; turn: Vec3 }, fov: number, ortho = false) => {
+    const attribute = object('NodeAttribute', title, 'NodeAttribute', 'Camera', [
+      properties(
+        // 2: the field of view is the vertical one
+        property('ApertureMode', 'enum', '', '', 2),
+        property('FieldOfView', 'FieldOfView', '', 'A', fov),
+        property('CameraProjectionType', 'enum', '', '', ortho ? 1 : 0),
+      ),
+      node('TypeFlags', ['Camera']),
+      node('GeometryVersion', [124]),
+    ]);
+    const id = object('Model', title, 'Model', 'Camera', [
+      node('Version', [232]),
+      properties(
+        property('Lcl Translation', 'Lcl Translation', '', 'A', ...place.at),
+        property('Lcl Rotation', 'Lcl Rotation', '', 'A', ...place.turn),
+      ),
+      node('Shading', [true]),
+      node('Culling', ['CullingOff']),
+    ]);
+    connect(attribute, id);
+    return id;
+  };
+
   const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceMaterials }: FbxMesh) => {
     const uvs: number[] = [];
     const uvNumbers = new Map<string, number>();
@@ -398,6 +426,6 @@ export const createFbx = () => {
     ]);
   };
 
-  return { object, connect, model, geometry, material, file };
+  return { object, connect, model, camera, geometry, material, file };
 };
 // i18n-ignore-end
