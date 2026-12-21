@@ -24,7 +24,7 @@ What the importer takes care of:
 - **Units**: read from the file where it says (Collada `<unit>`, FBX `UnitScaleFactor`, 3MF/AMF millimetres). Otherwise anything bigger than 100 units is treated as centimetres (or millimetres beyond 10,000). The import message tells you which unit was used.
 - **Orientation**: Y-up formats are turned to the app's Z-up world.
 - **Structure and materials**: every named node becomes its own group, and material colours and transparency are kept. Faces exported twice (front and back, as SketchUp does) become one face with a back material.
-- **Pictures**: textures inside the file come in and lie on the faces as the file says. A picture that only lies next to the file (OBJ with `.mtl`, some FBX) is not read; its material keeps a neutral tone.
+- **Pictures**: textures inside the file come in and lie on the faces as the file says. A picture that only lies next to the file (OBJ with `.mtl`, some FBX) is not read; its material keeps a neutral tone. Normal, roughness, metalness and ao pictures of a material with a colour picture come along too and show in _Materials › Physical_.
 - **Limits**: a model above 200,000 triangles is made coarser to fit; small parts stay as they are.
 
 ## Blender files

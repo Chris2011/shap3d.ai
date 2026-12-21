@@ -1462,7 +1462,7 @@
       },
       "material": {
         "title": "Own material",
-        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on."
+        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao }: pictures as data URLs, laid on like the colour picture; null removes one."
       },
       "materials": {
         "title": "List materials",
@@ -1881,6 +1881,8 @@
         "invalidLength": "Invalid length: {value}",
         "unknownTexture": "Unknown texture “{texture}”. Allowed: {allowed}",
         "unknownShader": "Unknown shader “{shader}” – is its plugin on? Available: {allowed}",
+        "unknownMap": "Unknown picture “{map}”. Allowed: {allowed}",
+        "mapNotPicture": "The picture “{map}” must be a data URL (data:image/…).",
         "noPoint": "polyhedron: point {index} does not exist",
         "faceFailed": "The face could not be created (points not in one plane?)",
         "tubeRadius": "tube: the inner radius must be between 0 and the outer radius",

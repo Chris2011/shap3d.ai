@@ -2825,7 +2825,7 @@
         "title": "",
         "title#en": "Own material",
         "desc": "",
-        "desc#en": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on."
+        "desc#en": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao }: pictures as data URLs, laid on like the colour picture; null removes one."
       },
       "materials": {
         "title": "",
@@ -3570,6 +3570,10 @@
         "unknownTexture#en": "Unknown texture “{texture}”. Allowed: {allowed}",
         "unknownShader": "",
         "unknownShader#en": "Unknown shader “{shader}” – is its plugin on? Available: {allowed}",
+        "unknownMap": "",
+        "unknownMap#en": "Unknown picture “{map}”. Allowed: {allowed}",
+        "mapNotPicture": "",
+        "mapNotPicture#en": "The picture “{map}” must be a data URL (data:image/…).",
         "noPoint": "",
         "noPoint#en": "polyhedron: point {index} does not exist",
         "faceFailed": "",

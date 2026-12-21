@@ -6,6 +6,7 @@
 
 - German, French, Spanish and Arabic texts for the hatch patterns of section cuts (_Styles_), for big imported meshes made coarser, for importing PDF pages, for dimensioned sketches, and for the quality levels of the view and the benchmark, and for materials light goes into and hair.
 - The description of `s3d.mesh` names texture coordinates in all languages.
+- German, French, Spanish and Arabic texts for the `maps` option of `s3d.material` and its two error messages.
 
 ## [1.0.4] – 2026-11-28
 

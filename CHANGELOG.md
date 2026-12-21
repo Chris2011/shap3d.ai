@@ -9,7 +9,8 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [0.26.0](#0260--unreleased) | –          | Imported models show their pictures as the file lays them on – also after drawing on them, pushing and joining |
+| [0.27.0](#0270--unreleased) | –          | Imported models bring their normal, roughness, metalness and ao pictures along                                                                                                             |
+| [0.26.0](#0260--unreleased) | –          | Imported models show their pictures as the file lays them on – also after drawing on them, pushing and joining                                                                             |
 | [0.25.0](#0250--unreleased) | –          | Hair that shines like hair, denser on the finer quality levels, and pictures with holes that do not thin out from afar                                                                     |
 | [0.24.0](#0240--unreleased) | –          | Materials light goes into – skin with pores on the finer quality levels                                                                                                                    |
 | [0.23.0](#0230--unreleased) | –          | Quality levels for the view – studio light and fine shadows on strong graphics cards – and a benchmark that finds the right one                                                            |
@@ -50,6 +51,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.27.0] – Unreleased
+
+### Added
+
+- **Imported models bring their surface pictures along**: normal, roughness, metalness and ambient occlusion pictures of a textured material come in with it and lie on like its colour picture – bumps, gloss and metal look as in the file. They show in _Materials › Physical_ like pictures loaded there.
+- `s3d.material(name, colour, { maps: { normal, roughness, metalness, ao } })` sets these pictures (data URLs); `null` removes one.
 
 ## [0.26.0] – Unreleased
 

@@ -1462,7 +1462,7 @@
       },
       "material": {
         "title": "Matériau personnalisé",
-        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'."
+        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'. maps = { normal, roughness, metalness, ao } : images en data URL, posées comme l'image de couleur ; null en retire une."
       },
       "materials": {
         "title": "Lister les matériaux",
@@ -1881,6 +1881,8 @@
         "invalidLength": "Longueur invalide : {value}",
         "unknownTexture": "Texture inconnue « {texture} ». Autorisées : {allowed}",
         "unknownShader": "Shader inconnu « {shader} » – son plugin est-il activé ? Disponibles : {allowed}",
+        "unknownMap": "Image inconnue « {map} ». Autorisées : {allowed}",
+        "mapNotPicture": "L'image « {map} » doit être une data URL (data:image/…).",
         "noPoint": "polyhedron : le point {index} n’existe pas",
         "faceFailed": "La face n’a pas pu être créée (points pas dans un même plan ?)",
         "tubeRadius": "tube : le rayon intérieur doit être compris entre 0 et le rayon extérieur",

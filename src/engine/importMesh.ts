@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import type { Model } from '../core/document';
+import type { MaterialDef, Model } from '../core/document';
 import { Entities, type Definition } from '../core/model';
 import { t } from '../i18n';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
-import { importedImage, type ImportedImage } from './importTexture';
+import { importedImage, importedMaps } from './importTexture';
 import { simplifyToLimit, uvAttribute } from './meshSimplify';
 
 /**
@@ -97,7 +97,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   // materials: three.js material → model material name
   const matName = new Map<string, string | undefined>();
   /** materials the model does not have yet – added in its undo step */
-  const newMaterials: ({ name: string; color: string; opacity: number } & Partial<ImportedImage>)[] = [];
+  const newMaterials: MaterialDef[] = [];
   /** those that show a picture */
   const pictured = new Set<string>();
   const known = () => [...model.materials, ...newMaterials];
@@ -142,7 +142,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       name = `${name} ${i}`;
     }
     if (!known().some((material) => material.name === name)) {
-      newMaterials.push({ name, color, opacity, ...picture });
+      // the other pictures need the colour picture's texture coordinates and size
+      newMaterials.push({ name, color, opacity, ...picture, ...(picture && importedMaps(mat)) });
     }
     if (picture) {
       pictured.add(name);

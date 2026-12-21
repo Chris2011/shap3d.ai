@@ -1462,7 +1462,7 @@
       },
       "material": {
         "title": "مادة خاصة",
-        "desc": "يعرّف مادة أو يغيّر مادة موجودة. texture = إحدى الخامات أدناه، size = حجم البلاطة بالأمتار. shader = مظلّل من إضافة (مثل 'shaders.wood') مع params = { … }. roughness وmetalness وsubsurface (ينفذ الضوء إليه: جلد، شمع) وpores (مسام الجلد) من 0 إلى 1 – ويظهر الأخيران ابتداءً من جودة 'high'. hair: true لشرائط عليها صورة شعر جذوره في الأعلى – تلمع كالشعر وتبدو أكثف ابتداءً من جودة 'high'."
+        "desc": "يعرّف مادة أو يغيّر مادة موجودة. texture = إحدى الخامات أدناه، size = حجم البلاطة بالأمتار. shader = مظلّل من إضافة (مثل 'shaders.wood') مع params = { … }. roughness وmetalness وsubsurface (ينفذ الضوء إليه: جلد، شمع) وpores (مسام الجلد) من 0 إلى 1 – ويظهر الأخيران ابتداءً من جودة 'high'. hair: true لشرائط عليها صورة شعر جذوره في الأعلى – تلمع كالشعر وتبدو أكثف ابتداءً من جودة 'high'. maps = { normal, roughness, metalness, ao }: صور بصيغة data URL، توضع كصورة اللون؛ وnull يزيل إحداها."
       },
       "materials": {
         "title": "سرد المواد",
@@ -1881,6 +1881,8 @@
         "invalidLength": "طول غير صالح: {value}",
         "unknownTexture": "خامة غير معروفة «{texture}». المسموح: {allowed}",
         "unknownShader": "مظلّل غير معروف «{shader}» – هل إضافته مفعّلة؟ المتاح: {allowed}",
+        "unknownMap": "صورة غير معروفة «{map}». المسموح: {allowed}",
+        "mapNotPicture": "يجب أن تكون الصورة «{map}» بصيغة data URL ‏(data:image/…).",
         "noPoint": "polyhedron: النقطة {index} غير موجودة",
         "faceFailed": "تعذّر إنشاء الوجه (هل النقاط ليست في مستوى واحد؟)",
         "tubeRadius": "tube: يجب أن يكون نصف القطر الداخلي بين 0 ونصف القطر الخارجي",

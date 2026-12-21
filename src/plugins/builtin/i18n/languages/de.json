@@ -1462,7 +1462,7 @@
       },
       "material": {
         "title": "Eigenes Material",
-        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'."
+        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg."
       },
       "materials": {
         "title": "Materialien auflisten",
@@ -1881,6 +1881,8 @@
         "invalidLength": "Ungültige Länge: {value}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",
+        "unknownMap": "Unbekanntes Bild „{map}“. Erlaubt: {allowed}",
+        "mapNotPicture": "Das Bild „{map}“ muss eine Data-URL sein (data:image/…).",
         "noPoint": "polyhedron: Punkt {index} gibt es nicht",
         "faceFailed": "Fläche konnte nicht erstellt werden (Punkte nicht in einer Ebene?)",
         "tubeRadius": "tube: Innenradius muss zwischen 0 und dem Außenradius liegen",

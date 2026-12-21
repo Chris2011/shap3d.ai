@@ -8,6 +8,9 @@ import { SURFACE_SHADERS, surfaceShader } from '../../engine/surfaceShaders';
 import { MATERIAL_LIBRARY, libraryMaterial } from '../../core/materialLibrary';
 import { t } from '../../i18n';
 import type { ScriptLog } from '../scriptTypes';
+import type { MaterialMapKind } from '../../core/document';
+
+const MAP_KINDS: MaterialMapKind[] = ['normal', 'roughness', 'metalness', 'ao'];
 
 /**
  * The base of the `s3d` object: where it builds (a stack of entity containers), units, console output, materials and tags.
@@ -108,7 +111,8 @@ export class ScriptBase {
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
    *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
    *   roughness, metalness, subsurface (light goes into it), pores (of skin) – 0 … 1 each,
-   *   hair: true for strips with a picture of hairs }.
+   *   hair: true for strips with a picture of hairs,
+   *   maps: { normal, roughness, metalness, ao } – pictures as data URLs, laid on like the colour picture; null removes one }.
    */
   material(
     name: string,
@@ -126,6 +130,7 @@ export class ScriptBase {
           subsurface?: number;
           pores?: number;
           hair?: boolean;
+          maps?: Partial<Record<string, string | null>>;
         } = 1,
   ) {
     if (color == null) {
@@ -166,6 +171,23 @@ export class ScriptBase {
     }
     if (options.hair !== undefined) {
       material.hair = !!options.hair || undefined;
+    }
+    if (options.maps) {
+      const maps = { ...material.maps };
+      for (const [kind, url] of Object.entries(options.maps)) {
+        if (!MAP_KINDS.includes(kind as MaterialMapKind)) {
+          throw new Error(t('script.errors.unknownMap', { map: kind, allowed: MAP_KINDS.join(', ') }));
+        }
+        if (url && !url.startsWith('data:image/')) {
+          throw new Error(t('script.errors.mapNotPicture', { map: kind }));
+        }
+        if (url) {
+          maps[kind as MaterialMapKind] = url;
+        } else {
+          delete maps[kind as MaterialMapKind];
+        }
+      }
+      material.maps = Object.keys(maps).length ? maps : undefined;
     }
     if (options.params) {
       material.shaderParams = { ...material.shaderParams, ...options.params };

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { IMAGE_LIMIT } from '../utils/imageFile';
 import { uvAttribute } from './meshSimplify';
+import type { MaterialDef, MaterialMapKind } from '../core/document';
 
 /** this many triangles of a mesh are looked at to find how large the picture lies */
 const MAX_SAMPLES = 2000;
@@ -100,4 +101,38 @@ export const importedImage = (
     return null;
   }
   return { image, textureSize: size.u, imageAspect: size.v / size.u };
+};
+
+const MAP_SLOTS = { normal: 'normalMap', roughness: 'roughnessMap', metalness: 'metalnessMap', ao: 'aoMap' } as const;
+
+/**
+ * The material's normal, roughness, metalness and ao pictures – they lie on like its colour picture. With a roughness or
+ * metalness picture its factor comes along, as three multiplies the two (glTF keeps both in one picture, green and blue).
+ * shortcut: a picture with its own texture transform lies like the colour picture, fine for the usual one-transform files.
+ */
+export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps' | 'roughness' | 'metalness'> => {
+  const source = material as THREE.MeshStandardMaterial;
+  const maps: NonNullable<MaterialDef['maps']> = {};
+  const urls = new Map<THREE.Texture, string | null>();
+  for (const [kind, slot] of Object.entries(MAP_SLOTS) as [MaterialMapKind, (typeof MAP_SLOTS)[MaterialMapKind]][]) {
+    const texture = source[slot];
+    if (!texture) {
+      continue;
+    }
+    if (!urls.has(texture)) {
+      urls.set(texture, pictureUrl(texture, false));
+    }
+    const url = urls.get(texture);
+    if (url) {
+      maps[kind] = url;
+    }
+  }
+  if (!Object.keys(maps).length) {
+    return {};
+  }
+  return {
+    maps,
+    ...(maps.roughness && { roughness: THREE.MathUtils.clamp(source.roughness, 0, 1) }),
+    ...(maps.metalness && { metalness: THREE.MathUtils.clamp(source.metalness, 0, 1) }),
+  };
 };

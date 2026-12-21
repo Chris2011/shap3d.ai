@@ -1462,7 +1462,7 @@
       },
       "material": {
         "title": "Material propio",
-        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'."
+        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'. maps = { normal, roughness, metalness, ao }: imágenes como data URL, puestas como la imagen de color; null quita una."
       },
       "materials": {
         "title": "Listar materiales",
@@ -1881,6 +1881,8 @@
         "invalidLength": "Longitud no válida: {value}",
         "unknownTexture": "Textura desconocida «{texture}». Permitidas: {allowed}",
         "unknownShader": "Shader desconocido «{shader}»: ¿está activado su plugin? Disponibles: {allowed}",
+        "unknownMap": "Imagen desconocida «{map}». Permitidas: {allowed}",
+        "mapNotPicture": "La imagen «{map}» debe ser una data URL (data:image/…).",
         "noPoint": "polyhedron: el punto {index} no existe",
         "faceFailed": "No se pudo crear la cara (¿los puntos no están en un plano?)",
         "tubeRadius": "tube: el radio interior debe estar entre 0 y el radio exterior",
