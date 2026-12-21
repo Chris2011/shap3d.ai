@@ -40,7 +40,14 @@ const read = readFbx(ufbx, bytes.buffer as ArrayBuffer, new THREE.LoadingManager
   done();
   return new THREE.Texture();
 });
-const named = (name: string) => read.getObjectByName(name) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+/** the mesh of the node called `name` – it lies in the node's group */
+const named = (name: string) =>
+  read.getObjectByName(name)!.children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<
+    THREE.BufferGeometry,
+    THREE.MeshStandardMaterial[]
+  >;
+// the tree stays: Inner hangs in House
+assert.equal(read.getObjectByName('Inner')!.parent, read.getObjectByName('House'));
 
 // two materials on one mesh, by colour, opacity and roughness
 const house = named('House');
@@ -94,6 +101,35 @@ assert.equal(tedTriangles, 8625);
 assert.equal(tedPictures, 1, 'the embedded picture');
 const tedSize = new THREE.Box3().setFromObject(tedScene).getSize(new THREE.Vector3());
 assert.ok(Math.abs(tedSize.y - 1) < 0.01, `Ted stands ${tedSize.y} m`);
+
+// a node's user properties (3ds Max, Blender custom properties) come along as plain values – a written ASCII file
+const ascii = `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+}
+Objects:  {
+	Geometry: 1, "Geometry::Plate", "Mesh" {
+		Vertices: *9 { a: 0,0,0,1,0,0,0,1,0 }
+		PolygonVertexIndex: *3 { a: 0,1,-3 }
+	}
+	Model: 2, "Model::Plate", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "built", "int", "Integer", "A+U",1990
+			P: "note", "KString", "", "A+U", "old oak"
+			P: "weight", "double", "Number", "A+U",12.5
+		}
+	}
+}
+Connections:  {
+	C: "OO",2,0
+	C: "OO",1,2
+}
+`;
+const plate = readFbx(ufbx, new TextEncoder().encode(ascii).buffer, new THREE.LoadingManager());
+assert.deepEqual(plate.getObjectByName('Plate')!.userData, { built: '1990', note: 'old oak', weight: '12.5' });
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

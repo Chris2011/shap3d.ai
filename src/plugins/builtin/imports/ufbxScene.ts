@@ -15,6 +15,13 @@ export interface UfbxExports {
   glue_node_count(): number;
   glue_node_name(node: number): number;
   glue_node_has_mesh(node: number): number;
+  glue_node_parent(node: number): number;
+  glue_node_is_root(node: number): number;
+  glue_node_prop_count(node: number): number;
+  glue_node_prop_name(node: number, number: number): number;
+  glue_node_prop_kind(node: number, number: number): number;
+  glue_node_prop_text(node: number, number: number): number;
+  glue_node_prop_number(node: number, number: number): number;
   glue_node_matrix(node: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
@@ -116,7 +123,28 @@ export const readFbx = (
     });
     const plain = new THREE.MeshStandardMaterial();
 
+    // the node tree: a group per node, named, with its own properties – the meshes lie in it where the scene has them
+    // (the groups stay unmoved, so a mesh's matrix is where it lies in the scene)
     const root = new THREE.Group();
+    const groups = Array.from({ length: ufbx.glue_node_count() }, (_, node) => {
+      const group = new THREE.Group();
+      group.name = text(ufbx.glue_node_name(node));
+      group.matrixAutoUpdate = false;
+      const attributes: Record<string, string> = {};
+      for (let number = 0; number < ufbx.glue_node_prop_count(node); number++) {
+        const kind = ufbx.glue_node_prop_kind(node, number);
+        attributes[text(ufbx.glue_node_prop_name(node, number))] =
+          kind === 0 ? text(ufbx.glue_node_prop_text(node, number)) : String(+ufbx.glue_node_prop_number(node, number).toPrecision(12));
+      }
+      // as glTF keeps its extras: the import makes them the group's attributes
+      group.userData = attributes;
+      return group;
+    });
+    groups.forEach((group, node) => {
+      if (!ufbx.glue_node_is_root(node)) {
+        (groups[ufbx.glue_node_parent(node)] ?? root).add(group);
+      }
+    });
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
       if (!ufbx.glue_node_has_mesh(node)) {
         continue;
@@ -157,10 +185,9 @@ export const readFbx = (
       if (used.length === 1) {
         geometry.clearGroups();
       }
-      mesh.name = text(ufbx.glue_node_name(node));
       mesh.matrixAutoUpdate = false;
       mesh.matrix.fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16));
-      root.add(mesh);
+      groups[node].add(mesh);
     }
     root.updateMatrixWorld(true);
     return root;

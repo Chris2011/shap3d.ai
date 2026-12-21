@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.7.0] – Shap3D.ai 0.31.0
+
+### Added
+
+- FBX files keep their node tree – groups in groups, as in 3ds Max, Maya or Blender – and the user properties of their nodes become the groups' attributes.
+
 ## [1.6.0] – Unreleased
 
 ### Changed

@@ -40,6 +40,47 @@ EXPORT void glue_close(void) {
 EXPORT size_t glue_node_count(void) { return scene->nodes.count; }
 EXPORT const char *glue_node_name(size_t node) { return scene->nodes.data[node]->name.data; }
 EXPORT int glue_node_has_mesh(size_t node) { return scene->nodes.data[node]->mesh != NULL && scene->nodes.data[node]->visible; }
+/** the node it hangs in, −1 for the scene's root */
+EXPORT int32_t glue_node_parent(size_t node) {
+  const ufbx_node *parent = scene->nodes.data[node]->parent;
+  return parent && !parent->is_root ? (int32_t)parent->typed_id : -1;
+}
+EXPORT int glue_node_is_root(size_t node) { return scene->nodes.data[node]->is_root; }
+
+// the node's own properties ("User Properties" in 3ds Max, custom properties in Blender)
+static const ufbx_prop *user_prop(size_t node, size_t number) {
+  const ufbx_prop_list *list = &scene->nodes.data[node]->props.props;
+  for (size_t i = 0; i < list->count; i++) {
+    if ((list->data[i].flags & UFBX_PROP_FLAG_USER_DEFINED) && number-- == 0) {
+      return &list->data[i];
+    }
+  }
+  return NULL;
+}
+EXPORT size_t glue_node_prop_count(size_t node) {
+  size_t count = 0;
+  while (user_prop(node, count)) {
+    count++;
+  }
+  return count;
+}
+EXPORT const char *glue_node_prop_name(size_t node, size_t number) { return user_prop(node, number)->name.data; }
+/** 0 text, 1 whole number or yes/no, 2 number, 3 something else (a colour, a vector – given as its first number) */
+EXPORT int glue_node_prop_kind(size_t node, size_t number) {
+  switch (user_prop(node, number)->type) {
+    case UFBX_PROP_STRING: return 0;
+    case UFBX_PROP_BOOLEAN:
+    case UFBX_PROP_INTEGER: return 1;
+    case UFBX_PROP_NUMBER: return 2;
+    default: return 3;
+  }
+}
+EXPORT const char *glue_node_prop_text(size_t node, size_t number) { return user_prop(node, number)->value_str.data; }
+EXPORT double glue_node_prop_number(size_t node, size_t number) {
+  const ufbx_prop *prop = user_prop(node, number);
+  return prop->type == UFBX_PROP_INTEGER || prop->type == UFBX_PROP_BOOLEAN ? (double)prop->value_int : prop->value_real;
+}
+
 static double matrix[16];
 /** where the node's mesh lies in the scene: a column-major 4 × 4 matrix */
 EXPORT const double *glue_node_matrix(size_t node) {
