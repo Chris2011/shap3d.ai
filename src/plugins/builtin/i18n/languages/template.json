@@ -517,6 +517,8 @@
       "skipped#en": "{count} triangle over the limit skipped | {count} triangles over the limit skipped",
       "simplified": "",
       "simplified#en": "made coarser from {count} triangle | made coarser from {count} triangles",
+      "cameras": "",
+      "cameras#en": "{count} camera as a scene | {count} cameras as scenes",
       "part": "",
       "part#en": "part",
       "morePlugin": "",

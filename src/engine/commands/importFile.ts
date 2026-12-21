@@ -8,7 +8,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { sceneToEntities } from '../importMesh';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
-import type { Definition } from '../../core/model';
+import { newId, type Definition } from '../../core/model';
 import type { PlaceTool } from '../../tools/place';
 import { pluginImporters, type LoadedScene } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
@@ -238,8 +238,18 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     const def = editor.model.newDefinition(editor.model.uniqueDefName(base), true, root);
     onCreated?.(def);
     if (place) {
+      // shortcut: placed by hand, the file's cameras would look past it – they become scenes only when it lies where the import puts it
       toPlace = def;
       return;
+    }
+    // the file's cameras as scenes, moved with the model
+    for (const camera of info.cameras) {
+      const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
+      editor.model.scenes.push({
+        id: newId(),
+        name: camera.name || t('scenes.defaultName', { number: editor.model.scenes.length + 1 }),
+        camera: { position: moved(camera.position), target: moved(camera.target), fov: camera.fov, ortho: camera.ortho },
+      });
     }
     const inst = editor.entities.addInstance(def, new THREE.Matrix4(), '');
     editor.select([{ kind: 'instance', id: inst.id }]);
@@ -253,6 +263,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   }
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));
+  }
+  if (info.cameras.length && !toPlace) {
+    counts.push(t('import.cameras', { count: info.cameras.length }));
   }
   editor.toast(
     `${file.name}${unitNote}: ${counts.join(', ')}` + (info.skipped ? ` – ${t('import.skipped', { count: info.skipped })}` : ''),

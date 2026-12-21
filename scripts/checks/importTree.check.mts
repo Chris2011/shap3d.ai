@@ -40,6 +40,14 @@ try {
     ),
     group('Wrapper', {}, box('Table', -3, 0.5)),
   );
+  // a camera 10 m in front of the house, looking at it
+  const camera = new THREE.PerspectiveCamera(30);
+  camera.name = 'Front';
+  camera.position.set(5, -10, 1.5);
+  camera.up.set(0, 0, 1);
+  camera.lookAt(5, 0, 1.5);
+  scene.add(camera);
+  scene.updateMatrixWorld(true);
   const model = new Model();
   const result = await sceneToEntities(scene, model, new THREE.Matrix4(), 'test');
   const root = result.build();
@@ -59,6 +67,20 @@ try {
   const world = house.matrix.clone().multiply(roof.matrix).multiply(ridge.matrix);
   const centre = ridge.definition.entities.bounds().getCenter(new THREE.Vector3()).applyMatrix4(world);
   assert.ok(centre.distanceTo(new THREE.Vector3(6, 0, 4)) < 1e-6, `ridge at ${centre.toArray()}`);
+  // the camera comes along: where it stood, looking at the middle of the model
+  assert.equal(result.cameras.length, 1);
+  const [front] = result.cameras;
+  assert.deepEqual([front.name, front.fov, front.ortho], ['Front', 30, false]);
+  assert.ok(new THREE.Vector3().fromArray(front.position).distanceTo(new THREE.Vector3(5, -10, 1.5)) < 1e-9);
+  const looking = new THREE.Vector3().fromArray(front.target).sub(new THREE.Vector3().fromArray(front.position));
+  assert.ok(
+    looking
+      .clone()
+      .normalize()
+      .distanceTo(new THREE.Vector3(0, 1, 0)) < 1e-9,
+    `looks along ${looking.toArray()}`,
+  );
+  assert.ok(Math.abs(looking.length() - 10) < 1e-6, 'as far as the middle');
   // each group stands on its own origin
   assert.ok(Math.abs(roof.definition.entities.bounds().min.z) < 1e-9);
 } finally {

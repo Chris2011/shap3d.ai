@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { MaterialDef, Model } from '../core/document';
+import type { CameraState, MaterialDef, Model } from '../core/document';
 import { Entities, type Definition } from '../core/model';
 import { plainColor } from '../core/plainColor';
 import { t } from '../i18n';
@@ -22,7 +22,33 @@ export interface ImportResult {
   simplifiedFrom: number;
   /** puts the materials and groups into the model (inside its undo step); returns what holds them */
   build: () => Entities;
+  /** the file's cameras, in the model's coordinates – the import makes scenes of them */
+  cameras: (CameraState & { name: string })[];
 }
+
+/** the scene's cameras placed by `conv`: each looks at the middle of the model, as far along its view as that lies */
+const camerasOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportResult['cameras'] => {
+  const centre = new THREE.Box3().setFromObject(obj).applyMatrix4(conv).getCenter(new THREE.Vector3());
+  const cameras: ImportResult['cameras'] = [];
+  obj.traverse((object) => {
+    const camera = object as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    if (!camera.isCamera) {
+      return;
+    }
+    const world = conv.clone().multiply(camera.matrixWorld);
+    const position = new THREE.Vector3().setFromMatrixPosition(world);
+    const direction = new THREE.Vector3(0, 0, -1).transformDirection(world);
+    const distance = Math.max(1, centre.clone().sub(position).dot(direction));
+    cameras.push({
+      name: camera.name,
+      position: position.toArray(),
+      target: position.addScaledVector(direction, distance).toArray(),
+      fov: (camera as THREE.PerspectiveCamera).isPerspectiveCamera ? (camera as THREE.PerspectiveCamera).fov : 35,
+      ortho: !!(camera as THREE.OrthographicCamera).isOrthographicCamera,
+    });
+  });
+  return cameras;
+};
 
 const MAX_TRIANGLES = 200_000;
 const WHITE = new THREE.Color(1, 1, 1);
@@ -345,5 +371,6 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     skipped,
     simplifiedFrom,
     build,
+    cameras: camerasOf(obj, conv),
   };
 };

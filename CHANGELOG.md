@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.32.0](#0320--unreleased) | –          | The cameras of an imported file become scenes                                                                                                                                              |
 | [0.31.0](#0310--unreleased) | –          | Imported models keep their tree of groups and the values of their nodes; scripts find groups and read their attributes                                                                     |
 | [0.30.0](#0300--unreleased) | –          | A wet layer for materials – eyes, varnish and car paint mirror the light                                                                                                                   |
 | [0.29.1](#0291--unreleased) | –          | Fine and coarsened imported models no longer show short lines scattered over their curves                                                                                                  |
@@ -56,6 +57,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.32.0] – Unreleased
+
+### Added
+
+- **Cameras of an imported file become scenes** (glTF, FBX, Collada and the other formats of _Import formats_): named as in the file, from where the camera stands, with its field of view, looking at the middle of the model. The import message counts them. A model placed by hand after the import brings none, as the cameras would look past it.
 
 ## [0.31.0] – Unreleased
 
