@@ -1,5 +1,12 @@
 # Changelog – Humans
 
+## [1.25.0] – Shap3D.ai 0.30.0
+
+### Changed
+
+- **Wet eyes**: the eyes mirror the light like the tear film does – a bright spot of the sun and, on the quality levels _High_ and _Ultra_, the room. Needs Shap3D.ai 0.30.0; older versions show the eyes as before.
+- Eyes of a human made earlier become wet when the human is built again (move a slider).
+
 ## [1.24.0] – Shap3D.ai 0.25.0
 
 ### Changed

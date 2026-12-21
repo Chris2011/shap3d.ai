@@ -155,6 +155,9 @@ const materialOf = (api: ScriptApi, name: string, colour: string) => {
   } else if (made?.image && !there.image) {
     // a skin from before it had a picture
     Object.assign(there, made);
+  } else if (made?.wet && there.wet === undefined) {
+    // eyes from before they were wet
+    there.wet = made.wet;
   }
   return name;
 };

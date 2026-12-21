@@ -193,7 +193,8 @@ const makeEyes = async (look: Look): Promise<MaterialDef> => {
       context.putImageData(pixels, 0, 0);
     }
   }
-  return { name, color: '#ffffff', opacity: 1, image: await pictureUrl(canvas), imageAspect: 1, textureSize: 1, roughness: 0.25 };
+  // wet: the tear film mirrors the room and the sun – the light in the eyes (core 0.30.0)
+  return { name, color: '#ffffff', opacity: 1, image: await pictureUrl(canvas), imageAspect: 1, textureSize: 1, roughness: 0.25, wet: 1 };
 };
 
 /** reads and mixes a look's pictures, so the build finds its materials made */
