@@ -17,12 +17,15 @@ export const download = (name: string, data: Blob | string, type = 'application/
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 };
-export const pickFile = (accept: string): Promise<File | null> => {
+export const pickFile = async (accept: string): Promise<File | null> => (await pickFiles(accept, false))[0] ?? null;
+/** several files at once (a 3D file with its pictures) – none when cancelled */
+export const pickFiles = (accept: string, multiple = true): Promise<File[]> => {
   return new Promise((res) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
-    input.onchange = () => res(input.files?.[0] ?? null);
+    input.multiple = multiple;
+    input.onchange = () => res([...(input.files ?? [])]);
     input.click();
   });
 };

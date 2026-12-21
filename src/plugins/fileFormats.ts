@@ -19,7 +19,8 @@ export interface LoadedScene {
 export interface FileImporter {
   label: string;
   import?: (file: File, editor: Editor) => void | Promise<void>;
-  loadScene?: (file: File) => Promise<LoadedScene>;
+  /** `companions`: files picked or dropped with it (pictures, .mtl, .bin), to find what the file names by its name */
+  loadScene?: (file: File, companions?: File[]) => Promise<LoadedScene>;
 }
 
 export const pluginImporters = new Map<string, FileImporter>();

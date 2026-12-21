@@ -110,7 +110,8 @@ export interface PluginImporter {
   /** does the whole import itself … */
   import?: (file: File, editor: Editor) => void | Promise<void>;
   /** … or only reads the file into a three.js scene; the app converts it to faces, guesses units, places it and makes it one undo step */
-  loadScene?: (file: File) => Promise<LoadedScene>;
+  /** `companions`: files picked or dropped with it (pictures, .mtl, .bin) – find what the file names by its name */
+  loadScene?: (file: File, companions?: File[]) => Promise<LoadedScene>;
 }
 
 /**

@@ -1,10 +1,12 @@
 // Opening and importing files: own formats, converted SketchUp files and plugin importers.
 import * as THREE from 'three';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities } from '../importMesh';
+import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
 import type { Definition } from '../../core/model';
 import type { PlaceTool } from '../../tools/place';
@@ -41,18 +43,39 @@ const convertLocally = async (ext: 'skp', file: File): Promise<ArrayBuffer> => {
 };
 
 /** glTF loader that also reads meshoptimizer-compressed files (EXT_meshopt_compression – Tripo, gltfpack …) */
-const gltfLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltfLoader = (manager?: THREE.LoadingManager) => new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
 
 /**
  * Loads a foreign 3D file into a three.js scene.
  * upY: the scene comes Y-up and must be turned to our Z-up; scale: known unit factor to metres (null = guess).
+ * `companions`: the files that came with it (.mtl, .bin, pictures) – found by the names the file gives.
  */
-const loadForeign = async (ext: string, file: File): Promise<LoadedScene> => {
+const loadForeign = async (ext: string, file: File, companions?: File[]): Promise<LoadedScene> => {
+  const files = companionLoading(companions);
+  try {
+    return await readForeign(ext, file, files);
+  } finally {
+    await files.settled();
+  }
+};
+
+const readForeign = async (ext: string, file: File, files: ReturnType<typeof companionLoading>): Promise<LoadedScene> => {
   const buf = () => file.arrayBuffer(),
     txt = () => file.text();
   switch (ext) {
-    case 'obj':
-      return { object: new OBJLoader().parse(await txt()), upY: true, scale: null };
+    case 'obj': {
+      const text = await txt();
+      const loader = new OBJLoader();
+      // its materials and their pictures, when the .mtl came along
+      const mtl = /^mtllib\s+(.+?)\s*$/m.exec(text)?.[1];
+      const mtlFile = mtl && (files.find(mtl) ?? files.find(mtl.split(/\s+/)[0]));
+      if (mtlFile) {
+        const materials = new MTLLoader(files.manager).parse(await mtlFile.text(), '');
+        materials.preload();
+        loader.setMaterials(materials);
+      }
+      return { object: loader.parse(text), upY: true, scale: null };
+    }
     case 'stl': {
       // STL has no unit; 3D printing and SketchUp write millimetres – only a part under a millimetre then is in metres
       const geometry = new STLLoader().parse(await buf());
@@ -61,9 +84,10 @@ const loadForeign = async (ext: string, file: File): Promise<LoadedScene> => {
       return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
     }
     case 'glb':
-      return { object: (await gltfLoader().parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
+      return { object: (await gltfLoader(files.manager).parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
+    // a .gltf with its .bin and pictures beside it
     case 'gltf':
-      return { object: (await gltfLoader().parseAsync(await txt(), '')).scene, upY: true, scale: 1 };
+      return { object: (await gltfLoader(files.manager).parseAsync(await txt(), '')).scene, upY: true, scale: 1 };
     // SketchUp files are converted to glTF by the local converter (tools/convertBridge.ts + SketchUp SDK)
     // (tools/skp/skp2glb.py writes Z-up in metres, like SketchUp itself)
     case 'skp':
@@ -77,6 +101,8 @@ export interface ImportOptions {
   place?: boolean;
   /** the user opened the file: with work in the model, ask whether it goes into a new model or into this one */
   ask?: boolean;
+  /** files picked or dropped with it – its .mtl, .bin and pictures */
+  companions?: File[];
 }
 
 /** where a file goes: a new model (a tab of its own, the one shown stays as it is) or this one – null: cancelled */
@@ -116,7 +142,7 @@ export const importFile = async (editor: Editor, file: File, options: ImportOpti
   }
 };
 
-const importFileUnchecked = async (editor: Editor, file: File, { onCreated, place, ask }: ImportOptions) => {
+const importFileUnchecked = async (editor: Editor, file: File, { onCreated, place, ask, companions }: ImportOptions) => {
   const ext = file.name.split('.').pop()!.toLowerCase();
   const pluginImporter = pluginImporters.get(ext);
   // a 3D file (not a model file, not a picture to trace): asked first where it goes, nothing is overwritten
@@ -153,7 +179,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     object: obj,
     upY,
     scale: fixedScale,
-  } = pluginImporter?.loadScene ? await pluginImporter.loadScene(file) : await loadForeign(ext, file);
+  } = pluginImporter?.loadScene ? await pluginImporter.loadScene(file, companions) : await loadForeign(ext, file, companions);
   // unit guess for formats without reliable units (cm/mm are common in FBX and 3DS)
   let scale = fixedScale ?? 1,
     unitNote = '';
@@ -236,4 +262,20 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     return;
   }
   editor.zoomExtents();
+};
+
+/** what only comes along with a 3D file */
+const COMPANION_EXTS = ['mtl', 'bin'];
+
+/**
+ * Several files picked or dropped at once: the 3D file among them is imported, the others (.mtl, .bin, pictures) are
+ * what it asks for. Pictures alone: the first one, to trace over.
+ */
+export const importFiles = (editor: Editor, files: File[], options: ImportOptions = {}) => {
+  const extOf = (file: File) => file.name.split('.').pop()!.toLowerCase();
+  const main =
+    files.find((file) => !COMPANION_EXTS.includes(extOf(file)) && !IMAGE_EXTS.includes(extOf(file))) ??
+    files.find((file) => !COMPANION_EXTS.includes(extOf(file))) ??
+    files[0];
+  return importFile(editor, main, { ...options, companions: files.filter((file) => file !== main) });
 };

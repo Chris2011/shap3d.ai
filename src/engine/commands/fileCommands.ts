@@ -4,8 +4,8 @@ import { clearSession } from '../session';
 import { openNewTab } from '../modelTabs';
 import { t } from '../../i18n';
 import type { CommandDefinition } from './types';
-import { pickFile, purgeReminder, saveModel, exportAs } from './files';
-import { importFile, IMPORT_EXTS } from './importFile';
+import { pickFile, pickFiles, purgeReminder, saveModel, exportAs } from './files';
+import { importFile, importFiles, IMPORT_EXTS } from './importFile';
 import { IMAGE_EXTS } from './importImage';
 import { pluginImporters } from '../../plugins/fileFormats';
 import { rememberProject } from '../projects';
@@ -103,9 +103,12 @@ export const FILE_COMMANDS: CommandDefinition[] = [
     id: 'import',
     group: 'file',
     run: async (editor) => {
-      const file = await pickFile([...IMPORT_EXTS, ...IMAGE_EXTS, ...pluginImporters.keys()].map((ext) => '.' + ext).join(','));
-      if (file) {
-        await importFile(editor, file, { ask: true }).catch((error) => editor.toast(String(error.message ?? error)));
+      // with the 3D file its .mtl, .bin and pictures may be picked too
+      const files = await pickFiles(
+        [...IMPORT_EXTS, ...IMAGE_EXTS, ...pluginImporters.keys(), 'mtl', 'bin'].map((ext) => '.' + ext).join(','),
+      );
+      if (files.length) {
+        await importFiles(editor, files, { ask: true }).catch((error) => editor.toast(String(error.message ?? error)));
       }
     },
   },

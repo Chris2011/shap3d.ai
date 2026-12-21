@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.28.0](#0280--unreleased) | –          | A 3D file picked or dropped together with its .mtl, .bin and pictures brings them all along                                                                                                |
 | [0.27.0](#0270--unreleased) | –          | Imported models bring their normal, roughness, metalness and ao pictures along                                                                                                             |
 | [0.26.0](#0260--unreleased) | –          | Imported models show their pictures as the file lays them on – also after drawing on them, pushing and joining                                                                             |
 | [0.25.0](#0250--unreleased) | –          | Hair that shines like hair, denser on the finer quality levels, and pictures with holes that do not thin out from afar                                                                     |
@@ -51,6 +52,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.28.0] – Unreleased
+
+### Added
+
+- **Import several files at once**: pick them together in _File › Import…_ or drop them together – the 3D file among them comes in with what lies beside it. An OBJ gets its materials and pictures from its `.mtl`, a `.gltf` its `.bin` and pictures; pictures are found by their file name, whatever folder the file names (also in FBX, Collada, 3DS and VRML through _Import formats_ 1.5.0).
+- For plugins: `loadScene(file, companions)` of `files.registerImporter` also gets the files picked or dropped with it.
 
 ## [0.27.0] – Unreleased
 

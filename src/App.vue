@@ -82,7 +82,7 @@ import S3dWelcomeTour from './components/S3dWelcomeTour.vue';
 import { openTour, tourSeen } from './components/tour';
 import { createEditor, installKeyboard } from './engine/setup';
 import { EDITOR } from './components/keys';
-import { importFile } from './engine/commands';
+import { importFiles } from './engine/commands';
 import { initPlugins, installPluginFromUrl } from './plugins/registry';
 import { showPanel } from './components/panelState';
 import { t, language, localize } from './i18n';
@@ -116,11 +116,11 @@ const onLeave = (event: DragEvent) => {
 };
 const onDrop = async (event: DragEvent) => {
   dragging.value = false;
-  const file = event.dataTransfer?.files?.[0];
-  if (!file) {
+  const files = [...(event.dataTransfer?.files ?? [])];
+  if (!files.length) {
     return;
   }
-  await importFile(editor, file, { ask: true }).catch((reason) => editor.toast(String(reason?.message ?? reason)));
+  await importFiles(editor, files, { ask: true }).catch((reason) => editor.toast(String(reason?.message ?? reason)));
 };
 
 // tools write their status text when something happens – rewrite it right away when the language changes
