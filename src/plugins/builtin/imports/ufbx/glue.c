@@ -24,6 +24,8 @@ EXPORT int glue_load(const void *data, size_t size) {
   opts.target_unit_meters = 1.0f;
   opts.space_conversion = UFBX_SPACE_CONVERSION_MODIFY_GEOMETRY;
   opts.generate_missing_normals = true;
+  // cameras look along −z with y up, as three.js' do (FBX's own look along +x)
+  opts.target_camera_axes = ufbx_axes_right_handed_y_up;
   scene = ufbx_load_memory(data, size, &opts, &error);
   return scene != NULL;
 }
@@ -93,6 +95,25 @@ EXPORT const double *glue_node_matrix(size_t node) {
   }
   return matrix;
 }
+
+/** where the node itself lies in the scene (a camera's place and turn): a column-major 4 × 4 matrix */
+EXPORT const double *glue_node_world(size_t node) {
+  const ufbx_matrix *m = &scene->nodes.data[node]->node_to_world;
+  for (int column = 0; column < 4; column++) {
+    for (int row = 0; row < 3; row++) {
+      matrix[column * 4 + row] = m->cols[column].v[row];
+    }
+    matrix[column * 4 + 3] = column == 3 ? 1.0 : 0.0;
+  }
+  return matrix;
+}
+/** 0 no camera, 1 perspective, 2 orthographic */
+EXPORT int glue_node_camera(size_t node) {
+  const ufbx_camera *camera = scene->nodes.data[node]->camera;
+  return !camera ? 0 : camera->projection_mode == UFBX_PROJECTION_MODE_ORTHOGRAPHIC ? 2 : 1;
+}
+/** the camera's field of view from top to bottom (degrees) */
+EXPORT float glue_node_camera_fov(size_t node) { return (float)scene->nodes.data[node]->camera->field_of_view_deg.y; }
 
 // ---------- the triangles of a node's mesh: 3 corners each, flat arrays
 

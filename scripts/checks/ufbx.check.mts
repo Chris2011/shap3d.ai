@@ -113,6 +113,18 @@ Objects:  {
 		Vertices: *9 { a: 0,0,0,1,0,0,0,1,0 }
 		PolygonVertexIndex: *3 { a: 0,1,-3 }
 	}
+	NodeAttribute: 3, "NodeAttribute::Eye", "Camera" {
+		Properties70:  {
+			P: "FieldOfView", "FieldOfView", "", "A",50
+		}
+		TypeFlags: "Camera"
+	}
+	Model: 4, "Model::Eye", "Camera" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",-300,0,0
+		}
+	}
 	Model: 2, "Model::Plate", "Mesh" {
 		Version: 232
 		Properties70:  {
@@ -126,10 +138,20 @@ Objects:  {
 Connections:  {
 	C: "OO",2,0
 	C: "OO",1,2
+	C: "OO",4,0
+	C: "OO",3,4
 }
 `;
 const plate = readFbx(ufbx, new TextEncoder().encode(ascii).buffer, new THREE.LoadingManager());
 assert.deepEqual(plate.getObjectByName('Plate')!.userData, { built: '1990', note: 'old oak', weight: '12.5' });
+// a camera: 3 m out along −x (centimetres in the file), looking along +x as FBX cameras do – three.js' look along −z
+plate.updateMatrixWorld(true);
+const eye = plate.getObjectByName('Eye')!.children.find((child) => (child as THREE.Camera).isCamera) as THREE.PerspectiveCamera;
+assert.ok(eye, 'camera');
+assert.ok(new THREE.Vector3().setFromMatrixPosition(eye.matrixWorld).distanceTo(new THREE.Vector3(-3, 0, 0)) < 1e-6);
+const view = new THREE.Vector3(0, 0, -1).transformDirection(eye.matrixWorld);
+assert.ok(view.distanceTo(new THREE.Vector3(1, 0, 0)) < 1e-6, `looks along ${view.toArray()}`);
+assert.ok(eye.fov > 1 && eye.fov < 90, `fov ${eye.fov}`);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

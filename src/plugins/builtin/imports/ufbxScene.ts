@@ -23,6 +23,9 @@ export interface UfbxExports {
   glue_node_prop_text(node: number, number: number): number;
   glue_node_prop_number(node: number, number: number): number;
   glue_node_matrix(node: number): number;
+  glue_node_world(node: number): number;
+  glue_node_camera(node: number): number;
+  glue_node_camera_fov(node: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
   glue_positions(): number;
@@ -146,6 +149,15 @@ export const readFbx = (
       }
     });
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
+      // cameras: the import makes scenes of them
+      const kind = ufbx.glue_node_camera(node);
+      if (kind) {
+        const camera = kind === 1 ? new THREE.PerspectiveCamera(ufbx.glue_node_camera_fov(node) || 40) : new THREE.OrthographicCamera();
+        camera.name = groups[node].name;
+        camera.matrixAutoUpdate = false;
+        camera.matrix.fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_world(node), 16));
+        groups[node].add(camera);
+      }
       if (!ufbx.glue_node_has_mesh(node)) {
         continue;
       }

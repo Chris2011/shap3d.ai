@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.8.0] – Shap3D.ai 0.32.0
+
+### Added
+
+- FBX cameras come along – where they stand, where they look and their field of view – and become scenes.
+
 ## [1.7.0] – Shap3D.ai 0.31.0
 
 ### Added
