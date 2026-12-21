@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import type { Entities } from '../../core/model';
+import { SMOOTH_MIN_COS, type Entities } from '../../core/model';
 import { textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 
@@ -40,20 +40,33 @@ export const modelToThree = (editor: Editor): THREE.Group => {
   const frontColor = editor.model.settings.style.frontColor;
   const build = (ents: Entities, parent: THREE.Object3D, inherit?: string) => {
     const byMat = new Map<string, BakeFace[]>();
+    // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
+    const normalsByMat = new Map<string, number[]>();
+    const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
     for (const face of ents.faces.values()) {
       if (face.hidden || (face.tag && hidden.has(face.tag))) {
         continue;
       }
       const key = face.material ?? inherit ?? '__default';
       const tri = ents.faceTriangles(face);
-      const pts = [...face.outer, ...face.holes.flat()].map((vertex) => ents.positionOf(vertex));
+      const corners = [...face.outer, ...face.holes.flat()];
+      const pts = corners.map((vertex) => ents.positionOf(vertex));
+      const normal = ents.faceNormal(face);
+      const smooth = ents.faceEdges(face).some((edge) => edge.soft)
+        ? corners.map((vertex) => ents.smoothNormal(face, vertex, SMOOTH_MIN_COS, faceLooks))
+        : null;
       const faces = byMat.get(key) ?? [];
       faces.push({
         points: tri.map((i) => pts[i]),
-        normal: ents.faceNormal(face),
+        normal,
         ...(face.uv ? { uv: tri.flatMap((i) => [face.uv![i * 2], face.uv![i * 2 + 1]]) } : {}),
       });
       byMat.set(key, faces);
+      const normals = normalsByMat.get(key) ?? normalsByMat.set(key, []).get(key)!;
+      for (const i of tri) {
+        const { x, y, z } = smooth?.[i] ?? normal;
+        normals.push(x, y, z);
+      }
     }
     for (const [materialKey, faces] of byMat) {
       const name = materialKey === '__default' ? undefined : materialKey;
@@ -66,7 +79,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
           3,
         ),
       );
-      geometry.computeVertexNormals();
+      geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normalsByMat.get(materialKey)!, 3));
       let material: THREE.MeshStandardMaterial | undefined;
       const shader = materialShader(definition);
       const tile = shader ? undefined : textureTile(definition);

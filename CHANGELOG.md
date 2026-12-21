@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.34.1](#0341--unreleased) | –          | Exported models are smooth where their edges are soft                                                                                                                                      |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
 | [0.33.0](#0330--unreleased) | –          | Parts turned in an imported file keep their turn – a slanted beam has slanted axes                                                                                                         |
 | [0.32.0](#0320--unreleased) | –          | The cameras of an imported file become scenes                                                                                                                                              |
@@ -59,6 +60,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.34.1] – Unreleased
+
+### Fixed
+
+- **Exports show soft edges smooth** (glTF, FBX, USDZ and what plugins export from the same scene): every face was written flat, so a sphere or a rounded corner came out faceted in Blender, Unity or a viewer. The corners along a soft edge now get the mean normal of the faces there, as the view does; hard edges stay sharp.
 
 ## [0.34.0] – Unreleased
 
