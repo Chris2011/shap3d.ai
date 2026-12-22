@@ -5,12 +5,13 @@ import { plainColor } from '../core/plainColor';
 import { t } from '../i18n';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
+import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
-import { simplifyToLimit, uvAttribute } from './meshSimplify';
+import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
- * Turns a loaded three.js scene (Collada, glTF, OBJ, STL) into our entities: one group per named node,
- * materials with colour, opacity and picture, front/back faces merged. The input must already be Z-up in metres
+ * Turns a loaded three.js scene (Collada, glTF, OBJ, STL) into our entities: one group per named node, copies as one
+ * component, materials with colour, opacity and picture, front/back faces merged. The input must already be Z-up in metres
  * (pass `conv` to rotate/scale it).
  */
 export interface ImportResult {
@@ -51,6 +52,13 @@ const camerasOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportResult['came
 };
 
 const MAX_TRIANGLES = 200_000;
+/** with the copies of components, which only the graphics card draws again */
+const MAX_DRAWN = 2_000_000;
+/** more nodes than these come in as one: different ones, and all with the copies */
+const MAX_NODES = 400;
+const MAX_PLACED = 2000;
+/** what glTF's loader calls a mesh the file gives no name: the name is the one of the node around it */
+const NUMBERED = /^mesh_\d+(_\d+)?(_instance_\d+)?$/;
 const WHITE = new THREE.Color(1, 1, 1);
 /** the picture is read this small, and this many corners of a mesh are looked at: a mean colour needs no more */
 const SAMPLE_SIZE = 64;
@@ -110,11 +118,11 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       meshes.push(object as THREE.Mesh);
     }
   });
-  const simplifiedFrom = await simplifyToLimit(meshes, MAX_TRIANGLES);
 
   // one group per node that owns geometry (SketchUp/Collada: a node per group or component), in the groups of the
   // named nodes above it, as the file nests them
-  const owner = (mesh: THREE.Mesh) => (mesh.name ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh);
+  const owner = (mesh: THREE.Mesh) =>
+    mesh.name && !NUMBERED.test(mesh.name) ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh;
   const owners = new Map<THREE.Object3D, THREE.Mesh[]>();
   for (const mesh of meshes) {
     const object = owner(mesh);
@@ -128,11 +136,13 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
     }
   }
+  /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
+  const titleOf = ({ name, userData }: THREE.Object3D) =>
+    typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
   /** the file's own values of a node (glTF extras, FBX user properties) – they become the group's attributes */
   const ownValues = (node: THREE.Object3D) =>
     Object.entries(node.userData ?? {}).filter(
-      // glTF's loader keeps the node's name there too
-      ([key, value]) => ['string', 'number', 'boolean'].includes(typeof value) && !(key === 'name' && value === node.name),
+      ([key, value]) => ['string', 'number', 'boolean'].includes(typeof value) && !(key === 'name' && value === titleOf(node)),
     );
   /** the group a node's group lies in – null: the import's own */
   const parentOf = (node: THREE.Object3D) => {
@@ -160,7 +170,15 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
     }
   }
-  const useGroups = nodes.size > 1 && nodes.size <= 400;
+  const firstOf = firstOfCopies(obj, nodes, (node) => owners.get(node) ?? [], parentOf, ownValues);
+  const firsts = [...nodes].filter((node) => firstOf.get(node) === node);
+  const useGroups = nodes.size > 1 && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED;
+  // a copy costs no faces: only the first of each counts, unless so many copies are drawn that it matters
+  const single = useGroups ? firsts.flatMap((node) => owners.get(node) ?? []) : meshes;
+  const countOf = (list: THREE.Mesh[]) => list.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
+  const drawn = countOf(meshes);
+  const limit = drawn > MAX_DRAWN ? Math.min(MAX_TRIANGLES, (MAX_DRAWN * countOf(single)) / drawn) : MAX_TRIANGLES;
+  const simplifiedFrom = (await simplifyToLimit(single, limit)) && drawn;
 
   // materials: three.js material → model material name
   const matName = new Map<string, string | undefined>();
@@ -298,8 +316,13 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     return { positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
   };
 
-  const parts = useGroups ? [...nodes].map((node) => [node, owners.get(node) ?? []] as const) : [[null, meshes] as const];
-  const prepared = await runMeshJob({ kind: 'triangles', materialNames, groups: parts.map(([, list]) => collect(list)) });
+  const parts = useGroups ? firsts.map((node) => [node, owners.get(node) ?? []] as const) : [[null, meshes] as const];
+  const collected = parts.map(([, list]) => collect(list));
+  if (useGroups) {
+    const own = new Map(firsts.map((node, number) => [node, collected[number].materials.length]));
+    triangles = [...nodes].reduce((sum, node) => sum + own.get(firstOf.get(node)!)!, 0);
+  }
+  const prepared = await runMeshJob({ kind: 'triangles', materialNames, groups: collected });
   let groups = 0;
   const build = () => {
     model.materials.push(...newMaterials);
@@ -315,16 +338,36 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       const entities = new Entities();
       unpackInto(entities, prepared[number]);
       own.set(node!, entities);
-      const box = entities.faces.size ? entities.bounds() : new THREE.Box3();
+    });
+    /** what moves the first of some copies to where the copy `node` lies, in the model's coordinates */
+    const fromFirst = (node: THREE.Object3D) =>
+      conv
+        .clone()
+        .multiply(node.matrixWorld)
+        .multiply(conv.clone().multiply(firstOf.get(node)!.matrixWorld).invert());
+    const point = new THREE.Vector3();
+    for (const node of nodes) {
+      const box = new THREE.Box3();
+      const first = firstOf.get(node)!;
+      const move = first === node ? null : fromFirst(node);
+      for (const { position } of own.get(first)!.vertices.values()) {
+        box.expandByPoint(move ? point.copy(position).applyMatrix4(move) : position);
+      }
       for (let at: THREE.Object3D | null = node; at; at = parentOf(at)) {
         (boxes.get(at) ?? boxes.set(at, new THREE.Box3()).get(at)!).union(box);
       }
-    });
+    }
     // where each group lies in the model: a node turned in the file keeps its turn and its own origin (its pivot), so
-    // a slanted part has slanted axes; any other stands on its own origin at the centre of its geometry
+    // a slanted part has slanted axes; any other stands on its own origin at the centre of its geometry; a copy as the
+    // first of its kind, moved (turned, scaled, mirrored) to its place
     const frames = new Map<THREE.Object3D, THREE.Matrix4>();
-    const frameOf = (node: THREE.Object3D) => {
+    const frameOf = (node: THREE.Object3D): THREE.Matrix4 => {
       let frame = frames.get(node);
+      const first = firstOf.get(node)!;
+      if (!frame && first !== node) {
+        frame = fromFirst(node).multiply(frameOf(first));
+        frames.set(node, frame);
+      }
       if (!frame) {
         const position = new THREE.Vector3(),
           turn = new THREE.Quaternion(),
@@ -347,7 +390,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
       return frame;
     };
+    const copied = new Set([...nodes].filter((node) => firstOf.get(node) !== node).map((node) => firstOf.get(node)!));
     const made = new Map<THREE.Object3D, Definition>();
+    /** what the copies of the first `node` share */
     const definitionOf = (node: THREE.Object3D): Definition => {
       let def = made.get(node);
       if (!def) {
@@ -357,23 +402,27 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
           vertex.position.applyMatrix4(into);
         }
         entities.invalidateHash();
-        def = model.newDefinition(model.uniqueDefName(node.name || `${baseName} ${t('import.part')}`), false, entities);
+        def = model.newDefinition(model.uniqueDefName(titleOf(node) || `${baseName} ${t('import.part')}`), copied.has(node), entities);
         const attributes = ownValues(node);
         if (attributes.length) {
           def.attributes = Object.fromEntries(attributes.map(([key, value]) => [key, String(value)]));
         }
         made.set(node, def);
-        groups++;
       }
       return def;
     };
-    for (const [node] of parts) {
-      if (boxes.get(node!)!.isEmpty()) {
+    for (const node of nodes) {
+      if (boxes.get(node)!.isEmpty()) {
         continue;
       }
-      const above = parentOf(node!);
-      const place = above ? frameOf(above).clone().invert().multiply(frameOf(node!)) : frameOf(node!).clone();
-      (above ? definitionOf(above).entities : root).addInstance(definitionOf(node!), place, node!.name || '');
+      groups++;
+      const above = parentOf(node);
+      // what lies in a copy lies in its first already
+      if (above && firstOf.get(above) !== above) {
+        continue;
+      }
+      const place = above ? frameOf(above).clone().invert().multiply(frameOf(node)) : frameOf(node).clone();
+      (above ? definitionOf(above).entities : root).addInstance(definitionOf(firstOf.get(node)!), place, titleOf(node));
     }
     return root;
   };

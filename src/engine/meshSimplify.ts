@@ -16,7 +16,7 @@ const SIMPLIFY_FLAGS = ['Regularize'];
 /** up to this many triangles a mesh is small */
 const SMALL_MESH = 200;
 
-const triangleCount = (geometry: THREE.BufferGeometry) => (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
+export const triangleCount = (geometry: THREE.BufferGeometry) => (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
 
 /**
  * A geometry's corners as plain floats (quantised files keep them as normalised integers) and its triangles with

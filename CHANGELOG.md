@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.36.0](#0360--unreleased) | –          | Copies in an imported file come in as one component                                                                                                                                        |
 | [0.35.0](#0350--unreleased) | –          | Exported files hold a component placed many times only once                                                                                                                                |
 | [0.34.1](#0341--unreleased) | –          | Exported models are smooth where their edges are soft                                                                                                                                      |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
@@ -61,6 +62,21 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.36.0] – Unreleased
+
+### Added
+
+- **Copies in an imported file come in as one component.** Four equal chairs in a glTF, FBX or other file with a tree of parts are one component standing in four places – also turned, scaled or mirrored – so changing one changes all. Files that write the mesh again for each copy are recognised too.
+
+### Changed
+
+- The limit of 200 000 triangles counts a component once: a hall with hundreds of equal chairs comes in with all its detail. With the copies up to 2 million triangles come in before the model is made coarser.
+- Files with up to 2 000 parts keep their tree when no more than 400 of them are different (until now 400 in all).
+
+### Fixed
+
+- Groups from glTF files keep their names as the file has them, with spaces and without added numbers; parts whose mesh has no name are called like their node instead of "mesh_0".
 
 ## [0.35.0] – Unreleased
 

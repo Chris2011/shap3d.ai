@@ -114,6 +114,84 @@ try {
   assert.ok(Math.abs(swungEuler.z - Math.PI / 6) < 1e-9);
   // each group stands on its own origin
   assert.ok(Math.abs(roof.definition.entities.bounds().min.z) < 1e-9);
+
+  // copies become one component: four chairs – seat and leg – moved, turned, mirrored and half as big; the file writes
+  // the leg's mesh again for each. A fifth in another colour is one of its own
+  const wood = new THREE.MeshStandardMaterial({ name: 'Wood', color: '#885522' });
+  const paint = new THREE.MeshStandardMaterial({ name: 'Paint', color: '#2255aa' });
+  const seat = new THREE.BoxGeometry(1, 1, 0.1).toNonIndexed();
+  const chairs = new THREE.Group();
+  const chair = (number: number, look: ThreeModule.Material, place: (chair: ThreeModule.Group) => void) => {
+    const made = new THREE.Group();
+    // as glTF's loader hands out "Chair 1"
+    made.name = `Chair_${number}`;
+    made.userData = { name: `Chair ${number}` };
+    for (const [name, geometry, x] of [
+      ['Seat', seat, 0],
+      ['Leg', new THREE.BoxGeometry(0.1, 0.1, 1).toNonIndexed(), 0.4],
+    ] as const) {
+      const part = new THREE.Mesh(geometry, look);
+      part.name = `mesh_${name === 'Seat' ? 0 : 1}_instance_${number}`;
+      part.position.set(x, 0, name === 'Leg' ? -0.5 : 0);
+      // glTF's loader numbers the file's unnamed meshes: the node around them has the name
+      const holder = new THREE.Group();
+      holder.name = `${name}_${number}`;
+      holder.add(part);
+      made.add(holder);
+    }
+    place(made);
+    chairs.add(made);
+  };
+  chair(1, wood, () => {});
+  chair(2, wood, (made) => made.position.set(3, 0, 0));
+  chair(3, wood, (made) => (made.position.set(6, 0, 0), made.rotation.set(0.3, 0, 1)));
+  chair(4, wood, (made) => (made.position.set(9, 0, 0), made.scale.set(-0.5, 0.5, 0.5)));
+  chair(5, paint, (made) => made.position.set(12, 0, 0));
+  chairs.updateMatrixWorld(true);
+  // y up in centimetres, as files come
+  const turnedUp = new THREE.Matrix4().makeRotationX(Math.PI / 2).multiply(new THREE.Matrix4().makeScale(0.01, 0.01, 0.01));
+  const hall = new Model();
+  const copies = await sceneToEntities(chairs, hall, turnedUp, 'hall');
+  const placed = [...copies.build().instances.values()];
+  assert.deepEqual(
+    placed.map(({ name }) => name),
+    [1, 2, 3, 4, 5].map((number) => `Chair ${number}`),
+    'names as the file has them',
+  );
+  const [chair1, ...others] = placed.map(({ definition }) => definition);
+  assert.deepEqual(
+    others.map((definition) => definition === chair1),
+    [true, true, true, false],
+  );
+  assert.equal(chair1.attributes, undefined, 'the name is no value of its own');
+  assert.ok(chair1.isComponent && !others[3].isComponent);
+  assert.deepEqual(names(chair1.entities), ['Leg_1', 'Seat_1']);
+  assert.equal(copies.triangles, 5 * 24);
+  assert.equal(copies.groups, 15);
+  assert.equal(hall.definitions.size, 6, 'chair, seat and leg, once per colour');
+  // each corner where the file has it
+  chairs.children.forEach((node, number) => {
+    const wanted = new Set<string>();
+    const keyOf = (corner: ThreeModule.Vector3) =>
+      corner
+        .toArray()
+        .map((part) => Math.round(part * 1e6) + 0)
+        .join();
+    const corner = new THREE.Vector3();
+    for (const mesh of node.children.map((holder) => holder.children[0] as ThreeModule.Mesh)) {
+      const { position } = mesh.geometry.attributes;
+      for (let k = 0; k < position.count; k++) {
+        wanted.add(keyOf(corner.fromBufferAttribute(position, k).applyMatrix4(mesh.matrixWorld).applyMatrix4(turnedUp)));
+      }
+    }
+    const got = new Set<string>();
+    for (const part of placed[number].definition.entities.instances.values()) {
+      for (const vertex of part.definition.entities.vertices.values()) {
+        got.add(keyOf(corner.copy(vertex.position).applyMatrix4(part.matrix).applyMatrix4(placed[number].matrix)));
+      }
+    }
+    assert.deepEqual([...got].sort(), [...wanted].sort(), `chair ${number + 1}`);
+  });
 } finally {
   await server.close();
 }
