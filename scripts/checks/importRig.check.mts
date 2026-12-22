@@ -1,0 +1,107 @@
+// A figure from a file: its bones become groups inside each other, its points lie where the bones hold them and keep the
+// weights of the file. Run: node --experimental-strip-types scripts/checks/importRig.check.mts
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import type * as ThreeModule from 'three';
+import type * as ImportModule from '../../src/engine/importMesh.ts';
+import type * as DocumentModule from '../../src/core/document.ts';
+import type { Instance } from '../../src/core/model.ts';
+
+const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'error', appType: 'custom' });
+const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
+try {
+  const THREE = await load<typeof ThreeModule>('three');
+  const { sceneToEntities } = await load<typeof ImportModule>('/src/engine/importMesh.ts');
+  const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
+
+  // y up, an armature scaled as Mixamo writes it: a flat arm along x with three bones, the forearm bent up by 90° in the
+  // file; a ring hangs on the hand without weights
+  const scene = new THREE.Group();
+  const armature = new THREE.Group();
+  armature.name = 'Armature';
+  armature.scale.setScalar(0.01);
+  const bone = (name: string, x: number) => {
+    const made = new THREE.Bone();
+    made.name = name;
+    made.position.x = x;
+    return made;
+  };
+  const upper = bone('LeftArm', 0);
+  const fore = bone('LeftForeArm', 100);
+  const hand = bone('LeftHand', 100);
+  const other = bone('RightArm', -50);
+  upper.add(fore, other);
+  fore.add(hand);
+  armature.add(upper);
+  const geometry = new THREE.PlaneGeometry(200, 20, 4, 1).translate(100, 0, 0);
+  const { position } = geometry.attributes;
+  const index: number[] = [];
+  const weight: number[] = [];
+  for (let k = 0; k < position.count; k++) {
+    const x = position.getX(k);
+    index.push(0, 1, 0, 0);
+    weight.push(...(x < 99 ? [1, 0] : x > 101 ? [0, 1] : [0.5, 0.5]), 0, 0);
+  }
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(index, 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weight, 4));
+  const skin = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({ name: 'Skin', color: '#cc9977' }));
+  skin.name = 'Body';
+  armature.add(skin);
+  scene.add(armature);
+  scene.updateMatrixWorld(true);
+  skin.bind(new THREE.Skeleton([upper, fore, hand, other]));
+  const ring = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshStandardMaterial({ name: 'Gold', color: '#ddaa22' }));
+  ring.name = 'Ring';
+  hand.add(ring);
+  fore.rotation.z = Math.PI / 2;
+  scene.updateMatrixWorld(true);
+
+  const model = new Model();
+  const result = await sceneToEntities(scene, model, new THREE.Matrix4().makeRotationX(Math.PI / 2), 'figure');
+  assert.equal(result.bones, 4);
+  const root = result.build();
+  const inside = (instances: Iterable<Instance>, name: string) => [...instances].find((instance) => instance.name === name)!;
+  const data = (instance: Instance) => instance.pluginData!.animation as Record<string, any>;
+  const near = (point: number[], wanted: number[], what: string) =>
+    assert.ok(new THREE.Vector3(...point).distanceTo(new THREE.Vector3(...wanted)) < 1e-6, `${what}: ${point}`);
+
+  const figure = inside(root.instances.values(), 'figure');
+  assert.deepEqual(data(figure).rig, { poses: [] });
+  const parts = figure.definition.entities.instances;
+  assert.deepEqual([...parts.values()].map(({ name }) => name).sort(), ['Body', 'LeftArm', 'Ring']);
+  // the bones, in metres and z up: the arm bent at (1, 0, 0), the hand above it
+  const arm = inside(parts.values(), 'LeftArm');
+  near(data(arm).pivot, [0, 0, 0], 'arm');
+  assert.deepEqual([data(arm).bone.side, data(arm).bone.mirror], ['L', 'RightArm']);
+  const forearm = inside(arm.definition.entities.instances.values(), 'LeftForeArm');
+  near(data(forearm).pivot, [1, 0, 0], 'elbow');
+  near(data(forearm).bone.tail, [1, 0, 1], 'forearm points at the hand');
+  assert.equal(data(forearm).bone.mirror, undefined, 'no partner in the skeleton');
+  const palm = inside(forearm.definition.entities.instances.values(), 'LeftHand');
+  near(data(palm).bone.tail, [1, 0, 1.5], 'the last bone goes on');
+  // the points as posed: the forearm's end 1 m above the elbow – all of them, though the arm is flat
+  const body = inside(parts.values(), 'Body');
+  const points = [...body.definition.entities.vertices.values()].map((vertex) => vertex.position);
+  assert.equal(points.length, 10, 'points inside a plane stay');
+  assert.ok(Math.abs(Math.max(...points.map(({ z }) => z)) - 1) < 1e-6, 'bent up');
+  // the weights
+  const { weights } = data(body);
+  assert.deepEqual(weights.bones, ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm']);
+  const decode = (text: string) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0)).buffer;
+  const places = new Float32Array(decode(weights.points));
+  const shares = new Uint8Array(decode(weights.shares));
+  for (let at = 0; at < 10; at++) {
+    const [x, , z] = places.subarray(at * 3);
+    const shareOfArm = shares[at * 4];
+    const wanted = z > 0.3 ? 0 : x < 0.9 && Math.abs(z) < 0.11 ? 255 : 128;
+    assert.equal(shareOfArm, wanted, `point at ${x}, ${z}`);
+    assert.ok(points.some((point) => point.distanceTo(new THREE.Vector3(...places.subarray(at * 3, at * 3 + 3))) < 1e-6));
+  }
+  // the ring moves with the hand alone
+  const held = data(inside(parts.values(), 'Ring')).weights;
+  assert.equal(new Uint16Array(decode(held.joints))[0], 2);
+  assert.equal(new Uint8Array(decode(held.shares))[0], 255);
+} finally {
+  await server.close();
+}
+console.log('import rig ok');

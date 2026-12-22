@@ -181,6 +181,7 @@
       "skipped": "{count} triángulo por encima del límite omitido | {count} triángulos por encima del límite omitidos",
       "simplified": "simplificado a partir de {count} triángulo | simplificado a partir de {count} triángulos",
       "cameras": "{count} cámara como escena | {count} cámaras como escenas",
+      "bones": "esqueleto de {count} hueso | esqueleto de {count} huesos",
       "part": "parte",
       "morePlugin": "El plugin Formatos de importación (Plugins) añade FBX, Collada, 3DS y más.",
       "unreadable": "No se pudo leer «{name}»: quizá está dañado o no es lo que dice su extensión.",

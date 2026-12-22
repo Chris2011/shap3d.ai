@@ -24,6 +24,8 @@ export interface TriangleGroup {
   materials: Int32Array;
   /** NaN where a triangle shows no picture */
   uvs: Float32Array;
+  /** bones will bend it: triangles in one plane stay apart, or the points inside would be gone */
+  bends?: boolean;
 }
 
 /** Slow work on meshes that needs nothing of the app – it runs in a worker. */
@@ -61,7 +63,7 @@ const buildFlatMesh = (mesh: FlatMesh, materialNames: string[]) => {
   return packEntities(entities);
 };
 
-const buildTriangles = ({ positions, materials, uvs }: TriangleGroup, materialNames: string[]) => {
+const buildTriangles = ({ positions, materials, uvs, bends }: TriangleGroup, materialNames: string[]) => {
   const entities = new Entities();
   // faces keyed by their (unordered) vertex set: the second copy of a double-sided face becomes its back side
   const seen = new Map<string, number>();
@@ -102,7 +104,9 @@ const buildTriangles = ({ positions, materials, uvs }: TriangleGroup, materialNa
       seen.set(key, face.id);
     }
   }
-  entities.mergeMeshFaces({ pictures: true });
+  if (!bends) {
+    entities.mergeMeshFaces({ pictures: true });
+  }
   entities.softenFlatEdges(entities.edges.keys());
   entities.autoSoften([...entities.edges.keys()], 25);
   return packEntities(entities);

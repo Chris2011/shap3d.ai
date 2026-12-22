@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.36.0](#0360--unreleased) | –          | Figures from glTF files bring their skeleton along                                                                                                                                         |
 | [0.35.0](#0350--unreleased) | –          | Copies in an imported file come in as one component; exported files hold each component once, keep soft edges smooth and carry attributes                                                  |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
 | [0.33.0](#0330--unreleased) | –          | Parts turned in an imported file keep their turn – a slanted beam has slanted axes                                                                                                         |
@@ -60,6 +61,16 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.36.0] – Unreleased
+
+### Added
+
+- **Figures from glTF and GLB files bring their skeleton along**: the bones become groups inside each other, the meshes bend with the weights of the file. The Animation plugin (1.7.0) poses, keys and mirrors them. What only hangs on a bone, like a sword in a hand, moves with it.
+
+### Fixed
+
+- Figures from glTF files stand as their bones hold them. Until now their points were taken as stored, so some came in lying down, far too big or in pieces.
 
 ## [0.35.0] – Unreleased
 

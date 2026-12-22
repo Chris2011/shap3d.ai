@@ -7,6 +7,7 @@ import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
+import { buildRig, markSkin, readRig } from './importRig';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -23,6 +24,8 @@ export interface ImportResult {
   simplifiedFrom: number;
   /** puts the materials and groups into the model (inside its undo step); returns what holds them */
   build: () => Entities;
+  /** the bones of the figure in it – 0: none */
+  bones: number;
   /** the file's cameras, in the model's coordinates – the import makes scenes of them */
   cameras: (CameraState & { name: string })[];
 }
@@ -112,6 +115,11 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
 
 export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: THREE.Matrix4, baseName: string): Promise<ImportResult> => {
   obj.updateMatrixWorld(true);
+  /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
+  const titleOf = ({ name, userData }: THREE.Object3D) =>
+    typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
+  // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
+  const rig = readRig(obj, conv, titleOf);
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -129,16 +137,13 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     (owners.get(object) ?? owners.set(object, []).get(object)!).push(mesh);
   }
   const nodes = new Set<THREE.Object3D>(owners.keys());
-  for (const object of owners.keys()) {
+  for (const object of rig ? [] : owners.keys()) {
     for (let above = object.parent; above && above !== obj; above = above.parent) {
       if (above.name) {
         nodes.add(above);
       }
     }
   }
-  /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
-  const titleOf = ({ name, userData }: THREE.Object3D) =>
-    typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
   /** the file's own values of a node (glTF extras, FBX user properties) – they become the group's attributes */
   const ownValues = (node: THREE.Object3D) =>
     Object.entries(node.userData ?? {}).filter(
@@ -146,6 +151,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     );
   /** the group a node's group lies in – null: the import's own */
   const parentOf = (node: THREE.Object3D) => {
+    if (rig) {
+      return null;
+    }
     for (let above = node.parent; above && above !== obj; above = above.parent) {
       if (nodes.has(above)) {
         return above;
@@ -170,9 +178,11 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
     }
   }
-  const firstOf = firstOfCopies(obj, nodes, (node) => owners.get(node) ?? [], parentOf, ownValues);
+  const firstOf = rig
+    ? new Map([...nodes].map((node) => [node, node]))
+    : firstOfCopies(obj, nodes, (node) => owners.get(node) ?? [], parentOf, ownValues);
   const firsts = [...nodes].filter((node) => firstOf.get(node) === node);
-  const useGroups = nodes.size > 1 && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED;
+  const useGroups = !!rig || (nodes.size > 1 && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED);
   // a copy costs no faces: only the first of each counts, unless so many copies are drawn that it matters
   const single = useGroups ? firsts.flatMap((node) => owners.get(node) ?? []) : meshes;
   const countOf = (list: THREE.Mesh[]) => list.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
@@ -313,7 +323,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         }
       }
     }
-    return { positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
+    return { bends: !!rig, positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
   };
 
   const parts = useGroups ? firsts.map((node) => [node, owners.get(node) ?? []] as const) : [[null, meshes] as const];
@@ -362,6 +372,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     // first of its kind, moved (turned, scaled, mirrored) to its place
     const frames = new Map<THREE.Object3D, THREE.Matrix4>();
     const frameOf = (node: THREE.Object3D): THREE.Matrix4 => {
+      if (rig) {
+        return new THREE.Matrix4();
+      }
       let frame = frames.get(node);
       const first = firstOf.get(node)!;
       if (!frame && first !== node) {
@@ -411,6 +424,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
       return def;
     };
+    const figure = rig && buildRig(model, root, rig, baseName);
     for (const node of nodes) {
       if (boxes.get(node)!.isEmpty()) {
         continue;
@@ -422,7 +436,11 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         continue;
       }
       const place = above ? frameOf(above).clone().invert().multiply(frameOf(node)) : frameOf(node).clone();
-      (above ? definitionOf(above).entities : root).addInstance(definitionOf(firstOf.get(node)!), place, titleOf(node));
+      const into = above ? definitionOf(above).entities : (figure ?? root);
+      const placed = into.addInstance(definitionOf(firstOf.get(node)!), place, titleOf(node));
+      if (rig) {
+        markSkin(placed, rig, owners.get(node) ?? []);
+      }
     }
     return root;
   };
@@ -435,6 +453,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     skipped,
     simplifiedFrom,
     build,
+    bones: rig?.bones.length ?? 0,
     cameras: camerasOf(obj, conv),
   };
 };

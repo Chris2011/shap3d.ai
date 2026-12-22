@@ -519,6 +519,8 @@
       "simplified#en": "made coarser from {count} triangle | made coarser from {count} triangles",
       "cameras": "",
       "cameras#en": "{count} camera as a scene | {count} cameras as scenes",
+      "bones": "",
+      "bones#en": "skeleton with {count} bone | skeleton with {count} bones",
       "part": "",
       "part#en": "part",
       "morePlugin": "",

@@ -261,6 +261,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.materials) {
     counts.push(t('import.materials', { count: info.materials }));
   }
+  if (info.bones) {
+    counts.push(t('import.bones', { count: info.bones }));
+  }
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));
   }
