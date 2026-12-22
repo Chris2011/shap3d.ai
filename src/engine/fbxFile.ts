@@ -212,12 +212,25 @@ export const createFbx = () => {
   const connect = (child: bigint, parent: bigint, to?: string) =>
     connections.push(node('C', to ? ['OP', child, parent, to] : ['OO', child, parent]));
 
-  /** a node of the scene – its place in its parent in centimetres, turns in degrees; connect it to its parent, 0n the scene */
-  const model = (title: string, type: 'Mesh' | 'LimbNode' | 'Null', place: { at?: Vec3; turn?: Vec3; scale?: Vec3 } = {}) => {
+  /**
+   * a node of the scene – its place in its parent in centimetres, turns in degrees, `attributes` its user properties (3ds
+   * Max, Blender custom properties); connect it to its parent, 0n the scene
+   */
+  const model = (
+    title: string,
+    type: 'Mesh' | 'LimbNode' | 'Null',
+    place: { at?: Vec3; turn?: Vec3; scale?: Vec3 } = {},
+    attributes: Record<string, string> = {},
+  ) => {
     const lcl = (name: string, values?: Vec3) => (values ? [property(name, name, '', 'A', ...values)] : []);
     return object('Model', title, 'Model', type, [
       node('Version', [232]),
-      properties(...lcl('Lcl Translation', place.at), ...lcl('Lcl Rotation', place.turn), ...lcl('Lcl Scaling', place.scale)),
+      properties(
+        ...lcl('Lcl Translation', place.at),
+        ...lcl('Lcl Rotation', place.turn),
+        ...lcl('Lcl Scaling', place.scale),
+        ...Object.entries(attributes).map(([key, value]) => property(key, 'KString', '', 'A+U', value)),
+      ),
       node('Shading', [true]),
       node('Culling', ['CullingOff']),
     ]);

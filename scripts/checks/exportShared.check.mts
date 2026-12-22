@@ -25,11 +25,13 @@ try {
   definition.entities.createFaceRaw(corners);
   const placed = [0, 2, 4].map((x) => model.root.addInstance(definition, new THREE.Matrix4().makeTranslation(x, 0, 0)));
   placed[2].material = '#ff0000';
+  definition.attributes = { Hersteller: 'Muster' };
 
   const meshes: ThreeModule.Mesh[] = [];
   modelToThree({ model } as never).traverse((object) => (object as ThreeModule.Mesh).isMesh && meshes.push(object as ThreeModule.Mesh));
   assert.equal(meshes.length, 3);
   const [first, second, red] = meshes;
+  assert.deepEqual(first.parent!.userData, { Hersteller: 'Muster' }, 'attributes come along');
   assert.equal(first.geometry, second.geometry, 'copies share the geometry');
   assert.equal(first.material, second.material);
   assert.notEqual(first.material, red.material, 'a painted copy keeps its paint');

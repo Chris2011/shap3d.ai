@@ -153,6 +153,8 @@ export const modelToThree = (editor: Editor): THREE.Group => {
       }
       const group = new THREE.Group();
       group.name = instance.name || instance.definition.name;
+      // glTF writes them as extras, FBX as user properties – the import makes them attributes again
+      group.userData = { ...instance.definition.attributes };
       group.matrixAutoUpdate = false;
       group.matrix.copy(instance.matrix);
       instance.matrix.decompose(group.position, group.quaternion, group.scale);

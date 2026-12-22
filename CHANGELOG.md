@@ -9,10 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [0.37.0](#0370--unreleased) | –          | Exporters can write faces whole instead of as triangles                                                                                                                                    |
-| [0.36.0](#0360--unreleased) | –          | Copies in an imported file come in as one component                                                                                                                                        |
-| [0.35.0](#0350--unreleased) | –          | Exported files hold a component placed many times only once                                                                                                                                |
-| [0.34.1](#0341--unreleased) | –          | Exported models are smooth where their edges are soft                                                                                                                                      |
+| [0.35.0](#0350--unreleased) | –          | Copies in an imported file come in as one component; exported files hold each component once, keep soft edges smooth and carry attributes                                                  |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
 | [0.33.0](#0330--unreleased) | –          | Parts turned in an imported file keep their turn – a slanted beam has slanted axes                                                                                                         |
 | [0.32.0](#0320--unreleased) | –          | The cameras of an imported file become scenes                                                                                                                                              |
@@ -64,37 +61,23 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
-## [0.37.0] – Unreleased
+## [0.35.0] – Unreleased
 
 ### Added
 
-- The scene built for exporters knows its faces whole (`polygonsOf`), not only as triangles – the FBX export (Import formats 1.12.0) writes them so.
-
-## [0.36.0] – Unreleased
-
-### Added
-
+- **Exported glTF and GLB files carry the attributes of groups and components** (as `extras`), and FBX files as user properties. Blender shows them as custom properties, and importing the file again brings them back.
+- The scene built for exporters knows its faces whole (`polygonsOf`), not only as triangles – the FBX export (Import formats 1.11.0) writes them so.
 - **Copies in an imported file come in as one component.** Four equal chairs in a glTF, FBX or other file with a tree of parts are one component standing in four places – also turned, scaled or mirrored – so changing one changes all. Files that write the mesh again for each copy are recognised too.
 
 ### Changed
 
 - The limit of 200 000 triangles counts a component once: a hall with hundreds of equal chairs comes in with all its detail. With the copies up to 2 million triangles come in before the model is made coarser.
 - Files with up to 2 000 parts keep their tree when no more than 400 of them are different (until now 400 in all).
+- **Exported files hold a component placed many times only once.** A hundred chairs are one chair and a hundred places, so glTF, GLB, FBX and USDZ files get much smaller and other programs load them as instances. Copies painted differently keep a mesh of their own.
 
 ### Fixed
 
 - Groups from glTF files keep their names as the file has them, with spaces and without added numbers; parts whose mesh has no name are called like their node instead of "mesh_0".
-
-## [0.35.0] – Unreleased
-
-### Changed
-
-- **Exported files hold a component placed many times only once.** A hundred chairs are one chair and a hundred places, so glTF, GLB, FBX and USDZ files get much smaller and other programs load them as instances. Copies painted differently keep a mesh of their own.
-
-## [0.34.1] – Unreleased
-
-### Fixed
-
 - **Exports show soft edges smooth** (glTF, FBX, USDZ and what plugins export from the same scene): every face was written flat, so a sphere or a rounded corner came out faceted in Blender, Unity or a viewer. The corners along a soft edge now get the mean normal of the faces there, as the view does; hard edges stay sharp.
 
 ## [0.34.0] – Unreleased
