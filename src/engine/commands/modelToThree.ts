@@ -4,6 +4,12 @@ import { SMOOTH_MIN_COS, type Entities } from '../../core/model';
 import { textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 
+/**
+ * The faces of a geometry built here, each as the numbers of its corners in order – for formats that know more than
+ * triangles. A face with holes stands there as its triangles.
+ */
+export const polygonsOf = new WeakMap<THREE.BufferGeometry, number[][]>();
+
 /** Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures. */
 export const modelToThree = (editor: Editor): THREE.Group => {
   const root = new THREE.Group();
@@ -44,6 +50,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
     const byMat = new Map<string, BakeFace[]>();
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
+    const polygonsByMat = new Map<string, number[][]>();
     const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
     for (const face of ents.faces.values()) {
       if (face.hidden || (face.tag && hidden.has(face.tag))) {
@@ -65,6 +72,18 @@ export const modelToThree = (editor: Editor): THREE.Group => {
       });
       byMat.set(key, faces);
       const normals = normalsByMat.get(key) ?? normalsByMat.set(key, []).get(key)!;
+      const start = normals.length / 3;
+      // a loop that runs through a corner twice, or a corner no triangle uses: only the triangles are sure
+      const outline = face.outer.map((_, i) => tri.indexOf(i));
+      const whole = !face.holes.length && new Set(face.outer).size === outline.length && !outline.includes(-1);
+      const polygons = polygonsByMat.get(key) ?? polygonsByMat.set(key, []).get(key)!;
+      if (whole) {
+        polygons.push(outline.map((at) => start + at));
+      } else {
+        for (let at = 0; at < tri.length; at += 3) {
+          polygons.push([start + at, start + at + 1, start + at + 2]);
+        }
+      }
       for (const i of tri) {
         const { x, y, z } = smooth?.[i] ?? normal;
         normals.push(x, y, z);
@@ -82,6 +101,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         ),
       );
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normalsByMat.get(materialKey)!, 3));
+      polygonsOf.set(geometry, polygonsByMat.get(materialKey)!);
       let material: THREE.MeshStandardMaterial | undefined;
       const shader = materialShader(definition);
       const tile = shader ? undefined : textureTile(definition);

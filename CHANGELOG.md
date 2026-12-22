@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.37.0](#0370--unreleased) | –          | Exporters can write faces whole instead of as triangles                                                                                                                                    |
 | [0.36.0](#0360--unreleased) | –          | Copies in an imported file come in as one component                                                                                                                                        |
 | [0.35.0](#0350--unreleased) | –          | Exported files hold a component placed many times only once                                                                                                                                |
 | [0.34.1](#0341--unreleased) | –          | Exported models are smooth where their edges are soft                                                                                                                                      |
@@ -62,6 +63,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.37.0] – Unreleased
+
+### Added
+
+- The scene built for exporters knows its faces whole (`polygonsOf`), not only as triangles – the FBX export (Import formats 1.12.0) writes them so.
 
 ## [0.36.0] – Unreleased
 

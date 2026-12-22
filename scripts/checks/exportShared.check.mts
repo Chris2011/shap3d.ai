@@ -1,4 +1,5 @@
-// Exports write a component placed many times once: its copies share the geometry, painted copies have their own.
+// Exports write a component placed many times once: its copies share the geometry, painted copies have their own. Faces
+// stay whole for formats that can (FBX), those with holes are triangles.
 // Run: node --experimental-strip-types scripts/checks/exportShared.check.mts
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
@@ -10,7 +11,7 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
 const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
 try {
   const THREE = await load<typeof ThreeModule>('three');
-  const { modelToThree } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
+  const { modelToThree, polygonsOf } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
   const model = new Model();
@@ -34,6 +35,44 @@ try {
   assert.notEqual(first.material, red.material, 'a painted copy keeps its paint');
   const places = meshes.map((mesh) => new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld).x);
   assert.deepEqual(places, [0, 2, 4], 'each in its place');
+
+  // an L of six corners stays one face, its corners in order; a square with a hole is triangles
+  const plan = new Model();
+  const loop = (points: number[][], x = 0) => points.map(([px, py]) => plan.root.addVertex(new THREE.Vector3(px + x, py, 0)));
+  const square = (from: number, to: number) => [
+    [from, from],
+    [to, from],
+    [to, to],
+    [from, to],
+  ];
+  const corner = [
+    [0, 0],
+    [2, 0],
+    [2, 1],
+    [1, 1],
+    [1, 2],
+    [0, 2],
+  ];
+  plan.root.createFaceRaw(loop(corner));
+  plan.root.createFaceRaw(loop(square(0, 3), 5), [loop(square(1, 2).reverse(), 5)]);
+  let faces: number[][] = [];
+  let points: number[][] = [];
+  modelToThree({ model: plan } as never).traverse((object) => {
+    const { geometry } = object as ThreeModule.Mesh;
+    if (geometry) {
+      const { position } = geometry.attributes;
+      faces = polygonsOf.get(geometry)!;
+      points = Array.from({ length: position.count }, (_, k) => [position.getX(k), position.getY(k)]);
+    }
+  });
+  assert.deepEqual(
+    faces.map(({ length }) => length),
+    [6, ...Array(8).fill(3)],
+  );
+  assert.deepEqual(
+    faces[0].map((k) => points[k]),
+    corner,
+  );
 } finally {
   await server.close();
 }
