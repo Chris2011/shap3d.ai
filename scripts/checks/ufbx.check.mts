@@ -26,6 +26,7 @@ root.name = 'House';
 root.add(box(1, red), box(0.5, glass));
 const inner = new THREE.Group();
 inner.name = 'Inner';
+inner.userData = { Material: 'Eiche, geölt', Preis: '12.50' };
 inner.position.set(-0.5, 0.25, 4);
 inner.rotation.set(-1, 0.3, 0.2);
 inner.scale.set(-1, 2, 0.5);
@@ -48,6 +49,9 @@ const named = (name: string) =>
   >;
 // the tree stays: Inner hangs in House
 assert.equal(read.getObjectByName('Inner')!.parent, read.getObjectByName('House'));
+
+// a group's attributes go out as user properties and come back as they were
+assert.deepEqual(read.getObjectByName('Inner')!.userData, { Material: 'Eiche, geölt', Preis: '12.50' });
 
 // two materials on one mesh, by colour, opacity and roughness
 const house = named('House');

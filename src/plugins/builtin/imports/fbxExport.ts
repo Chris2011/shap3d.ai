@@ -1,4 +1,4 @@
-// Writing a three.js scene of the model (z up, metres) as FBX: every group a node with its name and place, its faces one
+// Writing a three.js scene of the model (z up, metres) as FBX: every group a node with its name, place and attributes, its faces one
 // mesh with a material per colour or picture. Read back by three.js' loader in scripts/checks/fbx.check.mts.
 // Scenes become cameras. Groups with the same geometries (a component placed many times) share one mesh in the file.
 import * as THREE from 'three';
@@ -80,11 +80,12 @@ export const fbxOfScene = (
   const write = (group: THREE.Object3D, parent: bigint) => {
     const meshes = group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
     const { position, quaternion, scale } = group;
-    const id = fbx.model(group.name, meshes.length ? 'Mesh' : 'Null', {
+    const place = {
       at: turned(position.x, position.y, position.z).map((part) => part * CM) as Vec3,
       turn: eulerOf([...turned(quaternion.x, quaternion.y, quaternion.z), quaternion.w]),
-      scale: [scale.x, scale.z, scale.y],
-    });
+      scale: [scale.x, scale.z, scale.y] as Vec3,
+    };
+    const id = fbx.model(group.name, meshes.length ? 'Mesh' : 'Null', place, group.userData as Record<string, string>);
     fbx.connect(id, parent);
     if (meshes.length) {
       const key = meshes.map(({ geometry }) => geometry.uuid).join();

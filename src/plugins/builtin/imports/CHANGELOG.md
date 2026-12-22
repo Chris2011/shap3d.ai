@@ -1,15 +1,14 @@
 # Changelog – Import formats
 
-## [1.12.0] – Shap3D.ai 0.37.0
+## [1.11.0] – Shap3D.ai 0.35.0
+
+### Added
+
+- **The FBX export writes the attributes of groups and components as user properties**, which 3ds Max, Maya and Blender show on their objects. Importing the file again gives them back.
 
 ### Changed
 
 - **The FBX export writes faces whole.** A wall is one face with four corners in 3ds Max, Maya or Blender instead of two triangles, so it can be edited there. Faces with holes stay triangles, FBX knows no holes.
-
-## [1.11.0] – Shap3D.ai 0.35.0
-
-### Changed
-
 - **The FBX export writes a component placed many times once.** Its copies share the mesh, so files get smaller and 3ds Max, Maya, Blender or Unity see them as instances.
 
 ## [1.10.0] – Shap3D.ai 0.34.0
