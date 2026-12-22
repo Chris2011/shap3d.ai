@@ -1,8 +1,6 @@
 // Writing a three.js scene of the model (z up, metres) as FBX: every group a node with its name and place, its faces one
 // mesh with a material per colour or picture. Read back by three.js' loader in scripts/checks/fbx.check.mts.
-// Scenes become cameras.
-// shortcut: a component placed many times is written each time – share the geometry of equal definitions when files
-// get too big.
+// Scenes become cameras. Groups with the same geometries (a component placed many times) share one mesh in the file.
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf } from '../../../engine/fbxFile.ts';
 import type { CameraState } from '../../../core/document.ts';
@@ -77,6 +75,7 @@ export const fbxOfScene = (
     return fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceMaterials });
   };
 
+  const geometries = new Map<string, bigint>();
   const write = (group: THREE.Object3D, parent: bigint) => {
     const meshes = group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
     const { position, quaternion, scale } = group;
@@ -87,7 +86,10 @@ export const fbxOfScene = (
     });
     fbx.connect(id, parent);
     if (meshes.length) {
-      fbx.connect(geometryOf(group.name, meshes), id);
+      const key = meshes.map(({ geometry }) => geometry.uuid).join();
+      const geometry = geometries.get(key) ?? geometryOf(group.name, meshes);
+      geometries.set(key, geometry);
+      fbx.connect(geometry, id);
       // in the order of the faces' material numbers
       for (const mesh of meshes) {
         fbx.connect(materialOf(mesh.material as THREE.MeshStandardMaterial), id);

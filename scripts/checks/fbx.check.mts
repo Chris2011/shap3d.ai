@@ -59,4 +59,25 @@ for (let k = 0; k < before.count; k++) {
   const point = new THREE.Vector3().fromBufferAttribute(after.position, k).applyMatrix4(named('Inner').matrixWorld);
   assert.ok(point.distanceTo(new THREE.Vector3(x * 100, z * 100, -y * 100)) < 1e-3, `corner ${k}`);
 }
+
+// a component placed twice, once in another colour: one mesh in the file, each group its own place and material
+const twice = new THREE.Group();
+twice.name = 'Twice';
+const part = box(1, red);
+for (const [name, x, look] of [
+  ['Left', 0, red],
+  ['Right', 5, glass],
+] as const) {
+  const group = new THREE.Group();
+  group.name = name;
+  group.position.x = x;
+  group.add(new THREE.Mesh(part.geometry, look));
+  twice.add(group);
+}
+const shared = fbxOfScene(twice, () => undefined);
+assert.equal(new TextDecoder('latin1').decode(shared).split('PolygonVertexIndex').length - 1, 1, 'one mesh written');
+const pair = new FBXLoader().parse(shared.buffer, '');
+const [left, right] = ['Left', 'Right'].map((name) => pair.getObjectByName(name) as THREE.Mesh<THREE.BufferGeometry, THREE.Material>);
+assert.deepEqual([left.material.name, right.material.name, right.position.x], ['Red', 'Glass', 500]);
+assert.equal(right.geometry.attributes.position.count, 36);
 console.log('fbx: ok');

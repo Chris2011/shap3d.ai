@@ -175,6 +175,32 @@ assert.ok(along(gate).distanceTo(new THREE.Vector3(0, 0, -1)) < 1e-6, `gate look
 assert.ok(Math.abs(gate.fov - 40) < 1e-3, `gate sees ${gate.fov}°`);
 assert.ok(along(cameraOf('Plan')).distanceTo(new THREE.Vector3(0, -1, 0)) < 1e-6, 'plan looks down');
 
+// a component placed twice is one mesh in the file – both groups get it, each with its own material
+const twice = new THREE.Group();
+twice.name = 'Twice';
+const { geometry: shared } = box(1, red);
+for (const [name, look] of [
+  ['Left', red],
+  ['Right', glass],
+] as const) {
+  const group = new THREE.Group();
+  group.name = name;
+  group.position.x = name === 'Left' ? 0 : 5;
+  group.add(new THREE.Mesh(shared, look));
+  twice.add(group);
+}
+const pair = readFbx(ufbx, fbxOfScene(twice, () => undefined).buffer as ArrayBuffer, new THREE.LoadingManager());
+pair.updateMatrixWorld(true);
+for (const [name, look, x] of [
+  ['Left', 'Red', 0],
+  ['Right', 'Glass', 5],
+] as const) {
+  const mesh = pair.getObjectByName(name)!.children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh;
+  assert.equal(([mesh.material].flat()[0] as THREE.Material).name, look, `${name}: own material`);
+  const middle = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+  assert.ok(middle.distanceTo(new THREE.Vector3(x, 0, 0)) < 1e-4, `${name} at ${middle.toArray()}`);
+}
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

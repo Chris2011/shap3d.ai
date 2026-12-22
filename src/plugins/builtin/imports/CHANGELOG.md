@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.11.0] – Shap3D.ai 0.35.0
+
+### Changed
+
+- **The FBX export writes a component placed many times once.** Its copies share the mesh, so files get smaller and 3ds Max, Maya, Blender or Unity see them as instances.
+
 ## [1.10.0] – Shap3D.ai 0.34.0
 
 ### Added
