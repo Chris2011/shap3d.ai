@@ -38,7 +38,9 @@ export const modelToThree = (editor: Editor): THREE.Group => {
   const baked = new Map<Entities, Map<string, { material: THREE.MeshStandardMaterial; uvs: number[] } | null>>();
   const hidden = editor.model.hiddenTags();
   const frontColor = editor.model.settings.style.frontColor;
-  const build = (ents: Entities, parent: THREE.Object3D, inherit?: string) => {
+  /** the faces of `ents`, one mesh per material; `inherit` colours the unpainted ones */
+  const meshesOf = (ents: Entities, inherit?: string) => {
+    const meshes: THREE.Mesh[] = [];
     const byMat = new Map<string, BakeFace[]>();
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
@@ -113,7 +115,17 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         }
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       }
-      parent.add(new THREE.Mesh(geometry, material ?? getMat(name, frontColor)));
+      meshes.push(new THREE.Mesh(geometry, material ?? getMat(name, frontColor)));
+    }
+    return meshes;
+  };
+  // a definition placed many times is built once per inherited material: its copies share the geometry, exporters write it once
+  const built = new Map<Entities, Map<string | undefined, THREE.Mesh[]>>();
+  const build = (ents: Entities, parent: THREE.Object3D, inherit?: string) => {
+    const perMaterial = built.get(ents) ?? built.set(ents, new Map()).get(ents)!;
+    const meshes = perMaterial.get(inherit) ?? perMaterial.set(inherit, meshesOf(ents, inherit)).get(inherit)!;
+    for (const mesh of meshes) {
+      parent.add(mesh.clone());
     }
     for (const instance of ents.instances.values()) {
       if (instance.hidden || (instance.tag && hidden.has(instance.tag))) {

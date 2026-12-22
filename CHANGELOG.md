@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.35.0](#0350--unreleased) | –          | Exported files hold a component placed many times only once                                                                                                                                |
 | [0.34.1](#0341--unreleased) | –          | Exported models are smooth where their edges are soft                                                                                                                                      |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
 | [0.33.0](#0330--unreleased) | –          | Parts turned in an imported file keep their turn – a slanted beam has slanted axes                                                                                                         |
@@ -60,6 +61,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.35.0] – Unreleased
+
+### Changed
+
+- **Exported files hold a component placed many times only once.** A hundred chairs are one chair and a hundred places, so glTF, GLB, FBX and USDZ files get much smaller and other programs load them as instances. Copies painted differently keep a mesh of their own.
 
 ## [0.34.1] – Unreleased
 
