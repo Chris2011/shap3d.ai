@@ -201,6 +201,49 @@ for (const [name, look, x] of [
   assert.ok(middle.distanceTo(new THREE.Vector3(x, 0, 0)) < 1e-4, `${name} at ${middle.toArray()}`);
 }
 
+// whole faces: an L of six corners is one face in the file, read back it covers the same three squares
+const outline = new THREE.Shape(
+  [
+    [0, 0],
+    [2, 0],
+    [2, 1],
+    [1, 1],
+    [1, 2],
+    [0, 2],
+  ].map(([x, y]) => new THREE.Vector2(x, y)),
+);
+const angled = new THREE.ShapeGeometry(outline).toNonIndexed();
+const cornerAt = outline.getPoints().map(({ x, y }) => {
+  const { position } = angled.attributes;
+  return Array.from({ length: position.count }, (_, k) => k).find((k) => position.getX(k) === x && position.getY(k) === y)!;
+});
+const plan = new THREE.Group();
+plan.name = 'Plan';
+plan.add(new THREE.Mesh(angled, red));
+const wholeFile = fbxOfScene(
+  plan,
+  () => undefined,
+  [],
+  () => [cornerAt],
+);
+// the array of the face's corners: its letter i and its length
+const indexAt = new TextDecoder('latin1').decode(wholeFile).indexOf('PolygonVertexIndex') + 'PolygonVertexIndex'.length;
+assert.equal(new DataView(wholeFile.buffer).getUint32(indexAt + 1, true), 6, 'one face of six corners');
+const planBack = readFbx(ufbx, wholeFile.buffer as ArrayBuffer, new THREE.LoadingManager());
+let area = 0;
+planBack.traverse((object) => {
+  if ((object as THREE.Mesh).isMesh) {
+    const { position } = (object as THREE.Mesh).geometry.attributes;
+    for (let k = 0; k < position.count; k += 3) {
+      const [a, b, c] = [k, k + 1, k + 2].map((at) =>
+        new THREE.Vector3().fromBufferAttribute(position, at).applyMatrix4(object.matrixWorld),
+      );
+      area += new THREE.Triangle(a, b, c).getArea();
+    }
+  }
+});
+assert.ok(Math.abs(area - 3) < 1e-4, `the L covers ${area}`);
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

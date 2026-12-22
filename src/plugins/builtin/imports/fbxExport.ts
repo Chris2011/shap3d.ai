@@ -10,11 +10,12 @@ const turned = (x: number, y: number, z: number): Vec3 => [x, z, -y];
 /** an FBX camera looks along its +x, a three.js one along its −z: a quarter turn about y between them */
 const FBX_CAMERA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 
-/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras */
+/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras; `polygonsOf` gives a geometry's faces as corner numbers – without it they are its triangles */
 export const fbxOfScene = (
   root: THREE.Object3D,
   pictureOf: (texture: THREE.Texture) => string | undefined,
   cameras: (CameraState & { name: string })[] = [],
+  polygonsOf: (geometry: THREE.BufferGeometry) => number[][] | undefined = () => undefined,
 ) => {
   const fbx = createFbx();
   for (const { name, position, target, fov, ortho } of cameras) {
@@ -52,8 +53,8 @@ export const fbxOfScene = (
     const faceMaterials: number[] = [];
     meshes.forEach(({ geometry }, material) => {
       const { position, normal, uv } = geometry.attributes;
-      for (let corner = 0; corner < position.count; corner += 3) {
-        const corners = [corner, corner + 1, corner + 2];
+      const triangles = () => Array.from({ length: position.count / 3 }, (_, at) => [at * 3, at * 3 + 1, at * 3 + 2]);
+      for (const corners of polygonsOf(geometry) ?? triangles()) {
         faces.push(
           corners.map((k) => {
             const point = turned(position.getX(k), position.getY(k), position.getZ(k));

@@ -1,6 +1,6 @@
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import type { Editor } from '../../../engine/editor';
-import { modelToThree } from '../../../engine/commands';
+import { modelToThree, polygonsOf } from '../../../engine/commands';
 import { imageTexturesReady } from '../../../core/textures';
 import * as THREE from 'three';
 import { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js';
@@ -174,7 +174,7 @@ const pictureOf = ({ image, userData }: THREE.Texture) => {
   return canvas.toDataURL(userData.mimeType ?? 'image/png');
 };
 
-/** the model as binary FBX – the same scene and materials as for glTF, its pictures inside the file */
+/** the model as binary FBX – the same scene and materials as for glTF, its faces whole, its pictures inside the file */
 export const exportFbx = async (editor: Editor) => {
   const scene = modelToThree(editor);
   await imageTexturesReady();
@@ -184,6 +184,7 @@ export const exportFbx = async (editor: Editor) => {
       scene.children[0].children[0],
       pictureOf,
       editor.model.scenes.map(({ name, camera }) => ({ name, ...camera })),
+      (geometry) => polygonsOf.get(geometry),
     ),
   ]);
 };

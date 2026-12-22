@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.12.0] – Shap3D.ai 0.37.0
+
+### Changed
+
+- **The FBX export writes faces whole.** A wall is one face with four corners in 3ds Max, Maya or Blender instead of two triangles, so it can be edited there. Faces with holes stay triangles, FBX knows no holes.
+
 ## [1.11.0] – Shap3D.ai 0.35.0
 
 ### Changed
