@@ -89,7 +89,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run i1
 - The sun's hour changes the light's direction; its shadows only show with the model's shadows on. The sky does not darken with the daylight.
 - Needs the app with `display.look`, `display.material`, `lighting.sun` and `events.onUndoStep` (0.10.0 or newer – `shap3d.minAppVersion`).
 - Turns are XYZ Euler angles (as Blender's default); a camera has no roll. A bone's limits apply to those angles, so with large turns about several axes at once they are only approximate. About a joint's own axes (`joint.ts`, tested in node) the turn is read with y within ±90°: large ranges belong on x and z, y turns along the bone.
-- Skin weights are worked out by distance only – no painting yet, and a skin's edges are not drawn while it bends. IK does not put a foot down on a face by itself (see [the plan](../../docs/rig-architektur.md)). Build figures from groups – copies of a component share their bones. Mirroring expects left and right of the figure along its x axis.
+- Skin weights come from the file (glTF figures) or are worked out by distance – no painting yet, and a skin's edges are not drawn while it bends. IK does not put a foot down on a face by itself (see [the plan](../../docs/rig-architektur.md)). Build figures from groups – copies of a component share their bones. Mirroring expects left and right of the figure along its x axis.
 - Recording a video plays the rendered images in real time once more (a 10 s film takes 10 s after the frames are drawn).
 
 Third-party software: none – the plugin brings no library.

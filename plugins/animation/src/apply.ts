@@ -5,7 +5,7 @@ import { bonesOf, rigRootOf } from './rig';
 import { pluginContext, THREE } from './runtime';
 import { animatedNodes, chain, pivotOf } from './scene';
 import type { Point } from './ik';
-import { autoWeights } from './weights';
+import { autoWeights, storedWeights } from './weights';
 import { useAnimationState } from './state';
 
 /**
@@ -179,15 +179,25 @@ const applySkins = () => {
     });
     const entities = node.instance.definition.entities;
     const skinWorld = chain([...node.ancestors, node.instance]);
-    const key = JSON.stringify([entities.vertices.size, entities.faces.size, skinWorld.elements, segments]);
+    const stored = node.animation.weights;
+    const names = bones.map((bone) => bone.bone.name);
+    const key = JSON.stringify([entities.vertices.size, entities.faces.size, skinWorld.elements, segments, stored && names]);
     if (skins.get(node.instance) === key) {
       continue;
     }
-    const points = [...entities.vertices.keys()].map((id): [number, Point] => [
-      id,
-      entities.positionOf(id).clone().applyMatrix4(skinWorld).toArray(),
-    ]);
-    context.display.skin(node.instance, { bones: bones.map((bone) => bone.instance), weights: autoWeights(points, segments) });
+    const ids = [...entities.vertices.keys()];
+    const weights = stored
+      ? storedWeights(
+          stored,
+          ids.map((id): [number, Point] => [id, entities.positionOf(id).toArray()]),
+          new Map(names.map((name, number) => [name, number])),
+        )
+      : new Map<number, [number, number][]>();
+    const points = ids
+      .filter((id) => !weights.has(id))
+      .map((id): [number, Point] => [id, entities.positionOf(id).clone().applyMatrix4(skinWorld).toArray()]);
+    autoWeights(points, segments).forEach((list, id) => weights.set(id, list));
+    context.display.skin(node.instance, { bones: bones.map((bone) => bone.instance), weights });
     skins.set(node.instance, key);
   }
   for (const instance of [...skins.keys()]) {

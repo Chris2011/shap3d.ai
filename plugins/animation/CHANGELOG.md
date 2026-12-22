@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.7.0] – Shap3D.ai 0.36.0
+
+### Added
+
+- **Figures from glTF files bend as their file says**: a skin takes the weights that came with the file (`weights` in the data format `animation.object`, written by the import of Shap3D.ai 0.36.0) instead of working them out by distance. Points added later still go by distance.
+
 ## [1.6.0] – Shap3D.ai 0.21.0
 
 ### Added

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Point } from '../src/ik.ts';
-import { autoWeights, segmentDistance } from '../src/weights.ts';
+import { autoWeights, segmentDistance, storedWeights } from '../src/weights.ts';
 
 // an arm along x: upper arm 0 → 1, forearm 1 → 2
 const segments: [Point, Point][] = [
@@ -39,4 +39,40 @@ test('points follow their nearest bone; at the joint both, half each; weights su
     assert.ok(Math.abs(list.reduce((sum, [, weight]) => sum + weight, 0) - 1) < 1e-9);
   }
   assert.equal(autoWeights([[1, [0, 0, 0]]], []).size, 0);
+});
+
+test('weights of a file: found by place, bones by name, a bone twice added up, unknown points and bones left out', () => {
+  const base64 = (array: Float32Array | Uint16Array | Uint8Array) => Buffer.from(array.buffer).toString('base64');
+  const stored = {
+    bones: ['Arm', 'Hand', 'Gone'],
+    points: base64(Float32Array.from([0, 0, 0, 1, 0, 0, 2, 0, 0])),
+    joints: base64(Uint16Array.from([0, 1, 0, 0, 1, 1, 0, 0, 2, 0, 0, 0])),
+    shares: base64(Uint8Array.from([204, 51, 0, 0, 100, 155, 0, 0, 255, 0, 0, 0])),
+  };
+  const weights = storedWeights(
+    stored,
+    [
+      [7, [1e-6, 0, -1e-6]],
+      [8, [1, 0, 0]],
+      [9, [2, 0, 0]],
+      [10, [1, 0.5, 0]],
+    ],
+    new Map([
+      ['Hand', 0],
+      ['Arm', 1],
+    ]),
+  );
+  assert.deepEqual(
+    [...weights],
+    [
+      [
+        7,
+        [
+          [1, 0.8],
+          [0, 0.2],
+        ],
+      ],
+      [8, [[0, 1]]],
+    ],
+  );
 });

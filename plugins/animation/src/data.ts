@@ -116,6 +116,20 @@ export interface RigData {
   ik?: IkChain[];
 }
 
+/**
+ * A skin's weights as a file gives them: up to four bones per point (their numbers in `bones`) with shares of 255.
+ * Points are known by where they lie at rest in the skin's own coordinates, so copies and saved models keep them.
+ */
+export interface StoredWeights {
+  bones: string[];
+  /** base64: three float32 per point */
+  points: string;
+  /** base64: four uint16 per point */
+  joints: string;
+  /** base64: four uint8 per point */
+  shares: string;
+}
+
 export interface ObjectAnimation {
   tracks: Tracks;
   /** the point it turns and scales about, in its own coordinates (default: the middle of its box) */
@@ -128,6 +142,8 @@ export interface ObjectAnimation {
   rig?: RigData;
   /** a skin: its points bend with the bones of the rig it lies in, weighted by their distance to them */
   skin?: boolean;
+  /** the skin's weights from a file – points without go by distance */
+  weights?: StoredWeights;
 }
 
 export interface CameraAnimation {

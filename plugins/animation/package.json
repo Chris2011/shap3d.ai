@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-animation",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Animation for Shap3D.ai: keyframes on groups and components, materials, cameras, lights and the sun; a timeline with a dope sheet and a graph editor; camera moves, objects that follow a path or look at a target, shots that cut between cameras – rendered as a video or a PNG sequence at a fixed frame rate, without changing the model.",
   "license": "Apache-2.0",
