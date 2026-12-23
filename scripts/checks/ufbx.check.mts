@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { readMotion, readRig } from '../../src/engine/importRig.ts';
+import { readMotion, readMovingParts, readRig } from '../../src/engine/importRig.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
 
@@ -377,6 +377,16 @@ assert.deepEqual(Object.keys(upperKeys), ['rz']);
 assert.deepEqual(foreKeys, {}, 'the forearm goes with it');
 assert.deepEqual([upperKeys.rz.keys.length, upperKeys.rz.keys[0].value], [2, 0]);
 assert.ok(Math.abs(upperKeys.rz.keys[1].value - 90) < 0.01, `turned by ${upperKeys.rz.keys[1].value}`);
+
+// the same take on the mesh node of a file without a skin: that node moves by itself
+const plainFile = armFile.replace('C: "OO",3,1', '').replaceAll(',10, "Lcl Rotation"', ',2, "Lcl Rotation"');
+const plainScene = readFbx(ufbx, new TextEncoder().encode(plainFile).buffer, new THREE.LoadingManager());
+assert.equal(
+  readRig(plainScene, new THREE.Matrix4(), ({ name }) => name),
+  null,
+);
+const turning = readMovingParts(plainScene, new THREE.Matrix4(), { fps: 24, start: 1 })!;
+assert.deepEqual([turning.name, turning.end, [...turning.nodes].map(({ name }) => name)], ['Wave', 25, ['Sleeve']]);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

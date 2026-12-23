@@ -34,6 +34,7 @@ export interface UfbxExports {
   glue_take_name(take: number): number;
   glue_take_start(take: number): number;
   glue_take_end(take: number): number;
+  glue_take_has_curves(take: number): number;
   glue_frame_rate(): number;
   glue_take_at(take: number, time: number): number;
   glue_moved_world(node: number): number;
@@ -85,7 +86,7 @@ const loadPicture =
 const MOST_SAMPLES = 20_000;
 
 /**
- * The file's motions for its figure, a sample per frame of the file. Only the first one that moves something gets its
+ * The file's motions, a sample per frame of the file. Only the first one that moves something gets its
  * tracks – the import takes that one; the others after it are there by name.
  */
 const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: number) => string) => {
@@ -101,7 +102,7 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: 
     const start = ufbx.glue_take_start(take);
     // shortcut: 5 minutes at 60 frames a second – sample in a worker when longer motions show up
     const steps = Math.min(MOST_SAMPLES, Math.ceil((ufbx.glue_take_end(take) - start) * rate - 1e-6));
-    if (!(steps > 0)) {
+    if (!(steps > 0) || !ufbx.glue_take_has_curves(take)) {
       continue;
     }
     const times = Array.from({ length: steps + 1 }, (_, step) => step / rate);
@@ -232,7 +233,6 @@ export const readFbx = (
         (groups[ufbx.glue_node_parent(node)] ?? root).add(group);
       }
     });
-    let skinned = false;
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
       // cameras: the import makes scenes of them
       const kind = ufbx.glue_node_camera(node);
@@ -291,7 +291,6 @@ export const readFbx = (
       const look = used.length === 1 ? used[0] : used;
       const mesh = boneCount ? new THREE.SkinnedMesh(geometry, look) : new THREE.Mesh(geometry, look);
       if (mesh instanceof THREE.SkinnedMesh) {
-        skinned = true;
         const numbers = Array.from({ length: boneCount }, (_, number) => number);
         const skeleton = new THREE.Skeleton(
           // a file may take any node for a bone – what matters is where it lies
@@ -310,9 +309,7 @@ export const readFbx = (
       mesh.matrix.copy(inside(node, new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16))));
       groups[node].add(mesh);
     }
-    if (skinned) {
-      root.animations = readTakes(ufbx, groups, text);
-    }
+    root.animations = readTakes(ufbx, groups, text);
     root.updateMatrixWorld(true);
     return root;
   } finally {

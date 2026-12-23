@@ -155,6 +155,16 @@ EXPORT const char *glue_take_name(size_t take) { return scene->anim_stacks.data[
 /** seconds */
 EXPORT double glue_take_start(size_t take) { return scene->anim_stacks.data[take]->time_begin; }
 EXPORT double glue_take_end(size_t take) { return scene->anim_stacks.data[take]->time_end; }
+/** whether it has any curves */
+EXPORT int glue_take_has_curves(size_t take) {
+  const ufbx_anim_stack *stack = scene->anim_stacks.data[take];
+  for (size_t i = 0; i < stack->layers.count; i++) {
+    if (stack->layers.data[i]->anim_props.count) {
+      return 1;
+    }
+  }
+  return 0;
+}
 EXPORT double glue_frame_rate(void) { return scene->settings.frames_per_second; }
 /** puts the nodes where the take has them at a moment (seconds), for glue_moved_world; 0 when that fails (glue_error) */
 EXPORT int glue_take_at(size_t take, double time) {
