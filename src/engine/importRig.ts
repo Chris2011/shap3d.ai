@@ -164,8 +164,8 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
   return { bones, nodes, skins };
 };
 
-/** how far a channel may be off between two keys: metres, degrees, share */
-const TOLERANCE = { place: 2e-4, turn: 0.05, scale: 1e-3 };
+/** how far a channel may be off between two keys: metres, degrees, share – little, as it adds up from bone to bone */
+const TOLERANCE = { place: 1e-4, turn: 0.01, scale: 2e-4 };
 
 /** the values of the frames as few keys: only where a straight line between two keys would miss one by more than `off` */
 const keysOf = (values: number[], start: number, off: number): Key[] => {
