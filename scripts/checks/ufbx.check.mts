@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { readRig } from '../../src/engine/importRig.ts';
+import { readMotion, readRig } from '../../src/engine/importRig.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
 
@@ -269,6 +269,32 @@ const limb = (id: number, name: string, at: string, turn: number) => `Model: ${i
 	NodeAttribute: ${id + 1}, "NodeAttribute::${name}", "LimbNode" {
 		TypeFlags: "Skeleton"
 	}`;
+/** a take of 1 s, from half a second on, that turns the upper arm evenly */
+const SECOND = 46186158000;
+const take = (id: number, name: string, degrees: number) => `AnimationStack: ${id}, "AnimStack::${name}", "" {
+		Properties70:  {
+			P: "LocalStart", "KTime", "Time", "",${SECOND / 2}
+			P: "LocalStop", "KTime", "Time", "",${SECOND * 1.5}
+		}
+	}
+	AnimationLayer: ${id + 1}, "AnimLayer::Base", "" {
+	}
+	AnimationCurveNode: ${id + 2}, "AnimCurveNode::R", "" {
+		Properties70:  {
+			P: "d|X", "Number", "", "A",0
+			P: "d|Y", "Number", "", "A",0
+			P: "d|Z", "Number", "", "A",0
+		}
+	}
+	AnimationCurve: ${id + 3}, "AnimCurve::", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *2 { a: ${SECOND / 2},${SECOND * 1.5} }
+		KeyValueFloat: *2 { a: 0,${degrees} }
+		KeyAttrFlags: *1 { a: 4 }
+		KeyAttrDataFloat: *4 { a: 0,0,0,0 }
+		KeyAttrRefCount: *1 { a: 2 }
+	}`;
 const armFile = `; FBX 7.4.0 project file
 FBXHeaderExtension:  {
 	FBXHeaderVersion: 1003
@@ -290,6 +316,10 @@ Objects:  {
 	Deformer: 3, "Deformer::Skin", "Skin" {
 		Version: 101
 	}
+	AnimationStack: 50, "AnimStack::Take 001", "" {
+	}
+	${take(60, 'Wave', 90)}
+	${take(70, 'Rest', 45)}
 	${cluster(4, '1,2,3', '1,1,1', 0)}
 	${cluster(5, '2,3,4,5', '3,3,1,1', 100)}
 }
@@ -305,6 +335,14 @@ Connections:  {
 	C: "OO",5,3
 	C: "OO",10,4
 	C: "OO",20,5
+	${[60, 70]
+    .map(
+      (id) => `C: "OO",${id + 1},${id}
+	C: "OO",${id + 2},${id + 1}
+	C: "OP",${id + 2},10, "Lcl Rotation"
+	C: "OP",${id + 3},${id + 2}, "d|Z"`,
+    )
+    .join('\n\t')}
 }
 `;
 const armScene = readFbx(ufbx, new TextEncoder().encode(armFile).buffer, new THREE.LoadingManager());
@@ -330,6 +368,15 @@ assert.deepEqual(
   [...held].sort(),
   ['0,4.9,0 | 0,0', '0,0.1,0 | 255,0', '1.075,-0.025,0 | 64,191', '0.925,0.025,0 | 64,191', '1.1,1,0 | 0,255', '0.9,1,0 | 0,255'].sort(),
 );
+
+// its motion: the first take that moves something, from its own start on; the empty one does not count
+const wave = readMotion(armScene, new THREE.Matrix4(), armRig, { fps: 24, start: 1 })!;
+assert.deepEqual([wave.name, wave.count, wave.end], ['Wave', 2, 25]);
+const [upperKeys, foreKeys] = wave.tracks;
+assert.deepEqual(Object.keys(upperKeys), ['rz']);
+assert.deepEqual(foreKeys, {}, 'the forearm goes with it');
+assert.deepEqual([upperKeys.rz.keys.length, upperKeys.rz.keys[0].value], [2, 0]);
+assert.ok(Math.abs(upperKeys.rz.keys[1].value - 90) < 0.01, `turned by ${upperKeys.rz.keys[1].value}`);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

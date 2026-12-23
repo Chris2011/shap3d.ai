@@ -30,6 +30,13 @@ export interface UfbxExports {
   glue_skin_bone_count(node: number): number;
   glue_skin_bone(node: number, number: number): number;
   glue_skin_bone_matrix(node: number, number: number): number;
+  glue_take_count(): number;
+  glue_take_name(take: number): number;
+  glue_take_start(take: number): number;
+  glue_take_end(take: number): number;
+  glue_frame_rate(): number;
+  glue_take_at(take: number, time: number): number;
+  glue_moved_world(node: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
   glue_positions(): number;
@@ -73,6 +80,71 @@ const loadPicture =
   (manager: THREE.LoadingManager): PictureLoader =>
   (url, name, done) =>
     (/\.tga$/i.test(name) ? new TGALoader(manager) : new THREE.TextureLoader(manager)).load(url, done, undefined, done);
+
+/** a longer motion is cut off */
+const MOST_SAMPLES = 20_000;
+
+/**
+ * The file's motions for its figure, a sample per frame of the file. Only the first one that moves something gets its
+ * tracks – the import takes that one; the others after it are there by name.
+ */
+const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: number) => string) => {
+  const clips: THREE.AnimationClip[] = [];
+  const parents = groups.map(({ parent }) => groups.indexOf(parent!));
+  const rate = Math.min(60, Math.max(1, ufbx.glue_frame_rate() || 24));
+  for (let take = 0; take < ufbx.glue_take_count(); take++) {
+    const name = text(ufbx.glue_take_name(take));
+    if (clips.length) {
+      clips.push(new THREE.AnimationClip(name, 0, []));
+      continue;
+    }
+    const start = ufbx.glue_take_start(take);
+    // shortcut: 5 minutes at 60 frames a second – sample in a worker when longer motions show up
+    const steps = Math.min(MOST_SAMPLES, Math.ceil((ufbx.glue_take_end(take) - start) * rate - 1e-6));
+    if (!(steps > 0)) {
+      continue;
+    }
+    const times = Array.from({ length: steps + 1 }, (_, step) => step / rate);
+    const samples = groups.map(() => ({ moves: false, place: [] as number[], turn: [] as number[], scale: [] as number[] }));
+    const [place, turn, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
+    for (const time of times) {
+      if (!ufbx.glue_take_at(take, start + time)) {
+        throw new Error(text(ufbx.glue_error()));
+      }
+      const worlds = groups.map((_, node) =>
+        new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_moved_world(node), 16)),
+      );
+      groups.forEach((group, node) => {
+        const above = parents[node];
+        const local = above < 0 ? worlds[node] : worlds[above].clone().invert().multiply(worlds[node]);
+        const sample = samples[node];
+        sample.moves ||= local.elements.some((part, k) => Math.abs(part - group.matrix.elements[k]) > 1e-5);
+        local.decompose(place, turn, scale);
+        sample.place.push(...place.toArray());
+        sample.turn.push(...turn.toArray());
+        sample.scale.push(...scale.toArray());
+      });
+    }
+    const tracks = samples.flatMap((sample, node) => {
+      if (!sample.moves) {
+        return [];
+      }
+      // moved by place, turn and scale from now on
+      const group = groups[node];
+      group.matrix.decompose(group.position, group.quaternion, group.scale);
+      group.matrixAutoUpdate = true;
+      return [
+        new THREE.VectorKeyframeTrack(`${group.uuid}.position`, times, sample.place),
+        new THREE.QuaternionKeyframeTrack(`${group.uuid}.quaternion`, times, sample.turn),
+        new THREE.VectorKeyframeTrack(`${group.uuid}.scale`, times, sample.scale),
+      ];
+    });
+    if (tracks.length) {
+      clips.push(new THREE.AnimationClip(name, times.at(-1), tracks));
+    }
+  }
+  return clips;
+};
 
 /** the scene of an FBX file, y up in metres; pictures load through `manager` (it finds those beside the file) */
 export const readFbx = (
@@ -160,6 +232,7 @@ export const readFbx = (
         (groups[ufbx.glue_node_parent(node)] ?? root).add(group);
       }
     });
+    let skinned = false;
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
       // cameras: the import makes scenes of them
       const kind = ufbx.glue_node_camera(node);
@@ -218,6 +291,7 @@ export const readFbx = (
       const look = used.length === 1 ? used[0] : used;
       const mesh = boneCount ? new THREE.SkinnedMesh(geometry, look) : new THREE.Mesh(geometry, look);
       if (mesh instanceof THREE.SkinnedMesh) {
+        skinned = true;
         const numbers = Array.from({ length: boneCount }, (_, number) => number);
         const skeleton = new THREE.Skeleton(
           // a file may take any node for a bone – what matters is where it lies
@@ -235,6 +309,9 @@ export const readFbx = (
       mesh.matrixAutoUpdate = false;
       mesh.matrix.copy(inside(node, new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16))));
       groups[node].add(mesh);
+    }
+    if (skinned) {
+      root.animations = readTakes(ufbx, groups, text);
     }
     root.updateMatrixWorld(true);
     return root;

@@ -7,6 +7,8 @@
 #define EXPORT __attribute__((visibility("default")))
 
 static ufbx_scene *scene;
+/** the scene at a moment of a take (glue_take_at) */
+static ufbx_scene *moved;
 static ufbx_error error;
 
 EXPORT void *glue_alloc(size_t size) { return malloc(size); }
@@ -31,6 +33,10 @@ EXPORT int glue_load(const void *data, size_t size) {
 }
 EXPORT const char *glue_error(void) { return error.info_length ? error.info : error.description.data; }
 EXPORT void glue_close(void) {
+  if (moved) {
+    ufbx_free_scene(moved);
+    moved = NULL;
+  }
   if (scene) {
     ufbx_free_scene(scene);
     scene = NULL;
@@ -133,6 +139,34 @@ EXPORT int32_t glue_skin_bone(size_t node, size_t number) {
 /** from the mesh's points to the bone's own coordinates: a column-major 4 × 4 matrix */
 EXPORT const double *glue_skin_bone_matrix(size_t node, size_t number) {
   const ufbx_matrix *m = &skin_of(scene->nodes.data[node]->mesh)->clusters.data[number]->geometry_to_bone;
+  for (int column = 0; column < 4; column++) {
+    for (int row = 0; row < 3; row++) {
+      matrix[column * 4 + row] = m->cols[column].v[row];
+    }
+    matrix[column * 4 + 3] = column == 3 ? 1.0 : 0.0;
+  }
+  return matrix;
+}
+
+// ---------- the takes: the motions in the file
+
+EXPORT size_t glue_take_count(void) { return scene->anim_stacks.count; }
+EXPORT const char *glue_take_name(size_t take) { return scene->anim_stacks.data[take]->name.data; }
+/** seconds */
+EXPORT double glue_take_start(size_t take) { return scene->anim_stacks.data[take]->time_begin; }
+EXPORT double glue_take_end(size_t take) { return scene->anim_stacks.data[take]->time_end; }
+EXPORT double glue_frame_rate(void) { return scene->settings.frames_per_second; }
+/** puts the nodes where the take has them at a moment (seconds), for glue_moved_world; 0 when that fails (glue_error) */
+EXPORT int glue_take_at(size_t take, double time) {
+  if (moved) {
+    ufbx_free_scene(moved);
+  }
+  moved = ufbx_evaluate_scene(scene, scene->anim_stacks.data[take]->anim, time, NULL, &error);
+  return moved != NULL;
+}
+/** where the node lies in the scene at that moment: a column-major 4 × 4 matrix */
+EXPORT const double *glue_moved_world(size_t node) {
+  const ufbx_matrix *m = &moved->nodes.data[node]->node_to_world;
   for (int column = 0; column < 4; column++) {
     for (int row = 0; row < 3; row++) {
       matrix[column * 4 + row] = m->cols[column].v[row];
