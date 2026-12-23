@@ -182,6 +182,8 @@
       "simplified": "made coarser from {count} triangle | made coarser from {count} triangles",
       "cameras": "{count} camera as a scene | {count} cameras as scenes",
       "bones": "skeleton with {count} bone | skeleton with {count} bones",
+      "motion": "animation “{name}”",
+      "firstMotion": "animation “{name}”, the first of {count}",
       "part": "part",
       "morePlugin": "The Import formats plugin (Plugins) adds FBX, Collada, 3DS and more.",
       "unreadable": "“{name}” could not be read – it may be damaged or not what its ending says.",

@@ -7,7 +7,7 @@ import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
-import { buildRig, markSkin, readRig } from './importRig';
+import { buildRig, markSkin, readMotion, readRig, type ImportedMotion } from './importRig';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -26,6 +26,8 @@ export interface ImportResult {
   build: () => Entities;
   /** the bones of the figure in it – 0: none */
   bones: number;
+  /** the motion its bones got keys from */
+  motion?: ImportedMotion;
   /** the file's cameras, in the model's coordinates – the import makes scenes of them */
   cameras: (CameraState & { name: string })[];
 }
@@ -113,6 +115,12 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   return weight ? sum.multiplyScalar(1 / weight) : null;
 };
 
+/** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
+export const timelineOf = (model: Model) => {
+  const stored = model.pluginData?.animation as { fps: number; start: number; end: number } | undefined;
+  return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
+};
+
 export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: THREE.Matrix4, baseName: string): Promise<ImportResult> => {
   obj.updateMatrixWorld(true);
   /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
@@ -120,6 +128,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
   // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
   const rig = readRig(obj, conv, titleOf);
+  if (rig) {
+    rig.motion = readMotion(obj, conv, rig, timelineOf(model));
+  }
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -454,6 +465,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     simplifiedFrom,
     build,
     bones: rig?.bones.length ?? 0,
+    motion: rig?.motion,
     cameras: camerasOf(obj, conv),
   };
 };

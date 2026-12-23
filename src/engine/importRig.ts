@@ -19,8 +19,25 @@ interface Skin {
   joints: Uint16Array;
   shares: Uint8Array;
 }
+interface Key {
+  frame: number;
+  value: number;
+  interp: 'linear';
+}
+/** a motion of the file as keys per bone and channel (x, rx, sx …), as the animation plugin has them */
+export interface ImportedMotion {
+  name: string;
+  /** how many motions the file has – the first one that moves the bones comes in */
+  count: number;
+  /** the last frame with a key */
+  end: number;
+  tracks: Record<string, { keys: Key[] }>[];
+}
 export interface ImportedRig {
   bones: RigBone[];
+  /** the bones as the file's scene has them */
+  nodes: THREE.Object3D[];
+  motion?: ImportedMotion;
   /** the meshes that move with bones */
   skins: Map<THREE.Mesh, Skin>;
 }
@@ -144,7 +161,115 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
     mesh.removeFromParent();
     skins.set(still, skin);
   });
-  return { bones, skins };
+  return { bones, nodes, skins };
+};
+
+/** how far a channel may be off between two keys: metres, degrees, share */
+const TOLERANCE = { place: 2e-4, turn: 0.05, scale: 1e-3 };
+
+/** the values of the frames as few keys: only where a straight line between two keys would miss one by more than `off` */
+const keysOf = (values: number[], start: number, off: number): Key[] => {
+  const kept = new Set([0, values.length - 1]);
+  const spans = [[0, values.length - 1]];
+  while (spans.length) {
+    const [from, to] = spans.pop()!;
+    let worst = off,
+      at = -1;
+    for (let k = from + 1; k < to; k++) {
+      const miss = Math.abs(values[from] + ((values[to] - values[from]) * (k - from)) / (to - from) - values[k]);
+      if (miss > worst) {
+        [worst, at] = [miss, k];
+      }
+    }
+    if (at > 0) {
+      kept.add(at);
+      spans.push([from, at], [at, to]);
+    }
+  }
+  return [...kept]
+    .sort((left, right) => left - right)
+    .map((k) => ({ frame: start + k, value: Math.round(values[k] * 1e5) / 1e5, interp: 'linear' }));
+};
+
+/** the same turn (Euler XYZ, degrees) written as near as possible to the one before, so no channel jumps by 180° or 360° */
+const nearestTurn = (turn: number[], before: number[]) => {
+  const ways = [turn, [turn[0] + 180, 180 - turn[1], turn[2] + 180]].map((angles) =>
+    angles.map((angle, k) => angle + 360 * Math.round((before[k] - angle) / 360)),
+  );
+  const [first, second] = ways.map((angles) => angles.reduce((sum, angle, k) => sum + Math.abs(angle - before[k]), 0));
+  return first <= second ? ways[0] : ways[1];
+};
+
+/**
+ * The first motion of the file that moves the skeleton, a sample per frame made into keys. Each bone's group moves from
+ * where the bone rests to where the motion has it, seen from its parent's group.
+ */
+export const readMotion = (
+  scene: THREE.Object3D,
+  conv: THREE.Matrix4,
+  { bones, nodes }: ImportedRig,
+  { fps, start }: { fps: number; start: number },
+): ImportedMotion | undefined => {
+  const moving = new Set<string>();
+  for (const node of nodes) {
+    // the nodes above the bones move them too
+    for (let at: THREE.Object3D | null = node; at; at = at.parent) {
+      moving.add(at.name).add(at.uuid);
+    }
+  }
+  const nodeOf = (track: THREE.KeyframeTrack) => THREE.PropertyBinding.parseTrackName(track.name);
+  const clips = scene.animations.map((clip) => {
+    const tracks = clip.tracks.filter((track) => {
+      const { nodeName, propertyName } = nodeOf(track);
+      return moving.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
+    });
+    return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+  });
+  const clip = clips.find(({ tracks, duration }) => tracks.length && duration > 0);
+  if (!clip) {
+    return undefined;
+  }
+  const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
+  const mixer = new THREE.AnimationMixer(scene);
+  const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+  const frames = Math.max(1, Math.round(clip.duration * fps));
+  // per bone nine channels, a value per frame
+  const values = bones.map(() => Array.from({ length: 9 }, (): number[] => []));
+  const [place, scale, turn] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
+  const euler = new THREE.Euler();
+  for (let frame = 0; frame <= frames; frame++) {
+    mixer.setTime(Math.min(clip.duration, frame / fps));
+    scene.updateMatrixWorld(true);
+    const moved = nodes.map((node, bone) => conv.clone().multiply(node.matrixWorld).multiply(restInverse[bone]));
+    bones.forEach(({ parent, head }, bone) => {
+      const local = parent < 0 ? moved[bone] : moved[parent].clone().invert().multiply(moved[bone]);
+      local.decompose(place, turn, scale);
+      place.fromArray(head).applyMatrix4(local);
+      euler.setFromQuaternion(turn, 'XYZ');
+      const channels = values[bone];
+      const before = [3, 4, 5].map((k) => channels[k].at(-1) ?? 0);
+      const degrees = [euler.x, euler.y, euler.z].map(THREE.MathUtils.radToDeg);
+      [...place.toArray(), ...nearestTurn(degrees, before), ...scale.toArray()].forEach((value, k) => channels[k].push(value));
+    });
+  }
+  // back to the rest pose, the import goes on with it
+  mixer.stopAllAction();
+  mixer.uncacheRoot(scene);
+  scene.updateMatrixWorld(true);
+  const tracks = values.map((channels, bone) => {
+    const own: ImportedMotion['tracks'][number] = {};
+    ['x', 'y', 'z', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz'].forEach((channel, k) => {
+      const off = k < 3 ? TOLERANCE.place : k < 6 ? TOLERANCE.turn : TOLERANCE.scale;
+      const rest = k < 3 ? bones[bone].head[k] : k < 6 ? 0 : 1;
+      if (channels[k].some((value) => Math.abs(value - rest) > off)) {
+        own[channel] = { keys: keysOf(channels[k], start, off) };
+      }
+    });
+    return own;
+  });
+  return { name: clip.name, count: clips.length, end: start + frames, tracks };
 };
 
 const base64 = (array: Float32Array | Uint16Array | Uint8Array) => {
@@ -176,11 +301,11 @@ export const buildRig = (model: Model, into: Entities, rig: ImportedRig, name: s
   keepAnimation(instance, { rig: { poses: [] } });
   const names = new Set(rig.bones.map((bone) => bone.name));
   const groups: Entities[] = [];
-  for (const { name: bone, parent, head, tail } of rig.bones) {
+  for (const [number, { name: bone, parent, head, tail }] of rig.bones.entries()) {
     const definition = model.newDefinition(model.uniqueDefName(bone), false);
     groups.push(definition.entities);
     const placed = (groups[parent] ?? figure.entities).addInstance(definition, new THREE.Matrix4(), bone);
-    keepAnimation(placed, { pivot: head, bone: { name: bone, tail, ...sideOf(bone, names) } });
+    keepAnimation(placed, { tracks: rig.motion?.tracks[number] ?? {}, pivot: head, bone: { name: bone, tail, ...sideOf(bone, names) } });
   }
   return figure.entities;
 };

@@ -5,12 +5,13 @@ import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { sceneToEntities } from '../importMesh';
+import { sceneToEntities, timelineOf } from '../importMesh';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
 import { newId, type Definition } from '../../core/model';
 import type { PlaceTool } from '../../tools/place';
 import { pluginImporters, type LoadedScene } from '../../plugins/fileFormats';
+import { writeData } from '../../plugins/pluginData';
 import { rememberProject } from '../projects';
 import { IMAGE_EXTS, importImage } from './importImage';
 import { modelHasWork, openModel, openNewTab } from '../modelTabs';
@@ -44,6 +45,12 @@ const convertLocally = async (ext: 'skp', file: File): Promise<ArrayBuffer> => {
 
 /** glTF loader that also reads meshoptimizer-compressed files (EXT_meshopt_compression – Tripo, gltfpack …) */
 const gltfLoader = (manager?: THREE.LoadingManager) => new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+
+/** its scene, with the motions where three.js keeps them */
+const gltfScene = ({ scene, animations }: Awaited<ReturnType<GLTFLoader['parseAsync']>>) => {
+  scene.animations = animations;
+  return scene;
+};
 
 /**
  * Loads a foreign 3D file into a three.js scene.
@@ -84,10 +91,10 @@ const readForeign = async (ext: string, file: File, files: ReturnType<typeof com
       return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
     }
     case 'glb':
-      return { object: (await gltfLoader(files.manager).parseAsync(await buf(), '')).scene, upY: true, scale: 1 };
+      return { object: gltfScene(await gltfLoader(files.manager).parseAsync(await buf(), '')), upY: true, scale: 1 };
     // a .gltf with its .bin and pictures beside it
     case 'gltf':
-      return { object: (await gltfLoader(files.manager).parseAsync(await txt(), '')).scene, upY: true, scale: 1 };
+      return { object: gltfScene(await gltfLoader(files.manager).parseAsync(await txt(), '')), upY: true, scale: 1 };
     // SketchUp files are converted to glTF by the local converter (tools/convertBridge.ts + SketchUp SDK)
     // (tools/skp/skp2glb.py writes Z-up in metres, like SketchUp itself)
     case 'skp':
@@ -237,6 +244,10 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     }
     const def = editor.model.newDefinition(editor.model.uniqueDefName(base), true, root);
     onCreated?.(def);
+    if (info.motion) {
+      const timeline = timelineOf(editor.model);
+      writeData(editor, 'animation', null, { ...timeline, end: Math.max(timeline.end, info.motion.end) });
+    }
     if (place) {
       // shortcut: placed by hand, the file's cameras would look past it – they become scenes only when it lies where the import puts it
       toPlace = def;
@@ -263,6 +274,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   }
   if (info.bones) {
     counts.push(t('import.bones', { count: info.bones }));
+  }
+  if (info.motion) {
+    counts.push(t(info.motion.count > 1 ? 'import.firstMotion' : 'import.motion', { name: info.motion.name, count: info.motion.count }));
   }
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));

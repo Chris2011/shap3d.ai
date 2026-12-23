@@ -67,6 +67,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **Figures from glTF and GLB files bring their skeleton along**: the bones become groups inside each other, the meshes bend with the weights of the file. The Animation plugin (1.7.0) poses, keys and mirrors them. What only hangs on a bone, like a sword in a hand, moves with it.
+- **Figures from glTF and GLB files bring their animation along**: the bones get keys on the timeline of the Animation plugin, only where the motion needs them. The timeline grows to the length of the motion. A file with several animations brings its first one.
 
 ### Fixed
 

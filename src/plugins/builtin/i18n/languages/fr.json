@@ -182,6 +182,8 @@
       "simplified": "simplifié à partir de {count} triangle | simplifié à partir de {count} triangles",
       "cameras": "{count} caméra en scène | {count} caméras en scènes",
       "bones": "squelette de {count} os | squelette de {count} os",
+      "motion": "animation « {name} »",
+      "firstMotion": "animation « {name} », la première de {count}",
       "part": "partie",
       "morePlugin": "Le plugin Formats d’import (Plugins) ajoute FBX, Collada, 3DS et plus.",
       "unreadable": "« {name} » n’a pas pu être lu – il est peut-être endommagé ou ne correspond pas à son extension.",

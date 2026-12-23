@@ -182,6 +182,8 @@
       "simplified": "vergröbert aus {count} Dreieck | vergröbert aus {count} Dreiecken",
       "cameras": "{count} Kamera als Szene | {count} Kameras als Szenen",
       "bones": "Skelett mit {count} Knochen | Skelett mit {count} Knochen",
+      "motion": "Animation „{name}“",
+      "firstMotion": "Animation „{name}“, die erste von {count}",
       "part": "Teil",
       "morePlugin": "Das Plugin „Importformate“ (Plugins) ergänzt FBX, Collada, 3DS und mehr.",
       "unreadable": "„{name}“ ließ sich nicht lesen – sie ist vielleicht beschädigt oder nicht das, was ihre Endung sagt.",

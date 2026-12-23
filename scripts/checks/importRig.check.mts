@@ -102,6 +102,50 @@ try {
   assert.equal(new Uint16Array(decode(held.joints))[0], 2);
   assert.equal(new Uint8Array(decode(held.shares))[0], 255);
 
+  // its motion: the armature walks 1 m along x while the shoulder turns by 200° about z of the file (up is y there)
+  const walker = new THREE.Group();
+  const frameNode = new THREE.Group();
+  frameNode.name = 'Rig';
+  frameNode.scale.setScalar(0.01);
+  const shoulder = bone('Shoulder', 100);
+  const elbow = bone('Elbow', 100);
+  shoulder.add(elbow);
+  const strip = new THREE.PlaneGeometry(200, 20, 4, 1).translate(200, 0, 0);
+  const corners = strip.attributes.position.count;
+  strip.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(corners * 4), 4));
+  strip.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(corners * 4).fill(0.25), 4));
+  const sleeve = new THREE.SkinnedMesh(strip, new THREE.MeshStandardMaterial({ name: 'Skin' }));
+  frameNode.add(shoulder, sleeve);
+  walker.add(frameNode);
+  walker.updateMatrixWorld(true);
+  sleeve.bind(new THREE.Skeleton([shoulder, elbow]));
+  const turnAt = (degrees: number) =>
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, THREE.MathUtils.degToRad(degrees))).toArray();
+  walker.animations = [
+    new THREE.AnimationClip('Nothing', 1, []),
+    new THREE.AnimationClip('Walk', 2, [
+      new THREE.VectorKeyframeTrack('Rig.position', [0, 2], [0, 0, 0, 1, 0, 0]),
+      new THREE.QuaternionKeyframeTrack('Shoulder.quaternion', [0, 1, 2], [...turnAt(0), ...turnAt(100), ...turnAt(200)]),
+    ]),
+  ];
+  const upright = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+  const walked = await sceneToEntities(walker, new Model(), upright, 'walker');
+  assert.deepEqual([walked.motion!.name, walked.motion!.count, walked.motion!.end], ['Walk', 2, 49]);
+  const walkerIn = inside(walked.build().instances.values(), 'walker').definition.entities.instances.values();
+  const shoulderIn = inside(walkerIn, 'Shoulder');
+  const { tracks } = data(shoulderIn);
+  // z of the file is −y here; the turn goes on past 180° instead of jumping back
+  assert.deepEqual(Object.keys(tracks).sort(), ['ry', 'x']);
+  assert.deepEqual(tracks.x.keys, [
+    { frame: 1, value: 1, interp: 'linear' },
+    { frame: 49, value: 2, interp: 'linear' },
+  ]);
+  assert.ok(tracks.ry.keys.length <= 4, `${tracks.ry.keys.length} keys for an even turn`);
+  assert.ok(Math.abs(tracks.ry.keys.at(-1).value + 200) < 0.01, `turned by ${tracks.ry.keys.at(-1).value}`);
+  // what hangs on it does not move by itself, and the figure rests where the file has it
+  assert.deepEqual(data(inside(shoulderIn.definition.entities.instances.values(), 'Elbow')).tracks, {});
+  near(data(shoulderIn).pivot, [1, 0, 0], 'shoulder at rest');
+
   // a figure over the limit of triangles is made coarser, its points keep weights of the file
   const tube = new THREE.CylinderGeometry(0.1, 0.1, 2, 300, 400, true);
   const count = tube.attributes.position.count;

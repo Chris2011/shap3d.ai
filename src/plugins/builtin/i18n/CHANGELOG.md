@@ -10,7 +10,7 @@
 - German, French, Spanish and Arabic texts for the wet layer of materials (_Materials › Physical_, `wet` in `s3d.material`).
 - German, French, Spanish and Arabic texts for `s3d.groups`, `g.attributes()` and `g.attribute()`.
 - German, French, Spanish and Arabic texts for the cameras an import makes scenes of.
-- German, French, Spanish and Arabic texts for the skeleton an import brings along.
+- German, French, Spanish and Arabic texts for the skeleton and the animation an import brings along.
 
 ## [1.0.4] – 2026-11-28
 
