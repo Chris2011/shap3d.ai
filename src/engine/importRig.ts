@@ -24,20 +24,20 @@ interface Key {
   value: number;
   interp: 'linear';
 }
-/** a motion of the file as keys per bone and channel (x, rx, sx …), as the animation plugin has them */
+/** a motion of the file that came in as keys */
 export interface ImportedMotion {
   name: string;
-  /** how many motions the file has – the first one that moves the bones comes in */
+  /** how many motions the file has – the first one that moves something comes in */
   count: number;
   /** the last frame with a key */
   end: number;
-  tracks: Record<string, { keys: Key[] }>[];
 }
 export interface ImportedRig {
   bones: RigBone[];
   /** the bones as the file's scene has them */
   nodes: THREE.Object3D[];
-  motion?: ImportedMotion;
+  /** its motion, as keys per bone and channel (x, rx, sx …) */
+  motion?: ImportedMotion & { tracks: Record<string, { keys: Key[] }>[] };
   /** the meshes that move with bones */
   skins: Map<THREE.Mesh, Skin>;
 }
@@ -200,76 +200,173 @@ const nearestTurn = (turn: number[], before: number[]) => {
   return first <= second ? ways[0] : ways[1];
 };
 
+type Tracks = Record<string, { keys: Key[] }>;
+type Timeline = { fps: number; start: number };
+
 /**
- * The first motion of the file that moves the skeleton, a sample per frame made into keys. Each bone's group moves from
- * where the bone rests to where the motion has it, seen from its parent's group.
+ * The first motion of the file that moves some of `nodes`: per frame and node what takes it from where it rests to where
+ * the motion has it, in the model's coordinates. `movers` are the objects whose tracks count.
  */
+const sampleMotion = (
+  scene: THREE.Object3D,
+  conv: THREE.Matrix4,
+  nodes: THREE.Object3D[],
+  movers: Set<THREE.Object3D>,
+  timeline: Timeline,
+) => {
+  const names = new Set([...movers].flatMap(({ name, uuid }) => [name, uuid]));
+  const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
+  for (const { name, duration, tracks } of scene.animations) {
+    const used = tracks.filter((track) => {
+      const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(track.name);
+      return names.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
+    });
+    if (!used.length || !(duration > 0)) {
+      continue;
+    }
+    const mixer = new THREE.AnimationMixer(scene);
+    const action = mixer.clipAction(new THREE.AnimationClip(name, duration, used)).setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.play();
+    const frames = Math.max(1, Math.round(duration * timeline.fps));
+    const moves = nodes.map((): THREE.Matrix4[] => []);
+    for (let frame = 0; frame <= frames; frame++) {
+      mixer.setTime(Math.min(duration, frame / timeline.fps));
+      scene.updateMatrixWorld(true);
+      nodes.forEach((node, number) => moves[number].push(conv.clone().multiply(node.matrixWorld).multiply(restInverse[number])));
+    }
+    // back to the rest pose, the import goes on with it
+    mixer.stopAllAction();
+    mixer.uncacheRoot(scene);
+    scene.updateMatrixWorld(true);
+    if (moves.some((list) => list.some(({ elements }) => elements.some((part, k) => Math.abs(part - (k % 5 ? 0 : 1)) > 1e-5)))) {
+      return { name, count: scene.animations.length, end: timeline.start + frames, moves };
+    }
+  }
+  return undefined;
+};
+
+/** the channels of a matrix as the animation plugin has them: where the pivot is, the turn in degrees, the scale */
+const channelsOf = (matrix: THREE.Matrix4, pivot: Vec, before: number[]) => {
+  const [place, scale, turn] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
+  matrix.decompose(place, turn, scale);
+  place.fromArray(pivot).applyMatrix4(matrix);
+  const euler = new THREE.Euler().setFromQuaternion(turn, 'XYZ');
+  return [
+    ...place.toArray(),
+    ...nearestTurn([euler.x, euler.y, euler.z].map(THREE.MathUtils.radToDeg), before.slice(3, 6)),
+    ...scale.toArray(),
+  ];
+};
+
+/** the keys of a group that rests at `rest` in its parent and is at `locals` frame by frame; a channel that rests has none */
+const tracksOf = (rest: THREE.Matrix4, locals: THREE.Matrix4[], pivot: Vec, start: number) => {
+  const resting = channelsOf(rest, pivot, [0, 0, 0, 0, 0, 0]);
+  let before = resting;
+  const frames = locals.map((local) => (before = channelsOf(local, pivot, before)));
+  const tracks: Tracks = {};
+  ['x', 'y', 'z', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz'].forEach((channel, k) => {
+    const off = k < 3 ? TOLERANCE.place : k < 6 ? TOLERANCE.turn : TOLERANCE.scale;
+    const values = frames.map((frame) => frame[k]);
+    if (values.some((value) => Math.abs(value - resting[k]) > off)) {
+      tracks[channel] = { keys: keysOf(values, start, off) };
+    }
+  });
+  return tracks;
+};
+
+/** the motion of a skeleton: each bone's group moves as seen from its parent's */
 export const readMotion = (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
   { bones, nodes }: ImportedRig,
-  { fps, start }: { fps: number; start: number },
-): ImportedMotion | undefined => {
-  const moving = new Set<string>();
+  timeline: Timeline,
+): (ImportedMotion & { tracks: Tracks[] }) | undefined => {
+  const movers = new Set<THREE.Object3D>();
   for (const node of nodes) {
     // the nodes above the bones move them too
     for (let at: THREE.Object3D | null = node; at; at = at.parent) {
-      moving.add(at.name).add(at.uuid);
+      movers.add(at);
     }
   }
-  const nodeOf = (track: THREE.KeyframeTrack) => THREE.PropertyBinding.parseTrackName(track.name);
-  const clips = scene.animations.map((clip) => {
-    const tracks = clip.tracks.filter((track) => {
-      const { nodeName, propertyName } = nodeOf(track);
-      return moving.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
-    });
-    return new THREE.AnimationClip(clip.name, clip.duration, tracks);
-  });
-  const clip = clips.find(({ tracks, duration }) => tracks.length && duration > 0);
-  if (!clip) {
+  const motion = sampleMotion(scene, conv, nodes, movers, timeline);
+  if (!motion) {
     return undefined;
   }
-  const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
-  const mixer = new THREE.AnimationMixer(scene);
-  const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
-  action.clampWhenFinished = true;
-  action.play();
-  const frames = Math.max(1, Math.round(clip.duration * fps));
-  // per bone nine channels, a value per frame
-  const values = bones.map(() => Array.from({ length: 9 }, (): number[] => []));
-  const [place, scale, turn] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
-  const euler = new THREE.Euler();
-  for (let frame = 0; frame <= frames; frame++) {
-    mixer.setTime(Math.min(clip.duration, frame / fps));
-    scene.updateMatrixWorld(true);
-    const moved = nodes.map((node, bone) => conv.clone().multiply(node.matrixWorld).multiply(restInverse[bone]));
-    bones.forEach(({ parent, head }, bone) => {
-      const local = parent < 0 ? moved[bone] : moved[parent].clone().invert().multiply(moved[bone]);
-      local.decompose(place, turn, scale);
-      place.fromArray(head).applyMatrix4(local);
-      euler.setFromQuaternion(turn, 'XYZ');
-      const channels = values[bone];
-      const before = [3, 4, 5].map((k) => channels[k].at(-1) ?? 0);
-      const degrees = [euler.x, euler.y, euler.z].map(THREE.MathUtils.radToDeg);
-      [...place.toArray(), ...nearestTurn(degrees, before), ...scale.toArray()].forEach((value, k) => channels[k].push(value));
-    });
-  }
-  // back to the rest pose, the import goes on with it
-  mixer.stopAllAction();
-  mixer.uncacheRoot(scene);
-  scene.updateMatrixWorld(true);
-  const tracks = values.map((channels, bone) => {
-    const own: ImportedMotion['tracks'][number] = {};
-    ['x', 'y', 'z', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz'].forEach((channel, k) => {
-      const off = k < 3 ? TOLERANCE.place : k < 6 ? TOLERANCE.turn : TOLERANCE.scale;
-      const rest = k < 3 ? bones[bone].head[k] : k < 6 ? 0 : 1;
-      if (channels[k].some((value) => Math.abs(value - rest) > off)) {
-        own[channel] = { keys: keysOf(channels[k], start, off) };
-      }
-    });
-    return own;
+  const { moves, ...about } = motion;
+  const tracks = bones.map(({ parent, head }, bone) => {
+    const locals = moves[bone].map((move, frame) => (parent < 0 ? move : moves[parent][frame].clone().invert().multiply(move)));
+    return tracksOf(new THREE.Matrix4(), locals, head, timeline.start);
   });
-  return { name: clip.name, count: clips.length, end: start + frames, tracks };
+  return { ...about, tracks };
+};
+
+/** the motion of a scene without a skeleton: a door that opens, a wheel that turns */
+export interface MovingParts extends ImportedMotion {
+  /** the nodes that move by themselves */
+  nodes: Set<THREE.Object3D>;
+  /** keys for the group of one of them; `frame` and `frameAbove` say where its group and the one around it lie in the model */
+  keep: (
+    instance: Instance,
+    node: THREE.Object3D,
+    above: THREE.Object3D | null,
+    frame: THREE.Matrix4,
+    frameAbove: THREE.Matrix4 | undefined,
+  ) => void;
+}
+export const readMovingParts = (scene: THREE.Object3D, conv: THREE.Matrix4, timeline: Timeline): MovingParts | undefined => {
+  if (!scene.animations.length) {
+    return undefined;
+  }
+  // only what has a mesh in it
+  const candidates = new Set<THREE.Object3D>();
+  scene.traverse((object) => {
+    for (let at: THREE.Object3D | null = (object as THREE.Mesh).isMesh ? object : null; at && at !== scene; at = at.parent) {
+      candidates.add(at);
+    }
+  });
+  const sampled = [...candidates];
+  const motion = sampleMotion(scene, conv, sampled, candidates, timeline);
+  if (!motion) {
+    return undefined;
+  }
+  const { moves, ...about } = motion;
+  const movesOf = new Map(sampled.map((node, number) => [node, moves[number]]));
+  // files key everything there is: a part counts only if it moves against what it lies in
+  const still = (node: THREE.Object3D) => {
+    const around = movesOf.get(node.parent!);
+    return movesOf
+      .get(node)!
+      .every(({ elements }, frame) =>
+        elements.every((part, k) => Math.abs(part - (around ? around[frame].elements[k] : k % 5 ? 0 : 1)) < 1e-5),
+      );
+  };
+  return {
+    ...about,
+    nodes: new Set(sampled.filter((node) => !still(node))),
+    keep: (instance, node, above, frame, frameAbove = new THREE.Matrix4()) => {
+      const around = above && movesOf.get(above);
+      const locals = movesOf
+        .get(node)!
+        .map((move, k) => (around ? around[k].clone().multiply(frameAbove) : frameAbove.clone()).invert().multiply(move).multiply(frame));
+      // it turns about the node's own origin: the hinge of a door, the hub of a wheel
+      const pivot = new THREE.Vector3().setFromMatrixPosition(node.matrixWorld).applyMatrix4(conv).applyMatrix4(frame.clone().invert());
+      keepAnimation(instance, {
+        tracks: tracksOf(frameAbove.clone().invert().multiply(frame), locals, pivot.toArray(), timeline.start),
+        pivot: pivot.toArray(),
+      });
+    },
+  };
+};
+
+/** the keys of a group moved along with it */
+export const shiftKeys = (instance: Instance, by: THREE.Vector3) => {
+  const { tracks } = (instance.pluginData?.animation ?? {}) as { tracks?: Tracks };
+  for (const channel of ['x', 'y', 'z'] as const) {
+    for (const key of tracks?.[channel]?.keys ?? []) {
+      key.value += by[channel];
+    }
+  }
 };
 
 const base64 = (array: Float32Array | Uint16Array | Uint8Array) => {

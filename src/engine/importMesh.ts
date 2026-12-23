@@ -7,7 +7,7 @@ import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
-import { buildRig, markSkin, readMotion, readRig, type ImportedMotion } from './importRig';
+import { buildRig, markSkin, readMotion, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -26,7 +26,7 @@ export interface ImportResult {
   build: () => Entities;
   /** the bones of the figure in it – 0: none */
   bones: number;
-  /** the motion its bones got keys from */
+  /** the motion its bones or parts got keys from */
   motion?: ImportedMotion;
   /** the file's cameras, in the model's coordinates – the import makes scenes of them */
   cameras: (CameraState & { name: string })[];
@@ -131,6 +131,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   if (rig) {
     rig.motion = readMotion(obj, conv, rig, timelineOf(model));
   }
+  const moving = rig ? undefined : readMovingParts(obj, conv, timelineOf(model));
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -141,7 +142,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   // one group per node that owns geometry (SketchUp/Collada: a node per group or component), in the groups of the
   // named nodes above it, as the file nests them
   const owner = (mesh: THREE.Mesh) =>
-    mesh.name && !NUMBERED.test(mesh.name) ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh;
+    (mesh.name && !NUMBERED.test(mesh.name)) || moving?.nodes.has(mesh) ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh;
   const owners = new Map<THREE.Object3D, THREE.Mesh[]>();
   for (const mesh of meshes) {
     const object = owner(mesh);
@@ -150,7 +151,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   const nodes = new Set<THREE.Object3D>(owners.keys());
   for (const object of rig ? [] : owners.keys()) {
     for (let above = object.parent; above && above !== obj; above = above.parent) {
-      if (above.name) {
+      if (above.name || moving?.nodes.has(above)) {
         nodes.add(above);
       }
     }
@@ -183,7 +184,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       }
     }
     for (const node of nodes) {
-      if (!owners.has(node) && (children.get(node) ?? 0) <= 1 && !ownValues(node).length) {
+      if (!owners.has(node) && (children.get(node) ?? 0) <= 1 && !ownValues(node).length && !moving?.nodes.has(node)) {
         nodes.delete(node);
         dropped = true;
       }
@@ -191,9 +192,17 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   }
   const firstOf = rig
     ? new Map([...nodes].map((node) => [node, node]))
-    : firstOfCopies(obj, nodes, (node) => owners.get(node) ?? [], parentOf, ownValues);
+    : firstOfCopies(
+        obj,
+        nodes,
+        (node) => owners.get(node) ?? [],
+        parentOf,
+        (node) =>
+          // what moves is no copy: its keys are its own
+          moving?.nodes.has(node) ? node.uuid : ownValues(node),
+      );
   const firsts = [...nodes].filter((node) => firstOf.get(node) === node);
-  const useGroups = !!rig || (nodes.size > 1 && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED);
+  const useGroups = !!rig || ((nodes.size > 1 || !!moving?.nodes.size) && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED);
   // a copy costs no faces: only the first of each counts, unless so many copies are drawn that it matters
   const single = useGroups ? firsts.flatMap((node) => owners.get(node) ?? []) : meshes;
   const countOf = (list: THREE.Mesh[]) => list.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
@@ -452,6 +461,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       if (rig) {
         markSkin(placed, rig, owners.get(node) ?? []);
       }
+      if (moving?.nodes.has(node)) {
+        moving.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
+      }
     }
     return root;
   };
@@ -465,7 +477,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     simplifiedFrom,
     build,
     bones: rig?.bones.length ?? 0,
-    motion: rig?.motion,
+    motion: rig ? rig.motion : useGroups ? moving : undefined,
     cameras: camerasOf(obj, conv),
   };
 };

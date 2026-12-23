@@ -6,6 +6,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities, timelineOf } from '../importMesh';
+import { shiftKeys } from '../importRig';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
 import { newId, type Definition } from '../../core/model';
@@ -241,6 +242,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     root.invalidateHash();
     for (const instance of root.instances.values()) {
       instance.matrix.premultiply(shift);
+      shiftKeys(instance, new THREE.Vector3().setFromMatrixPosition(shift));
     }
     const def = editor.model.newDefinition(editor.model.uniqueDefName(base), true, root);
     onCreated?.(def);

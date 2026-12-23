@@ -146,6 +146,80 @@ try {
   assert.deepEqual(data(inside(shoulderIn.definition.entities.instances.values(), 'Elbow')).tracks, {});
   near(data(shoulderIn).pivot, [1, 0, 0], 'shoulder at rest');
 
+  // parts without a skeleton (y up): a cart that drives 2 m along x, its wheel turning twice about its hub, a door in it
+  // that opens about its hinge; a lamp is keyed but rests, as Blender writes it
+  const street = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ name: 'Wood' });
+  const part = (name: string, size: number[], at: number[], box = [0, 0, 0]) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(...(size as [number, number, number])).translate(...(box as [number, number, number])),
+      wood,
+    );
+    mesh.name = name;
+    mesh.position.fromArray(at);
+    return mesh;
+  };
+  const cart = part('Cart', [2, 0.2, 1], [5, 1, 0]);
+  const wheel = part('Wheel', [0.8, 0.8, 0.1], [0.5, -0.4, 0.6]);
+  const door = part('Door', [0.9, 2, 0.05], [-0.5, 0.1, 0], [0.45, 1, 0]);
+  // hung slanted: its group keeps the turn
+  door.rotation.y = 0.5;
+  const lamp = part('Lamp', [0.1, 0.1, 0.1], [0, 3, 0]);
+  cart.add(wheel, door);
+  street.add(cart, lamp);
+  const about = (axis: 'y' | 'z', degrees: number) => {
+    const turn = new THREE.Euler();
+    turn[axis] = THREE.MathUtils.degToRad(degrees);
+    return new THREE.Quaternion().setFromEuler(turn).toArray();
+  };
+  const HINGE = THREE.MathUtils.radToDeg(0.5);
+  street.animations = [
+    new THREE.AnimationClip('Drive', 1, [
+      new THREE.VectorKeyframeTrack('Cart.position', [0, 1], [5, 1, 0, 7, 1, 0]),
+      new THREE.QuaternionKeyframeTrack(
+        'Wheel.quaternion',
+        [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+        Array.from({ length: 9 }, (_, k) => about('z', -90 * k)).flat(),
+      ),
+      new THREE.QuaternionKeyframeTrack('Door.quaternion', [0, 1], [...about('y', HINGE), ...about('y', HINGE + 80)]),
+      new THREE.VectorKeyframeTrack('Lamp.position', [0, 1], [0, 3, 0, 0, 3, 0]),
+    ]),
+  ];
+  const driven = await sceneToEntities(street, new Model(), upright, 'street');
+  assert.deepEqual([driven.motion!.name, driven.motion!.end, driven.bones], ['Drive', 25, 0]);
+  const streetIn = driven.build().instances.values().toArray();
+  const cartIn = inside(streetIn, 'Cart');
+  assert.deepEqual(Object.keys(data(cartIn).tracks), ['x']);
+  assert.deepEqual(
+    data(cartIn).tracks.x.keys.map(({ value }: { value: number }) => value),
+    [5, 7],
+  );
+  assert.equal(inside(streetIn, 'Lamp').pluginData, undefined, 'the lamp rests');
+  const wheelIn = inside(cartIn.definition.entities.instances.values(), 'Wheel');
+  // it turns about its hub, so nothing but the turn has keys (z of the file is −y here)
+  assert.deepEqual(Object.keys(data(wheelIn).tracks), ['ry']);
+  assert.ok(Math.abs(data(wheelIn).tracks.ry.keys.at(-1).value - 720) < 0.01, 'twice round');
+  near(
+    new THREE.Vector3(...data(wheelIn).pivot).applyMatrix4(wheelIn.matrix).applyMatrix4(cartIn.matrix).toArray(),
+    [5.5, -0.6, 0.6],
+    'hub',
+  );
+  const doorIn = inside(cartIn.definition.entities.instances.values(), 'Door');
+  assert.deepEqual(Object.keys(data(doorIn).tracks), ['rz']);
+  const [shut, open] = [data(doorIn).tracks.rz.keys[0], data(doorIn).tracks.rz.keys.at(-1)];
+  assert.ok(Math.abs(shut.value - HINGE) < 0.01 && Math.abs(open.value - HINGE - 80) < 0.01, `door ${shut.value} → ${open.value}`);
+  // one part alone keeps its keys too
+  const alone = new THREE.Group();
+  const fan = part('Fan', [1, 0.1, 0.1], [0, 0, 0]);
+  alone.add(fan);
+  alone.animations = [
+    new THREE.AnimationClip('Turn', 1, [
+      new THREE.QuaternionKeyframeTrack('Fan.quaternion', [0, 1], [...about('y', 0), ...about('y', 90)]),
+    ]),
+  ];
+  const fanIn = inside((await sceneToEntities(alone, new Model(), upright, 'fan')).build().instances.values(), 'Fan');
+  assert.deepEqual(Object.keys(data(fanIn).tracks), ['rz']);
+
   // a figure over the limit of triangles is made coarser, its points keep weights of the file
   const tube = new THREE.CylinderGeometry(0.1, 0.1, 2, 300, 400, true);
   const count = tube.attributes.position.count;
