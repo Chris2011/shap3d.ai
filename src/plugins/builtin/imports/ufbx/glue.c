@@ -115,9 +115,38 @@ EXPORT int glue_node_camera(size_t node) {
 /** the camera's field of view from top to bottom (degrees) */
 EXPORT float glue_node_camera_fov(size_t node) { return (float)scene->nodes.data[node]->camera->field_of_view_deg.y; }
 
+// ---------- the skin of a node's mesh: the bones it hangs on (a mesh has one skin; a second one is left out)
+
+static const ufbx_skin_deformer *skin_of(const ufbx_mesh *mesh) {
+  return mesh->skin_deformers.count ? mesh->skin_deformers.data[0] : NULL;
+}
+EXPORT int glue_node_is_bone(size_t node) { return scene->nodes.data[node]->bone != NULL; }
+/** how many bones move the node's mesh, 0: none */
+EXPORT size_t glue_skin_bone_count(size_t node) {
+  const ufbx_skin_deformer *skin = skin_of(scene->nodes.data[node]->mesh);
+  return skin ? skin->clusters.count : 0;
+}
+/** the node of one of them */
+EXPORT int32_t glue_skin_bone(size_t node, size_t number) {
+  return (int32_t)skin_of(scene->nodes.data[node]->mesh)->clusters.data[number]->bone_node->typed_id;
+}
+/** from the mesh's points to the bone's own coordinates: a column-major 4 × 4 matrix */
+EXPORT const double *glue_skin_bone_matrix(size_t node, size_t number) {
+  const ufbx_matrix *m = &skin_of(scene->nodes.data[node]->mesh)->clusters.data[number]->geometry_to_bone;
+  for (int column = 0; column < 4; column++) {
+    for (int row = 0; row < 3; row++) {
+      matrix[column * 4 + row] = m->cols[column].v[row];
+    }
+    matrix[column * 4 + 3] = column == 3 ? 1.0 : 0.0;
+  }
+  return matrix;
+}
+
 // ---------- the triangles of a node's mesh: 3 corners each, flat arrays
 
 static float *positions, *normals, *uvs;
+/** per corner up to four bones (numbers of the skin's) and their shares, which sum to 1 – all 0 where none moves it */
+static float *joints, *weights;
 static int32_t *materials;
 static size_t capacity;
 
@@ -127,13 +156,16 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   const ufbx_mesh *mesh = owner->mesh;
   size_t count = mesh->num_triangles;
   if (count > capacity) {
-    free(positions), free(normals), free(uvs), free(materials);
+    free(positions), free(normals), free(uvs), free(materials), free(joints), free(weights);
     positions = malloc(count * 9 * sizeof(float));
     normals = malloc(count * 9 * sizeof(float));
     uvs = malloc(count * 6 * sizeof(float));
     materials = malloc(count * sizeof(int32_t));
+    joints = malloc(count * 12 * sizeof(float));
+    weights = malloc(count * 12 * sizeof(float));
     capacity = count;
   }
+  const ufbx_skin_deformer *skin = skin_of(mesh);
   uint32_t *corners = malloc(mesh->max_face_triangles * 3 * sizeof(uint32_t));
   size_t triangle = 0;
   for (size_t face = 0; face < mesh->num_faces; face++) {
@@ -156,6 +188,21 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
       normals[at * 3] = (float)normal.x, normals[at * 3 + 1] = (float)normal.y, normals[at * 3 + 2] = (float)normal.z;
       ufbx_vec2 uv = mesh->vertex_uv.exists ? ufbx_get_vertex_vec2(&mesh->vertex_uv, index) : (ufbx_vec2){0};
       uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
+      if (skin) {
+        uint32_t vertex = mesh->vertex_indices.data[index];
+        // ufbx has the strongest first
+        ufbx_skin_vertex hangs = vertex < skin->vertices.count ? skin->vertices.data[vertex] : (ufbx_skin_vertex){0};
+        uint32_t used = hangs.num_weights < 4 ? hangs.num_weights : 4;
+        double total = 0;
+        for (uint32_t n = 0; n < used; n++) {
+          total += skin->weights.data[hangs.weight_begin + n].weight;
+        }
+        for (uint32_t n = 0; n < 4; n++) {
+          int moves = n < used && total > 0;
+          joints[at * 4 + n] = moves ? (float)skin->weights.data[hangs.weight_begin + n].cluster_index : 0;
+          weights[at * 4 + n] = moves ? (float)(skin->weights.data[hangs.weight_begin + n].weight / total) : 0;
+        }
+      }
       if (k % 3 == 2) {
         materials[triangle++] = material;
       }
@@ -168,6 +215,8 @@ EXPORT const float *glue_positions(void) { return positions; }
 EXPORT const float *glue_normals(void) { return normals; }
 EXPORT const float *glue_uvs(void) { return uvs; }
 EXPORT const int32_t *glue_materials(void) { return materials; }
+EXPORT const float *glue_joints(void) { return joints; }
+EXPORT const float *glue_weights(void) { return weights; }
 EXPORT int glue_mesh_has_uvs(size_t node) { return scene->nodes.data[node]->mesh->vertex_uv.exists; }
 
 // ---------- materials

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
+import { readRig } from '../../src/engine/importRig.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
 
@@ -247,6 +248,88 @@ planBack.traverse((object) => {
   }
 });
 assert.ok(Math.abs(area - 3) < 1e-4, `the L covers ${area}`);
+
+// a skin: a flat arm of two bones, the forearm turned up by 90° in the file (centimetres). The mesh node stands 5 m up –
+// only the point no bone holds goes with it. At the elbow the weights 1 and 3 are shares of a quarter and three
+const MOVED = (x: number) => `1,0,0,0,0,1,0,0,0,0,1,0,${x},0,0,1`;
+const cluster = (id: number, points: string, weights: string, x: number) => `Deformer: ${id}, "SubDeformer::", "Cluster" {
+		Version: 100
+		Indexes: *${points.split(',').length} { a: ${points} }
+		Weights: *${points.split(',').length} { a: ${weights} }
+		Transform: *16 { a: ${MOVED(-x)} }
+		TransformLink: *16 { a: ${MOVED(x)} }
+	}`;
+const limb = (id: number, name: string, at: string, turn: number) => `Model: ${id}, "Model::${name}", "LimbNode" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",${at}
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,${turn}
+		}
+	}
+	NodeAttribute: ${id + 1}, "NodeAttribute::${name}", "LimbNode" {
+		TypeFlags: "Skeleton"
+	}`;
+const armFile = `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+}
+Objects:  {
+	Geometry: 1, "Geometry::Arm", "Mesh" {
+		Vertices: *18 { a: 0,-10,0,0,10,0,100,-10,0,100,10,0,200,-10,0,200,10,0 }
+		PolygonVertexIndex: *8 { a: 0,2,3,-2,2,4,5,-4 }
+	}
+	Model: 2, "Model::Sleeve", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,500,0
+		}
+	}
+	${limb(10, 'arm.L', '0,0,0', 0)}
+	${limb(20, 'forearm.L', '100,0,0', 90)}
+	Deformer: 3, "Deformer::Skin", "Skin" {
+		Version: 101
+	}
+	${cluster(4, '1,2,3', '1,1,1', 0)}
+	${cluster(5, '2,3,4,5', '3,3,1,1', 100)}
+}
+Connections:  {
+	C: "OO",2,0
+	C: "OO",1,2
+	C: "OO",10,0
+	C: "OO",11,10
+	C: "OO",20,10
+	C: "OO",21,20
+	C: "OO",3,1
+	C: "OO",4,3
+	C: "OO",5,3
+	C: "OO",10,4
+	C: "OO",20,5
+}
+`;
+const armScene = readFbx(ufbx, new TextEncoder().encode(armFile).buffer, new THREE.LoadingManager());
+const armRig = readRig(armScene, new THREE.Matrix4(), ({ name }) => name)!;
+assert.deepEqual(
+  armRig.bones.map(({ name, parent, head }) => [name, parent, head.map((part) => +part.toFixed(6))]),
+  [
+    ['arm.L', -1, [0, 0, 0]],
+    ['forearm.L', 0, [1, 0, 0]],
+  ],
+);
+const [[, sleeve]] = armRig.skins;
+const held = new Set<string>();
+for (let k = 0; k < sleeve.points.length / 3; k++) {
+  const rounded = (list: ArrayLike<number>, digits: number) => Array.from(list, (part) => +part.toFixed(digits) + 0).join();
+  const shares = [0, 0];
+  for (let n = 0; n < 4; n++) {
+    shares[sleeve.joints[k * 4 + n]] += sleeve.shares[k * 4 + n];
+  }
+  held.add(`${rounded(sleeve.points.subarray(k * 3, k * 3 + 3), 4)} | ${shares}`);
+}
+assert.deepEqual(
+  [...held].sort(),
+  ['0,4.9,0 | 0,0', '0,0.1,0 | 255,0', '1.075,-0.025,0 | 64,191', '0.925,0.025,0 | 64,191', '1.1,1,0 | 0,255', '0.9,1,0 | 0,255'].sort(),
+);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

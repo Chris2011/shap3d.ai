@@ -26,12 +26,18 @@ export interface UfbxExports {
   glue_node_world(node: number): number;
   glue_node_camera(node: number): number;
   glue_node_camera_fov(node: number): number;
+  glue_node_is_bone(node: number): number;
+  glue_skin_bone_count(node: number): number;
+  glue_skin_bone(node: number, number: number): number;
+  glue_skin_bone_matrix(node: number, number: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
   glue_positions(): number;
   glue_normals(): number;
   glue_uvs(): number;
   glue_materials(): number;
+  glue_joints(): number;
+  glue_weights(): number;
   glue_material_count(): number;
   glue_material_name(material: number): number;
   glue_material_color(material: number): number;
@@ -135,7 +141,7 @@ export const readFbx = (
     /** `world` seen from the node */
     const inside = (node: number, world: THREE.Matrix4) => (node >= 0 ? worlds[node].clone().invert().multiply(world) : world.clone());
     const groups = Array.from({ length: ufbx.glue_node_count() }, (_, node) => {
-      const group = new THREE.Group();
+      const group = ufbx.glue_node_is_bone(node) ? new THREE.Bone() : new THREE.Group();
       group.name = text(ufbx.glue_node_name(node));
       group.matrixAutoUpdate = false;
       group.matrix.copy(inside(ufbx.glue_node_is_root(node) ? -1 : ufbx.glue_node_parent(node), worlds[node]));
@@ -188,6 +194,17 @@ export const readFbx = (
       if (ufbx.glue_mesh_has_uvs(node)) {
         geometry.setAttribute('uv', new THREE.BufferAttribute(pick(uvs, 6), 2));
       }
+      const boneCount = ufbx.glue_skin_bone_count(node);
+      if (boneCount) {
+        geometry.setAttribute(
+          'skinIndex',
+          new THREE.BufferAttribute(pick(new Float32Array(memory, ufbx.glue_joints(), count * 12), 12), 4),
+        );
+        geometry.setAttribute(
+          'skinWeight',
+          new THREE.BufferAttribute(pick(new Float32Array(memory, ufbx.glue_weights(), count * 12), 12), 4),
+        );
+      }
       const used: THREE.Material[] = [];
       for (let at = 0; at < count;) {
         const material = ofTriangle[order[at]];
@@ -198,7 +215,20 @@ export const readFbx = (
         geometry.addGroup(at * 3, (end - at) * 3, used.push(materials[material] ?? plain) - 1);
         at = end;
       }
-      const mesh = new THREE.Mesh(geometry, used.length === 1 ? used[0] : used);
+      const look = used.length === 1 ? used[0] : used;
+      const mesh = boneCount ? new THREE.SkinnedMesh(geometry, look) : new THREE.Mesh(geometry, look);
+      if (mesh instanceof THREE.SkinnedMesh) {
+        const numbers = Array.from({ length: boneCount }, (_, number) => number);
+        const skeleton = new THREE.Skeleton(
+          // a file may take any node for a bone – what matters is where it lies
+          numbers.map((number) => groups[ufbx.glue_skin_bone(node, number)] as THREE.Bone),
+          numbers.map((number) =>
+            new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_skin_bone_matrix(node, number), 16)),
+          ),
+        );
+        // the bones' matrices take the mesh's own points
+        mesh.bind(skeleton, new THREE.Matrix4());
+      }
       if (used.length === 1) {
         geometry.clearGroups();
       }

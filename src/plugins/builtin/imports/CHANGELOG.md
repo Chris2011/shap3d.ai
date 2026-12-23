@@ -1,5 +1,15 @@
 # Changelog – Import formats
 
+## [1.12.0] – Shap3D.ai 0.36.0
+
+### Added
+
+- **Figures from FBX files bring their skeleton along**: the bones become groups inside each other, the meshes bend with the weights of the file, as figures from glTF do. The Animation plugin (1.7.0) poses, keys and mirrors them. A point keeps its four strongest bones.
+
+### Fixed
+
+- Figures from FBX files stand as their bones hold them, not as their points are stored.
+
 ## [1.11.0] – Shap3D.ai 0.35.0
 
 ### Added
