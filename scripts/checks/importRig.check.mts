@@ -101,6 +101,30 @@ try {
   const held = data(inside(parts.values(), 'Ring')).weights;
   assert.equal(new Uint16Array(decode(held.joints))[0], 2);
   assert.equal(new Uint8Array(decode(held.shares))[0], 255);
+
+  // a figure over the limit of triangles is made coarser, its points keep weights of the file
+  const tube = new THREE.CylinderGeometry(0.1, 0.1, 2, 300, 400, true);
+  const count = tube.attributes.position.count;
+  tube.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(count * 4), 4));
+  tube.setAttribute(
+    'skinWeight',
+    new THREE.Float32BufferAttribute(
+      Float32Array.from({ length: count * 4 }, (_, k) => (k % 4 ? 0 : 1)),
+      4,
+    ),
+  );
+  const only = bone('Only', 0);
+  const big = new THREE.Group();
+  const heavy = new THREE.SkinnedMesh(tube, new THREE.MeshStandardMaterial({ name: 'Skin' }));
+  heavy.name = 'Heavy';
+  big.add(only, heavy);
+  big.updateMatrixWorld(true);
+  heavy.bind(new THREE.Skeleton([only]));
+  const coarse = await sceneToEntities(big, new Model(), new THREE.Matrix4(), 'big');
+  assert.equal(coarse.simplifiedFrom, 240_000);
+  const heavyIn = inside(inside(coarse.build().instances.values(), 'big').definition.entities.instances.values(), 'Heavy');
+  assert.ok(heavyIn.definition.entities.vertices.size > 1000);
+  assert.equal(data(heavyIn).skin, true);
 } finally {
   await server.close();
 }

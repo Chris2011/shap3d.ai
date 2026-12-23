@@ -84,7 +84,9 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
   });
 
   const skins: ImportedRig['skins'] = new Map();
-  scene.traverse((object) => {
+  const objects: THREE.Object3D[] = [];
+  scene.traverse((object) => objects.push(object));
+  objects.forEach((object) => {
     const mesh = object as THREE.SkinnedMesh;
     const position = mesh.isMesh && mesh.geometry.getAttribute('position');
     if (!position) {
@@ -104,30 +106,43 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
     const { skinIndex, skinWeight } = mesh.geometry.attributes;
     const point = new THREE.Vector3();
     for (let vertex = 0; vertex < position.count; vertex++) {
-      mesh.getVertexPosition(vertex, point).toArray(posed, vertex * 3);
+      const weights = mesh.isSkinnedMesh ? [0, 1, 2, 3].map((k) => skinWeight.getComponent(vertex, k)) : [];
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      // a point no bone holds stays where the mesh has it
+      if (total) {
+        mesh.getVertexPosition(vertex, point);
+      } else {
+        point.fromBufferAttribute(position, vertex);
+      }
+      point.toArray(posed, vertex * 3);
       point.applyMatrix4(toModel).toArray(skin.points, vertex * 3);
       if (!mesh.isSkinnedMesh) {
         skin.joints[vertex * 4] = above;
         skin.shares[vertex * 4] = 255;
         continue;
       }
-      const weights = [0, 1, 2, 3].map((k) => skinWeight.getComponent(vertex, k));
-      const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
       weights.forEach((weight, k) => {
         skin.joints[vertex * 4 + k] = numbers.get(mesh.skeleton.bones[skinIndex.getComponent(vertex, k)]) ?? 0;
-        skin.shares[vertex * 4 + k] = Math.round((255 * weight) / total);
+        skin.shares[vertex * 4 + k] = Math.round((255 * weight) / (total || 1));
       });
     }
-    skins.set(mesh, skin);
     // the faces are made of the points as posed; another mesh may use the same geometry, so it gets one of its own
     const geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of Object.entries(mesh.geometry.attributes)) {
-      geometry.setAttribute(name, attribute);
+      if (!name.startsWith('skin')) {
+        geometry.setAttribute(name, attribute);
+      }
     }
     geometry.setIndex(mesh.geometry.getIndex());
     mesh.geometry.groups.forEach(({ start, count, materialIndex }) => geometry.addGroup(start, count, materialIndex));
     geometry.setAttribute('position', new THREE.BufferAttribute(posed, 3));
-    mesh.geometry = geometry;
+    // posed for good: a plain mesh takes its place, three.js would bend a skinned one again
+    const still = new THREE.Mesh().copy(mesh as THREE.Mesh, false);
+    still.geometry = geometry;
+    [...mesh.children].forEach((child) => still.add(child));
+    mesh.parent!.add(still);
+    mesh.removeFromParent();
+    skins.set(still, skin);
   });
   return { bones, skins };
 };
