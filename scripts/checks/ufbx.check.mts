@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { readMotion, readMovingParts, readRig } from '../../src/engine/importRig.ts';
+import { readShapes } from '../../src/engine/importShapes.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
 
@@ -387,6 +388,113 @@ assert.equal(
 );
 const turning = readMovingParts(plainScene, new THREE.Matrix4(), new Map(), { fps: 24, start: 1 })!;
 assert.deepEqual([turning.name, turning.end, [...turning.nodes].map(({ name }) => name)], ['Wave', 25, ['Sleeve']]);
+
+// shapes: "Bend" lifts the hand's two points by 40 cm, with an in-between shape at half strength that lifts them by 10 cm
+// and pushes them out by 10 cm; it stands at a quarter and the take brings it to the full strength
+const shape = (id: number, name: string, offset: string) => `Geometry: ${id}, "Geometry::${name}", "Shape" {
+		Version: 100
+		Indexes: *2 { a: 4,5 }
+		Vertices: *6 { a: ${offset},${offset} }
+		Normals: *6 { a: 0,0,0,0,0,0 }
+	}`;
+const shapedFile = armFile
+  .replace(
+    'AnimationStack: 50,',
+    `${shape(80, 'Half', '10,0,10')}
+	${shape(81, 'Full', '0,0,40')}
+	Deformer: 82, "Deformer::Shapes", "BlendShape" {
+		Version: 100
+	}
+	Deformer: 83, "SubDeformer::Bend", "BlendShapeChannel" {
+		Version: 100
+		DeformPercent: 25
+		FullWeights: *2 { a: 50,100 }
+		Properties70:  {
+			P: "DeformPercent", "Number", "", "A",25
+		}
+	}
+	AnimationCurveNode: 84, "AnimCurveNode::DeformPercent", "" {
+		Properties70:  {
+			P: "d|DeformPercent", "Number", "", "A",25
+		}
+	}
+	AnimationCurve: 85, "AnimCurve::", "" {
+		Default: 25
+		KeyVer: 4008
+		KeyTime: *2 { a: ${SECOND / 2},${SECOND * 1.5} }
+		KeyValueFloat: *2 { a: 0,100 }
+		KeyAttrFlags: *1 { a: 4 }
+		KeyAttrDataFloat: *4 { a: 0,0,0,0 }
+		KeyAttrRefCount: *1 { a: 2 }
+	}
+	AnimationStack: 50,`,
+  )
+  .replace(
+    'C: "OO",3,1',
+    `C: "OO",3,1
+	C: "OO",82,1
+	C: "OO",83,82
+	C: "OO",80,83
+	C: "OO",81,83
+	C: "OO",84,61
+	C: "OP",84,83, "DeformPercent"
+	C: "OP",85,84, "d|DeformPercent"`,
+  );
+/** how far a shape moves the points it moves */
+const offsetsOf = (offsets: Float32Array) => {
+  const seen = new Set<string>();
+  for (let k = 0; k < offsets.length; k += 3) {
+    seen.add(Array.from(offsets.subarray(k, k + 3), (part) => +part.toFixed(4) + 0).join());
+  }
+  return [...seen].sort();
+};
+for (const [skinned, content, moves] of [
+  // the forearm is turned up: what goes out along the arm goes up
+  [true, shapedFile, ['0,0.1,0.1', '0,0,0.4']],
+  [false, shapedFile.replace('C: "OO",3,1\n', ''), ['0.1,0,0.1', '0,0,0.4']],
+] as const) {
+  const scene = readFbx(ufbx, new TextEncoder().encode(content).buffer, new THREE.LoadingManager());
+  const found = readShapes(scene, new THREE.Matrix4());
+  assert.equal(found.size, 1);
+  const [[uuid, { list }]] = found;
+  assert.deepEqual(
+    list.map(({ name, amount }) => [name, amount]),
+    [
+      ['Bend 50 %', 0.5],
+      ['Bend', 0],
+    ],
+  );
+  list.forEach(({ offsets }, k) => assert.deepEqual(offsetsOf(offsets), ['0,0,0', moves[k]]));
+  const rig = readRig(scene, new THREE.Matrix4(), ({ name }) => name);
+  assert.equal(!!rig, skinned);
+  const timeline = { fps: 24, start: 1 };
+  const motion = rig
+    ? readMotion(scene, new THREE.Matrix4(), rig, found, timeline)
+    : readMovingParts(scene, new THREE.Matrix4(), found, timeline);
+  // up to the half the in-between shape comes, then it goes as the full one comes
+  const strengths = motion!.strengths.get(uuid)!;
+  assert.deepEqual(
+    [0, 6, 12, 18, 24].map((frame) => strengths[frame].map((strength) => +strength.toFixed(4))),
+    [
+      [0, 0],
+      [0.5, 0],
+      [1, 0],
+      [0.5, 0.5],
+      [0, 1],
+    ],
+  );
+}
+
+// a shape the take leaves alone keeps its strength while the figure moves
+const restingScene = readFbx(ufbx, new TextEncoder().encode(shapedFile.replace('C: "OO",84,61\n', '')).buffer, new THREE.LoadingManager());
+const restingShapes = readShapes(restingScene, new THREE.Matrix4());
+const restingRig = readRig(restingScene, new THREE.Matrix4(), ({ name }) => name)!;
+const resting = readMotion(restingScene, new THREE.Matrix4(), restingRig, restingShapes, { fps: 24, start: 1 })!;
+const [[, restingStrengths]] = resting.strengths;
+assert.ok(
+  restingStrengths.every(([half, full]) => half === 0.5 && full === 0),
+  `stands at ${restingStrengths[0]}`,
+);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

@@ -7,6 +7,7 @@
 - **Figures from FBX files bring their skeleton along**: the bones become groups inside each other, the meshes bend with the weights of the file, as figures from glTF do. The Animation plugin (1.7.0) poses, keys and mirrors them. A point keeps its four strongest bones.
 - **Figures from FBX files bring their animation along** as keys on the bones, on the timeline of the Animation plugin. A file with several takes brings the first one that moves the figure; motions longer than 20,000 frames are cut off.
 - **Moving parts of FBX files keep moving**: a door or a wheel without a skeleton comes in as a group with keys.
+- **Shapes of FBX files** (blend shapes, morph targets) come in with their names, strengths and keys, on figures and on plain meshes. An in-between shape is a shape of its own, named after its place: "Smile 50 %".
 
 ### Fixed
 

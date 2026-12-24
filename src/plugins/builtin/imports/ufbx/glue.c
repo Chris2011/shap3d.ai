@@ -148,6 +148,45 @@ EXPORT const double *glue_skin_bone_matrix(size_t node, size_t number) {
   return matrix;
 }
 
+// ---------- the shapes (blend shapes, morph targets) of a node's mesh: one per step of a channel, so a channel with
+// in-between shapes has several
+
+static const ufbx_blend_keyframe *shape_of(const ufbx_scene *from, size_t node, size_t number, const ufbx_blend_channel **channel) {
+  const ufbx_mesh *mesh = from->nodes.data[node]->mesh;
+  for (size_t i = 0; i < mesh->blend_deformers.count; i++) {
+    const ufbx_blend_channel_list *channels = &mesh->blend_deformers.data[i]->channels;
+    for (size_t k = 0; k < channels->count; k++) {
+      const ufbx_blend_channel *at = channels->data[k];
+      if (number < at->keyframes.count) {
+        if (channel) {
+          *channel = at;
+        }
+        return &at->keyframes.data[number];
+      }
+      number -= at->keyframes.count;
+    }
+  }
+  return NULL;
+}
+EXPORT size_t glue_shape_count(size_t node) {
+  size_t count = 0;
+  while (shape_of(scene, node, count, NULL)) {
+    count++;
+  }
+  return count;
+}
+/** the channel's name, or the shape's own */
+EXPORT const char *glue_shape_name(size_t node, size_t number) {
+  const ufbx_blend_channel *channel;
+  const ufbx_blend_keyframe *key = shape_of(scene, node, number, &channel);
+  return channel->name.length ? channel->name.data : key->shape->name.data;
+}
+/** the strength of its channel at which it is there in full: 1, less for an in-between shape */
+EXPORT double glue_shape_full(size_t node, size_t number) { return shape_of(scene, node, number, NULL)->target_weight; }
+/** how strong it is in the file, or at the moment of glue_take_at */
+EXPORT double glue_shape_strength(size_t node, size_t number) { return shape_of(scene, node, number, NULL)->effective_weight; }
+EXPORT double glue_moved_strength(size_t node, size_t number) { return shape_of(moved, node, number, NULL)->effective_weight; }
+
 // ---------- the takes: the motions in the file
 
 EXPORT size_t glue_take_count(void) { return scene->anim_stacks.count; }
@@ -192,6 +231,8 @@ static float *positions, *normals, *uvs;
 /** per corner up to four bones (numbers of the skin's) and their shares, which sum to 1 – all 0 where none moves it */
 static float *joints, *weights;
 static int32_t *materials;
+/** the mesh's point of each corner */
+static uint32_t *points;
 static size_t capacity;
 
 /** triangulates the node's mesh into the arrays below; returns the number of triangles */
@@ -200,13 +241,14 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   const ufbx_mesh *mesh = owner->mesh;
   size_t count = mesh->num_triangles;
   if (count > capacity) {
-    free(positions), free(normals), free(uvs), free(materials), free(joints), free(weights);
+    free(positions), free(normals), free(uvs), free(materials), free(joints), free(weights), free(points);
     positions = malloc(count * 9 * sizeof(float));
     normals = malloc(count * 9 * sizeof(float));
     uvs = malloc(count * 6 * sizeof(float));
     materials = malloc(count * sizeof(int32_t));
     joints = malloc(count * 12 * sizeof(float));
     weights = malloc(count * 12 * sizeof(float));
+    points = malloc(count * 3 * sizeof(uint32_t));
     capacity = count;
   }
   const ufbx_skin_deformer *skin = skin_of(mesh);
@@ -232,8 +274,9 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
       normals[at * 3] = (float)normal.x, normals[at * 3 + 1] = (float)normal.y, normals[at * 3 + 2] = (float)normal.z;
       ufbx_vec2 uv = mesh->vertex_uv.exists ? ufbx_get_vertex_vec2(&mesh->vertex_uv, index) : (ufbx_vec2){0};
       uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
+      uint32_t vertex = mesh->vertex_indices.data[index];
+      points[at] = vertex;
       if (skin) {
-        uint32_t vertex = mesh->vertex_indices.data[index];
         // ufbx has the strongest first
         ufbx_skin_vertex hangs = vertex < skin->vertices.count ? skin->vertices.data[vertex] : (ufbx_skin_vertex){0};
         uint32_t used = hangs.num_weights < 4 ? hangs.num_weights : 4;
@@ -254,6 +297,19 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   }
   free(corners);
   return triangle;
+}
+/** how far a shape moves each corner, in the normals' array: read the normals first. Right after glue_mesh_triangles of the
+ *  node, with the number of triangles it gave */
+EXPORT const float *glue_shape_offsets(size_t node, size_t number, size_t count) {
+  size_t most = scene->nodes.data[node]->mesh->num_vertices;
+  ufbx_vec3 *offsets = calloc(most, sizeof(ufbx_vec3));
+  ufbx_add_blend_shape_vertex_offsets(shape_of(scene, node, number, NULL)->shape, offsets, most, 1.0f);
+  for (size_t at = 0; at < count * 3; at++) {
+    ufbx_vec3 offset = offsets[points[at]];
+    normals[at * 3] = (float)offset.x, normals[at * 3 + 1] = (float)offset.y, normals[at * 3 + 2] = (float)offset.z;
+  }
+  free(offsets);
+  return normals;
 }
 EXPORT const float *glue_positions(void) { return positions; }
 EXPORT const float *glue_normals(void) { return normals; }

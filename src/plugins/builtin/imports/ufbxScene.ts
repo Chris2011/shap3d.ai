@@ -30,6 +30,12 @@ export interface UfbxExports {
   glue_skin_bone_count(node: number): number;
   glue_skin_bone(node: number, number: number): number;
   glue_skin_bone_matrix(node: number, number: number): number;
+  glue_shape_count(node: number): number;
+  glue_shape_name(node: number, number: number): number;
+  glue_shape_full(node: number, number: number): number;
+  glue_shape_strength(node: number, number: number): number;
+  glue_moved_strength(node: number, number: number): number;
+  glue_shape_offsets(node: number, number: number, triangles: number): number;
   glue_take_count(): number;
   glue_take_name(take: number): number;
   glue_take_start(take: number): number;
@@ -89,7 +95,7 @@ const MOST_SAMPLES = 20_000;
  * The file's motions, a sample per frame of the file. Only the first one that moves something gets its
  * tracks – the import takes that one; the others after it are there by name.
  */
-const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: number) => string) => {
+const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<number, THREE.Mesh>, text: (pointer: number) => string) => {
   const clips: THREE.AnimationClip[] = [];
   const parents = groups.map(({ parent }) => groups.indexOf(parent!));
   const rate = Math.min(60, Math.max(1, ufbx.glue_frame_rate() || 24));
@@ -107,6 +113,7 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: 
     }
     const times = Array.from({ length: steps + 1 }, (_, step) => step / rate);
     const samples = groups.map(() => ({ moves: false, place: [] as number[], turn: [] as number[], scale: [] as number[] }));
+    const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
     const [place, turn, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
@@ -125,8 +132,11 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: 
         sample.turn.push(...turn.toArray());
         sample.scale.push(...scale.toArray());
       });
+      shaped.forEach((mesh, node) =>
+        strengths.get(node)!.push(...mesh.morphTargetInfluences!.map((_, number) => ufbx.glue_moved_strength(node, number))),
+      );
     }
-    const tracks = samples.flatMap((sample, node) => {
+    const tracks: THREE.KeyframeTrack[] = samples.flatMap((sample, node) => {
       if (!sample.moves) {
         return [];
       }
@@ -139,6 +149,13 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], text: (pointer: 
         new THREE.QuaternionKeyframeTrack(`${group.uuid}.quaternion`, times, sample.turn),
         new THREE.VectorKeyframeTrack(`${group.uuid}.scale`, times, sample.scale),
       ];
+    });
+    shaped.forEach((mesh, node) => {
+      const rest = mesh.morphTargetInfluences!;
+      const values = strengths.get(node)!;
+      if (values.some((value, k) => Math.abs(value - rest[k % rest.length]) > 1e-5)) {
+        tracks.push(new THREE.NumberKeyframeTrack(`${mesh.uuid}.morphTargetInfluences`, times, values));
+      }
     });
     if (tracks.length) {
       clips.push(new THREE.AnimationClip(name, times.at(-1), tracks));
@@ -233,6 +250,8 @@ export const readFbx = (
         (groups[ufbx.glue_node_parent(node)] ?? root).add(group);
       }
     });
+    /** the meshes with shapes, by their node */
+    const shaped = new Map<number, THREE.Mesh>();
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
       // cameras: the import makes scenes of them
       const kind = ufbx.glue_node_camera(node);
@@ -288,6 +307,18 @@ export const readFbx = (
         geometry.addGroup(at * 3, (end - at) * 3, used.push(materials[material] ?? plain) - 1);
         at = end;
       }
+      // last: the memory may grow here, the arrays above are gone then
+      const shapes = Array.from({ length: ufbx.glue_shape_count(node) }, (_, number) => {
+        const offsets = ufbx.glue_shape_offsets(node, number, count);
+        const target = new THREE.BufferAttribute(pick(new Float32Array(ufbx.memory.buffer, offsets, count * 9), 9), 3);
+        const full = ufbx.glue_shape_full(node, number);
+        target.name = text(ufbx.glue_shape_name(node, number)) + (full === 1 ? '' : ` ${Math.round(full * 100)} %`);
+        return target;
+      });
+      if (shapes.length) {
+        geometry.morphAttributes.position = shapes;
+        geometry.morphTargetsRelative = true;
+      }
       const look = used.length === 1 ? used[0] : used;
       const mesh = boneCount ? new THREE.SkinnedMesh(geometry, look) : new THREE.Mesh(geometry, look);
       if (mesh instanceof THREE.SkinnedMesh) {
@@ -307,9 +338,13 @@ export const readFbx = (
       }
       mesh.matrixAutoUpdate = false;
       mesh.matrix.copy(inside(node, new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16))));
+      if (shapes.length) {
+        mesh.morphTargetInfluences = shapes.map((_, number) => ufbx.glue_shape_strength(node, number));
+        shaped.set(node, mesh);
+      }
       groups[node].add(mesh);
     }
-    root.animations = readTakes(ufbx, groups, text);
+    root.animations = readTakes(ufbx, groups, shaped, text);
     root.updateMatrixWorld(true);
     return root;
   } finally {
