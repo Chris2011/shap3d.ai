@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Entities, Instance } from '../core/model';
 import type { Model } from '../core/document';
+import type { ImportedShapes } from './importShapes';
 
 type Vec = [number, number, number];
 
@@ -31,6 +32,8 @@ export interface ImportedMotion {
   count: number;
   /** the last frame with a key */
   end: number;
+  /** per mesh with shapes (its uuid): how strong each one is, frame by frame */
+  strengths: Map<string, number[][]>;
 }
 export interface ImportedRig {
   bones: RigBone[];
@@ -156,6 +159,8 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
     // posed for good: a plain mesh takes its place, three.js would bend a skinned one again
     const still = new THREE.Mesh().copy(mesh as THREE.Mesh, false);
     still.geometry = geometry;
+    // motions and shapes find it as the mesh it was
+    still.uuid = mesh.uuid;
     [...mesh.children].forEach((child) => still.add(child));
     mesh.parent!.add(still);
     mesh.removeFromParent();
@@ -168,7 +173,7 @@ export const readRig = (scene: THREE.Object3D, conv: THREE.Matrix4, titleOf: (no
 const TOLERANCE = { place: 1e-4, turn: 0.01, scale: 2e-4 };
 
 /** the values of the frames as few keys: only where a straight line between two keys would miss one by more than `off` */
-const keysOf = (values: number[], start: number, off: number): Key[] => {
+export const keysOf = (values: number[], start: number, off: number): Key[] => {
   const kept = new Set([0, values.length - 1]);
   const spans = [[0, values.length - 1]];
   while (spans.length) {
@@ -205,21 +210,27 @@ type Timeline = { fps: number; start: number };
 
 /**
  * The first motion of the file that moves some of `nodes`: per frame and node what takes it from where it rests to where
- * the motion has it, in the model's coordinates. `movers` are the objects whose tracks count.
+ * the motion has it, in the model's coordinates – or that changes a shape. `movers` are the objects whose tracks count.
  */
 const sampleMotion = (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
   nodes: THREE.Object3D[],
   movers: Set<THREE.Object3D>,
+  shapes: ImportedShapes,
   timeline: Timeline,
 ) => {
+  const shaped: THREE.Mesh[] = [];
+  scene.traverse((object) => shapes.has(object.uuid) && shaped.push(object as THREE.Mesh));
+  const shapedNames = new Set(shaped.flatMap(({ name, uuid }) => [name, uuid]));
   const names = new Set([...movers].flatMap(({ name, uuid }) => [name, uuid]));
   const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
   for (const { name, duration, tracks } of scene.animations) {
     const used = tracks.filter((track) => {
       const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(track.name);
-      return names.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
+      return propertyName === 'morphTargetInfluences'
+        ? shapedNames.has(nodeName)
+        : names.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
     });
     if (!used.length || !(duration > 0)) {
       continue;
@@ -230,17 +241,25 @@ const sampleMotion = (
     action.play();
     const frames = Math.max(1, Math.round(duration * timeline.fps));
     const moves = nodes.map((): THREE.Matrix4[] => []);
+    const strengths = new Map(shaped.map(({ uuid }): [string, number[][]] => [uuid, []]));
     for (let frame = 0; frame <= frames; frame++) {
       mixer.setTime(Math.min(duration, frame / timeline.fps));
       scene.updateMatrixWorld(true);
       nodes.forEach((node, number) => moves[number].push(conv.clone().multiply(node.matrixWorld).multiply(restInverse[number])));
+      shaped.forEach(({ uuid, morphTargetInfluences }) => strengths.get(uuid)!.push([...morphTargetInfluences!]));
     }
     // back to the rest pose, the import goes on with it
     mixer.stopAllAction();
     mixer.uncacheRoot(scene);
     scene.updateMatrixWorld(true);
-    if (moves.some((list) => list.some(({ elements }) => elements.some((part, k) => Math.abs(part - (k % 5 ? 0 : 1)) > 1e-5)))) {
-      return { name, count: scene.animations.length, end: timeline.start + frames, moves };
+    const changing = [...strengths].some(([uuid, list]) =>
+      list.some((all) => all.some((strength, target) => Math.abs(strength - shapes.get(uuid)!.list[target].amount) > 1e-3)),
+    );
+    if (
+      changing ||
+      moves.some((list) => list.some(({ elements }) => elements.some((part, k) => Math.abs(part - (k % 5 ? 0 : 1)) > 1e-5)))
+    ) {
+      return { name, count: scene.animations.length, end: timeline.start + frames, moves, strengths };
     }
   }
   return undefined;
@@ -280,6 +299,7 @@ export const readMotion = (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
   { bones, nodes }: ImportedRig,
+  shapes: ImportedShapes,
   timeline: Timeline,
 ): (ImportedMotion & { tracks: Tracks[] }) | undefined => {
   const movers = new Set<THREE.Object3D>();
@@ -289,7 +309,7 @@ export const readMotion = (
       movers.add(at);
     }
   }
-  const motion = sampleMotion(scene, conv, nodes, movers, timeline);
+  const motion = sampleMotion(scene, conv, nodes, movers, shapes, timeline);
   if (!motion) {
     return undefined;
   }
@@ -314,7 +334,12 @@ export interface MovingParts extends ImportedMotion {
     frameAbove: THREE.Matrix4 | undefined,
   ) => void;
 }
-export const readMovingParts = (scene: THREE.Object3D, conv: THREE.Matrix4, timeline: Timeline): MovingParts | undefined => {
+export const readMovingParts = (
+  scene: THREE.Object3D,
+  conv: THREE.Matrix4,
+  shapes: ImportedShapes,
+  timeline: Timeline,
+): MovingParts | undefined => {
   if (!scene.animations.length) {
     return undefined;
   }
@@ -326,7 +351,7 @@ export const readMovingParts = (scene: THREE.Object3D, conv: THREE.Matrix4, time
     }
   });
   const sampled = [...candidates];
-  const motion = sampleMotion(scene, conv, sampled, candidates, timeline);
+  const motion = sampleMotion(scene, conv, sampled, candidates, shapes, timeline);
   if (!motion) {
     return undefined;
   }
@@ -369,7 +394,7 @@ export const shiftKeys = (instance: Instance, by: THREE.Vector3) => {
   }
 };
 
-const base64 = (array: Float32Array | Uint16Array | Uint8Array) => {
+export const base64 = (array: Float32Array | Uint32Array | Uint16Array | Uint8Array) => {
   const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
   let text = '';
   for (let at = 0; at < bytes.length; at += 0x8000) {
@@ -387,7 +412,7 @@ const sideOf = (name: string, names: Set<string>) => {
   return mirror && names.has(mirror) ? { side: /^l/i.test(match[2]) ? 'L' : 'R', mirror } : {};
 };
 
-const keepAnimation = (instance: Instance, data: Record<string, unknown>) => {
+export const keepAnimation = (instance: Instance, data: Record<string, unknown>) => {
   instance.pluginData = { ...instance.pluginData, animation: { tracks: {}, ...data } };
 };
 

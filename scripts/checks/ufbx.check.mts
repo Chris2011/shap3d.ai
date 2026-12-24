@@ -370,7 +370,7 @@ assert.deepEqual(
 );
 
 // its motion: the first take that moves something, from its own start on; the empty one does not count
-const wave = readMotion(armScene, new THREE.Matrix4(), armRig, { fps: 24, start: 1 })!;
+const wave = readMotion(armScene, new THREE.Matrix4(), armRig, new Map(), { fps: 24, start: 1 })!;
 assert.deepEqual([wave.name, wave.count, wave.end], ['Wave', 2, 25]);
 const [upperKeys, foreKeys] = wave.tracks;
 assert.deepEqual(Object.keys(upperKeys), ['rz']);
@@ -385,7 +385,7 @@ assert.equal(
   readRig(plainScene, new THREE.Matrix4(), ({ name }) => name),
   null,
 );
-const turning = readMovingParts(plainScene, new THREE.Matrix4(), { fps: 24, start: 1 })!;
+const turning = readMovingParts(plainScene, new THREE.Matrix4(), new Map(), { fps: 24, start: 1 })!;
 assert.deepEqual([turning.name, turning.end, [...turning.nodes].map(({ name }) => name)], ['Wave', 25, ['Sleeve']]);
 
 // a broken file says why

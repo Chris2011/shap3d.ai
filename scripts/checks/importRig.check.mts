@@ -5,6 +5,7 @@ import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
+import type * as WeightsModule from '../../plugins/animation/src/weights.ts';
 import type { Instance } from '../../src/core/model.ts';
 
 const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'error', appType: 'custom' });
@@ -219,6 +220,103 @@ try {
   ];
   const fanIn = inside((await sceneToEntities(alone, new Model(), upright, 'fan')).build().instances.values(), 'Fan');
   assert.deepEqual(Object.keys(data(fanIn).tracks), ['rz']);
+
+  // shapes: a face scaled in its node, one shape on from the start and one keyed; a flat body on a bone turned by 90° that
+  // bulges, its shape goes with the bone
+  const { shapeOffsets } = await load<typeof WeightsModule>('/plugins/animation/src/weights.ts');
+  const offsetsOf = (instance: Instance) => {
+    const { vertices } = instance.definition.entities;
+    const all = shapeOffsets(
+      data(instance).shapes,
+      [...vertices].map(([id, vertex]) => [id, vertex.position.toArray()]),
+    );
+    return all.map((moved) => [...moved].map(([id, offset]) => ({ at: vertices.get(id)!.position.toArray(), offset })));
+  };
+  const morphing = (shape: ThreeModule.BufferGeometry, moves: Record<string, (point: ThreeModule.Vector3) => number[]>) => {
+    const { position: at } = shape.attributes;
+    shape.morphTargetsRelative = true;
+    shape.morphAttributes.position = Object.entries(moves).map(([name, move]) => {
+      const list = Array.from({ length: at.count }, (_, k) => move(new THREE.Vector3().fromBufferAttribute(at, k))).flat();
+      const attribute = new THREE.Float32BufferAttribute(list, 3);
+      attribute.name = name;
+      return attribute;
+    });
+    return shape;
+  };
+  const faces = new THREE.Group();
+  const face = new THREE.Mesh(
+    morphing(new THREE.PlaneGeometry(2, 2, 2, 2), {
+      Smile: ({ x, y }) => [0, x === 0 && y === 0 ? 0.5 : 0, 0],
+      Blink: ({ x }) => [0, 0, x > 0.5 ? 0.25 : 0],
+    }),
+    wood,
+  );
+  face.name = 'Face';
+  face.scale.setScalar(2);
+  face.position.x = 7;
+  face.morphTargetInfluences![0] = 0.3;
+  faces.add(face);
+  faces.animations = [
+    new THREE.AnimationClip('Talk', 1, [
+      new THREE.NumberKeyframeTrack('Face.morphTargetInfluences', [0, 0.5, 1], [0.3, 0, 0.3, 1, 0.3, 0]),
+    ]),
+  ];
+  const talking = await sceneToEntities(faces, new Model(), upright, 'face');
+  assert.deepEqual([talking.motion!.name, talking.motion!.end], ['Talk', 25]);
+  const faceIn = inside(talking.build().instances.values(), 'Face');
+  assert.deepEqual(
+    data(faceIn).shapes.list.map(({ name, amount }: { name: string; amount: number }) => [name, amount]),
+    [
+      ['Smile', 0.3],
+      ['Blink', 0],
+    ],
+  );
+  const [smile, blink] = offsetsOf(faceIn);
+  assert.deepEqual([smile.length, blink.length], [1, 3], 'inner points of the flat face are kept');
+  // up in the file (y) is up here (z), twice as far; its front (z) is −y
+  near(smile[0].offset, [0, 0, 1], 'smile');
+  blink.forEach(({ offset }) => near(offset, [0, -0.5, 0], 'blink'));
+  near(
+    new THREE.Vector3(...(smile[0].at as [number, number, number])).applyMatrix4(faceIn.matrix).toArray(),
+    [7, 0, 0],
+    'middle of the face',
+  );
+  assert.deepEqual(Object.keys(data(faceIn).tracks), ['shape.Blink']);
+  assert.deepEqual(
+    data(faceIn).tracks['shape.Blink'].keys.map(({ frame, value }: { frame: number; value: number }) => [frame, value]),
+    [
+      [1, 0],
+      [13, 1],
+      [25, 0],
+    ],
+  );
+
+  const chest = new THREE.Bone();
+  chest.name = 'Chest';
+  const bodyGeometry = morphing(new THREE.PlaneGeometry(1, 1, 2, 2), { Bulge: ({ x, y }) => [0, x === 0 && y === 0 ? 0.1 : 0, 0] });
+  const bodyPoints = bodyGeometry.attributes.position.count;
+  bodyGeometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Array(bodyPoints * 4).fill(0), 4));
+  bodyGeometry.setAttribute(
+    'skinWeight',
+    new THREE.Float32BufferAttribute(Array.from({ length: bodyPoints }, () => [1, 0, 0, 0]).flat(), 4),
+  );
+  const skinned = new THREE.SkinnedMesh(bodyGeometry, wood);
+  skinned.name = 'Torso';
+  const person = new THREE.Group();
+  person.add(chest, skinned);
+  person.updateMatrixWorld(true);
+  skinned.bind(new THREE.Skeleton([chest]));
+  chest.rotation.z = Math.PI / 2;
+  person.animations = [
+    new THREE.AnimationClip('Breathe', 1, [new THREE.NumberKeyframeTrack('Torso.morphTargetInfluences', [0, 1], [0, 1])]),
+  ];
+  const breathing = await sceneToEntities(person, new Model(), new THREE.Matrix4(), 'person');
+  const torso = inside(inside(breathing.build().instances.values(), 'person').definition.entities.instances.values(), 'Torso');
+  assert.ok(data(torso).skin && data(torso).weights, 'still a skin');
+  const [bulge] = offsetsOf(torso);
+  assert.equal(bulge.length, 1);
+  near(bulge[0].offset, [-0.1, 0, 0], 'the bulge turned with the bone');
+  assert.deepEqual(Object.keys(data(torso).tracks), ['shape.Bulge']);
 
   // a figure over the limit of triangles is made coarser, its points keep weights of the file
   const tube = new THREE.CylinderGeometry(0.1, 0.1, 2, 300, 400, true);

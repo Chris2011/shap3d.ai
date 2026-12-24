@@ -3,6 +3,7 @@ import type { CameraState, MaterialDef, Model } from '../core/document';
 import { Entities, type Definition } from '../core/model';
 import { plainColor } from '../core/plainColor';
 import { t } from '../i18n';
+import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
@@ -126,12 +127,14 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
   const titleOf = ({ name, userData }: THREE.Object3D) =>
     typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
+  const shapes = readShapes(obj, conv);
+  const hasShapes = (list: THREE.Mesh[] = []) => list.some(({ uuid }) => shapes.has(uuid));
   // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
   const rig = readRig(obj, conv, titleOf);
   if (rig) {
-    rig.motion = readMotion(obj, conv, rig, timelineOf(model));
+    rig.motion = readMotion(obj, conv, rig, shapes, timelineOf(model));
   }
-  const moving = rig ? undefined : readMovingParts(obj, conv, timelineOf(model));
+  const moving = rig ? undefined : readMovingParts(obj, conv, shapes, timelineOf(model));
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -198,11 +201,12 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         (node) => owners.get(node) ?? [],
         parentOf,
         (node) =>
-          // what moves is no copy: its keys are its own
-          moving?.nodes.has(node) ? node.uuid : ownValues(node),
+          // what moves or has shapes is no copy: its data is its own
+          moving?.nodes.has(node) || hasShapes(owners.get(node)) ? node.uuid : ownValues(node),
       );
   const firsts = [...nodes].filter((node) => firstOf.get(node) === node);
-  const useGroups = !!rig || ((nodes.size > 1 || !!moving?.nodes.size) && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED);
+  const useGroups =
+    !!rig || ((nodes.size > 1 || !!moving?.nodes.size || !!shapes.size) && firsts.length <= MAX_NODES && nodes.size <= MAX_PLACED);
   // a copy costs no faces: only the first of each counts, unless so many copies are drawn that it matters
   const single = useGroups ? firsts.flatMap((node) => owners.get(node) ?? []) : meshes;
   const countOf = (list: THREE.Mesh[]) => list.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
@@ -343,7 +347,12 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         }
       }
     }
-    return { bends: !!rig, positions: Float64Array.from(positions), materials: Int32Array.from(materials), uvs: Float32Array.from(uvs) };
+    return {
+      bends: !!rig || hasShapes(list),
+      positions: Float64Array.from(positions),
+      materials: Int32Array.from(materials),
+      uvs: Float32Array.from(uvs),
+    };
   };
 
   const parts = useGroups ? firsts.map((node) => [node, owners.get(node) ?? []] as const) : [[null, meshes] as const];
@@ -464,6 +473,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       if (moving?.nodes.has(node)) {
         moving.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
       }
+      keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), rig ? rig.motion : moving, timelineOf(model).start);
     }
     return root;
   };
