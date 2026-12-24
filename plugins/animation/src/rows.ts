@@ -51,7 +51,8 @@ const COLOURS: Record<string, string> = {
 
 /** the channel's name for people: "X position", "Lens" … */
 export const channelLabel = (kind: OwnerRow['kind'], channel: string) =>
-  t(`animation.channels.${kind === 'camera' || kind === 'light' ? `${kind}.` : ''}${channel}`);
+  // a shape or an IK chain goes by its own name
+  /^(shape|ik)\.(.*)$/.exec(channel)?.[2] ?? t(`animation.channels.${kind === 'camera' || kind === 'light' ? `${kind}.` : ''}${channel}`);
 
 const ORDER = [
   'x',

@@ -188,6 +188,7 @@
     </section>
 
     <S3dAnimRig />
+    <S3dAnimShapes />
 
     <!-- cameras and the shots that cut between them -->
     <section class="s3d-an-section">
@@ -441,6 +442,7 @@ import { computed, ref } from 'vue';
 import S3dAnimField from './S3dAnimField.vue';
 import S3dAnimRender from './S3dAnimRender.vue';
 import S3dAnimRig from './S3dAnimRig.vue';
+import S3dAnimShapes from './S3dAnimShapes.vue';
 import { currentPose, currentScene, overrides } from './apply';
 import { evaluate } from './curves';
 import { newId, objectAnimation, type Axis, type LightAnimation, type ObjectAnimation, type Tracks } from './data';
