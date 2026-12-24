@@ -2,7 +2,7 @@
 // the animation plugin (animation.object): it has a slider and keys for each – without it the meshes stay at rest.
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { base64, keepAnimation, keysOf, type ImportedMotion } from './importRig';
+import { base64, keepAnimation, keysOf, type ImportedMotion } from './importRig.ts';
 
 /** a mesh's points and how far each shape moves them at full strength, in the model's coordinates */
 interface MeshShapes {
@@ -28,31 +28,39 @@ export const readShapes = (scene: THREE.Object3D, conv: THREE.Matrix4): Imported
       return;
     }
     geometries.add(mesh.geometry);
-    const amounts = [...influences];
     const toModel = conv.clone().multiply(mesh.matrixWorld);
-    const { count } = mesh.geometry.getAttribute('position');
+    const position = mesh.geometry.getAttribute('position');
     const point = new THREE.Vector3();
-    const placed = () => {
-      const places = new Float32Array(count * 3);
-      for (let vertex = 0; vertex < count; vertex++) {
-        mesh
-          .getVertexPosition(vertex, point)
-          .applyMatrix4(toModel)
-          .toArray(places, vertex * 3);
-      }
-      return places;
-    };
-    influences.fill(0);
-    const points = placed();
+    const placeOf = (vertex: number) => mesh.getVertexPosition(vertex, point).applyMatrix4(toModel);
+    mesh.geometry.morphAttributes.position = [];
+    const points = new Float32Array(position.count * 3);
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      placeOf(vertex).toArray(points, vertex * 3);
+    }
     const names = new Map(Object.entries(mesh.morphTargetDictionary ?? {}).map(([name, target]) => [target, name]));
-    const list = targets.map((_, target) => {
-      influences[target] = 1;
-      const offsets = placed().map((part, k) => part - points[k]);
-      influences[target] = 0;
+    mesh.morphTargetInfluences = [1];
+    const list = targets.map((moved, target) => {
+      // one shape at a time and only the points it moves: a face has 50 of them, three.js would go through all for each point
+      mesh.geometry.morphAttributes.position = [moved as THREE.BufferAttribute];
+      const offsets = new Float32Array(points.length);
+      for (let vertex = 0; vertex < position.count; vertex++) {
+        const still = [0, 1, 2].every(
+          (k) => moved.getComponent(vertex, k) === (mesh.geometry.morphTargetsRelative ? 0 : position.getComponent(vertex, k)),
+        );
+        if (!still) {
+          placeOf(vertex).toArray(offsets, vertex * 3);
+          for (let k = vertex * 3; k < vertex * 3 + 3; k++) {
+            offsets[k] -= points[k];
+          }
+        }
+      }
       const name = names.get(target) ?? '';
       // three.js numbers those without a name
-      return { name: name && name !== String(target) ? name : `Shape ${target + 1}`, amount: amounts[target], offsets };
+      return { name: name && name !== String(target) ? name : `Shape ${target + 1}`, amount: influences[target], offsets };
     });
+    // another mesh may use the same geometry
+    mesh.geometry.morphAttributes.position = targets;
+    mesh.morphTargetInfluences = influences;
     shapes.set(mesh.uuid, { points, list });
   });
   geometries.forEach((geometry) => (geometry.morphAttributes = {}));
@@ -76,6 +84,19 @@ export const keepShapes = (
   const vector = new THREE.Vector3();
   for (const mesh of meshes) {
     const own = shapes.get(mesh.uuid);
+    /** the number of the point at a corner – seams have a point once per side */
+    const known = new Map<number, number>();
+    const numberOf = (corner: number) => {
+      let number = known.get(corner);
+      if (number === undefined) {
+        const place = vector.fromArray(own!.points, corner).applyMatrix4(into).toArray();
+        const key = place.map((part) => Math.round(part * 1e6)).join();
+        number = numbers.get(key) ?? points.push(...place) / 3 - 1;
+        numbers.set(key, number);
+        known.set(corner, number);
+      }
+      return number;
+    };
     own?.list.forEach(({ name, amount, offsets }, target) => {
       const shape = found.get(name) ?? { amount, at: new Map(), strengths: motion?.strengths.get(mesh.uuid)?.map((all) => all[target]) };
       for (let k = 0; k < offsets.length; k += 3) {
@@ -83,15 +104,7 @@ export const keepShapes = (
           continue;
         }
         const offset = vector.applyMatrix3(turn).toArray();
-        const place = vector.fromArray(own.points, k).applyMatrix4(into).toArray();
-        // seams have a point once per side
-        const key = place.map((part) => Math.round(part * 1e6)).join();
-        let number = numbers.get(key);
-        if (number === undefined) {
-          number = points.push(...place) / 3 - 1;
-          numbers.set(key, number);
-        }
-        shape.at.set(number, offset);
+        shape.at.set(numberOf(k), offset);
       }
       if (shape.at.size) {
         found.set(name, shape);
