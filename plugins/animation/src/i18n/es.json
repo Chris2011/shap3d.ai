@@ -302,7 +302,8 @@
         "clear": "Quitar animación",
         "joint": "Colocar articulación",
         "bone": "Cambiar hueso",
-        "pose": "Pose"
+        "pose": "Pose",
+        "shape": "Forma"
       },
       "errors": {
         "noTarget": "No se encontró ningún grupo o componente \"{target}\"",
@@ -315,7 +316,8 @@
         "axis": "Eje desconocido \"{value}\" – usa +x, -x, +y o -y",
         "noRig": "«{target}» no forma parte de ningún rig: conviértelo antes en hueso con s3d.animateBone.",
         "noBone": "El rig no tiene el hueso «{name}».",
-        "noPose": "El rig no tiene la pose «{name}»."
+        "noPose": "El rig no tiene la pose «{name}».",
+        "noShape": "El grupo {target} no tiene la forma «{name}»."
       },
       "script": {
         "animate": "Pone claves a un grupo o componente en un fotograma: dónde está su pivote (at), su giro en grados (rotate), su escala, si es visible, su color y opacidad – con una curva (interp). Devuelve su id.",
@@ -336,7 +338,8 @@
         "explode": "Muestra las piezas de un grupo separadas en la vista (0–1) – solo en la vista, el modelo queda como está.",
         "animateIk": "Cinemática inversa: una cadena de huesos – el hueso de punta y tantos huesos por encima – alcanza un grupo objetivo, el codo o la rodilla doblados hacia el grupo polo; el peso (0–1, con clave en un fotograma) la mezcla con los giros con clave. remove: true quita la cadena.",
         "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido.",
-        "animateSample": "El movimiento de una figura fotograma a fotograma, para otros programas: por cada fotograma del rango, la matriz de cada hueso en su padre (16 números, por columnas), con claves, trayectorias, miradas e IK calculados. places contiene la matriz de la figura en el modelo por fotograma. Devuelve { fps, start, frames, places }."
+        "animateSample": "El movimiento de una figura fotograma a fotograma, para otros programas: por cada fotograma del rango, la matriz de cada hueso en su padre (16 números, por columnas), con claves, trayectorias, miradas e IK calculados. places contiene la matriz de la figura en el modelo por fotograma. Devuelve { fps, start, frames, places }.",
+        "animateShape": "Forma (morph target, blend shape): una forma que pueden tomar los puntos de un grupo. move(x, y, z) la crea – dónde está cada punto con toda la fuerza, en las coordenadas del grupo; amount (0–1) ajusta su fuerza, con frame como fotograma clave – en el grupo y todo lo que contiene. remove: true la quita."
       },
       "demos": {
         "showcase": {
@@ -499,6 +502,9 @@
         "together": "Juntar",
         "hint": "Solo en la vista – el modelo queda como está. Tras un cambio las piezas se separan desde su nuevo sitio; deshacer las devuelve.",
         "noGroup": "Indica un grupo: s3d.explode(grupo, cantidad)."
+      },
+      "shapes": {
+        "title": "Formas"
       }
     }
   }

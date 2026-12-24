@@ -302,7 +302,8 @@
         "clear": "Animation entfernen",
         "joint": "Gelenk setzen",
         "bone": "Knochen ändern",
-        "pose": "Pose"
+        "pose": "Pose",
+        "shape": "Form"
       },
       "errors": {
         "noTarget": "Keine Gruppe oder Komponente \"{target}\" gefunden",
@@ -315,7 +316,8 @@
         "axis": "Unbekannte Achse \"{value}\" – nimm +x, -x, +y oder -y",
         "noRig": "„{target}“ gehört zu keinem Rig – mach es zuerst mit s3d.animateBone zum Knochen.",
         "noBone": "Das Rig hat keinen Knochen „{name}“.",
-        "noPose": "Das Rig hat keine Pose „{name}“."
+        "noPose": "Das Rig hat keine Pose „{name}“.",
+        "noShape": "Die Gruppe {target} hat keine Form „{name}“."
       },
       "script": {
         "animate": "Setzt Schlüsselbilder einer Gruppe oder Komponente in einem Bild: wo ihr Drehpunkt ist (at), ihre Drehung in Grad (rotate), ihre Skalierung, ob sie sichtbar ist, ihre Farbe und Deckkraft – mit einer Kurve (interp). Gibt ihre ID zurück.",
@@ -336,7 +338,8 @@
         "explode": "Zeigt die Teile einer Gruppe in der Ansicht auseinandergezogen (0–1) – nur in der Ansicht, das Modell bleibt, wie es ist.",
         "animateIk": "Inverse Kinematik: Eine Kette von Knochen – der Spitzenknochen und so viele Knochen darüber – greift nach einer Gruppe als Ziel, Ellbogen oder Knie beugen sich zur Pol-Gruppe; das Gewicht (0–1, an einem Frame verschlüsselbar) mischt sie mit den verschlüsselten Drehungen. remove: true entfernt die Kette.",
         "animateSkin": "Hülle: Eine Gruppe in einem Rig biegt sich mit seinen Knochen – jeder Punkt folgt gewichtet den nächsten Knochen, nur in der Ansicht; false macht sie wieder starr.",
-        "animateSample": "Die Bewegung einer Figur Bild für Bild, für andere Programme: je Bild des Szenenbereichs die Matrix jedes Knochens in seinem Elternteil (16 Zahlen, spaltenweise), mit Schlüsselbildern, Pfaden, Blickzielen und IK ausgerechnet. places enthält je Bild die Matrix der Figur im Modell. Gibt { fps, start, frames, places } zurück."
+        "animateSample": "Die Bewegung einer Figur Bild für Bild, für andere Programme: je Bild des Szenenbereichs die Matrix jedes Knochens in seinem Elternteil (16 Zahlen, spaltenweise), mit Schlüsselbildern, Pfaden, Blickzielen und IK ausgerechnet. places enthält je Bild die Matrix der Figur im Modell. Gibt { fps, start, frames, places } zurück.",
+        "animateShape": "Form (Morph-Target, Blend Shape): eine Gestalt, die die Punkte einer Gruppe annehmen können. move(x, y, z) legt sie an – wo jeder Punkt bei voller Stärke liegt, in den Koordinaten der Gruppe; amount (0–1) stellt die Stärke ein, mit frame als Keyframe – in der Gruppe und allem darin. remove: true entfernt sie."
       },
       "demos": {
         "showcase": {
@@ -499,6 +502,9 @@
         "together": "Zusammensetzen",
         "hint": "Nur in der Ansicht – das Modell bleibt, wie es ist. Nach einer Änderung werden die Teile von ihrer neuen Lage aus auseinandergezogen; Rückgängig setzt sie zurück.",
         "noGroup": "Eine Gruppe angeben: s3d.explode(gruppe, anteil)."
+      },
+      "shapes": {
+        "title": "Formen"
       }
     }
   }

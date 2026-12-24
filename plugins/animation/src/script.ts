@@ -19,12 +19,15 @@ import {
   type SceneAnimation,
   type Track,
   type Tracks,
+  type Vec,
 } from './data';
+import { shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
 import { chain, findInstance, pivotOf } from './scene';
 import { useAnimationState } from './state';
+import { withShape } from './weights';
 
 /**
  * The script functions – s3d.animate(), s3d.animateKeys(), s3d.animatePath(), s3d.animateLookAt(),
@@ -691,6 +694,56 @@ export const scriptSkin = (_api: ScriptApi, target: TargetRef, on = true) => {
       delete animation.skin;
     }
   });
+};
+
+/**
+ * s3d.animateShape(group, name, { move, amount, frame, interp, remove }) – a shape the group's points can take on. `move`
+ * makes it: it gets every point (in the group's own coordinates) and returns where that lies at full strength. Without, the
+ * shape of that name in the group and all in it is set to `amount`, with `frame` as a key. `remove: true` takes it away.
+ */
+export const scriptShape = (
+  _api: ScriptApi,
+  target: TargetRef,
+  name: string,
+  options: {
+    move?: (x: number, y: number, z: number) => [number, number, number];
+    amount?: number;
+    frame?: number;
+    interp?: Interpolation;
+    remove?: boolean;
+  } = {},
+) => {
+  const instance = resolveTarget(target);
+  const { move, amount, frame } = options;
+  const channel = `shape.${name}`;
+  if (move) {
+    const moved = [...instance.definition.entities.vertices.values()].flatMap(({ position }): [Vec, Vec][] => {
+      const from = position.toArray() as Vec;
+      const to = vector(move(...from), 'move');
+      const offset = to.map((part, k) => part - from[k]) as Vec;
+      return Math.hypot(...offset) > 1e-9 ? [[from, offset]] : [];
+    });
+    editObject(instance, (animation) => {
+      animation.shapes = withShape(animation.shapes, name, frame === undefined ? (amount ?? 0) : 0, moved);
+    });
+  }
+  const instances = shapesIn(instance, 0).find((row) => row.name === name)?.instances;
+  if (!instances) {
+    throw new Error(t('animation.errors.noShape', { target: instance.name || instance.definition.name, name }));
+  }
+  for (const owner of instances) {
+    editObject(owner, (animation) => {
+      const list = animation.shapes!.list;
+      if (options.remove) {
+        animation.shapes!.list = list.filter((shape) => shape.name !== name);
+        delete animation.tracks[channel];
+      } else if (frame !== undefined) {
+        setKey(trackOf(animation.tracks, channel), frame, amount ?? 1, channel, interpolation(options.interp));
+      } else if (amount !== undefined) {
+        list.find((shape) => shape.name === name)!.amount = amount;
+      }
+    });
+  }
 };
 
 /** what a script asked for once it is done: a frame to show, playing, looking through the camera, a render */

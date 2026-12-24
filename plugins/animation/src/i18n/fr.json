@@ -302,7 +302,8 @@
         "clear": "Supprimer l’animation",
         "joint": "Placer l’articulation",
         "bone": "Modifier l’os",
-        "pose": "Pose"
+        "pose": "Pose",
+        "shape": "Forme"
       },
       "errors": {
         "noTarget": "Aucun groupe ou composant « {target} » trouvé",
@@ -315,7 +316,8 @@
         "axis": "Axe inconnu « {value} » – utilisez +x, -x, +y ou -y",
         "noRig": "« {target} » ne fait partie d’aucun rig – faites-en d’abord un os avec s3d.animateBone.",
         "noBone": "Le rig n’a pas d’os « {name} ».",
-        "noPose": "Le rig n’a pas de pose « {name} »."
+        "noPose": "Le rig n’a pas de pose « {name} ».",
+        "noShape": "Le groupe {target} n’a pas de forme « {name} »."
       },
       "script": {
         "animate": "Pose des clés sur un groupe ou composant à une image : où est son pivot (at), sa rotation en degrés (rotate), son échelle, sa visibilité, sa couleur et son opacité – avec une courbe (interp). Renvoie son id.",
@@ -336,7 +338,8 @@
         "explode": "Montre les pièces d’un groupe écartées dans la vue (0–1) – seulement dans la vue, le modèle reste tel quel.",
         "animateIk": "Cinématique inverse : une chaîne d'os – l'os de bout et autant d'os au-dessus – atteint un groupe cible, le coude ou le genou plié vers le groupe pôle ; le poids (0–1, à clé sur une image) la mêle aux rotations à clé. remove: true retire la chaîne.",
         "animateSkin": "Peau : un groupe dans un rig se plie avec ses os – chaque point suit les os les plus proches, pondérés, seulement dans la vue ; false le rend rigide à nouveau.",
-        "animateSample": "Le mouvement d’une figure image par image, pour d’autres programmes : pour chaque image de la plage, la matrice de chaque os dans son parent (16 nombres, par colonnes), clés, trajectoires, regards et IK calculés. places contient la matrice de la figure dans le modèle pour chaque image. Renvoie { fps, start, frames, places }."
+        "animateSample": "Le mouvement d’une figure image par image, pour d’autres programmes : pour chaque image de la plage, la matrice de chaque os dans son parent (16 nombres, par colonnes), clés, trajectoires, regards et IK calculés. places contient la matrice de la figure dans le modèle pour chaque image. Renvoie { fps, start, frames, places }.",
+        "animateShape": "Forme (morph target, blend shape) : une forme que les points d’un groupe peuvent prendre. move(x, y, z) la crée – où se trouve chaque point à pleine force, dans les coordonnées du groupe ; amount (0–1) règle sa force, avec frame comme image clé – dans le groupe et tout ce qu’il contient. remove: true la supprime."
       },
       "demos": {
         "showcase": {
@@ -499,6 +502,9 @@
         "together": "Rassembler",
         "hint": "Seulement dans la vue – le modèle reste tel quel. Après une modification, les pièces sont écartées depuis leur nouvelle place ; une annulation les remet.",
         "noGroup": "Indiquez un groupe : s3d.explode(groupe, part)."
+      },
+      "shapes": {
+        "title": "Formes"
       }
     }
   }

@@ -302,7 +302,8 @@
         "clear": "Remove animation",
         "joint": "Set joint",
         "bone": "Change bone",
-        "pose": "Pose"
+        "pose": "Pose",
+        "shape": "Shape"
       },
       "errors": {
         "noTarget": "No group or component \"{target}\" found",
@@ -315,7 +316,8 @@
         "axis": "Unknown axis \"{value}\" – use +x, -x, +y or -y",
         "noRig": "“{target}” is not part of a rig – make it a bone with s3d.animateBone first.",
         "noBone": "The rig has no bone “{name}”.",
-        "noPose": "The rig has no pose “{name}”."
+        "noPose": "The rig has no pose “{name}”.",
+        "noShape": "The group {target} has no shape “{name}”."
       },
       "script": {
         "animate": "Keys a group or component at a frame: where its pivot is (at), its turn in degrees (rotate), its scale, whether it is visible, its colour and opacity – with a curve (interp). Returns its id.",
@@ -336,7 +338,8 @@
         "explode": "Shows the parts of a group pulled apart in the view (0–1) – only in the view, the model stays as it is.",
         "animateIk": "Inverse kinematics: a chain of bones – the tip bone and so many bones up – reaches for a group named as its target, the elbow or knee bending towards the group named as its pole; the weight (0–1, keyable at a frame) mixes it with the keyed turns. remove: true takes the chain away.",
         "animateSkin": "Skin: a group inside a rig bends with its bones – each point follows the bones nearest to it, weighted, only in the view; false makes it rigid again.",
-        "animateSample": "A figure's motion frame by frame, for other programs: for each frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column), with keys, paths, look-ats and IK worked out. places holds the figure's own matrix in the model per frame. Returns { fps, start, frames, places }."
+        "animateSample": "A figure's motion frame by frame, for other programs: for each frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column), with keys, paths, look-ats and IK worked out. places holds the figure's own matrix in the model per frame. Returns { fps, start, frames, places }.",
+        "animateShape": "Shape (morph target, blend shape): a form the points of a group can take on. move(x, y, z) makes it – where each point lies at full strength, in the group’s own coordinates; amount (0–1) sets how strongly it shows, with frame as a key – in the group and everything in it. remove: true takes it away."
       },
       "demos": {
         "showcase": {
@@ -499,6 +502,9 @@
         "together": "Put together",
         "hint": "Only in the view – the model stays as it is. After a change the parts are shown apart from where they are; an undo puts them back.",
         "noGroup": "Name a group: s3d.explode(group, amount)."
+      },
+      "shapes": {
+        "title": "Shapes"
       }
     }
   }

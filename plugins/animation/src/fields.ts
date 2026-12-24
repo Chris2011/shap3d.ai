@@ -1,10 +1,12 @@
 import { removeKeyAt, setKey } from './curves';
-import type { Tracks } from './data';
+import type { Instance } from '../../../src/core/model';
+import { shapePreviews, showFrame } from './apply';
+import type { StoredShape, Tracks } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
-import { limitChannel, limitRotation, placementAt } from './pose';
-import { findInstance } from './scene';
+import { limitChannel, limitRotation, placementAt, shapeAmount } from './pose';
+import { animatedNodes, findInstance } from './scene';
 import { t } from './runtime';
-import { learn } from './state';
+import { learn, useAnimationState } from './state';
 
 /**
  * What the panel's fields do: show whether a channel is keyed at the frame, key it to a value, and the diamond's
@@ -95,6 +97,69 @@ export const toggleKeys = (owner: string, frame: number, values: Record<string, 
     });
   }
 };
+
+/** a shape by its name in a group and everything in it – the eyes, the teeth and the head of a figure blink and smile together */
+export interface ShapeRow {
+  name: string;
+  value: number;
+  status: Status;
+  instances: Instance[];
+}
+export const shapesIn = (group: Instance, frame: number) => {
+  const rows = new Map<string, ShapeRow>();
+  for (const { instance, ancestors, animation } of animatedNodes()) {
+    if (instance !== group && !ancestors.includes(group)) {
+      continue;
+    }
+    for (const shape of animation.shapes?.list ?? []) {
+      const { name } = shape;
+      const row = rows.get(name) ?? {
+        name,
+        value: shapeAmount(animation, shape, frame),
+        status: statusOf(animation.tracks, `shape.${name}`, frame),
+        instances: [],
+      };
+      row.instances.push(instance);
+      rows.set(name, row);
+    }
+  }
+  return [...rows.values()];
+};
+
+/** shows a shape stronger or weaker while its slider is dragged */
+export const previewShape = ({ name, instances }: ShapeRow, value: number) => {
+  for (const instance of instances) {
+    shapePreviews.set(instance, { [name]: value });
+  }
+  showFrame(useAnimationState().frame);
+};
+
+/** how strongly a shape shows: a key at the frame if it is keyed (or every change is), else for good */
+export const setShape = ({ name, instances, status }: ShapeRow, value: number, frame: number) => {
+  shapePreviews.clear();
+  const key = status !== 'none' || useAnimationState().autoKey;
+  editObjects(t(key ? 'animation.undo.key' : 'animation.undo.shape'), instances, ({ tracks, shapes }) => {
+    if (key) {
+      setKey((tracks[`shape.${name}`] ??= { keys: [] }), frame, value);
+    } else {
+      shapes!.list.find((shape: StoredShape) => shape.name === name)!.amount = value;
+    }
+  });
+};
+
+/** the diamond of a shape: its key at the frame goes, else the strength shown is keyed */
+export const toggleShapeKey = ({ name, instances, value, status }: ShapeRow, frame: number) =>
+  editObjects(t(status === 'keyed' ? 'animation.undo.delete' : 'animation.undo.key'), instances, ({ tracks }) => {
+    const track = (tracks[`shape.${name}`] ??= { keys: [] });
+    if (status === 'keyed') {
+      removeKeyAt(track, frame);
+    } else {
+      setKey(track, frame, value);
+    }
+    if (!track.keys.length) {
+      delete tracks[`shape.${name}`];
+    }
+  });
 
 /** colours as the colour field wants them and back (channels 0 … 1) */
 export const toHex = (r: number, g: number, b: number) =>

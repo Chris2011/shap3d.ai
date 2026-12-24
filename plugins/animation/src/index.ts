@@ -43,6 +43,7 @@ import {
   scriptRigPose,
   scriptSample,
   scriptIk,
+  scriptShape,
   scriptSkin,
   scriptScene,
   scriptShot,
@@ -320,6 +321,12 @@ const plugin: S3dPlugin = {
       scriptIk,
       's3d.animateIk(rig, name, { tip, length, target, pole, weight, frame, interp, remove })',
       "s3d.animateIk(puppet, 'arm.L', { tip: 'forearm.L', length: 2, target: 'Hand target', pole: 'Elbow pole' });\ns3d.animateIk(puppet, 'arm.L', { weight: 0, frame: 1 });\ns3d.animateIk(puppet, 'arm.L', { weight: 1, frame: 24 });",
+    );
+    extend(
+      'animateShape',
+      scriptShape,
+      's3d.animateShape(group, name, { move, amount, frame, interp, remove })',
+      "s3d.animateShape(face, 'Smile', { move: (x, y, z) => [x * 1.1, y, z + Math.abs(x) * 0.2] });\ns3d.animateShape(face, 'Smile', { amount: 0, frame: 1 });\ns3d.animateShape(face, 'Smile', { amount: 1, frame: 24 });",
     );
     extend('animateSkin', scriptSkin, 's3d.animateSkin(group, on)', 's3d.animateSkin(sleeve);');
     extend('animateClear', scriptClear, 's3d.animateClear(group?)', 's3d.animateClear();');
