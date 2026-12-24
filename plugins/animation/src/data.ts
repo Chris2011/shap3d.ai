@@ -130,6 +130,23 @@ export interface StoredWeights {
   shares: string;
 }
 
+/** a form a group's points can take on (a morph target, a blend shape): how far some of them move at full strength */
+export interface StoredShape {
+  name: string;
+  /** how strongly it shows without keys (0: not, 1: fully) – the track `shape.<name>` keys it */
+  amount?: number;
+  /** base64: a uint32 per point it moves, which of `points` */
+  at: string;
+  /** base64: three float32 per point it moves */
+  offsets: string;
+}
+/** the shapes of a group, their points known by where they lie at rest in the group's own coordinates */
+export interface ObjectShapes {
+  /** base64: three float32 per point */
+  points: string;
+  list: StoredShape[];
+}
+
 export interface ObjectAnimation {
   tracks: Tracks;
   /** the point it turns and scales about, in its own coordinates (default: the middle of its box) */
@@ -144,6 +161,7 @@ export interface ObjectAnimation {
   skin?: boolean;
   /** the skin's weights from a file – points without go by distance */
   weights?: StoredWeights;
+  shapes?: ObjectShapes;
 }
 
 export interface CameraAnimation {
@@ -241,7 +259,7 @@ export const writeScene = (scene: SceneAnimation) => pluginContext().data.setMod
 
 export const objectAnimation = (instance: Instance) => pluginContext().data.get<ObjectAnimation>(instance);
 
-/** writes an object's animation; without tracks, constraints, bone or rig the data goes away */
+/** writes an object's animation; without tracks, constraints, bone, rig or shapes the data goes away */
 export const writeObject = (instance: Instance, animation: ObjectAnimation | undefined) => {
   const empty =
     !animation ||
@@ -250,7 +268,8 @@ export const writeObject = (instance: Instance, animation: ObjectAnimation | und
       !animation.lookAt &&
       !animation.bone &&
       !animation.rig &&
-      !animation.skin);
+      !animation.skin &&
+      !animation.shapes?.list.length);
   pluginContext().data.set(instance, empty ? undefined : animation);
 };
 

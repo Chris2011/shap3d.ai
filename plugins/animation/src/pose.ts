@@ -7,6 +7,7 @@ import {
   type LimitChannel,
   type ObjectAnimation,
   type SceneAnimation,
+  type StoredShape,
   type Tracks,
   type Vec,
 } from './data';
@@ -106,6 +107,12 @@ const facing = (direction: InstanceType<typeof THREE.Vector3>, axis: Axis = '+x'
   const ownSide = new THREE.Vector3(0, 0, 1).cross(front).normalize();
   const own = new THREE.Matrix4().makeBasis(front, ownSide, new THREE.Vector3(0, 0, 1));
   return new THREE.Quaternion().setFromRotationMatrix(looking.multiply(own.invert()));
+};
+
+/** how strongly a shape shows at a frame: by its keys, else as it is set */
+export const shapeAmount = ({ tracks }: ObjectAnimation, { name, amount = 0 }: StoredShape, frame: number) => {
+  const track = tracks[`shape.${name}`];
+  return track?.keys.length ? evaluate(track, frame) : amount;
 };
 
 export interface ObjectPose {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Point } from '../src/ik.ts';
-import { autoWeights, segmentDistance, storedWeights } from '../src/weights.ts';
+import { autoWeights, segmentDistance, shapeOffsets, storedWeights, withShape } from '../src/weights.ts';
 
 // an arm along x: upper arm 0 → 1, forearm 1 → 2
 const segments: [Point, Point][] = [
@@ -39,6 +39,51 @@ test('points follow their nearest bone; at the joint both, half each; weights su
     assert.ok(Math.abs(list.reduce((sum, [, weight]) => sum + weight, 0) - 1) < 1e-9);
   }
   assert.equal(autoWeights([[1, [0, 0, 0]]], []).size, 0);
+});
+
+test('shapes: points shared, found again by place; one of the same name made anew', () => {
+  const first = withShape(undefined, 'Smile', 0, [
+    [
+      [1, 0, 0],
+      [0, 0, 0.5],
+    ],
+    [
+      [2, 0, 0],
+      [0, 0, 0.25],
+    ],
+  ]);
+  const both = withShape(first, 'Blink', 0.5, [
+    [
+      [2, 0, 0],
+      [0, 1, 0],
+    ],
+    [
+      [3, 0, 0],
+      [0, 2, 0],
+    ],
+  ]);
+  const points: [number, Point][] = [
+    [7, [1, 0, 1e-6]],
+    [8, [2, 0, 0]],
+    [9, [3, 0, 0]],
+    [10, [4, 0, 0]],
+  ];
+  assert.equal(Buffer.from(both.points, 'base64').length, 3 * 12, 'three places, one shared');
+  assert.deepEqual(
+    shapeOffsets(both, points).map((moved) => Object.fromEntries(moved)),
+    [
+      { 7: [0, 0, 0.5], 8: [0, 0, 0.25] },
+      { 8: [0, 1, 0], 9: [0, 2, 0] },
+    ],
+  );
+  const again = withShape(both, 'Smile', 1, []);
+  assert.deepEqual(
+    again.list.map(({ name, amount }) => [name, amount]),
+    [
+      ['Blink', 0.5],
+      ['Smile', 1],
+    ],
+  );
 });
 
 test('weights of a file: found by place, bones by name, a bone twice added up, unknown points and bones left out', () => {

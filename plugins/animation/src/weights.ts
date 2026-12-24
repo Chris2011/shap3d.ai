@@ -1,7 +1,7 @@
-// Skin weights. Stored ones come from a file, found again by where the points lie. Automatic ones: each point follows the bones nearest to it, by distance to the bone's segment (head to
+// Skin weights and shapes. Stored ones come from a file, found again by where the points lie. Automatic ones: each point follows the bones nearest to it, by distance to the bone's segment (head to
 // tail) – near a joint it takes from both, so the skin bends smoothly. Pure numbers, tested in node.
 
-import type { StoredWeights } from './data';
+import type { ObjectShapes, StoredWeights } from './data';
 import type { Point } from './ik';
 
 /** the distance of a point from the segment a → b */
@@ -43,21 +43,20 @@ export const autoWeights = (points: Iterable<[number, Point]>, segments: [Point,
 const CELL = 1e-3;
 
 const bytesOf = (text: string) => Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0)).buffer;
+const base64 = (array: Float32Array | Uint32Array) => {
+  let text = '';
+  new Uint8Array(array.buffer).forEach((byte) => (text += String.fromCharCode(byte)));
+  return btoa(text);
+};
 
-/**
- * The weights a file gave, per point id: each point (in the skin's own coordinates) takes those of the stored point at
- * its place. `numbers` are the bones' indices by name. Points the file does not have, or whose bones are gone, are left out.
- */
-export const storedWeights = (stored: StoredWeights, points: Iterable<[number, Point]>, numbers: Map<string, number>) => {
-  const places = new Float32Array(bytesOf(stored.points));
-  const joints = new Uint16Array(bytesOf(stored.joints));
-  const shares = new Uint8Array(bytesOf(stored.shares));
+/** finds which of some stored points lies at a place (-1: none) */
+const finder = (places: Float32Array) => {
   const grid = new Map<string, number[]>();
   for (let at = 0; at * 3 < places.length; at++) {
     const key = [0, 1, 2].map((k) => Math.floor(places[at * 3 + k] / CELL)).join();
     (grid.get(key) ?? grid.set(key, []).get(key)!).push(at);
   }
-  const nearest = (point: Point) => {
+  return (point: Point) => {
     const [cx, cy, cz] = point.map((part) => Math.floor(part / CELL));
     let best = -1,
       bestDistance = CELL;
@@ -73,9 +72,58 @@ export const storedWeights = (stored: StoredWeights, points: Iterable<[number, P
     }
     return best;
   };
+};
+
+/** how far each stored shape moves the points at full strength, per point id – in the order of the list */
+export const shapeOffsets = (stored: ObjectShapes, points: Iterable<[number, Point]>) => {
+  const find = finder(new Float32Array(bytesOf(stored.points)));
+  const ids = new Map<number, number[]>();
+  for (const [id, point] of points) {
+    const at = find(point);
+    if (at >= 0) {
+      (ids.get(at) ?? ids.set(at, []).get(at)!).push(id);
+    }
+  }
+  return stored.list.map((shape) => {
+    const offsets = new Float32Array(bytesOf(shape.offsets));
+    const moved = new Map<number, Point>();
+    new Uint32Array(bytesOf(shape.at)).forEach((at, number) => {
+      for (const id of ids.get(at) ?? []) {
+        moved.set(id, [offsets[number * 3], offsets[number * 3 + 1], offsets[number * 3 + 2]]);
+      }
+    });
+    return moved;
+  });
+};
+
+/** the shapes with one more (or one of that name anew): `moved` has the points it moves and how far */
+export const withShape = (stored: ObjectShapes | undefined, name: string, amount: number, moved: [Point, Point][]): ObjectShapes => {
+  const places = [...new Float32Array(bytesOf(stored?.points ?? ''))];
+  const find = finder(Float32Array.from(places));
+  const at = moved.map(([point]) => {
+    const known = find(point);
+    return known >= 0 ? known : places.push(...point) / 3 - 1;
+  });
+  const shape = {
+    name,
+    amount,
+    at: base64(Uint32Array.from(at)),
+    offsets: base64(Float32Array.from(moved.flatMap(([, offset]) => offset))),
+  };
+  return { points: base64(Float32Array.from(places)), list: [...(stored?.list ?? []).filter((entry) => entry.name !== name), shape] };
+};
+
+/**
+ * The weights a file gave, per point id: each point (in the skin's own coordinates) takes those of the stored point at
+ * its place. `numbers` are the bones' indices by name. Points the file does not have, or whose bones are gone, are left out.
+ */
+export const storedWeights = (stored: StoredWeights, points: Iterable<[number, Point]>, numbers: Map<string, number>) => {
+  const find = finder(new Float32Array(bytesOf(stored.points)));
+  const joints = new Uint16Array(bytesOf(stored.joints));
+  const shares = new Uint8Array(bytesOf(stored.shares));
   const weights = new Map<number, [number, number][]>();
   for (const [id, point] of points) {
-    const at = nearest(point);
+    const at = find(point);
     if (at < 0) {
       continue;
     }
