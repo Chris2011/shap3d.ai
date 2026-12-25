@@ -343,7 +343,7 @@
         "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido.",
         "animateSample": "El movimiento de una figura fotograma a fotograma, para otros programas: por cada fotograma del rango, la matriz de cada hueso en su padre (16 números, por columnas), con claves, trayectorias, miradas e IK calculados. places contiene la matriz de la figura en el modelo por fotograma. Devuelve { fps, start, frames, places }.",
         "animateShape": "Forma (morph target, blend shape): una forma que pueden tomar los puntos de un grupo. move(x, y, z) la crea – dónde está cada punto con toda la fuerza, en las coordenadas del grupo; amount (0–1) ajusta su fuerza, con frame como fotograma clave – en el grupo y todo lo que contiene. remove: true la quita.",
-        "animateClip": "Reproduce otro movimiento (clip) de un grupo: uno de su archivo o uno creado aquí. add lo crea si no hay ninguno con ese nombre (vacío; los fotogramas clave que ya hay pasan a ser un clip propio), copy reproduce una copia con el nombre indicado, rename le da otro nombre, remove lo elimina. blend crea un clip que pasa de este al indicado, ambos mezclados durante frames fotogramas (12); copy da entonces nombre al nuevo. Sin nombre solo devuelve { clips, shown }: los nombres y el clip en curso."
+        "animateClip": "Reproduce otro movimiento (clip) de un grupo: uno de su archivo o uno creado aquí. add lo crea si no hay ninguno con ese nombre (vacío; los fotogramas clave que ya hay pasan a ser un clip propio), copy reproduce una copia con el nombre indicado, rename le da otro nombre, remove lo elimina. blend crea un clip que pasa de este al indicado, ambos mezclados durante frames fotogramas (12); copy da entonces nombre al nuevo; onward: false deja el segundo en su sitio, si no una figura que camina sigue desde donde está. Sin nombre solo devuelve { clips, shown }: los nombres y el clip en curso."
       },
       "demos": {
         "showcase": {
@@ -520,7 +520,9 @@
         "blend": "Fundir",
         "blendInto": "Pasar a",
         "blendFrames": "Fotogr. mezclados",
-        "blendHint": "Crea un clip nuevo: este pasa suavemente al elegido"
+        "blendHint": "Crea un clip nuevo: este pasa suavemente al elegido",
+        "onward": "Seguir desde ahí",
+        "onwardHint": "Una figura que camina sigue desde donde está; si no, el segundo clip queda en su sitio"
       }
     }
   }

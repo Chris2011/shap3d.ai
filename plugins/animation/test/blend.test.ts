@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blendTracks } from '../src/blend.ts';
+import { blendTracks, onwardBy } from '../src/blend.ts';
 import { evaluate } from '../src/curves.ts';
 import type { Track, Tracks } from '../src/data.ts';
 import { rotationOf } from '../src/joint.ts';
@@ -71,4 +71,42 @@ test('visibility switches in the middle; a motion shorter than the frames asked 
     frames: 50,
   });
   assert.deepEqual([x!.keys[0].value, evaluate(x!, 5), x!.keys.at(-1)!.frame], [0, 4, 21]);
+});
+
+test('a motion that gets somewhere goes on from there, one on the spot stays', () => {
+  const walk: Tracks = { x: line([1, 0], [21, 20]) };
+  const run: Tracks = { x: line([1, 0], [31, 60]) };
+  const onward = (from: Tracks, to: Tracks, range = RANGE) =>
+    blendTracks(
+      from,
+      to,
+      () => 0,
+      range,
+      onwardBy(from, to, () => 0, range)!,
+    ).x!;
+  const x = onward(walk, run);
+  assert.deepEqual([evaluate(x, 1), evaluate(x, 11)], [0, 10]);
+  for (let frame = 2; frame <= 41; frame++) {
+    const step = evaluate(x, frame) - evaluate(x, frame - 1);
+    assert.ok(step > 0.99 && step < 2.01, `between both speeds: ${step} at frame ${frame}`);
+  }
+  assert.ok(Math.abs(evaluate(x, 41) - evaluate(x, 21) - 40) < 1e-6, 'then the second one as it is');
+  // to a halt: it stays where the walk has brought it and does not slide back, with or without keys of its own
+  for (const still of [{}, { x: line([1, 7], [31, 7]) }]) {
+    const halt = onward(walk, still);
+    for (let frame = 2; frame <= 41; frame++) {
+      assert.ok(evaluate(halt, frame) >= evaluate(halt, frame - 1) - 1e-9, `back at frame ${frame}`);
+    }
+    assert.ok(evaluate(halt, 41) > 12 && evaluate(halt, 41) < 20);
+  }
+  const cut = onward(walk, run, { ...RANGE, frames: 0 });
+  assert.deepEqual(
+    [21, 22, 51].map((frame) => Math.round(evaluate(cut, frame) * 1e3) / 1e3),
+    [20, 22, 80],
+  );
+  const sway: Tracks = { x: line([1, 0], [6, 1], [16, -1], [21, 0]) };
+  assert.equal(
+    onwardBy(sway, { x: line([1, 1], [16, 0], [31, 1]) }, () => 0, RANGE),
+    null,
+  );
 });

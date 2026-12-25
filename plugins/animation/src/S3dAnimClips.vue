@@ -49,6 +49,9 @@
           {{ t('animation.clips.blend') }}
         </button>
       </div>
+      <label v-if="others.length" class="s3d-an-check" :title="t('animation.clips.onwardHint')">
+        <input v-model="onward" type="checkbox" /> {{ t('animation.clips.onward') }}
+      </label>
     </template>
     <p class="s3d-an-hint">{{ t('animation.clips.hint') }}</p>
   </section>
@@ -85,6 +88,7 @@ const clips = computed(
 const others = computed(() => clips.value.names.filter((name) => name !== clips.value.shown));
 const next = ref('');
 const frames = ref(12);
+const onward = ref(true);
 watch(others, (names) => names.includes(next.value) || (next.value = names[0] ?? ''), { immediate: true });
 
 const rename = (input: HTMLInputElement) => {
@@ -105,5 +109,5 @@ const edit = (change: (scene: SceneAnimation) => void) => {
   }
 };
 const blend = () =>
-  edit(clipBlended(group.value, clips.value.shown!, next.value, Math.min(500, Math.max(0, Math.round(+frames.value || 0)))));
+  edit(clipBlended(group.value, clips.value.shown!, next.value, Math.min(500, Math.max(0, Math.round(+frames.value || 0))), onward.value));
 </script>

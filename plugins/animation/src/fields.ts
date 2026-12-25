@@ -1,14 +1,14 @@
-import { blendTracks } from './blend';
+import { blendTracks, onwardBy, type BlendRange } from './blend';
 import { removeKeyAt, setKey } from './curves';
 import type { Instance } from '../../../src/core/model';
 import { shapePreviews, showFrame } from './apply';
 import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, showClip, tracksOfClip } from './clips';
-import { objectAnimation, writeObject, type ObjectAnimation, type SceneAnimation, type StoredShape, type Tracks } from './data';
+import { objectAnimation, writeObject, type ObjectAnimation, type SceneAnimation, type StoredShape, type Tracks, type Vec } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
 import { limitChannel, limitRotation, placementAt, placementOf, shapeAmount } from './pose';
 import { rigRootOf } from './rig';
-import { animatedNodes, findInstance, pivotOf } from './scene';
-import { t } from './runtime';
+import { animatedNodes, chain, findInstance, pivotOf } from './scene';
+import { t, THREE } from './runtime';
 import { learn, useAnimationState } from './state';
 
 /**
@@ -238,17 +238,49 @@ const restOf = (instance: Instance, animation: ObjectAnimation) => {
   return (channel: string) => values[channel] ?? 1;
 };
 
-/** a new clip that plays `from` and goes over into `to`, both mixed for some frames; it plays then */
-export const clipBlended = (group: Instance, from: string, to: string, frames: number, wanted?: string) => {
+/**
+ * How much the place is moved in each group of a figure for the second motion to go on where the first one has got to:
+ * all that get somewhere by themselves go as far as the outermost one, over the ground – its height stays that of the motion.
+ */
+const onwardShifts = (instances: Instance[], from: string, to: string, range: BlendRange) => {
+  const shifts = new Map<Instance, Vec[]>();
+  const nodes = animatedNodes()
+    .filter(({ instance }) => instances.includes(instance))
+    .sort((a, b) => a.ancestors.length - b.ancestors.length);
+  let over: InstanceType<typeof THREE.Vector3>[] | undefined;
+  for (const { instance, animation, ancestors } of nodes) {
+    if (ancestors.some((ancestor) => shifts.has(ancestor))) {
+      continue;
+    }
+    const by = onwardBy(tracksOfClip(animation, from) ?? {}, tracksOfClip(animation, to) ?? {}, restOf(instance, animation), range);
+    if (by) {
+      const world = new THREE.Matrix3().setFromMatrix4(chain(ancestors));
+      over ??= by.map((shift) => new THREE.Vector3(...shift).applyMatrix3(world).setZ(0));
+      const back = world.clone().invert();
+      shifts.set(
+        instance,
+        over.map((shift) => shift.clone().applyMatrix3(back).toArray() as Vec),
+      );
+    }
+  }
+  return shifts;
+};
+
+/** a new clip that plays `from` and goes over into `to`, both mixed for some frames; it plays then. `onward`: a figure that walks goes on from where it is, else `to` stays in its place */
+export const clipBlended = (group: Instance, from: string, to: string, frames: number, onward: boolean, wanted?: string) => {
   const { names, instances } = clipsIn(group);
   const both = `${from}-${to}`;
   const name = wanted ?? (names.includes(both) ? freeName(names, both) : both);
   const endOf = (clip: string) =>
     lastKey(instances.map((instance) => tracksOfClip(objectAnimation(instance) ?? { tracks: {} }, clip) ?? {}));
   const [fromEnd, toEnd] = [endOf(from), endOf(to)];
+  let shifts: Map<Instance, Vec[]> | undefined;
   return changeClips(group, (animation, instance, { start }) => {
     const range = { start, fromEnd: Math.max(start, fromEnd), toEnd: Math.max(start, toEnd), frames };
-    const tracks = blendTracks(tracksOfClip(animation, from) ?? {}, tracksOfClip(animation, to) ?? {}, restOf(instance, animation), range);
+    // worked out once, before the first group is changed
+    shifts ??= onward ? onwardShifts(instances, from, to, range) : new Map();
+    const [first, second] = [from, to].map((clip) => tracksOfClip(animation, clip) ?? {});
+    const tracks = blendTracks(first, second, restOf(instance, animation), range, shifts.get(instance));
     joinClips(animation, [name], undefined);
     showClip(animation, name);
     animation.tracks = tracks;
