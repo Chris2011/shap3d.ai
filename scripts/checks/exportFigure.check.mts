@@ -164,9 +164,10 @@ const spots = steps.map((frame) => ({
   angle: 40,
   penumbra: 0.5,
 }));
-const motion: ExportMotion = {
+const first: ExportMotion = {
   fps: FPS,
   frames: FRAMES,
+  clips: [{ from: 0, count: FRAMES }],
   joints,
   places,
   skins,
@@ -178,6 +179,34 @@ const motion: ExportMotion = {
   ]),
   materials: new Map([['Skin', steps.map((frame) => ({ color: `rgb(255, ${255 - ramp(frame)}, 255)` }))]]),
   lights: [{ name: 'Lamp', states: spots }],
+};
+// a second clip behind it: the forearm nods, the bump stays up; all else rests, camera and lights have no part in it
+const NOD = 7;
+const nods = Array.from({ length: NOD }, (_, frame) =>
+  fore.matrix.clone().multiply(about(joints.get(fore)!, turn(0, (frame / (NOD - 1)) * 0.8, 0))),
+);
+const rests = <T,>(value: T): T[] => new Array(NOD).fill(value);
+const behind = <K, T>(lists: Map<K, T[]>, of: (key: K) => T[]) => new Map([...lists].map(([key, list]) => [key, [...list, ...of(key)]]));
+const motion: ExportMotion = {
+  ...first,
+  frames: FRAMES + NOD,
+  clips: [...first.clips, { name: 'Nod', from: FRAMES, count: NOD }],
+  places: behind(places, (instance) => (instance === fore ? nods : rests(instance.matrix))),
+  skins: new Map(
+    [...skins].map(([instance, skin]) => [
+      instance,
+      {
+        ...skin,
+        shapes: skin.shapes.map((shape) => ({
+          ...shape,
+          strengths: [...shape.strengths, ...rests(shape.name === 'Up' ? 1 : shape.strengths[0])],
+        })),
+      },
+    ]),
+  ),
+  hidden: behind(hidden, () => rests(false)),
+  looks: behind(first.looks, () => rests({})),
+  materials: behind(first.materials, () => rests({})),
 };
 root.updateMatrixWorld(true);
 
@@ -361,6 +390,26 @@ for (const [format, read] of [
       });
     }
   }
+  action.stop();
+  const [, nod, ...more] = read.animations;
+  assert.deepEqual([nod.name, more.length], ['Nod', 0], format);
+  assert.ok(Math.abs(nod.duration - (NOD - 1) / FPS) < 1e-6);
+  // only what leaves its rest in it: the forearm and the bump
+  assert.equal(new Set(nod.tracks.map(({ name }) => name.split('.')[0])).size, 2, `${format}: ${nod.tracks.map(({ name }) => name)}`);
+  const nodding = mixer.clipAction(nod).setLoop(THREE.LoopOnce, 1);
+  nodding.clampWhenFinished = true;
+  nodding.play();
+  mixer.setTime(nod.duration);
+  read.updateMatrixWorld(true);
+  const wrist = new THREE.Vector3(...joints.get(hand)!)
+    .applyMatrix4(objects.get(hand)!.matrix)
+    .applyMatrix4(nods.at(-1)!)
+    .applyMatrix4(objects.get(upper)!.matrixWorld);
+  const off = new THREE.Vector3()
+    .setFromMatrixPosition(node('hand.L').matrixWorld)
+    .distanceTo(new THREE.Vector3(wrist.x, wrist.z, -wrist.y));
+  assert.ok(off < 2e-5, `${format} nod: ${off} m off`);
+  assert.ok(Math.abs(meshIn('Bump').morphTargetInfluences![0] - 1) < 1e-6, format);
   assert.ok(compared > 2000, format);
   // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
   // and in glTF the two things on the arm that are scaled away
@@ -377,7 +426,10 @@ assert.deepEqual(
   ['armL', 'forearmL'],
 );
 assert.deepEqual(Object.keys(skinned.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
-assert.equal(other.animations.length, 1);
+assert.deepEqual(
+  other.animations.map(({ name }) => name),
+  ['Scene', 'Nod'],
+);
 const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
 assert.ok(glTFSleeve.isSkinnedMesh);
 assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);

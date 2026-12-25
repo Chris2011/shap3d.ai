@@ -1353,10 +1353,26 @@ export class Viewer {
     } else {
       this.displayPlaces.delete(instance);
     }
-    this.applyDisplayPlaces(instance);
+    if (this.heldPlaces) {
+      this.heldPlaces.add(instance);
+    } else {
+      this.applyDisplayPlaces(new Set([instance]));
+    }
     this.displayRevision++;
     this.skinsStale = this.displaySkins.size > 0;
     this.needsRender = true;
+  }
+
+  private heldPlaces: Set<Instance> | null = null;
+  /** for work that places groups many times before the view is drawn: they are put there once, at its end */
+  placeAtOnce<T>(work: () => T) {
+    const held = (this.heldPlaces = new Set());
+    try {
+      return work();
+    } finally {
+      this.heldPlaces = null;
+      this.applyDisplayPlaces(held);
+    }
   }
 
   /** bends an instance's points with bones for now (null: back to its own shape) – see DisplaySkin */
@@ -1877,12 +1893,12 @@ export class Viewer {
   }
 
   /**
-   * puts the groups below the instances shown elsewhere there (only those below `only`, when given): every instance
+   * puts the groups below the instances shown elsewhere there (only those below one of `only`, when given): every instance
    * on the way down counts with the place it is shown at, so a group inside a moved group moves along and adds its own
    */
-  private applyDisplayPlaces(only?: Instance) {
+  private applyDisplayPlaces(only?: Set<Instance>) {
     for (const built of this.builtGroups) {
-      if (only ? !built.path.includes(only) : !built.path.some((instance) => this.displayPlaces.has(instance))) {
+      if (!built.path.some((instance) => (only ?? this.displayPlaces).has(instance))) {
         continue;
       }
       const world = new THREE.Matrix4();

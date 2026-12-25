@@ -67,14 +67,34 @@ const bentMesh = (mesh: THREE.Mesh, instance: Instance, { weights, shapes }: Exp
   return made;
 };
 
-/** makes the groups of `scene` that are bones into bones, bends its meshes with them; returns the motion, if anything moves */
+/** makes the groups of `scene` that are bones into bones, bends its meshes with them; returns the motions in which anything moves */
 export const addFigures = (
   scene: THREE.Object3D,
   motion: ExportMotion,
   instanceOf: (group: THREE.Object3D) => Instance | undefined,
 ): THREE.AnimationClip[] => {
-  const times = Array.from({ length: motion.frames }, (_, frame) => frame / motion.fps);
-  const tracks: THREE.KeyframeTrack[] = [];
+  const title = scene.name || 'Animation'; // i18n-ignore – name in the file
+  const clips = motion.clips.map(({ name = title, from, count }) => ({
+    name,
+    from,
+    count,
+    times: Array.from({ length: count }, (_, frame) => frame / motion.fps),
+    tracks: [] as THREE.KeyframeTrack[],
+  }));
+  /** keys a property in the clips in which it leaves its rest */
+  const addKeys = (Track: typeof THREE.KeyframeTrack, property: string, rest: number[], values: number[], stepped = false) => {
+    const size = rest.length;
+    for (const { from, count, times, tracks } of clips) {
+      const own = values.slice(from * size, (from + count) * size);
+      if (own.some((part, k) => Math.abs(part - rest[k % size]) > STILL)) {
+        const track = new Track(property, times, own);
+        if (stepped) {
+          track.setInterpolation(THREE.InterpolateDiscrete);
+        }
+        tracks.push(track);
+      }
+    }
+  };
   const nodes = new Map<Instance, THREE.Object3D[]>();
   const figures: { instance: Instance; holder: THREE.Object3D }[] = [];
 
@@ -83,6 +103,9 @@ export const addFigures = (
     const before = node.quaternion.clone();
     const values = { position: [] as number[], quaternion: [] as number[], scale: [] as number[] };
     for (const [frame, matrix] of frames.entries()) {
+      if (clips.some(({ from }) => from === frame)) {
+        before.copy(node.quaternion);
+      }
       const { place, turn, scale } = matrixParts(matrix, before);
       if (hidden?.[frame]) {
         scale.setScalar(0);
@@ -97,15 +120,8 @@ export const addFigures = (
       values.scale.push(...scale.toArray());
     }
     for (const channel of ['position', 'quaternion', 'scale'] as const) {
-      const rest = node[channel].toArray();
-      if (values[channel].some((part, k) => Math.abs(part - rest[k % rest.length]) > STILL)) {
-        const Track = channel === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
-        const track = new Track(`${node.uuid}.${channel}`, times, values[channel]);
-        if (hidden && channel === 'scale') {
-          track.setInterpolation(THREE.InterpolateDiscrete);
-        }
-        tracks.push(track);
-      }
+      const Track = channel === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
+      addKeys(Track, `${node.uuid}.${channel}`, node[channel].toArray(), values[channel], !!hidden && channel === 'scale');
     }
   };
 
@@ -140,7 +156,7 @@ export const addFigures = (
       nodes.set(instance, [...(nodes.get(instance) ?? []), node]);
       const own = motion.hidden.get(instance);
       const hidden = own && hiddenAround ? own.map((gone, frame) => gone || hiddenAround[frame]) : (own ?? hiddenAround);
-      const frames = motion.places.get(instance) ?? (hidden && times.map(() => group.matrix));
+      const frames = motion.places.get(instance) ?? (hidden && hidden.map(() => group.matrix));
       if (frames) {
         // a bone scaled to nothing would pull the skin along
         keyPlaces(node, frames.map(seen), ownJoint ? undefined : hidden);
@@ -149,7 +165,7 @@ export const addFigures = (
         holder.updateMatrix();
         keyPlaces(
           holder,
-          times.map(() => holder.matrix),
+          hidden.map(() => holder.matrix),
           hidden,
         );
       }
@@ -215,12 +231,11 @@ export const addFigures = (
         bent.updateMatrixWorld(true);
         bent.bind(skeleton!, bent.matrixWorld);
       }
-      if (skin.shapes.some(({ strengths }) => strengths.some((strength) => Math.abs(strength - strengths[0]) > STILL))) {
-        const values = times.flatMap((_, frame) => skin.shapes.map(({ strengths }) => strengths[frame]));
-        tracks.push(new THREE.NumberKeyframeTrack(`${bent.uuid}.morphTargetInfluences`, times, values));
+      if (skin.shapes.length) {
+        const values = Array.from({ length: motion.frames }, (_, frame) => skin.shapes.map(({ strengths }) => strengths[frame])).flat();
+        addKeys(THREE.NumberKeyframeTrack, `${bent.uuid}.morphTargetInfluences`, bent.morphTargetInfluences!, values);
       }
     }
   }
-  const name = scene.name || 'Animation'; // i18n-ignore – name in the file
-  return tracks.length ? [new THREE.AnimationClip(name, times.at(-1), tracks)] : [];
+  return clips.flatMap(({ name, times, tracks }) => (tracks.length ? [new THREE.AnimationClip(name, times.at(-1), tracks)] : []));
 };

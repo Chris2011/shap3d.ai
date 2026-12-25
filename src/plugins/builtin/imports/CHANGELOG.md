@@ -5,6 +5,7 @@
 ### Added
 
 - **All takes of an FBX file come in**: the first one that moves something is on the timeline, the others are clips the Animation plugin (1.8.0) switches to. Until now all but the first were lost.
+- **The FBX export writes every clip** as a take of its own under its name: first what the timeline plays, then the others.
 
 ## [1.12.0] – Shap3D.ai 0.36.0
 

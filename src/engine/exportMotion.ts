@@ -10,16 +10,19 @@ import type { DisplayLook, DisplayMaterialLook } from './viewer';
 
 /** a plugin's motion of the model: it can show any frame of it through `display` */
 export interface MotionSource {
-  /** null: nothing moves or bends */
-  range: () => { fps: number; start: number; end: number } | null;
-  show: (frame: number) => void;
+  /** null: nothing moves or bends; `name` is what the files call it, by default as the model */
+  range: () => { fps: number; start: number; end: number; name?: string } | null;
+  /** more motions of the model, each on its own: they become animations of their own in the files */
+  clips?: () => { name: string; start: number; end: number }[];
+  /** shows a frame – of the motion `clip`, or without a name of the one `range` tells of */
+  show: (frame: number, clip?: string) => void;
   /** shows again what was there before the first `show` */
   restore: () => void;
   /** the groups that are bones, each with its joint in its own coordinates */
   joints: () => Map<Instance, [number, number, number]>;
   /** the camera the frame shown is seen through (z up, metres) – null: the motion has none */
   camera?: () => (CameraState & { name: string }) | null;
-  /** the lights of the frame shown (z up, metres) – every frame the same ones in the same order */
+  /** the lights of the frame shown (z up, metres) – every frame the same ones in the same order; clips have none */
   lights?: () => (PluginLight & { name: string })[];
 }
 
@@ -29,16 +32,19 @@ export interface ExportSkin {
   weights: Map<number, [number, number][]>;
   shapes: { name: string; offsets: Map<number, [number, number, number]>; /** frame by frame */ strengths: number[] }[];
 }
+/** several motions lie one behind the other in every list of frames; `clips` says where each one is */
 export interface ExportMotion {
   fps: number;
+  /** of all clips together */
   frames: number;
+  clips: { name?: string; from: number; count: number }[];
   joints: Map<Instance, [number, number, number]>;
   /** the matrix in its parent frame by frame, of the instances that leave their place */
   places: Map<Instance, THREE.Matrix4[]>;
   skins: Map<Instance, ExportSkin>;
   /** frame by frame, of the instances that are out of sight in one of them */
   hidden: Map<Instance, boolean[]>;
-  /** the camera frame by frame; shots of several cameras are one that jumps */
+  /** the camera frame by frame, in the first clip only as the lights; shots of several cameras are one that jumps */
   camera: { name: string; states: CameraState[] } | null;
   /** frame by frame, of the instances shown in another colour or see-through, and of such materials by their names */
   looks: Map<Instance, DisplayLook[]>;
@@ -76,13 +82,16 @@ export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
 };
 
 /** every frame of what a plugin shows; null: nothing moves or bends */
-export const sampleMotion = ({ viewer, model }: Editor): ExportMotion | null => {
+export const sampleMotion = (editor: Editor) => editor.viewer.placeAtOnce(() => sampleFrames(editor));
+
+const sampleFrames = ({ viewer, model }: Editor): ExportMotion | null => {
   const source = [...viewer.motionSources].find((candidate) => candidate.range());
   if (!source) {
     return null;
   }
-  const { fps, start, end } = source.range()!;
-  const frames = Math.max(1, Math.round(end - start) + 1);
+  const { fps, ...first } = source.range()!;
+  const clips: ExportMotion['clips'] = [];
+  let frames = 0;
   const paths = viewer.instancePaths();
   const instances = [...paths.keys()];
   const places = new Map(instances.map((instance): [Instance, THREE.Matrix4[]] => [instance, []]));
@@ -93,8 +102,14 @@ export const sampleMotion = ({ viewer, model }: Editor): ExportMotion | null => 
   const materials = new Map(model.materials.map(({ name }): [string, DisplayMaterialLook[]] => [name, []]));
   const lights: ExportMotion['lights'] = [];
   try {
-    for (let frame = 0; frame < frames; frame++) {
-      source.show(start + frame);
+    const steps = [first, ...(source.clips?.() ?? [])].flatMap(({ name, start, end }, number) => {
+      const count = Math.max(1, Math.round(end - start) + 1);
+      clips.push({ name, from: frames, count });
+      frames += count;
+      return Array.from({ length: count }, (_, frame) => [start + frame, number ? name : undefined] as const);
+    });
+    for (const [frame, clip] of steps) {
+      source.show(frame, clip);
       places.forEach((list, instance) => list.push(viewer.shownMatrix(instance).clone()));
       hidden.forEach((list, instance) => list.push(!!viewer.shownLook(instance)?.hidden));
       looks.forEach((list, instance) => list.push(viewer.shownLook(instance) ?? {}));
@@ -141,7 +156,7 @@ export const sampleMotion = ({ viewer, model }: Editor): ExportMotion | null => 
         }
       });
     }
-    return { fps, frames, joints: source.joints(), places, skins, hidden, camera, looks, materials, lights };
+    return { fps, frames, clips, joints: source.joints(), places, skins, hidden, camera, looks, materials, lights };
   } finally {
     source.restore();
   }

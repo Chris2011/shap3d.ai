@@ -109,19 +109,29 @@ export const fbxOfScene = (
     return { id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceMaterials }), numbers };
   };
 
-  let take: ReturnType<typeof fbx.animation> | undefined;
-  const keys = (id: bigint, property: string, short: string, axes: Record<string, number[]>, stepped = false) => {
-    take ??= fbx.animation(root.name || 'Take 001', motion!.fps, motion!.frames); // i18n-ignore – name in the file
-    take.key(id, property, short, axes, stepped);
-  };
-  /** the colour (r, g, b) over time, if it changes from `rest` */
-  const keyColor = (id: bigint, property: string, rest: Vec3, frames: Vec3[]) => {
-    if (frames.some((color) => color.some((part, k) => Math.abs(part - rest[k]) > STILL))) {
-      const [X, Y, Z] = [0, 1, 2].map((k) => frames.map((color) => color[k]));
-      // three.js' loader stops at colour curves whose name has none of S, R and T in it
-      keys(id, property, 'RGB', { X, Y, Z });
-    }
-  };
+  /** per clip of the motion the keys of all that leaves its rest in it – written last, so the takes are in the order of the clips */
+  const keysIn = (motion?.clips ?? []).map((): Parameters<ReturnType<typeof fbx.animation>['key']>[] => []);
+  /** keys a property in the clips in which it leaves its rest: a value per axis, frame by frame */
+  const keys = (id: bigint, property: string, short: string, rest: number[], frames: number[][], stepped = false) =>
+    motion!.clips.forEach(({ from, count }, clip) => {
+      const own = frames.slice(from, from + count);
+      if (own.some((values) => values.some((value, k) => Math.abs(value - rest[k]) > STILL))) {
+        const axes = rest.map((_, k) => [rest.length > 1 ? 'XYZ'[k] : property, own.map((values) => values[k])] as const);
+        keysIn[clip].push([id, property, short, Object.fromEntries(axes), stepped]);
+      }
+    });
+  /** the same for a property with one value */
+  const keyValue = (id: bigint, property: string, rest: number, values: number[], stepped = false) =>
+    keys(
+      id,
+      property,
+      property,
+      [rest],
+      values.map((value) => [value]),
+      stepped,
+    );
+  // three.js' loader stops at colour curves whose name has none of S, R and T in it
+  const keyColor = (id: bigint, property: string, rest: Vec3, frames: Vec3[]) => keys(id, property, 'RGB', rest, frames);
   const materials = new Map<string, bigint>();
   /** a material of the file; `looks` are those over time of the groups it lies in, from the outside in – it is theirs alone then */
   const materialOf = (material: THREE.MeshStandardMaterial, looks: DisplayLook[][], title: string) => {
@@ -145,7 +155,7 @@ export const fbxOfScene = (
       });
       materials.set(key, id);
       // a picture takes the colour's place
-      if (!material.map) {
+      if (!material.map && frames.length) {
         keyColor(
           id,
           'DiffuseColor',
@@ -153,26 +163,39 @@ export const fbxOfScene = (
           frames.map((frame) => partsOf(frame.color)),
         );
       }
-      if (frames.some(({ opacity }) => Math.abs(opacity - material.opacity) > STILL)) {
-        keys(id, 'TransparencyFactor', 'TransparencyFactor', { TransparencyFactor: frames.map(({ opacity }) => 1 - opacity) });
+      if (frames.length) {
+        keyValue(
+          id,
+          'TransparencyFactor',
+          1 - material.opacity,
+          frames.map(({ opacity }) => 1 - opacity),
+        );
       }
     }
     return id;
   };
 
+  /** the first frame of each clip */
+  const starts = new Set(motion?.clips.map(({ from }) => from));
   /** the keys of a node that rests at `rest`; a channel that rests gets none */
   const keyPlaces = (id: bigint, rest: Place, frames: Place[]) => {
     let before = rest.turn;
-    const places = frames.map((place) => ({ ...place, turn: (before = nearestTurn(place.turn, before)) }));
+    const places = frames.map((place, frame) => ({
+      ...place,
+      turn: (before = nearestTurn(place.turn, starts.has(frame) ? rest.turn : before)),
+    }));
     for (const [channel, property, short] of [
       ['at', 'Lcl Translation', 'T'],
       ['turn', 'Lcl Rotation', 'R'],
       ['scale', 'Lcl Scaling', 'S'],
     ] as const) {
-      if (places.some((place) => place[channel].some((part, k) => Math.abs(part - rest[channel][k]) > STILL))) {
-        const [X, Y, Z] = [0, 1, 2].map((k) => places.map((place) => place[channel][k]));
-        keys(id, property, short, { X, Y, Z });
-      }
+      keys(
+        id,
+        property,
+        short,
+        rest[channel],
+        places.map((place) => place[channel]),
+      );
     }
   };
 
@@ -247,9 +270,8 @@ export const fbxOfScene = (
         }),
       );
       shapes.forEach(({ strengths }, k) => {
-        if (strengths.some((strength) => Math.abs(strength - strengths[0]) > STILL)) {
-          keys(channels[k], 'DeformPercent', 'DeformPercent', { DeformPercent: strengths.map((strength) => strength * 100) });
-        }
+        const percents = strengths.map((strength) => strength * 100);
+        keyValue(channels[k], 'DeformPercent', percents[0], percents);
       });
     }
   };
@@ -293,7 +315,8 @@ export const fbxOfScene = (
       const hidden = motion?.hidden.get(instance);
       if (hidden) {
         // what hangs on it goes with it, as FBX has it by itself
-        keys(id, 'Visibility', 'Visibility', { Visibility: hidden.map((gone) => (gone ? 0 : 1)) }, true); // i18n-ignore – name in the file
+        const shown = hidden.map((gone) => (gone ? 0 : 1));
+        keyValue(id, 'Visibility', 1, shown, true); // i18n-ignore – name in the file
       }
     }
     if (meshes.length) {
@@ -339,17 +362,28 @@ export const fbxOfScene = (
     fbx.connect(id, 0n);
     keyPlaces(id, stands[0], stands);
     keyColor(lamp, 'Color', colors[0], colors); // i18n-ignore – name in the file
-    if (strengths.some((strength) => Math.abs(strength - strengths[0]) > STILL)) {
-      keys(lamp, 'Intensity', 'Intensity', { Intensity: strengths }); // i18n-ignore – name in the file
-    }
+    keyValue(lamp, 'Intensity', strengths[0], strengths); // i18n-ignore – name in the file
   }
   if (motion?.camera) {
     const { name, states } = motion.camera;
     const { id, lens } = cameraOf(name, states[0]);
     keyPlaces(id, standOf(states[0]), states.map(standOf));
-    if (states.some(({ fov }) => Math.abs(fov - states[0].fov) > STILL)) {
-      keys(lens, 'FieldOfView', 'FieldOfView', { FieldOfView: states.map(({ fov }) => fov) });
-    }
+    keyValue(
+      lens,
+      'FieldOfView',
+      states[0].fov,
+      states.map(({ fov }) => fov),
+    );
   }
-  return fbx.file(take && { fps: motion!.fps, stop: take.stop, take: root.name || 'Take 001' }); // i18n-ignore – name in the file
+  const takes = keysIn.flatMap((list, clip) => {
+    if (!list.length) {
+      return [];
+    }
+    const { name = root.name || 'Take 001', count } = motion!.clips[clip];
+    const { stop, key } = fbx.animation(name, motion!.fps, count);
+    list.forEach((entry) => key(...entry));
+    return [{ name, stop }];
+  });
+  const stop = takes.reduce((latest, take) => (take.stop > latest ? take.stop : latest), 0n);
+  return fbx.file(takes.length ? { fps: motion!.fps, stop, take: takes[0].name } : undefined);
 };

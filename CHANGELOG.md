@@ -68,6 +68,11 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **All animations of a glTF or GLB file come in**, on figures and on moving parts. The first one is on the timeline, the others are clips the Animation plugin (1.8.0) switches to. Until now all but the first were lost.
+- **The glTF and GLB export writes every clip** as an animation of its own under its name: first what the timeline plays, then the others. Plugins offer them with `display.motion({ clips })`.
+
+### Changed
+
+- Motions of many bones export faster – about three times with 60 bones in a chain.
 
 ## [0.36.0] – Unreleased
 
