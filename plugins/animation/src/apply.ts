@@ -1,6 +1,6 @@
 import type { Instance } from '../../../src/core/model';
 import { sceneAnimation, type SceneAnimation, type Vec } from './data';
-import { fovOf, poseAt, shapeAmount, type ScenePose } from './pose';
+import { fovOf, poseAt, shapeAmount, type CameraPose, type ScenePose } from './pose';
 import { bonesOf, rigRootOf } from './rig';
 import { pluginContext, THREE } from './runtime';
 import { animatedNodes, chain, pivotOf } from './scene';
@@ -143,16 +143,14 @@ const applyLights = (current: ScenePose) => {
   lightsSet = current.lights.length > 0;
 };
 
+/** the camera of a pose as the view takes it */
+export const cameraState = ({ position, target, lens }: CameraPose) => ({ position, target, fov: fovOf(lens), ortho: false });
+
 /** puts the camera of the pose into the view (looking through it) */
 const applyCamera = (current: ScenePose) => {
-  if (!current.camera) {
-    return;
+  if (current.camera) {
+    pluginContext().editor.viewer.rig.applyState(cameraState(current.camera), false);
   }
-  const rig = pluginContext().editor.viewer.rig;
-  rig.applyState(
-    { position: current.camera.position, target: current.camera.target, fov: fovOf(current.camera.lens), ortho: false },
-    false,
-  );
 };
 
 type Skin = NonNullable<Parameters<ReturnType<typeof pluginContext>['display']['skin']>[1]>;
