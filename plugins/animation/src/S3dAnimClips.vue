@@ -1,10 +1,11 @@
 <template>
-  <!-- the clips of the selected group: the motions its file has, a click plays another one -->
-  <section v-if="clips.names.length > 1" class="s3d-an-section">
+  <!-- the clips of the selected group: the motions it has, a click plays another one -->
+  <section v-if="clips.names.length || clips.keyed" class="s3d-an-section">
     <div class="s3d-an-heading">
       <span>{{ t('animation.clips.title') }}</span>
+      <button type="button" class="s3d-btn" @click="edit(clipAdded(group))">{{ t('animation.clips.add') }}</button>
     </div>
-    <div class="s3d-an-shapes">
+    <div v-if="clips.names.length" class="s3d-an-shapes">
       <button
         v-for="name in clips.names"
         :key="name"
@@ -13,9 +14,22 @@
         :class="{ active: name === clips.shown }"
         :aria-pressed="name === clips.shown"
         :title="name"
-        @click="show(name)"
+        @click="edit(clipChange(group, name))"
       >
         <span class="s3d-an-name">{{ name }}</span>
+      </button>
+    </div>
+    <div v-if="clips.shown !== undefined" class="s3d-an-row">
+      <input
+        class="s3d-input s3d-an-grow"
+        :aria-label="t('animation.clips.name')"
+        :title="t('animation.clips.name')"
+        :value="clips.shown"
+        @change="rename($event.target as HTMLInputElement)"
+        @keydown.stop
+      />
+      <button v-if="clips.names.length > 1" type="button" class="s3d-btn" @click="edit(clipRemoved(group, clips.shown))">
+        {{ t('animation.clips.remove') }}
       </button>
     </div>
     <p class="s3d-an-hint">{{ t('animation.clips.hint') }}</p>
@@ -24,7 +38,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { clipChange, clipsIn } from './fields';
+import type { SceneAnimation } from './data';
+import { clipAdded, clipChange, clipRemoved, clipRenamed, clipsIn } from './fields';
 import { editScene, selectedInstances } from './keying';
 import { jumpTo, play } from './player';
 import { pluginContext, t } from './runtime';
@@ -41,12 +56,25 @@ const group = computed(() => {
   return selectedInstances()[0];
 });
 const clips = computed(
-  () => (void state.revision, void editor.ui.revision, group.value ? clipsIn(group.value) : { names: [], shown: undefined }),
+  () => (
+    void state.revision,
+    void editor.ui.revision,
+    group.value ? clipsIn(group.value) : { names: [] as string[], shown: undefined, keyed: false }
+  ),
 );
 
-const show = (name: string) => {
+const rename = (input: HTMLInputElement) => {
+  const name = input.value.trim();
+  const { names, shown } = clips.value;
+  if (!name || names.includes(name)) {
+    input.value = shown!;
+    return;
+  }
+  editScene(t('animation.undo.clip'), clipRenamed(group.value, shown!, name));
+};
+const edit = (change: (scene: SceneAnimation) => void) => {
   const { playing } = state;
-  editScene(t('animation.undo.clip'), clipChange(group.value, name));
+  editScene(t('animation.undo.clip'), change);
   jumpTo('start');
   if (playing) {
     play();

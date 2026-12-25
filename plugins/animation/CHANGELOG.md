@@ -1,5 +1,19 @@
 # Changelog – Animation plugin
 
+## [1.9.0] – Shap3D.ai 0.37.0
+
+### Added
+
+- **Clips of your own**: _New clip_ in the panel starts an empty one for the selected group and all in it, beside those of its file; keys the group already has become a clip of their own. The clip that plays can be renamed and removed. For scripts `s3d.animateClip(group, name, { add, rename, remove })`.
+
+### Changed
+
+- Keys given to a part that has no clips, in a group that has some, belong to the clip that plays as soon as another one is shown.
+
+### Fixed
+
+- A part without a bone lost the keys of all its clips when a clip was shown that has none for it.
+
 ## [1.8.0] – Shap3D.ai 0.37.0
 
 ### Added

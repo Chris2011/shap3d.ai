@@ -78,7 +78,7 @@ const POSE_ICON =
 const plugin: S3dPlugin = {
   id: 'animation',
   name: 'animation.plugin.name',
-  version: '1.8.0',
+  version: '1.9.0',
   author: 'Shap3D.ai',
   icon: ICON,
   description: 'animation.plugin.description',
@@ -335,8 +335,8 @@ const plugin: S3dPlugin = {
     extend(
       'animateClip',
       scriptClip,
-      's3d.animateClip(group, name?)',
-      "const { clips, shown } = s3d.animateClip('Fox');\nconsole.log(shown, clips.join(', '));\ns3d.animateClip('Fox', clips.at(-1));",
+      's3d.animateClip(group, name?, { add, rename, remove })',
+      "const { clips, shown } = s3d.animateClip('Fox');\nconsole.log(shown, clips.join(', '));\ns3d.animateClip('Fox', clips.at(-1));\ns3d.animateClip('Fox', 'Sleep', { add: true });",
     );
     extend('animateSkin', scriptSkin, 's3d.animateSkin(group, on)', 's3d.animateSkin(sleeve);');
     extend('animateClear', scriptClear, 's3d.animateClear(group?)', 's3d.animateClear();');

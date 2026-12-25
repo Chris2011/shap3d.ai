@@ -1,8 +1,8 @@
 import { removeKeyAt, setKey } from './curves';
 import type { Instance } from '../../../src/core/model';
 import { shapePreviews, showFrame } from './apply';
-import { endAfter, lastKey, showClip } from './clips';
-import { objectAnimation, writeObject, type SceneAnimation, type StoredShape, type Tracks } from './data';
+import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, showClip } from './clips';
+import { objectAnimation, writeObject, type ObjectAnimation, type SceneAnimation, type StoredShape, type Tracks } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
 import { limitChannel, limitRotation, placementAt, shapeAmount } from './pose';
 import { rigRootOf } from './rig';
@@ -180,24 +180,52 @@ export const fromHex = (hex: string) => {
 /** the clips of a group and all in it, or of the whole figure it belongs to: their names and the one that plays */
 export const clipsIn = (group: Instance) => {
   const whole = rigRootOf(group) ?? group;
-  const nodes = animatedNodes().filter(
-    ({ instance, ancestors, animation }) => animation.clips && (instance === whole || ancestors.includes(whole)),
-  );
+  const nodes = animatedNodes().filter(({ instance, ancestors }) => instance === whole || ancestors.includes(whole));
+  const withClips = nodes.filter(({ animation }) => animation.clips);
   return {
-    names: [...new Set(nodes.flatMap(({ animation }) => animation.clips!.map((clip) => clip.name)))],
-    shown: nodes[0]?.animation.clip,
-    instances: nodes.map(({ instance }) => instance),
+    names: [...new Set(withClips.flatMap(({ animation }) => animation.clips!.map((clip) => clip.name)))],
+    shown: withClips[0]?.animation.clip,
+    keyed: nodes.some(({ animation }) => Object.values(animation.tracks).some((track) => track?.keys.length)),
+    instances: nodes.length ? nodes.map(({ instance }) => instance) : [whole],
   };
 };
 
-/** the change that plays another clip of a group – the timeline goes along with its length */
-export const clipChange = (group: Instance, name: string) => (scene: SceneAnimation) => {
+/** a change to the clips of a group and all in it – the timeline goes along with the length of the one that plays */
+const changeClips = (group: Instance, change: (animation: ObjectAnimation) => void) => (scene: SceneAnimation) => {
   const last = () => lastKey([...animatedNodes().map(({ animation }) => animation.tracks), ...scene.cameras.map(({ tracks }) => tracks)]);
   const before = last();
-  for (const instance of clipsIn(group).instances) {
-    const animation = structuredClone(objectAnimation(instance)!);
-    showClip(animation, name);
+  const { names, shown, instances } = clipsIn(group);
+  for (const instance of instances) {
+    const animation = structuredClone(objectAnimation(instance)) ?? { tracks: {} };
+    joinClips(animation, names, shown);
+    change(animation);
     writeObject(instance, animation);
   }
   scene.end = endAfter(scene, before, last());
+};
+
+/** plays another clip of a group */
+export const clipChange = (group: Instance, name: string) => changeClips(group, (animation) => showClip(animation, name));
+
+/** a new clip without keys, which plays then; the keys of a group without clips become one of their own */
+export const clipAdded = (group: Instance, wanted?: string) => {
+  const { names, keyed } = clipsIn(group);
+  const base = t('animation.undo.clip');
+  const own = !names.length && keyed ? [freeName(wanted ? [wanted] : [], base)] : [];
+  const name = wanted ?? freeName([...names, ...own], base);
+  return changeClips(group, (animation) => {
+    joinClips(animation, own, own[0]);
+    joinClips(animation, [name], undefined);
+    showClip(animation, name);
+  });
+};
+
+export const clipRenamed = (group: Instance, name: string, to: string) =>
+  changeClips(group, (animation) => renameClip(animation, name, to));
+
+/** without a clip: the one beside it plays, if it did */
+export const clipRemoved = (group: Instance, name: string) => {
+  const { names } = clipsIn(group);
+  const at = names.indexOf(name);
+  return changeClips(group, (animation) => removeClip(animation, name, names[at + 1] ?? names[at - 1]));
 };

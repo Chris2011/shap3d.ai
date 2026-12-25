@@ -319,7 +319,8 @@
         "noBone": "El rig no tiene el hueso «{name}».",
         "noPose": "El rig no tiene la pose «{name}».",
         "noShape": "El grupo {target} no tiene la forma «{name}».",
-        "noClip": "El grupo {target} no tiene el clip «{name}»."
+        "noClip": "El grupo {target} no tiene el clip «{name}».",
+        "clipName": "El clip de {target} no puede llamarse «{name}»: el nombre está vacío o ya existe."
       },
       "script": {
         "animate": "Pone claves a un grupo o componente en un fotograma: dónde está su pivote (at), su giro en grados (rotate), su escala, si es visible, su color y opacidad – con una curva (interp). Devuelve su id.",
@@ -342,7 +343,7 @@
         "animateSkin": "Piel: un grupo dentro de un rig se dobla con sus huesos – cada punto sigue a los huesos más cercanos, ponderados, solo en la vista; false lo vuelve rígido.",
         "animateSample": "El movimiento de una figura fotograma a fotograma, para otros programas: por cada fotograma del rango, la matriz de cada hueso en su padre (16 números, por columnas), con claves, trayectorias, miradas e IK calculados. places contiene la matriz de la figura en el modelo por fotograma. Devuelve { fps, start, frames, places }.",
         "animateShape": "Forma (morph target, blend shape): una forma que pueden tomar los puntos de un grupo. move(x, y, z) la crea – dónde está cada punto con toda la fuerza, en las coordenadas del grupo; amount (0–1) ajusta su fuerza, con frame como fotograma clave – en el grupo y todo lo que contiene. remove: true la quita.",
-        "animateClip": "Reproduce otra de las animaciones que trajo un archivo (clips). Sin nombre solo devuelve { clips, shown }: sus nombres y el que se reproduce."
+        "animateClip": "Reproduce otro movimiento (clip) de un grupo: uno de su archivo o uno creado aquí. add lo crea si no hay ninguno con ese nombre (vacío; los fotogramas clave que ya hay pasan a ser un clip propio), rename le da otro nombre, remove lo elimina. Sin nombre solo devuelve { clips, shown }: los nombres y el clip en curso."
       },
       "demos": {
         "showcase": {
@@ -511,7 +512,10 @@
       },
       "clips": {
         "title": "Clips",
-        "hint": "Las animaciones del archivo. Una se reproduce y recibe los cambios; las demás conservan sus fotogramas clave."
+        "hint": "Un clip se reproduce y recibe los cambios; los demás conservan sus fotogramas clave. Uno nuevo empieza vacío.",
+        "add": "Clip nuevo",
+        "remove": "Eliminar clip",
+        "name": "Nombre del clip en curso"
       }
     }
   }

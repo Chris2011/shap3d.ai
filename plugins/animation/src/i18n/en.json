@@ -319,7 +319,8 @@
         "noBone": "The rig has no bone “{name}”.",
         "noPose": "The rig has no pose “{name}”.",
         "noShape": "The group {target} has no shape “{name}”.",
-        "noClip": "The group {target} has no clip “{name}”."
+        "noClip": "The group {target} has no clip “{name}”.",
+        "clipName": "The clip of {target} cannot be called “{name}”: the name is empty or taken."
       },
       "script": {
         "animate": "Keys a group or component at a frame: where its pivot is (at), its turn in degrees (rotate), its scale, whether it is visible, its colour and opacity – with a curve (interp). Returns its id.",
@@ -342,7 +343,7 @@
         "animateSkin": "Skin: a group inside a rig bends with its bones – each point follows the bones nearest to it, weighted, only in the view; false makes it rigid again.",
         "animateSample": "A figure's motion frame by frame, for other programs: for each frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column), with keys, paths, look-ats and IK worked out. places holds the figure's own matrix in the model per frame. Returns { fps, start, frames, places }.",
         "animateShape": "Shape (morph target, blend shape): a form the points of a group can take on. move(x, y, z) makes it – where each point lies at full strength, in the group’s own coordinates; amount (0–1) sets how strongly it shows, with frame as a key – in the group and everything in it. remove: true takes it away.",
-        "animateClip": "Plays another of the animations a file brought along (clips). Without a name it only returns { clips, shown }: their names and the one that plays."
+        "animateClip": "Plays another motion (clip) of a group: one its file brought along or one made here. add makes it if there is none of that name (empty; keys the group has already become a clip of their own), rename gives it another name, remove takes it away. Without a name it only returns { clips, shown }: the names and the one that plays."
       },
       "demos": {
         "showcase": {
@@ -511,7 +512,10 @@
       },
       "clips": {
         "title": "Clips",
-        "hint": "The animations of the file. One plays, changes go into it; the others keep their keys."
+        "hint": "One clip plays and takes the changes; the others keep their keys. A new one starts empty.",
+        "add": "New clip",
+        "remove": "Remove clip",
+        "name": "Name of the clip that plays"
       }
     }
   }

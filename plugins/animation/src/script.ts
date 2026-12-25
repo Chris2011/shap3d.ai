@@ -22,7 +22,7 @@ import {
   type Tracks,
   type Vec,
 } from './data';
-import { clipChange, clipsIn, shapesIn } from './fields';
+import { clipAdded, clipChange, clipRemoved, clipRenamed, clipsIn, shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
@@ -748,16 +748,35 @@ export const scriptShape = (
 };
 
 /**
- * s3d.animateClip(group, name) – plays another of the motions the group's file has; without a name it only says which there
- * are and which one plays: { clips, shown }
+ * s3d.animateClip(group, name, { add, rename, remove }) – plays another motion of the group; `add` makes it if there is none of
+ * that name, `rename` gives it another name, `remove` takes it away. Without a name it only says which there are and which one
+ * plays: { clips, shown }
  */
-export const scriptClip = (_api: ScriptApi, target: TargetRef, name?: string) => {
+export const scriptClip = (
+  _api: ScriptApi,
+  target: TargetRef,
+  name?: string,
+  options: { add?: boolean; rename?: string; remove?: boolean } = {},
+) => {
   const instance = resolveTarget(target);
   if (name !== undefined) {
-    if (!clipsIn(instance).names.includes(name)) {
-      throw new Error(t('animation.errors.noClip', { target: instance.name || instance.definition.name, name }));
+    const { names: known } = clipsIn(instance);
+    const { add, rename, remove } = options;
+    const about = instance.name || instance.definition.name;
+    if (!known.includes(name) && !add) {
+      throw new Error(t('animation.errors.noClip', { target: about, name }));
     }
-    editScene(clipChange(instance, name));
+    if (rename !== undefined && (!rename.trim() || (rename !== name && known.includes(rename)))) {
+      throw new Error(t('animation.errors.clipName', { target: about, name: rename }));
+    }
+    if (remove) {
+      editScene(clipRemoved(instance, name));
+    } else {
+      editScene(known.includes(name) ? clipChange(instance, name) : clipAdded(instance, name));
+      if (rename !== undefined) {
+        editScene(clipRenamed(instance, name, rename));
+      }
+    }
   }
   const { names, shown } = clipsIn(instance);
   return { clips: names, shown };
