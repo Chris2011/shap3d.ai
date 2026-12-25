@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { endAfter, lastKey, shiftPlaces, showClip } from '../src/clips.ts';
+import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, shiftPlaces, showClip } from '../src/clips.ts';
 import type { ObjectAnimation, Tracks } from '../src/data.ts';
 
 const upTo = (frame: number, value: number): Tracks => ({
@@ -57,4 +57,32 @@ test('the timeline ends with the clip if it ended with the one before, a longer 
   assert.equal(endAfter({ start: 1, end: 120 }, 25, 13), 120);
   assert.equal(endAfter({ start: 1, end: 120 }, 25, 200), 200);
   assert.equal(endAfter({ start: 1, end: 25 }, 25, 0), 25, 'a clip without keys');
+});
+
+test('keys without a clip belong to the one that plays; a new one starts empty', () => {
+  const animation: ObjectAnimation = { tracks: upTo(25, 1) };
+  joinClips(animation, ['Open'], 'Open');
+  joinClips(animation, ['Shut'], undefined);
+  showClip(animation, 'Shut');
+  assert.deepEqual(animation, {
+    tracks: {},
+    clip: 'Shut',
+    clips: [
+      { name: 'Open', tracks: upTo(25, 1) },
+      { name: 'Shut', tracks: {} },
+    ],
+  });
+  assert.equal(freeName(['Clip 1', 'Clip 3'], 'Clip'), 'Clip 2');
+});
+
+test('a clip renamed or removed leaves the keys of the others', () => {
+  const animation = walker();
+  renameClip(animation, 'Walk', 'Stroll');
+  assert.deepEqual([animation.clip, animation.clips![0].name], ['Stroll', 'Stroll']);
+  removeClip(animation, 'Stroll', 'Run');
+  assert.deepEqual([animation.clip, animation.tracks, animation.clips!.map(({ name }) => name)], ['Run', upTo(13, 3), ['Run', 'Rest']]);
+  removeClip(animation, 'Rest', 'Run');
+  assert.deepEqual([animation.clip, animation.tracks], ['Run', upTo(13, 3)], 'one that waits goes, the one that plays stays');
+  removeClip(animation, 'Run', undefined);
+  assert.deepEqual(animation, { tracks: {} });
 });

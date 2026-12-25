@@ -1,7 +1,7 @@
 import type { ObjectAnimation, SceneAnimation, Tracks, Vec } from './data';
 
 /**
- * The clips of a group – the motions an imported file has, of which one plays. That one's keys are the group's tracks, so
+ * The clips of a group – motions a file brought along or made here, of which one plays. That one's keys are the group's tracks, so
  * everything else works on them as ever; the others wait in `clips`.
  */
 
@@ -26,6 +26,51 @@ export const showClip = (animation: ObjectAnimation, name: string) => {
   animation.tracks = wanted.tracks;
   wanted.tracks = {};
   animation.clip = name;
+};
+
+/** gives a group the clips of the whole it lies in; keys it got without having any belong to the clip that plays */
+export const joinClips = (animation: ObjectAnimation, names: string[], shown: string | undefined) => {
+  const clips = (animation.clips ??= []);
+  for (const name of names) {
+    if (!clips.some((clip) => clip.name === name)) {
+      clips.push({ name, tracks: {} });
+    }
+  }
+  animation.clip ??= shown;
+};
+
+export const renameClip = (animation: ObjectAnimation, name: string, to: string) => {
+  for (const clip of animation.clips ?? []) {
+    if (clip.name === name) {
+      clip.name = to;
+    }
+  }
+  if (animation.clip === name) {
+    animation.clip = to;
+  }
+};
+
+/** takes a clip and its keys away; if it plays, `next` does then – without one the group has neither clips nor keys left */
+export const removeClip = (animation: ObjectAnimation, name: string, next: string | undefined) => {
+  if (next === undefined) {
+    animation.tracks = {};
+    delete animation.clip;
+    delete animation.clips;
+    return;
+  }
+  if (animation.clip === name) {
+    showClip(animation, next);
+  }
+  animation.clips = animation.clips?.filter((clip) => clip.name !== name);
+};
+
+/** the first free name "Clip 1", "Clip 2" … */
+export const freeName = (names: string[], base: string) => {
+  let number = 1;
+  while (names.includes(`${base} ${number}`)) {
+    number++;
+  }
+  return `${base} ${number}`;
 };
 
 /** the pivot moved by `shift`: the keyed places go with it, so all stays where it was (exact for groups not turned or scaled) */

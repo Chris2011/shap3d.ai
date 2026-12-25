@@ -283,7 +283,9 @@ export const writeObject = (instance: Instance, animation: ObjectAnimation | und
       !animation.bone &&
       !animation.rig &&
       !animation.skin &&
-      !animation.shapes?.list.length);
+      !animation.shapes?.list.length &&
+      // the clip that plays may have no keys for it, those that wait can
+      !animation.clips?.length);
   pluginContext().data.set(instance, empty ? undefined : animation);
 };
 
