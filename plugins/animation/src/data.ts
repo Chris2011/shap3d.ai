@@ -43,9 +43,6 @@ export const SUN_CHANNELS = ['hour', 'daylight'] as const;
 export const LIGHT_CHANNELS = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'intensity', 'r', 'g', 'b'] as const;
 export const MATERIAL_CHANNELS = ['r', 'g', 'b', 'opacity'] as const;
 
-/** channels that only hold (on/off) – never a curve between */
-export const STEPPED = new Set(['visible']);
-
 /** an object that moves along the edges of another group (a line, an arc, a path drawn with the line tool) */
 export interface PathLink {
   /** the instance id of the group whose edges are the path */

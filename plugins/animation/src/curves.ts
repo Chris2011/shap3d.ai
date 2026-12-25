@@ -1,4 +1,7 @@
-import { STEPPED, type Interpolation, type Key, type Track } from './data';
+import type { Interpolation, Key, Track } from './data';
+
+/** channels that only hold (on/off) – never a curve between */
+export const STEPPED = new Set(['visible']);
 
 /**
  * Keyframe curves: the value of a track at any frame (also between frames – a render at another frame rate or slow

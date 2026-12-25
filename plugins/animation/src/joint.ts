@@ -2,7 +2,7 @@
 // (`axes`, Euler XYZ in degrees, from the group's axes); its limits are then about those axes. The bone's turn from its
 // rest is seen in the joint's axes, each part kept within its range and turned back. Pure numbers, no three.js.
 
-type Matrix3 = number[][];
+export type Matrix3 = number[][];
 export type Turn = { rx: number; ry: number; rz: number };
 export type Ranges = Partial<Record<keyof Turn, [number, number]>>;
 
@@ -25,9 +25,9 @@ export const rotationOf = (rx: number, ry: number, rz: number): Matrix3 => {
   ];
 };
 
-const multiply = (a: Matrix3, b: Matrix3): Matrix3 =>
+export const multiply = (a: Matrix3, b: Matrix3): Matrix3 =>
   a.map((row) => [0, 1, 2].map((j) => row[0] * b[0][j] + row[1] * b[1][j] + row[2] * b[2][j]));
-const transpose = (a: Matrix3): Matrix3 => [0, 1, 2].map((i) => [a[0][i], a[1][i], a[2][i]]);
+export const transpose = (a: Matrix3): Matrix3 => [0, 1, 2].map((i) => [a[0][i], a[1][i], a[2][i]]);
 const wrap = (angle: number) => ((((angle + 180) % 360) + 360) % 360) - 180;
 
 /** both Euler XYZ readings of a rotation, in degrees – the second with y beyond ±90° */
