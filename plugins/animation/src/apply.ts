@@ -124,22 +124,25 @@ const applySun = (current: ScenePose) => {
   }
 };
 
+/** the lights of a pose as the view takes them */
+export const lightsOf = (current: ScenePose) =>
+  current.lights.map(({ light, position, target, intensity, color }) => ({
+    name: light.name,
+    kind: light.kind,
+    position,
+    direction: light.kind === 'spot' ? (new THREE.Vector3(...target).sub(new THREE.Vector3(...position)).toArray() as Vec) : undefined,
+    color: hex(color),
+    intensity,
+    range: light.range,
+    angle: light.angle,
+    shadow: light.shadow,
+  }));
+
 const applyLights = (current: ScenePose) => {
   if (!current.lights.length && !lightsSet) {
     return;
   }
-  pluginContext().lighting.set(
-    current.lights.map(({ light, position, target, intensity, color }) => ({
-      kind: light.kind,
-      position,
-      direction: light.kind === 'spot' ? (new THREE.Vector3(...target).sub(new THREE.Vector3(...position)).toArray() as Vec) : undefined,
-      color: hex(color),
-      intensity,
-      range: light.range,
-      angle: light.angle,
-      shadow: light.shadow,
-    })),
-  );
+  pluginContext().lighting.set(lightsOf(current));
   lightsSet = current.lights.length > 0;
 };
 

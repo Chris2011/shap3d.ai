@@ -5,7 +5,7 @@
 ### Added
 
 - **Figures from glTF files bend as their file says**: a skin takes the weights that came with the file (`weights` in the data format `animation.object`, written by the import of Shap3D.ai 0.36.0) instead of working them out by distance. Points added later still go by distance.
-- **The FBX, glTF and GLB exports take the animation along** (Shap3D.ai 0.36.0): bones, weights, shapes, visibility, the camera of the shots and every frame as the timeline plays it, for Unity, Unreal, Blender or Maya.
+- **The FBX, glTF and GLB exports take the animation along** (Shap3D.ai 0.36.0): bones, weights, shapes, visibility, the camera of the shots, lights and every frame as the timeline plays it, for Unity, Unreal, Blender or Maya. FBX has colours and opacities over time as well.
 - **Shapes (morph targets, blend shapes)**: a group can have named forms its points take on – a smile, a blink, a dent. _Advanced › Shapes_ shows a slider and a key diamond for each one in the selected group and everything in it, so head, eyes and teeth go together. Shapes add up and bend with a skin's bones; only in the view, the model stays as it is. `s3d.animateShape(group, name, …)` makes, sets, keys and removes them (`shapes` in the data format `animation.object`).
 - IK chains are listed by their name in the timeline and the curves.
 

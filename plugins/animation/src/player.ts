@@ -1,5 +1,5 @@
 import type { Instance } from '../../../src/core/model';
-import { cameraState, clearView, currentPose, currentScene, forgetScene, overrides, previews, showFrame } from './apply';
+import { cameraState, clearView, currentPose, currentScene, lightsOf, forgetScene, overrides, previews, showFrame } from './apply';
 import { objectAnimation } from './data';
 import { keyNewObject, onAnimationChange, selectedInstances, takeEdit } from './keying';
 import { matrixOf, placementAt } from './pose';
@@ -90,6 +90,10 @@ export const exportedMotion = (): MotionSource => {
     camera: () => {
       const shot = currentPose()?.camera;
       return shot ? { name: shot.camera.name, ...cameraState(shot) } : null;
+    },
+    lights: () => {
+      const pose = currentPose();
+      return pose ? lightsOf(pose) : [];
     },
     joints: () =>
       new Map(
