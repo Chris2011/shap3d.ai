@@ -155,6 +155,14 @@ export const properties = (...list: FbxNode[]) => node('Properties70', [], list)
 /** FBX counts time in these per second */
 const TICKS = 46186158000;
 export const ticks = (seconds: number) => BigInt(Math.round(seconds * TICKS));
+/** the same turn (degrees) written as near as possible to the one before, so no axis jumps by 180° or 360° between two keys */
+export const nearestTurn = (turn: Vec3, before: Vec3): Vec3 => {
+  const [first, second] = [turn, [turn[0] + 180, 180 - turn[1], turn[2] + 180]].map((angles) => {
+    const near = angles.map((angle, k) => angle + 360 * Math.round((before[k] - angle) / 360)) as Vec3;
+    return { near, far: near.reduce((sum, angle, k) => sum + Math.abs(angle - before[k]), 0) };
+  });
+  return first.far <= second.far ? first.near : second.near;
+};
 /** centimetres per metre */
 export const CM = 100;
 
@@ -234,6 +242,14 @@ export const createFbx = () => {
       node('Shading', [true]),
       node('Culling', ['CullingOff']),
     ]);
+  };
+
+  /** a node that is a bone */
+  const bone = (title: string, place: Parameters<typeof model>[2], attributes?: Record<string, string>) => {
+    const attribute = object('NodeAttribute', title, 'NodeAttribute', 'LimbNode', [node('TypeFlags', ['Skeleton'])]);
+    const id = model(title, 'LimbNode', place, attributes);
+    connect(attribute, id);
+    return id;
   };
 
   /**
@@ -327,6 +343,95 @@ export const createFbx = () => {
         ],
       ),
     ]);
+  };
+
+  /** binds a mesh to bones: per bone the vertices it holds with their shares, the mesh as seen from it and its own place (4 × 4 matrices) */
+  const skin = (
+    title: string,
+    geometryId: bigint,
+    bones: { id: bigint; name: string; vertices: number[]; weights: number[]; mesh: ArrayLike<number>; place: ArrayLike<number> }[],
+  ) => {
+    const deformer = object('Deformer', title, 'Deformer', 'Skin', [node('Version', [101]), node('Link_DeformAcuracy', [{ double: 50 }])]);
+    connect(deformer, geometryId);
+    for (const { id, name, vertices, weights, mesh, place } of bones) {
+      const cluster = object('Deformer', name, 'SubDeformer', 'Cluster', [
+        node('Version', [100]),
+        node('UserData', ['', '']),
+        ...(vertices.length ? [node('Indexes', [Int32Array.from(vertices)]), node('Weights', [Float64Array.from(weights)])] : []),
+        node('Transform', [Float64Array.from(mesh)]),
+        node('TransformLink', [Float64Array.from(place)]),
+      ]);
+      connect(cluster, deformer);
+      connect(id, cluster);
+    }
+  };
+  /** where the models of a figure stand when its skins are bound */
+  const bindPose = (title: string, places: { id: bigint; place: ArrayLike<number> }[]) =>
+    object('Pose', title, 'Pose', 'BindPose', [
+      node('Type', ['BindPose']),
+      node('Version', [100]),
+      node('NbPoseNodes', [places.length]),
+      ...places.map(({ id, place }) => node('PoseNode', [], [node('Node', [id]), node('Matrix', [Float64Array.from(place)])])),
+    ]);
+
+  /** the shapes of a mesh: the vertices each moves and how far (centimetres); returns their channels, whose `DeformPercent` keys them */
+  const blendShapes = (
+    title: string,
+    geometryId: bigint,
+    shapes: { name: string; strength: number; vertices: number[]; offsets: number[] }[],
+  ) => {
+    const blend = object('Deformer', title, 'Deformer', 'BlendShape', [node('Version', [100])]);
+    connect(blend, geometryId);
+    return shapes.map(({ name, strength, vertices, offsets }) => {
+      const shape = object('Geometry', name, 'Geometry', 'Shape', [
+        node('Version', [100]),
+        node('Indexes', [Int32Array.from(vertices)]),
+        node('Vertices', [Float64Array.from(offsets)]),
+        node('Normals', [new Float64Array(offsets.length)]),
+      ]);
+      const channel = object('Deformer', name, 'SubDeformer', 'BlendShapeChannel', [
+        node('Version', [100]),
+        node('DeformPercent', [{ double: strength * 100 }]),
+        node('FullWeights', [Float64Array.of(100)]),
+        properties(property('DeformPercent', 'Number', '', 'A', strength * 100)),
+      ]);
+      connect(shape, channel);
+      connect(channel, blend);
+      return channel;
+    });
+  };
+
+  /** a motion with a key per frame, straight lines between them; give `stop` to `file` */
+  const animation = (title: string, fps: number, frames: number) => {
+    const stop = ticks((frames - 1) / fps);
+    const time = (key: string, value: bigint) => property(key, 'KTime', 'Time', '', value);
+    const stack = object('AnimationStack', title, 'AnimStack', '', [
+      properties(time('LocalStart', 0n), time('LocalStop', stop), time('ReferenceStart', 0n), time('ReferenceStop', stop)),
+    ]);
+    const layer = object('AnimationLayer', 'BaseLayer', 'AnimLayer', '', []);
+    connect(layer, stack);
+    const times = BigInt64Array.from({ length: frames }, (_, frame) => ticks(frame / fps));
+    /** keys a property of an object: per axis (`X`, `Y`, `Z` or its own name) its values frame by frame */
+    const key = (target: bigint, name: string, short: string, axes: Record<string, number[]>) => {
+      const curves = object('AnimationCurveNode', short, 'AnimCurveNode', '', [
+        properties(...Object.entries(axes).map(([axis, values]) => property(`d|${axis}`, 'Number', '', 'A', values[0]))),
+      ]);
+      connect(curves, layer);
+      connect(curves, target, name);
+      for (const [axis, values] of Object.entries(axes)) {
+        const curve = object('AnimationCurve', '', 'AnimCurve', '', [
+          node('Default', [{ double: values[0] }]),
+          node('KeyVer', [4008]),
+          node('KeyTime', [times]),
+          node('KeyValueFloat', [Float32Array.from(values)]),
+          node('KeyAttrFlags', [Int32Array.of(4)]), // linear, for all keys
+          node('KeyAttrDataFloat', [new Float32Array(4)]),
+          node('KeyAttrRefCount', [Int32Array.of(values.length)]),
+        ]);
+        connect(curve, curves, `d|${axis}`);
+      }
+    };
+    return { stop, key };
   };
 
   const fileNames = new Set<string>();
@@ -439,6 +544,6 @@ export const createFbx = () => {
     ]);
   };
 
-  return { object, connect, model, camera, geometry, material, file };
+  return { object, connect, model, bone, camera, geometry, skin, bindPose, blendShapes, animation, material, file };
 };
 // i18n-ignore-end

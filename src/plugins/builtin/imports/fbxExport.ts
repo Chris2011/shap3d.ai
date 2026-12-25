@@ -1,21 +1,54 @@
 // Writing a three.js scene of the model (z up, metres) as FBX: every group a node with its name, place and attributes, its faces one
 // mesh with a material per colour or picture. Read back by three.js' loader in scripts/checks/fbx.check.mts.
-// Scenes become cameras. Groups with the same geometries (a component placed many times) share one mesh in the file.
+// Scenes become cameras. A figure's bones, weights and shapes come along, and what moves gets a key per frame. Groups with the same geometries (a component placed many times) share one mesh in the file.
 import * as THREE from 'three';
-import { CM, createFbx, eulerOf } from '../../../engine/fbxFile.ts';
+import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
+import type { Instance } from '../../../core/model.ts';
+import type { ExportMotion } from '../../../engine/exportMotion.ts';
 import type { CameraState } from '../../../core/document.ts';
 
 type Vec3 = [number, number, number];
 const turned = (x: number, y: number, z: number): Vec3 => [x, z, -y];
+const TO_Y_UP = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
+const TO_Z_UP = TO_Y_UP.clone().invert();
+/** a matrix of the model (z up, metres) in the file's axes and unit */
+const inFile = (matrix: THREE.Matrix4) => {
+  const made = TO_Y_UP.clone().multiply(matrix).multiply(TO_Z_UP);
+  return made.setPosition(new THREE.Vector3().setFromMatrixPosition(made).multiplyScalar(CM));
+};
+/** a group's place in its parent as the file has it */
+const placeOf = (matrix: THREE.Matrix4) => {
+  const [position, quaternion, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
+  matrix.decompose(position, quaternion, scale);
+  return {
+    at: turned(position.x, position.y, position.z).map((part) => part * CM) as Vec3,
+    turn: eulerOf([...turned(quaternion.x, quaternion.y, quaternion.z), quaternion.w]),
+    scale: [scale.x, scale.z, scale.y] as Vec3,
+  };
+};
+const moveBy = ([x, y, z]: Vec3, sign: 1 | -1) => new THREE.Matrix4().makeTranslation(x * sign, y * sign, z * sign);
+const ORIGIN: Vec3 = [0, 0, 0];
+/** a channel nearer than this to its rest in every frame gets no keys: centimetres, degrees, share */
+const STILL = 1e-4;
+
+/** a group written as a node of the file; `world` is where the node stands in the model (a bone's at its joint) */
+interface Written {
+  group: THREE.Object3D;
+  id: bigint;
+  world: THREE.Matrix4;
+}
+
 /** an FBX camera looks along its +x, a three.js one along its −z: a quarter turn about y between them */
 const FBX_CAMERA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 
-/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras; `polygonsOf` gives a geometry's faces as corner numbers – without it they are its triangles */
+/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras; `polygonsOf` gives a geometry's faces as corner numbers – without it they are its triangles; `motion` is what bends and moves, of the instances `instanceOf` gives for the groups */
 export const fbxOfScene = (
   root: THREE.Object3D,
   pictureOf: (texture: THREE.Texture) => string | undefined,
   cameras: (CameraState & { name: string })[] = [],
   polygonsOf: (geometry: THREE.BufferGeometry) => number[][] | undefined = () => undefined,
+  motion: ExportMotion | null = null,
+  instanceOf: (group: THREE.Object3D) => Instance | undefined = () => undefined,
 ) => {
   const fbx = createFbx();
   for (const { name, position, target, fov, ortho } of cameras) {
@@ -73,36 +106,170 @@ export const fbxOfScene = (
         faceMaterials.push(material);
       }
     });
-    return fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceMaterials });
+    return { id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceMaterials }), numbers };
+  };
+
+  let take: ReturnType<typeof fbx.animation> | undefined;
+  const keys = (id: bigint, property: string, short: string, axes: Record<string, number[]>) => {
+    take ??= fbx.animation(root.name || 'Take 001', motion!.fps, motion!.frames); // i18n-ignore – name in the file
+    take.key(id, property, short, axes);
+  };
+  /** the keys of a node that rests at `rest`; a channel that rests gets none */
+  const keyPlaces = (id: bigint, rest: ReturnType<typeof placeOf>, frames: THREE.Matrix4[]) => {
+    let before = rest.turn;
+    const places = frames.map((matrix) => {
+      const place = placeOf(matrix);
+      return { ...place, turn: (before = nearestTurn(place.turn, before)) };
+    });
+    for (const [channel, property, short] of [
+      ['at', 'Lcl Translation', 'T'],
+      ['turn', 'Lcl Rotation', 'R'],
+      ['scale', 'Lcl Scaling', 'S'],
+    ] as const) {
+      if (places.some((place) => place[channel].some((part, k) => Math.abs(part - rest[channel][k]) > STILL))) {
+        const [X, Y, Z] = [0, 1, 2].map((k) => places.map((place) => place[channel][k]));
+        keys(id, property, short, { X, Y, Z });
+      }
+    }
+  };
+
+  const written = new Map<Instance, Written[]>();
+  const figures: { mesh: Written; instance: Instance; geometry: ReturnType<typeof geometryOf> }[] = [];
+  /** the node of a bone – a component placed several times has one per copy: the one nearest in the tree counts */
+  const nodeOf = (bone: Instance, from: THREE.Object3D) => {
+    const nodes = written.get(bone) ?? [];
+    for (let around = from.parent; around; around = around.parent) {
+      let found: Written | undefined;
+      around.traverse((object) => (found ??= nodes.find(({ group }) => group === object)));
+      if (found) {
+        return found;
+      }
+    }
+    return undefined;
+  };
+  /** the vertices of the file's mesh by the ids of the instance's own */
+  const verticesOf = (instance: Instance, numbers: Map<string, number>, ids: Iterable<number>) => {
+    const found = new Map<number, number>();
+    const { entities } = instance.definition;
+    for (const id of ids) {
+      const { x, y, z } = entities.positionOf(id);
+      const number = numbers.get(turned(Math.fround(x), Math.fround(y), Math.fround(z)).join(' '));
+      if (number !== undefined) {
+        found.set(id, number);
+      }
+    }
+    return found;
+  };
+  const bend = ({ mesh, instance, geometry }: (typeof figures)[number]) => {
+    const { bones, weights, shapes } = motion!.skins.get(instance)!;
+    const nodes = bones.map((bone) => nodeOf(bone, mesh.group));
+    const held = nodes.map(() => new Map<number, number>());
+    for (const [id, vertex] of verticesOf(instance, geometry.numbers, weights.keys())) {
+      for (const [bone, share] of weights.get(id)!) {
+        held[bone].set(vertex, share);
+      }
+    }
+    const place = inFile(mesh.world);
+    const bound = nodes.flatMap((node, bone) => {
+      if (!node) {
+        return [];
+      }
+      const own = inFile(node.world);
+      return {
+        id: node.id,
+        name: node.group.name,
+        vertices: [...held[bone].keys()],
+        weights: [...held[bone].values()],
+        mesh: own.clone().invert().multiply(place).elements,
+        place: own.elements,
+      };
+    });
+    if (bound.length) {
+      fbx.skin(mesh.group.name, geometry.id, bound);
+      fbx.bindPose(mesh.group.name, [{ id: mesh.id, place: place.elements }, ...bound]);
+    }
+    if (shapes.length) {
+      const channels = fbx.blendShapes(
+        mesh.group.name,
+        geometry.id,
+        shapes.map(({ name, offsets, strengths }) => {
+          const moved = new Map(
+            [...verticesOf(instance, geometry.numbers, offsets.keys())].map(([id, vertex]) => [vertex, offsets.get(id)!]),
+          );
+          // a shape where nothing moves keeps one point in place – an empty one is dropped by some readers
+          const list = moved.size ? [...moved] : [[0, ORIGIN] as const];
+          return {
+            name,
+            strength: strengths[0],
+            vertices: list.map(([vertex]) => vertex),
+            offsets: list.flatMap(([, [x, y, z]]) => turned(x, y, z).map((part) => part * CM)),
+          };
+        }),
+      );
+      shapes.forEach(({ strengths }, k) => {
+        if (strengths.some((strength) => Math.abs(strength - strengths[0]) > STILL)) {
+          keys(channels[k], 'DeformPercent', 'DeformPercent', { DeformPercent: strengths.map((strength) => strength * 100) });
+        }
+      });
+    }
   };
 
   const geometries = new Map<string, bigint>();
-  const write = (group: THREE.Object3D, parent: bigint) => {
+  const write = (group: THREE.Object3D, parent: bigint, around = new THREE.Matrix4(), jointAround = ORIGIN) => {
     const meshes = group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
-    const { position, quaternion, scale } = group;
-    const place = {
-      at: turned(position.x, position.y, position.z).map((part) => part * CM) as Vec3,
-      turn: eulerOf([...turned(quaternion.x, quaternion.y, quaternion.z), quaternion.w]),
-      scale: [scale.x, scale.z, scale.y] as Vec3,
-    };
-    const id = fbx.model(group.name, meshes.length ? 'Mesh' : 'Null', place, group.userData as Record<string, string>);
+    const instance = instanceOf(group);
+    // a bone's node stands at its joint, other programs draw it there; the group's own origin may lie elsewhere
+    const ownJoint = instance && motion?.joints.get(instance);
+    const joint = ownJoint ?? ORIGIN;
+    const seen = (matrix: THREE.Matrix4) => moveBy(jointAround, -1).multiply(matrix).multiply(moveBy(joint, 1));
+    group.updateMatrix();
+    const local = seen(group.matrix);
+    const place = placeOf(local);
+    const attributes = group.userData as Record<string, string>;
+    const id = ownJoint
+      ? fbx.bone(group.name, place, attributes)
+      : fbx.model(group.name, meshes.length ? 'Mesh' : 'Null', place, attributes);
     fbx.connect(id, parent);
+    const node: Written = { group, id, world: around.clone().multiply(local) };
+    if (instance) {
+      written.set(instance, [...(written.get(instance) ?? []), node]);
+      const frames = motion?.places.get(instance);
+      if (frames) {
+        keyPlaces(id, place, frames.map(seen));
+      }
+    }
     if (meshes.length) {
-      const key = meshes.map(({ geometry }) => geometry.uuid).join();
-      const geometry = geometries.get(key) ?? geometryOf(group.name, meshes);
-      geometries.set(key, geometry);
-      fbx.connect(geometry, id);
+      // a bone holds no mesh itself: it hangs on it as a node of its own, at the group's origin
+      const mesh = ownJoint ? { ...node, world: node.world.clone().multiply(moveBy(joint, -1)) } : node;
+      if (ownJoint) {
+        mesh.id = fbx.model(group.name, 'Mesh', placeOf(moveBy(joint, -1)));
+        fbx.connect(mesh.id, id);
+      }
+      let geometry: bigint;
+      if (instance && motion?.skins.has(instance)) {
+        // its bones and shapes are its own: no copy shares it
+        const own = geometryOf(group.name, meshes);
+        geometry = own.id;
+        figures.push({ mesh, instance, geometry: own });
+      } else {
+        const key = meshes.map((part) => part.geometry.uuid).join();
+        geometry = geometries.get(key) ?? geometryOf(group.name, meshes).id;
+        geometries.set(key, geometry);
+      }
+      fbx.connect(geometry, mesh.id);
       // in the order of the faces' material numbers
-      for (const mesh of meshes) {
-        fbx.connect(materialOf(mesh.material as THREE.MeshStandardMaterial), id);
+      for (const part of meshes) {
+        fbx.connect(materialOf(part.material as THREE.MeshStandardMaterial), mesh.id);
       }
     }
     for (const child of group.children) {
       if (!(child as THREE.Mesh).isMesh) {
-        write(child, id);
+        write(child, id, node.world, joint);
       }
     }
   };
   write(root, 0n);
-  return fbx.file();
+  // the bones have to be there first
+  figures.forEach(bend);
+  return fbx.file(take && { fps: motion!.fps, stop: take.stop, take: root.name || 'Take 001' }); // i18n-ignore – name in the file
 };
