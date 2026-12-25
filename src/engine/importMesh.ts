@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { CameraState, MaterialDef, Model } from '../core/document';
+import type { MaterialDef, Model } from '../core/document';
 import { Entities, type Definition } from '../core/model';
 import { plainColor } from '../core/plainColor';
 import { t } from '../i18n';
@@ -9,6 +9,7 @@ import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
+import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
 import { readLooks, type MaterialLook } from './importLooks';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
@@ -31,37 +32,13 @@ export interface ImportResult {
   bones: number;
   /** the motions its bones or parts got keys from – the first one plays, the others are clips */
   motions: ImportedMotion[];
-  /** the file's cameras, in the model's coordinates – the import makes scenes of them */
-  cameras: (CameraState & { name: string })[];
+  /** the file's cameras, in the model's coordinates – the import makes scenes of them, and cameras of the timeline of those that move */
+  cameras: ImportedCamera[];
   /** its lamps, in the model's coordinates – they go on the timeline, the Animation plugin shows them */
   lights: ImportedLight[];
   /** its materials that change over time, by their names in the model */
   looks: Map<string, MaterialLook>;
 }
-/** the scene's cameras placed by `conv`: each looks at the middle of the model, as far along its view as that lies */
-const camerasOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportResult['cameras'] => {
-  const centre = new THREE.Box3().setFromObject(obj).applyMatrix4(conv).getCenter(new THREE.Vector3());
-  const cameras: ImportResult['cameras'] = [];
-  obj.traverse((object) => {
-    const camera = object as THREE.PerspectiveCamera | THREE.OrthographicCamera;
-    if (!camera.isCamera) {
-      return;
-    }
-    const world = conv.clone().multiply(camera.matrixWorld);
-    const position = new THREE.Vector3().setFromMatrixPosition(world);
-    const direction = new THREE.Vector3(0, 0, -1).transformDirection(world);
-    const distance = Math.max(1, centre.clone().sub(position).dot(direction));
-    cameras.push({
-      name: camera.name,
-      position: position.toArray(),
-      target: position.addScaledVector(direction, distance).toArray(),
-      fov: (camera as THREE.PerspectiveCamera).isPerspectiveCamera ? (camera as THREE.PerspectiveCamera).fov : 35,
-      ortho: !!(camera as THREE.OrthographicCamera).isOrthographicCamera,
-    });
-  });
-  return cameras;
-};
-
 const MAX_TRIANGLES = 200_000;
 /** with the copies of components, which only the graphics card draws again */
 const MAX_DRAWN = 2_000_000;
@@ -124,7 +101,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
 /** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
 export const timelineOf = (model: Model) => {
   const stored = model.pluginData?.animation as
-    | { fps: number; start: number; end: number; lights: unknown[]; materials: object }
+    | { fps: number; start: number; end: number; cameras: unknown[]; shots: unknown[]; lights: unknown[]; materials: object }
     | undefined;
   return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
 };
@@ -502,7 +479,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     build,
     bones: rig?.bones.length ?? 0,
     motions: rig || useGroups ? motions : [],
-    cameras: camerasOf(obj, conv),
+    cameras: readCameras(obj, conv, motions[0]?.clip, timelineOf(model)),
     looks: new Map([...changing].flatMap(([uuid, look]) => (matName.get(uuid) ? [[matName.get(uuid)!, look]] : []))),
     lights: readLights(obj, conv, motions[0]?.clip, timelineOf(model)),
   };

@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities, timelineOf } from '../importMesh';
 import { shiftKeys } from '../importRig';
+import { cameraTracks } from '../importCameras';
 import { lightTracks } from '../importLights';
 import { lookTracks } from '../importLooks';
 import { companionLoading } from '../companionFiles';
@@ -251,8 +252,18 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     onCreated?.(def);
     const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
     const lights = place ? [] : info.lights;
-    if (motion || lights.length || info.looks.size) {
+    const flying = place ? [] : info.cameras.flatMap(({ name, states }) => (states ? [{ name, states }] : []));
+    if (motion || lights.length || flying.length || info.looks.size) {
       const timeline = timelineOf(editor.model);
+      const by = new THREE.Vector3().setFromMatrixPosition(shift);
+      const cameras = flying.map(({ name, states }, number) => ({
+        id: newId(),
+        name: name || t('scenes.defaultName', { number: number + 1 }),
+        tracks: cameraTracks(states, by, timeline.start),
+      }));
+      // the film is seen through the first one, unless it has its shots already
+      const [seen] = timeline.shots.length ? [] : cameras;
+      const shots = seen ? [{ id: newId(), name: seen.name, frame: timeline.start, camera: seen.id }] : timeline.shots;
       const made = lights.map((light, number) => ({
         id: newId(),
         name: light.name || t('import.light', { number: number + 1 }),
@@ -260,11 +271,11 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
         range: light.range,
         angle: light.angle,
         shadow: false,
-        tracks: lightTracks(light, new THREE.Vector3().setFromMatrixPosition(shift), timeline.start),
+        tracks: lightTracks(light, by, timeline.start),
       }));
       // a new timeline without a motion gets the length of an empty one
       const lengths = [
-        ...lights.map(({ states }) => states.length),
+        ...[...lights, ...flying].map(({ states }) => states.length),
         ...[...info.looks.values()].map((look) => Object.values(look)[0].length),
       ];
       const last = Math.max(motion?.end ?? 0, ...lengths.map((length) => timeline.start + length - 1));
@@ -273,6 +284,8 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
       writeData(editor, 'animation', null, {
         ...timeline,
         end,
+        cameras: [...timeline.cameras, ...cameras],
+        shots,
         lights: [...timeline.lights, ...made],
         materials: { ...timeline.materials, ...looks },
       });

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
+import type * as CamerasModule from '../../src/engine/importCameras.ts';
 import type * as LightsModule from '../../src/engine/importLights.ts';
 import type * as LooksModule from '../../src/engine/importLooks.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
@@ -14,6 +15,7 @@ try {
   const THREE = await load<typeof ThreeModule>('three');
   const { sceneToEntities } = await load<typeof ImportModule>('/src/engine/importMesh.ts');
   const { lookTracks } = await load<typeof LooksModule>('/src/engine/importLooks.ts');
+  const { cameraTracks } = await load<typeof CamerasModule>('/src/engine/importCameras.ts');
   const { lightTracks } = await load<typeof LightsModule>('/src/engine/importLights.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
@@ -154,6 +156,49 @@ try {
   );
   assert.deepEqual([keyed.z.keys.length, keyed.intensity.keys.length, keyed.intensity.keys[1].value], [1, 2, 1]);
   assert.equal(swinging.intensity, 0, 'it rests again');
+  // a camera on a moving dolly that zooms in: frame by frame, looking as far ahead as at rest; one beside it rests
+  const stage = new THREE.Group().add(group('Set', {}, box('A', 0, 0)));
+  const dolly = new THREE.Group();
+  dolly.name = 'Dolly';
+  const filming = new THREE.PerspectiveCamera(40);
+  filming.name = 'Filming';
+  filming.position.set(0, 0, 20);
+  const still = new THREE.PerspectiveCamera(30);
+  still.position.set(0, 0, 5);
+  stage.add(dolly.add(filming), still);
+  stage.animations = [
+    new THREE.AnimationClip('Elsewhere', 1, [new THREE.VectorKeyframeTrack('Set.position', [0, 1], [0, 0, 0, 1, 0, 0])]),
+    new THREE.AnimationClip('Flight', 1, [
+      new THREE.VectorKeyframeTrack('Dolly.position', [0, 1], [0, 0, 0, 5, 0, 0]),
+      new THREE.NumberKeyframeTrack('Filming.fov', [0, 1], [40, 20]),
+    ]),
+  ];
+  const { cameras: filmed } = await sceneToEntities(stage, new Model(), new THREE.Matrix4(), 'stage');
+  assert.deepEqual(
+    filmed.map(({ name, states }) => [name, states?.length]),
+    [
+      ['Filming', 25],
+      ['', undefined],
+    ],
+  );
+  const flight = cameraTracks(filmed[0].states!, new THREE.Vector3(0, 1, 0), 1);
+  assert.deepEqual(
+    [flight.x, flight.tx, flight.y].map(({ keys }) => keys.map(({ frame, value }) => [frame, value])),
+    [
+      [
+        [1, 0],
+        [25, 5],
+      ],
+      [
+        [1, 0],
+        [25, 5],
+      ],
+      [[1, 1]],
+    ],
+  );
+  const zoom = flight.lens.keys.at(-1)!;
+  assert.ok(Math.abs(zoom.value - 12 / Math.tan(Math.PI / 18)) < 1e-3, `lens ${zoom.value}`);
+  assert.equal(filming.fov, 40, 'it rests again');
   // a material that changes over time: its own one in the model, with keys where it changes
   const varnish = new THREE.MeshStandardMaterial({ name: 'Paint', color: '#ff0000' });
   const wall = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), varnish));
