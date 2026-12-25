@@ -48,7 +48,7 @@
         "dxf": "DXF importieren"
       },
       "script": {
-        "fbx": "Speichert das ganze Modell als .fbx (binär, Zentimeter, Y oben), sobald das Skript fertig ist: Gruppen und Komponenten mit Namen und Lage, Flächen mit Materialien, Bilder in der Datei."
+        "fbx": "Speichert das ganze Modell als .fbx (binär, Zentimeter, Y oben), sobald das Skript fertig ist: Gruppen und Komponenten mit Namen und Lage, Flächen mit Materialien, Bilder in der Datei. Mit dem Animation-Plugin auch Skelett, Gewichte, Formen und Bewegung."
       }
     }
   }

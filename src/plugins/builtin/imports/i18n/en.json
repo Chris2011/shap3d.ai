@@ -48,7 +48,7 @@
         "dxf": "Import DXF"
       },
       "script": {
-        "fbx": "Saves the whole model as an .fbx (binary, centimetres, y up) once the script is done: groups and components with their names and places, faces with their materials, pictures inside the file."
+        "fbx": "Saves the whole model as an .fbx (binary, centimetres, y up) once the script is done: groups and components with their names and places, faces with their materials, pictures inside the file. With the Animation plugin also skeleton, weights, shapes and motion."
       }
     }
   }

@@ -8,6 +8,7 @@
 - **Figures from FBX files bring their animation along** as keys on the bones, on the timeline of the Animation plugin. A file with several takes brings the first one that moves the figure; motions longer than 20,000 frames are cut off.
 - **Moving parts of FBX files keep moving**: a door or a wheel without a skeleton comes in as a group with keys.
 - **Shapes of FBX files** (blend shapes, morph targets) come in with their names, strengths and keys, on figures and on plain meshes. An in-between shape is a shape of its own, named after its place: "Smile 50 %".
+- **The FBX export writes what bends and moves** when the Animation plugin (1.7.0) is on: a figure's bones, standing at their joints, the weights of its skins, its shapes, and the animation with a key per frame – as the view plays it, inverse kinematics, paths and look-at worked out. Visibility, colours, cameras and lights that change over time do not go along yet.
 
 ### Fixed
 

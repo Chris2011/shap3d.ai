@@ -48,7 +48,7 @@
         "dxf": "Importar DXF"
       },
       "script": {
-        "fbx": "Guarda todo el modelo como .fbx (binario, centímetros, Y hacia arriba) al terminar el script: grupos y componentes con su nombre y posición, caras con sus materiales, imágenes dentro del archivo."
+        "fbx": "Guarda todo el modelo como .fbx (binario, centímetros, Y hacia arriba) al terminar el script: grupos y componentes con su nombre y posición, caras con sus materiales, imágenes dentro del archivo. Con el plugin Animación, también el esqueleto, los pesos, las formas y el movimiento."
       }
     }
   }
