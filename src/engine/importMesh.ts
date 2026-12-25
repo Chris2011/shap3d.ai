@@ -10,6 +10,7 @@ import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readLights, type ImportedLight } from './importLights';
+import { readLooks, type MaterialLook } from './importLooks';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -34,6 +35,8 @@ export interface ImportResult {
   cameras: (CameraState & { name: string })[];
   /** its lamps, in the model's coordinates – they go on the timeline, the Animation plugin shows them */
   lights: ImportedLight[];
+  /** its materials that change over time, by their names in the model */
+  looks: Map<string, MaterialLook>;
 }
 /** the scene's cameras placed by `conv`: each looks at the middle of the model, as far along its view as that lies */
 const camerasOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportResult['cameras'] => {
@@ -120,7 +123,9 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
 
 /** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
 export const timelineOf = (model: Model) => {
-  const stored = model.pluginData?.animation as { fps: number; start: number; end: number; lights: unknown[] } | undefined;
+  const stored = model.pluginData?.animation as
+    | { fps: number; start: number; end: number; lights: unknown[]; materials: object }
+    | undefined;
   return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
 };
 
@@ -217,6 +222,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   const limit = drawn > MAX_DRAWN ? Math.min(MAX_TRIANGLES, (MAX_DRAWN * countOf(single)) / drawn) : MAX_TRIANGLES;
   const simplifiedFrom = (await simplifyToLimit(single, limit)) && drawn;
 
+  /** the materials that change over time */
+  const changing = readLooks(obj, motions[0]?.clip, timelineOf(model));
   // materials: three.js material → model material name
   const matName = new Map<string, string | undefined>();
   /** materials the model does not have yet – added in its undo step */
@@ -241,7 +248,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     const map = (mat as THREE.MeshStandardMaterial).map;
     const hex = baseColor ? '#' + baseColor.getHexString(THREE.SRGBColorSpace) : '#cccccc';
     // loaders hand out an unnamed white material when the file has none (STL, OBJ without .mtl) – use the default face colour
-    if (!mat.name && hex === '#ffffff' && !map && !mat.transparent) {
+    if (!mat.name && hex === '#ffffff' && !map && !mat.transparent && !changing.has(mat.uuid)) {
       matName.set(mat.uuid, undefined);
       return undefined;
     }
@@ -257,7 +264,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent) : null;
     let name = (mat.name || `${baseName} Material`).trim();
     const same = known().find((material) => material.name === name);
-    if (same && (same.color.toLowerCase() !== color || Math.abs(same.opacity - opacity) > 0.01)) {
+    // one that changes over time is its own, else what has the material already would change with it
+    if (same && (changing.has(mat.uuid) || same.color.toLowerCase() !== color || Math.abs(same.opacity - opacity) > 0.01)) {
       let i = 2;
       while (known().some((material) => material.name === `${name} ${i}`)) {
         i++;
@@ -495,6 +503,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     bones: rig?.bones.length ?? 0,
     motions: rig || useGroups ? motions : [],
     cameras: camerasOf(obj, conv),
+    looks: new Map([...changing].flatMap(([uuid, look]) => (matName.get(uuid) ? [[matName.get(uuid)!, look]] : []))),
     lights: readLights(obj, conv, motions[0]?.clip, timelineOf(model)),
   };
 };

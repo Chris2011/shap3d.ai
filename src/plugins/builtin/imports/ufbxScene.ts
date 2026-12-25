@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { matrixParts } from '../../../engine/matrixParts.ts';
+import type { MaterialTracks } from '../../../engine/importLooks.ts';
 import { CANDELA } from '../../../engine/pluginLighting.ts';
 
 /** what ufbx.wasm exports (see glue.c) */
@@ -62,6 +63,8 @@ export interface UfbxExports {
   glue_material_count(): number;
   glue_material_name(material: number): number;
   glue_material_color(material: number): number;
+  glue_moved_material_color(material: number): number;
+  glue_material_changes(material: number): number;
   glue_material_roughness(material: number): number;
   glue_material_metalness(material: number): number;
   glue_material_texture(material: number, slot: number): number;
@@ -98,6 +101,11 @@ const loadPicture =
 /** a longer motion is cut off */
 const MOST_SAMPLES = 20_000;
 
+/** a material's colour and opacity as the glue gives them */
+const colorOf = (ufbx: UfbxExports, pointer: number) => {
+  const [r, g, b, opacity] = new Float32Array(ufbx.memory.buffer, pointer, 4);
+  return { color: new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace), opacity };
+};
 /** a lamp's colour, strength and cone (degrees across) as the glue gives them; the file's 100 is our 1 */
 const shineOf = (ufbx: UfbxExports, pointer: number) => {
   const [r, g, b, strength, inner, outer] = new Float32Array(ufbx.memory.buffer, pointer, 6);
@@ -112,11 +120,13 @@ const readTakes = (
   groups: THREE.Object3D[],
   shaped: Map<number, THREE.Mesh>,
   lamps: Map<number, THREE.Light>,
+  materials: THREE.MeshStandardMaterial[],
   text: (pointer: number) => string,
 ) => {
   const clips: THREE.AnimationClip[] = [];
   const parents = groups.map(({ parent }) => groups.indexOf(parent!));
   const blinking = groups.flatMap((group, node) => (ufbx.glue_node_blinks(node) ? [{ group, node }] : []));
+  const changing = materials.flatMap((material, index) => (ufbx.glue_material_changes(index) ? [{ material, index }] : []));
   const rate = Math.min(60, Math.max(1, ufbx.glue_frame_rate() || 24));
   for (let take = 0; take < ufbx.glue_take_count(); take++) {
     const name = text(ufbx.glue_take_name(take));
@@ -137,6 +147,7 @@ const readTakes = (
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
     const shown = blinking.map((): boolean[] => []);
     const shining = new Map([...lamps].map(([node]) => [node, { colors: [] as number[], intensities: [] as number[] }]));
+    const looks = changing.map(() => ({ colors: [] as number[], opacities: [] as number[] }));
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
         throw new Error(text(ufbx.glue_error()));
@@ -156,6 +167,11 @@ const readTakes = (
         sample.scale.push(...scale.toArray());
       });
       blinking.forEach(({ node }, number) => shown[number].push(!!ufbx.glue_moved_visible(node)));
+      changing.forEach(({ index }, number) => {
+        const { color, opacity } = colorOf(ufbx, ufbx.glue_moved_material_color(index));
+        looks[number].colors.push(...color.toArray());
+        looks[number].opacities.push(opacity);
+      });
       shining.forEach(({ colors, intensities }, node) => {
         const { color, intensity } = shineOf(ufbx, ufbx.glue_moved_light_values(node));
         colors.push(...color.toArray());
@@ -201,8 +217,26 @@ const readTakes = (
         tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.intensity`, times, intensities));
       }
     });
-    if (tracks.length) {
-      clips.push(new THREE.AnimationClip(name, times.at(-1), tracks));
+    const changes = changing.flatMap(({ material: { uuid, color, opacity, map } }, number): MaterialTracks[] => {
+      const { colors, opacities } = looks[number];
+      const rest = color.toArray();
+      // a picture takes the colour's place
+      const shades = !map && colors.some((part, k) => Math.abs(part - rest[k % 3]) > 1e-5);
+      const fades = opacities.some((value) => Math.abs(value - opacity) > 1e-5);
+      return shades || fades
+        ? [
+            {
+              uuid,
+              color: shades ? new THREE.ColorKeyframeTrack(`${uuid}.color`, times, colors) : undefined,
+              opacity: fades ? new THREE.NumberKeyframeTrack(`${uuid}.opacity`, times, opacities) : undefined,
+            },
+          ]
+        : [];
+    });
+    if (tracks.length || changes.length) {
+      const clip = new THREE.AnimationClip(name, times.at(-1), tracks);
+      clip.userData.materials = changes;
+      clips.push(clip);
     }
   }
   return clips;
@@ -247,10 +281,10 @@ export const readFbx = (
       return texture;
     };
     const materials = Array.from({ length: ufbx.glue_material_count() }, (_, index) => {
-      const [r, g, b, opacity] = new Float32Array(ufbx.memory.buffer, ufbx.glue_material_color(index), 4);
+      const { color, opacity } = colorOf(ufbx, ufbx.glue_material_color(index));
       const material = new THREE.MeshStandardMaterial({
         name: text(ufbx.glue_material_name(index)),
-        color: new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace),
+        color,
         opacity,
         transparent: opacity < 1,
         roughness: ufbx.glue_material_roughness(index),
@@ -402,7 +436,7 @@ export const readFbx = (
       }
       groups[node].add(mesh);
     }
-    root.animations = readTakes(ufbx, groups, shaped, lamps, text);
+    root.animations = readTakes(ufbx, groups, shaped, lamps, materials, text);
     root.updateMatrixWorld(true);
     return root;
   } finally {

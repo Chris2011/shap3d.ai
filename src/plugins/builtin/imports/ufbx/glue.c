@@ -361,8 +361,7 @@ EXPORT size_t glue_material_count(void) { return scene->materials.count; }
 EXPORT const char *glue_material_name(size_t material) { return scene->materials.data[material]->name.data; }
 static float values[4];
 /** colour (r, g, b as the file has them) and opacity */
-EXPORT const float *glue_material_color(size_t material) {
-  const ufbx_material *m = scene->materials.data[material];
+static const float *color_of(const ufbx_material *m) {
   ufbx_vec4 color = m->pbr.base_color.value_vec4;
   values[0] = (float)color.x, values[1] = (float)color.y, values[2] = (float)color.z;
   float opacity = m->pbr.opacity.has_value ? (float)m->pbr.opacity.value_real : 1.0f;
@@ -375,6 +374,18 @@ EXPORT const float *glue_material_color(size_t material) {
   }
   values[3] = opacity < 0.0f ? 0.0f : opacity > 1.0f ? 1.0f : opacity;
   return values;
+}
+EXPORT const float *glue_material_color(size_t material) { return color_of(scene->materials.data[material]); }
+/** the same at the moment of glue_take_at */
+EXPORT const float *glue_moved_material_color(size_t material) { return color_of(moved->materials.data[material]); }
+/** whether a take changes anything of it */
+EXPORT int glue_material_changes(size_t material) {
+  for (size_t i = 0; i < scene->anim_layers.count; i++) {
+    if (ufbx_find_anim_props(scene->anim_layers.data[i], &scene->materials.data[material]->element).count) {
+      return 1;
+    }
+  }
+  return 0;
 }
 EXPORT float glue_material_roughness(size_t material) { return (float)scene->materials.data[material]->pbr.roughness.value_real; }
 EXPORT float glue_material_metalness(size_t material) { return (float)scene->materials.data[material]->pbr.metalness.value_real; }

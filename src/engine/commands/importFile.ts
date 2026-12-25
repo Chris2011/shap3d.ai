@@ -8,6 +8,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { sceneToEntities, timelineOf } from '../importMesh';
 import { shiftKeys } from '../importRig';
 import { lightTracks } from '../importLights';
+import { lookTracks } from '../importLooks';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
 import { newId, type Definition } from '../../core/model';
@@ -250,7 +251,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     onCreated?.(def);
     const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
     const lights = place ? [] : info.lights;
-    if (motion || lights.length) {
+    if (motion || lights.length || info.looks.size) {
       const timeline = timelineOf(editor.model);
       const made = lights.map((light, number) => ({
         id: newId(),
@@ -262,9 +263,19 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
         tracks: lightTracks(light, new THREE.Vector3().setFromMatrixPosition(shift), timeline.start),
       }));
       // a new timeline without a motion gets the length of an empty one
-      const last = Math.max(motion?.end ?? 0, ...lights.map(({ states }) => timeline.start + states.length - 1));
+      const lengths = [
+        ...lights.map(({ states }) => states.length),
+        ...[...info.looks.values()].map((look) => Object.values(look)[0].length),
+      ];
+      const last = Math.max(motion?.end ?? 0, ...lengths.map((length) => timeline.start + length - 1));
+      const looks = Object.fromEntries([...info.looks].map(([name, look]) => [name, { tracks: lookTracks(look, timeline.start) }]));
       const end = last > timeline.start ? Math.max(timeline.end, last) : timeline.end > timeline.start ? timeline.end : 120;
-      writeData(editor, 'animation', null, { ...timeline, end, lights: [...timeline.lights, ...made] });
+      writeData(editor, 'animation', null, {
+        ...timeline,
+        end,
+        lights: [...timeline.lights, ...made],
+        materials: { ...timeline.materials, ...looks },
+      });
     }
     if (place) {
       // shortcut: placed by hand, the file's cameras and lights would miss it – they come only when it lies where the import puts it

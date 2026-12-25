@@ -5,6 +5,7 @@ import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
 import type * as LightsModule from '../../src/engine/importLights.ts';
+import type * as LooksModule from '../../src/engine/importLooks.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 
 const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'error', appType: 'custom' });
@@ -12,6 +13,7 @@ const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
 try {
   const THREE = await load<typeof ThreeModule>('three');
   const { sceneToEntities } = await load<typeof ImportModule>('/src/engine/importMesh.ts');
+  const { lookTracks } = await load<typeof LooksModule>('/src/engine/importLooks.ts');
   const { lightTracks } = await load<typeof LightsModule>('/src/engine/importLights.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
@@ -152,6 +154,28 @@ try {
   );
   assert.deepEqual([keyed.z.keys.length, keyed.intensity.keys.length, keyed.intensity.keys[1].value], [1, 2, 1]);
   assert.equal(swinging.intensity, 0, 'it rests again');
+  // a material that changes over time: its own one in the model, with keys where it changes
+  const varnish = new THREE.MeshStandardMaterial({ name: 'Paint', color: '#ff0000' });
+  const wall = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), varnish));
+  const glow = new THREE.AnimationClip('Glow', 1, []);
+  const linear = new THREE.Color('#0000ff').toArray();
+  glow.userData.materials = [
+    { uuid: varnish.uuid, color: new THREE.ColorKeyframeTrack('.color', [0, 1], [1, 0, 0, ...linear]) },
+    { uuid: 'of nothing drawn', opacity: new THREE.NumberKeyframeTrack('.opacity', [0, 1], [0, 1]) },
+  ];
+  wall.animations = [glow];
+  const dwelling = new Model();
+  dwelling.materials.push({ name: 'Paint', color: '#ff0000', opacity: 1 });
+  const painted = await sceneToEntities(wall, dwelling, new THREE.Matrix4(), 'wall');
+  painted.build();
+  assert.deepEqual([...painted.looks.keys()], ['Paint 2'], 'what is painted already stays as it is');
+  assert.ok(dwelling.materials.some(({ name }) => name === 'Paint 2'));
+  const colours = lookTracks(painted.looks.get('Paint 2')!, 1);
+  assert.deepEqual(Object.keys(colours), ['r', 'g', 'b']);
+  assert.deepEqual(
+    [colours.g.keys.length, colours.r.keys[0].value, colours.r.keys.at(-1)],
+    [1, 1, { frame: 25, value: 0, interp: 'linear' }],
+  );
   // a y-up file (glTF): a turn about its y is one about our z
   const yUp = new THREE.Group();
   const swung = group('Swung', {}, box('A', 0, 0), box('B', 1, 0));

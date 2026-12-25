@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import type { Instance } from '../../src/core/model.ts';
 import type { ExportMotion } from '../../src/engine/exportMotion.ts';
+import type { MaterialTracks } from '../../src/engine/importLooks.ts';
 import { addFigures } from '../../src/engine/exportFigure.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
@@ -395,7 +396,24 @@ for (const [format, read] of [
     }
   }
   action.stop();
+  if (format === 'FBX') {
+    // the colours over time: the skin turns from white to magenta, the upper arm fades
+    const looks = clip.userData.materials as MaterialTracks[];
+    const used = new Map<string, THREE.Material>();
+    read.traverse((object) => [(object as THREE.Mesh).material ?? []].flat().forEach((material) => used.set(material.uuid, material)));
+    const shades = looks.filter(({ color }) => color).map(({ color }) => color!.values);
+    assert.ok(shades.length > 0 && shades.every(({ length }) => length === 3 * FRAMES), 'a colour per frame');
+    const ends = shades.map((values) =>
+      [0, FRAMES - 1].map((frame) => new THREE.Color().fromArray([...values], 3 * frame).getHexString()).join(),
+    );
+    // the ring is blue all the time, though it rests white
+    assert.deepEqual(new Set(ends), new Set(['ffffff,ff00ff', '0000ff,0000ff']));
+    const fading = looks.find(({ opacity }) => opacity)!;
+    assert.ok(used.has(fading.uuid), 'they name a material of the scene');
+    assert.ok(Math.abs(fading.opacity!.values[12] - (1 - 12 / 24)) < 1e-5, `fades: ${fading.opacity!.values[12]}`);
+  }
   const [, nod, ...more] = read.animations;
+  assert.equal((nod.userData.materials ?? []).length, 0, 'the materials rest in the other clip');
   assert.deepEqual([nod.name, more.length], ['Nod', 0], format);
   assert.ok(Math.abs(nod.duration - (NOD - 1) / FPS) < 1e-6);
   // only what leaves its rest in it: the forearm and the bump

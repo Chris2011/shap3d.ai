@@ -69,6 +69,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **The lights of a glTF, GLB or Collada file come in**: point lights and spots with their place, direction, colour, strength and cone stand on the timeline, where the Animation plugin shows them. The 16 strongest are taken; lights far too bright for the view get darker together. A light that moves in the file keeps its motion as keys: that of the clip the timeline gets, or else of the first one it moves in. Suns are left out, and so are lights when the file is placed by hand.
+- **Materials of an FBX file that change over time keep their colour and opacity as keys** on the timeline. Such a material is always a new one in the model, so nothing that has a material of the same name changes with it.
 
 ## [0.37.1] – Unreleased
 
