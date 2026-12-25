@@ -31,6 +31,20 @@ export interface ExportMotion {
   skins: Map<Instance, ExportSkin>;
 }
 
+/** of the copies a component's group has in a scene the one nearest to `from` in the tree: the bone of the same figure */
+export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
+  for (let around = from.parent; around; around = around.parent) {
+    for (const copy of copies) {
+      for (let at: THREE.Object3D | null = copy; at; at = at.parent) {
+        if (at === around) {
+          return copy;
+        }
+      }
+    }
+  }
+  return undefined;
+};
+
 /** every frame of what a plugin shows; null: nothing moves or bends */
 export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
   const source = [...viewer.motionSources].find((candidate) => candidate.range());

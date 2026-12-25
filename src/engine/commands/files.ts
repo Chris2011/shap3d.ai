@@ -7,7 +7,9 @@ import type { Editor } from '../editor';
 import { imageTexturesReady } from '../../core/textures';
 import { t } from '../../i18n';
 import { rememberProject } from '../projects';
-import { modelToThree } from './modelToThree';
+import { instanceOf, modelToThree } from './modelToThree';
+import { addFigures } from '../exportFigure';
+import { sampleMotion } from '../exportMotion';
 
 export const download = (name: string, data: Blob | string, type = 'application/octet-stream') => {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
@@ -57,7 +59,9 @@ export const exportFile = async (editor: Editor, kind: ExportKind): Promise<Expo
     return { name: `${name}.obj`, mimeType: 'text/plain', data: new OBJExporter().parse(scene) };
   }
   await imageTexturesReady();
-  const res: any = await new GLTFExporter().parseAsync(scene, { binary: kind === 'glb' });
+  const motion = sampleMotion(editor);
+  const animations = motion ? addFigures(scene, motion, (group) => instanceOf.get(group)) : [];
+  const res: any = await new GLTFExporter().parseAsync(scene, { binary: kind === 'glb', animations });
   if (kind === 'glb') {
     return { name: `${name}.glb`, mimeType: 'model/gltf-binary', data: new Blob([res], { type: 'model/gltf-binary' }) };
   }

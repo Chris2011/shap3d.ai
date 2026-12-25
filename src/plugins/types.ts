@@ -457,7 +457,7 @@ export interface PluginContext {
     /** leaves the lines along the edges of faces out of the view (false), over the model's style, or gives them back (true) */
     edges: (shown: boolean) => void;
     /**
-     * offers the motion this plugin shows to exports (FBX): they ask for its frames one by one and read what
+     * offers the motion this plugin shows to exports (FBX, glTF): they ask for its frames one by one and read what
      * `place` and `skin` show then. Returns how to take it back.
      */
     motion: (source: MotionSource) => () => void;

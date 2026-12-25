@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
 import type { Instance } from '../../../core/model.ts';
-import type { ExportMotion } from '../../../engine/exportMotion.ts';
+import { nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
 import type { CameraState } from '../../../core/document.ts';
 
 type Vec3 = [number, number, number];
@@ -135,17 +135,14 @@ export const fbxOfScene = (
 
   const written = new Map<Instance, Written[]>();
   const figures: { mesh: Written; instance: Instance; geometry: ReturnType<typeof geometryOf> }[] = [];
-  /** the node of a bone – a component placed several times has one per copy: the one nearest in the tree counts */
+  /** the node of a bone – a component placed several times has one per copy */
   const nodeOf = (bone: Instance, from: THREE.Object3D) => {
     const nodes = written.get(bone) ?? [];
-    for (let around = from.parent; around; around = around.parent) {
-      let found: Written | undefined;
-      around.traverse((object) => (found ??= nodes.find(({ group }) => group === object)));
-      if (found) {
-        return found;
-      }
-    }
-    return undefined;
+    const near = nearestCopy(
+      nodes.map(({ group }) => group),
+      from,
+    );
+    return nodes.find(({ group }) => group === near);
   };
   /** the vertices of the file's mesh by the ids of the instance's own */
   const verticesOf = (instance: Instance, numbers: Map<string, number>, ids: Iterable<number>) => {
