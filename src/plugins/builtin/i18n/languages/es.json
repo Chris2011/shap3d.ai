@@ -183,7 +183,7 @@
       "cameras": "{count} cámara como escena | {count} cámaras como escenas",
       "bones": "esqueleto de {count} hueso | esqueleto de {count} huesos",
       "motion": "animación «{name}»",
-      "firstMotion": "animación «{name}», la primera de {count}",
+      "motions": "{count} animaciones como clips, primero «{name}»",
       "part": "parte",
       "morePlugin": "El plugin Formatos de importación (Plugins) añade FBX, Collada, 3DS y más.",
       "unreadable": "No se pudo leer «{name}»: quizá está dañado o no es lo que dice su extensión.",

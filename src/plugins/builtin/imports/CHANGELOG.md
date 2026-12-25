@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [1.13.0] – Shap3D.ai 0.37.0
+
+### Added
+
+- **All takes of an FBX file come in**: the first one that moves something is on the timeline, the others are clips the Animation plugin (1.8.0) switches to. Until now all but the first were lost.
+
 ## [1.12.0] – Shap3D.ai 0.36.0
 
 ### Added
