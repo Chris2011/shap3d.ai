@@ -44,7 +44,7 @@ export interface PluginSun {
 }
 
 /** three.js wants candela: this turns "1 = a bright lamp" into it */
-const CANDELA = 30;
+export const CANDELA = 30;
 /** how many plugin lights cast shadows at most (a point light renders its shadow six times) */
 const MAX_SHADOWS = 4;
 

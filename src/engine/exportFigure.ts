@@ -2,11 +2,15 @@
 // skinned meshes, morph targets and clips (glTF).
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { cameraStand, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { cameraStand, lightStand, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { CANDELA } from './pluginLighting.ts';
 import { matrixParts } from './matrixParts.ts';
 
 type Vec3 = [number, number, number];
 const ORIGIN: Vec3 = [0, 0, 0];
+const ONE = new THREE.Vector3(1, 1, 1);
+/** cameras and spots of three.js and glTF look along it */
+const AHEAD = new THREE.Vector3(0, 0, -1);
 /** nearer than this to its rest in every frame a channel gets no keys: metres, share */
 const STILL = 1e-6;
 
@@ -161,18 +165,40 @@ export const addFigures = (
     [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint));
   };
   walk(scene, ORIGIN);
+  /** puts a camera or a light into the scene, with keys if it moves */
+  const stand = (object: THREE.Object3D, name: string, stands: { eye: THREE.Vector3; turn: THREE.Quaternion }[]) => {
+    object.name = name;
+    object.position.copy(stands[0].eye);
+    object.quaternion.copy(stands[0].turn);
+    scene.add(object);
+    keyPlaces(
+      object,
+      stands.map(({ eye, turn }) => new THREE.Matrix4().compose(eye, turn, ONE)),
+    );
+  };
+  for (const { name, states } of motion.lights) {
+    // shortcut: glTF has no keys for a light's strength and colour, it burns as at its brightest; KHR_animation_pointer has
+    const strongest = states.reduce((best, state) => ((state.intensity ?? 1) > (best.intensity ?? 1) ? state : best));
+    const { kind, color = '#ffffff', intensity = 1, range = 10, angle = 30, penumbra = 0.3 } = strongest;
+    const made =
+      kind === 'spot'
+        ? new THREE.SpotLight(color, intensity * CANDELA, range, THREE.MathUtils.degToRad(angle), penumbra)
+        : new THREE.PointLight(color, intensity * CANDELA, range);
+    if (made instanceof THREE.SpotLight) {
+      made.target.position.copy(AHEAD);
+      made.add(made.target);
+    }
+    stand(
+      made,
+      name,
+      states.map((state) => lightStand(state, AHEAD)),
+    );
+  }
   if (motion.camera) {
     const { name, states } = motion.camera;
     // shortcut: one field of view, glTF has no keys for it; KHR_animation_pointer has once readers know it
     const camera = new THREE.PerspectiveCamera(states[0].fov);
-    camera.name = name;
-    const stands = states.map((state) => {
-      const { eye, turn } = cameraStand(state);
-      return new THREE.Matrix4().compose(eye, turn, new THREE.Vector3(1, 1, 1));
-    });
-    stands[0].decompose(camera.position, camera.quaternion, camera.scale);
-    scene.add(camera);
-    keyPlaces(camera, stands);
+    stand(camera, name, states.map(cameraStand));
   }
   scene.updateMatrixWorld(true);
 

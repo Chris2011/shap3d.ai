@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import type { Editor } from './editor';
 import type { CameraState } from '../core/document';
 import type { Instance } from '../core/model';
+import type { PluginLight } from './pluginLighting';
+import type { DisplayLook, DisplayMaterialLook } from './viewer';
 
 /** a plugin's motion of the model: it can show any frame of it through `display` */
 export interface MotionSource {
@@ -17,6 +19,8 @@ export interface MotionSource {
   joints: () => Map<Instance, [number, number, number]>;
   /** the camera the frame shown is seen through (z up, metres) – null: the motion has none */
   camera?: () => (CameraState & { name: string }) | null;
+  /** the lights of the frame shown (z up, metres) – every frame the same ones in the same order */
+  lights?: () => (PluginLight & { name: string })[];
 }
 
 export interface ExportSkin {
@@ -36,6 +40,10 @@ export interface ExportMotion {
   hidden: Map<Instance, boolean[]>;
   /** the camera frame by frame; shots of several cameras are one that jumps */
   camera: { name: string; states: CameraState[] } | null;
+  /** frame by frame, of the instances shown in another colour or see-through, and of such materials by their names */
+  looks: Map<Instance, DisplayLook[]>;
+  materials: Map<string, DisplayMaterialLook[]>;
+  lights: { name: string; states: PluginLight[] }[];
 }
 
 /** where a camera stands (y up, metres) and how it is turned – it looks along its −z, as three.js' and glTF's do */
@@ -46,6 +54,12 @@ export const cameraStand = ({ position, target }: Pick<CameraState, 'position' |
   const up = Math.abs(look.clone().sub(eye).normalize().y) > 0.999 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
   return { eye, turn: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, look, up)) };
 };
+
+/** where a light stands (y up, metres) and how it is turned: a spot shines along `forward` of its own axes */
+export const lightStand = ({ position: [x, y, z], direction: [dx, dy, dz] = [0, 0, 0] }: PluginLight, forward: THREE.Vector3) => ({
+  eye: new THREE.Vector3(x, z, -y),
+  turn: new THREE.Quaternion().setFromUnitVectors(forward, dx || dy || dz ? new THREE.Vector3(dx, dz, -dy).normalize() : forward),
+});
 
 /** of the copies a component's group has in a scene the one nearest to `from` in the tree: the bone of the same figure */
 export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
@@ -62,7 +76,7 @@ export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
 };
 
 /** every frame of what a plugin shows; null: nothing moves or bends */
-export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
+export const sampleMotion = ({ viewer, model }: Editor): ExportMotion | null => {
   const source = [...viewer.motionSources].find((candidate) => candidate.range());
   if (!source) {
     return null;
@@ -75,11 +89,17 @@ export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
   const skins: ExportMotion['skins'] = new Map();
   const hidden = new Map(instances.map((instance): [Instance, boolean[]] => [instance, []]));
   let camera: ExportMotion['camera'] = null;
+  const looks = new Map(instances.map((instance): [Instance, DisplayLook[]] => [instance, []]));
+  const materials = new Map(model.materials.map(({ name }): [string, DisplayMaterialLook[]] => [name, []]));
+  const lights: ExportMotion['lights'] = [];
   try {
     for (let frame = 0; frame < frames; frame++) {
       source.show(start + frame);
       places.forEach((list, instance) => list.push(viewer.shownMatrix(instance).clone()));
       hidden.forEach((list, instance) => list.push(!!viewer.shownLook(instance)?.hidden));
+      looks.forEach((list, instance) => list.push(viewer.shownLook(instance) ?? {}));
+      materials.forEach((list, name) => list.push(viewer.shownMaterial(name) ?? {}));
+      source.lights?.().forEach((light, number) => (lights[number] ??= { name: light.name, states: [] }).states.push(light));
       const seen = source.camera?.();
       if (seen) {
         camera ??= { name: seen.name, states: [] };
@@ -114,7 +134,14 @@ export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
         hidden.delete(instance);
       }
     }
-    return { fps, frames, joints: source.joints(), places, skins, hidden, camera };
+    for (const list of [looks, materials]) {
+      list.forEach((shown, key) => {
+        if (!shown.some(({ color, opacity = 1 }) => color || opacity < 1)) {
+          (list as Map<unknown, unknown>).delete(key);
+        }
+      });
+    }
+    return { fps, frames, joints: source.joints(), places, skins, hidden, camera, looks, materials, lights };
   } finally {
     source.restore();
   }

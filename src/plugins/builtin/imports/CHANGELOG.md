@@ -9,7 +9,7 @@
 - **Moving parts of FBX files keep moving**: a door or a wheel without a skeleton comes in as a group with keys.
 - **What an FBX file shows and hides over time** comes in as visibility keys, on parts and on the meshes of a figure. Until now a mesh hidden at the start was left out altogether.
 - **Shapes of FBX files** (blend shapes, morph targets) come in with their names, strengths and keys, on figures and on plain meshes. An in-between shape is a shape of its own, named after its place: "Smile 50 %".
-- **The FBX export writes what bends and moves** when the Animation plugin (1.7.0) is on: a figure's bones, standing at their joints, the weights of its skins, its shapes, and the animation with a key per frame – as the view plays it, inverse kinematics, paths and look-at worked out. What is hidden for some frames and the camera of the shots, with its flight and its zoom, go along too; colours and lights that change over time do not yet.
+- **The FBX export writes what bends and moves** when the Animation plugin (1.7.0) is on: a figure's bones, standing at their joints, the weights of its skins, its shapes, and the animation with a key per frame – as the view plays it, inverse kinematics, paths and look-at worked out. What is hidden for some frames and the camera of the shots, with its flight and its zoom, go along too, and so do the lights of the animation and the colours and opacities of groups and materials over time. A group with a colour of its own gets a material of its own; on a picture only its opacity changes.
 
 ### Fixed
 

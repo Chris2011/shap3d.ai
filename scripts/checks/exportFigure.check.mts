@@ -152,7 +152,33 @@ const states = Array.from({ length: FRAMES }, (_, frame) => ({
   fov: 50 - frame,
   ortho: false,
 }));
-const motion: ExportMotion = { fps: FPS, frames: FRAMES, joints, places, skins, hidden, camera: { name: 'Round', states } };
+// the skin gets redder, the arm fades with the ring on it, which is blue meanwhile; a spot swings and goes on
+const ramp = (frame: number) => Math.round((frame / (FRAMES - 1)) * 255);
+const steps = Array.from({ length: FRAMES }, (_, frame) => frame);
+const spots = steps.map((frame) => ({
+  kind: 'spot' as const,
+  position: [frame, 2, 5] as [number, number, number],
+  direction: [Math.sin(frame / 4), 1, -1] as [number, number, number],
+  color: '#ff8000',
+  intensity: frame / 4,
+  angle: 40,
+  penumbra: 0.5,
+}));
+const motion: ExportMotion = {
+  fps: FPS,
+  frames: FRAMES,
+  joints,
+  places,
+  skins,
+  hidden,
+  camera: { name: 'Round', states },
+  looks: new Map([
+    [upper, steps.map((frame) => ({ opacity: 1 - frame / 24 }))],
+    [ring, steps.map(() => ({ color: '#0000ff', opacity: 0.5 }))],
+  ]),
+  materials: new Map([['Skin', steps.map((frame) => ({ color: `rgb(255, ${255 - ramp(frame)}, 255)` }))]]),
+  lights: [{ name: 'Lamp', states: spots }],
+};
 root.updateMatrixWorld(true);
 
 const bytes = fbxOfScene(
@@ -164,9 +190,17 @@ const bytes = fbxOfScene(
   (object) => instances.get(object),
 );
 const fbx = readFbx(ufbx, bytes.buffer, new THREE.LoadingManager());
-// no reader here knows keys of the lens: they have to stand in the file
-const lens = Buffer.from(Float32Array.from(states.map(({ fov }) => fov)).buffer);
-assert.ok(Buffer.from(bytes).includes(lens), 'field of view');
+// no reader here knows these keys: they have to stand in the file
+for (const [what, values] of Object.entries({
+  'field of view': states.map(({ fov }) => fov),
+  strength: spots.map(({ intensity }) => intensity * 100),
+  'green of the skin': steps.map((frame) => (255 - ramp(frame)) / 255),
+  'green of the ring': steps.map(() => 0),
+  'arm fades': steps.map((frame) => frame / 24),
+  'ring fades': steps.map((frame) => 1 - (1 - frame / 24) * 0.5),
+})) {
+  assert.ok(Buffer.from(bytes).includes(Buffer.from(Float32Array.from(values).buffer)), what);
+}
 
 // the same scene as glTF: it is changed on the way, so a copy of it, y up as the app hands it over
 const copy = root.clone();
@@ -257,6 +291,13 @@ for (const [format, read] of [
     read.traverse(
       (object) => (camera ??= (object as THREE.PerspectiveCamera).isPerspectiveCamera ? (object as THREE.PerspectiveCamera) : undefined),
     );
+    const lamp = node('Lamp');
+    const spot = spots[frame];
+    const upwards = ([x, y, z]: [number, number, number]) => new THREE.Vector3(x, z, -y);
+    assert.ok(new THREE.Vector3().setFromMatrixPosition(lamp.matrixWorld).distanceTo(upwards(spot.position)) < 2e-5, `${format} lamp`);
+    // an FBX spot shines along its −y, one of glTF along its −z
+    const beam = format === 'FBX' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(0, 0, -1);
+    assert.ok(beam.transformDirection(lamp.matrixWorld).distanceTo(upwards(spot.direction).normalize()) < 1e-5, `${format} lamp shines`);
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;
     const wantedEye = new THREE.Vector3(x, z, -y);
@@ -321,9 +362,9 @@ for (const [format, read] of [
     }
   }
   assert.ok(compared > 2000, format);
-  // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change and the camera –
+  // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
   // and in glTF the two things on the arm that are scaled away
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 6 : 8, format);
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 7 : 9, format);
 }
 // another reader finds the same figure
 // (it asks the window for a camera's shape)
@@ -340,4 +381,8 @@ assert.equal(other.animations.length, 1);
 const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
 assert.ok(glTFSleeve.isSkinnedMesh);
 assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
+// at its brightest, in candela
+const lamp = gltf.getObjectByProperty('isSpotLight', true) as THREE.SpotLight;
+assert.deepEqual([lamp.intensity, lamp.color.getHexString()], [90, 'ff8000']);
+assert.ok(Math.abs(THREE.MathUtils.radToDeg(lamp.angle) - 40) < 1e-3 && Math.abs(lamp.penumbra - 0.5) < 1e-6);
 console.log(`figure exports: ok (${compared} corners)`);

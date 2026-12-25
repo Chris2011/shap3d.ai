@@ -1618,6 +1618,11 @@ export class Viewer {
     this.needsRender = true;
   }
 
+  /** the look a material is shown with for now (`materialForDisplay`), or null */
+  shownMaterial(name: string): DisplayMaterialLook | null {
+    return this.displayMaterials.get(name) ?? null;
+  }
+
   /**
    * Shows a material in another colour or opacity for now, wherever it is used – null gives it its own back. Returns
    * true when the view has to be built again (its opacity changed: faces may go into another mesh); a colour alone

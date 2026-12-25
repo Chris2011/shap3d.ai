@@ -226,7 +226,7 @@ export const createFbx = () => {
    */
   const model = (
     title: string,
-    type: 'Mesh' | 'LimbNode' | 'Null',
+    type: 'Mesh' | 'LimbNode' | 'Null' | 'Camera' | 'Light',
     place: { at?: Vec3; turn?: Vec3; scale?: Vec3 } = {},
     attributes: Record<string, string> = {},
   ) => {
@@ -269,17 +269,32 @@ export const createFbx = () => {
       node('TypeFlags', ['Camera']),
       node('GeometryVersion', [124]),
     ]);
-    const id = object('Model', title, 'Model', 'Camera', [
-      node('Version', [232]),
-      properties(
-        property('Lcl Translation', 'Lcl Translation', '', 'A', ...place.at),
-        property('Lcl Rotation', 'Lcl Rotation', '', 'A', ...place.turn),
-      ),
-      node('Shading', [true]),
-      node('Culling', ['CullingOff']),
-    ]);
+    const id = model(title, 'Camera', place);
     connect(attribute, id);
     return { id, lens: attribute };
+  };
+
+  /**
+   * a lamp: its place (centimetres), its turn (degrees – FBX lights shine along their −y), colour (0 … 1 each), strength
+   * (100 is 1) and for a spot its inner and outer cone (degrees from edge to edge); connect it to its parent like a model.
+   * `lamp` is what its strength and colour are keyed on
+   */
+  const light = (title: string, place: { at: Vec3; turn: Vec3 }, color: Vec3, intensity: number, cone?: [number, number]) => {
+    const attribute = object('NodeAttribute', title, 'NodeAttribute', 'Light', [
+      properties(
+        property('LightType', 'enum', '', '', cone ? 2 : 0),
+        property('Color', 'Color', '', 'A', ...color),
+        property('Intensity', 'Number', '', 'A', intensity),
+        // 2: weaker with the square of the distance
+        property('DecayType', 'enum', '', '', 2),
+        ...(cone ? [property('InnerAngle', 'Number', '', 'A', cone[0]), property('OuterAngle', 'Number', '', 'A', cone[1])] : []),
+      ),
+      node('TypeFlags', ['Light']),
+      node('GeometryVersion', [124]),
+    ]);
+    const id = model(title, 'Light', place);
+    connect(attribute, id);
+    return { id, lamp: attribute };
   };
 
   const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceMaterials }: FbxMesh) => {
@@ -546,6 +561,6 @@ export const createFbx = () => {
     ]);
   };
 
-  return { object, connect, model, bone, camera, geometry, skin, bindPose, blendShapes, animation, material, file };
+  return { object, connect, model, bone, camera, light, geometry, skin, bindPose, blendShapes, animation, material, file };
 };
 // i18n-ignore-end

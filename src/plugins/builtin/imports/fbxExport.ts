@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
 import type { Instance } from '../../../core/model.ts';
-import { cameraStand, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
+import { cameraStand, lightStand, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
 import { matrixParts } from '../../../engine/matrixParts.ts';
+import type { DisplayLook } from '../../../engine/viewer.ts';
 import type { CameraState } from '../../../core/document.ts';
 
 type Vec3 = [number, number, number];
@@ -40,6 +41,13 @@ interface Written {
   world: THREE.Matrix4;
 }
 
+/** an FBX spot shines along its −y */
+const FBX_LIGHT = new THREE.Vector3(0, -1, 0);
+/** a CSS colour as FBX has it, 0 … 1 each */
+const partsOf = (css: string): Vec3 => {
+  const hex = new THREE.Color(css).getHex();
+  return [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+};
 /** an FBX camera looks along its +x, a three.js one along its −z: a quarter turn about y between them */
 const FBX_CAMERA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 
@@ -53,10 +61,14 @@ export const fbxOfScene = (
   instanceOf: (group: THREE.Object3D) => Instance | undefined = () => undefined,
 ) => {
   const fbx = createFbx();
+  const standIn = ({ eye, turn }: ReturnType<typeof cameraStand>) => ({
+    at: eye.multiplyScalar(CM).toArray(),
+    turn: eulerOf([turn.x, turn.y, turn.z, turn.w]),
+    scale: [1, 1, 1] as Vec3,
+  });
   const standOf = (state: CameraState) => {
     const { eye, turn } = cameraStand(state);
-    turn.multiply(FBX_CAMERA);
-    return { at: eye.multiplyScalar(CM).toArray(), turn: eulerOf([turn.x, turn.y, turn.z, turn.w]), scale: [1, 1, 1] as Vec3 };
+    return standIn({ eye, turn: turn.multiply(FBX_CAMERA) });
   };
   const cameraOf = (name: string, state: CameraState) => {
     const camera = fbx.camera(name, standOf(state), state.fov, state.ortho);
@@ -64,23 +76,6 @@ export const fbxOfScene = (
     return camera;
   };
   cameras.forEach((state) => cameraOf(state.name, state));
-  const materials = new Map<THREE.Material, bigint>();
-  const materialOf = (material: THREE.MeshStandardMaterial) => {
-    let id = materials.get(material);
-    if (id === undefined) {
-      id = fbx.material({
-        name: material.name,
-        color: `#${material.color.getHexString()}`,
-        opacity: material.opacity,
-        roughness: material.roughness,
-        metalness: material.metalness,
-        image: material.map ? pictureOf(material.map) : undefined,
-      });
-      materials.set(material, id);
-    }
-    return id;
-  };
-
   /** the group's own meshes – one per material – as one, equal points joined */
   const geometryOf = (name: string, meshes: THREE.Mesh[]) => {
     const numbers = new Map<string, number>();
@@ -119,6 +114,52 @@ export const fbxOfScene = (
     take ??= fbx.animation(root.name || 'Take 001', motion!.fps, motion!.frames); // i18n-ignore – name in the file
     take.key(id, property, short, axes, stepped);
   };
+  /** the colour (r, g, b) over time, if it changes from `rest` */
+  const keyColor = (id: bigint, property: string, rest: Vec3, frames: Vec3[]) => {
+    if (frames.some((color) => color.some((part, k) => Math.abs(part - rest[k]) > STILL))) {
+      const [X, Y, Z] = [0, 1, 2].map((k) => frames.map((color) => color[k]));
+      // three.js' loader stops at colour curves whose name has none of S, R and T in it
+      keys(id, property, 'RGB', { X, Y, Z });
+    }
+  };
+  const materials = new Map<string, bigint>();
+  /** a material of the file; `looks` are those over time of the groups it lies in, from the outside in – it is theirs alone then */
+  const materialOf = (material: THREE.MeshStandardMaterial, looks: DisplayLook[][], title: string) => {
+    const own = motion?.materials.get(material.name);
+    const color = `#${material.color.getHexString()}`;
+    const frames = Array.from({ length: own || looks.length ? motion!.frames : 0 }, (_, frame) => ({
+      // as the view shows it: the innermost colour counts, opacities multiply
+      color: looks.reduce((shown, list) => list[frame].color ?? shown, own?.[frame].color ?? color),
+      opacity: looks.reduce((product, list) => product * (list[frame].opacity ?? 1), own?.[frame].opacity ?? material.opacity),
+    }));
+    const key = `${material.uuid} ${looks.length ? JSON.stringify(frames) : ''}`;
+    let id = materials.get(key);
+    if (id === undefined) {
+      id = fbx.material({
+        name: looks.length ? `${material.name} ${title}` : material.name,
+        color,
+        opacity: material.opacity,
+        roughness: material.roughness,
+        metalness: material.metalness,
+        image: material.map ? pictureOf(material.map) : undefined,
+      });
+      materials.set(key, id);
+      // a picture takes the colour's place
+      if (!material.map) {
+        keyColor(
+          id,
+          'DiffuseColor',
+          partsOf(color),
+          frames.map((frame) => partsOf(frame.color)),
+        );
+      }
+      if (frames.some(({ opacity }) => Math.abs(opacity - material.opacity) > STILL)) {
+        keys(id, 'TransparencyFactor', 'TransparencyFactor', { TransparencyFactor: frames.map(({ opacity }) => 1 - opacity) });
+      }
+    }
+    return id;
+  };
+
   /** the keys of a node that rests at `rest`; a channel that rests gets none */
   const keyPlaces = (id: bigint, rest: Place, frames: Place[]) => {
     let before = rest.turn;
@@ -214,9 +255,17 @@ export const fbxOfScene = (
   };
 
   const geometries = new Map<string, bigint>();
-  const write = (group: THREE.Object3D, parent: bigint, around = new THREE.Matrix4(), jointAround = ORIGIN) => {
+  const write = (
+    group: THREE.Object3D,
+    parent: bigint,
+    around = new THREE.Matrix4(),
+    jointAround = ORIGIN,
+    looksAround: DisplayLook[][] = [],
+  ) => {
     const meshes = group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
     const instance = instanceOf(group);
+    const look = instance && motion?.looks.get(instance);
+    const looks = look ? [...looksAround, look] : looksAround;
     // a bone's node stands at its joint, other programs draw it there; the group's own origin may lie elsewhere
     const ownJoint = instance && motion?.joints.get(instance);
     const joint = ownJoint ?? ORIGIN;
@@ -268,18 +317,32 @@ export const fbxOfScene = (
       fbx.connect(geometry, mesh.id);
       // in the order of the faces' material numbers
       for (const part of meshes) {
-        fbx.connect(materialOf(part.material as THREE.MeshStandardMaterial), mesh.id);
+        fbx.connect(materialOf(part.material as THREE.MeshStandardMaterial, looks, group.name), mesh.id);
       }
     }
     for (const child of group.children) {
       if (!(child as THREE.Mesh).isMesh) {
-        write(child, id, node.world, joint);
+        write(child, id, node.world, joint, looks);
       }
     }
   };
   write(root, 0n);
   // the bones have to be there first
   figures.forEach(bend);
+  for (const { name, states } of motion?.lights ?? []) {
+    const stands = states.map((state) => standIn(lightStand(state, FBX_LIGHT)));
+    const colors = states.map(({ color = '#ffffff' }) => partsOf(color));
+    const strengths = states.map(({ intensity = 1 }) => intensity * 100);
+    const { kind, angle = 30, penumbra = 0.3 } = states[0];
+    const cone: [number, number] | undefined = kind === 'spot' ? [2 * angle * (1 - penumbra), 2 * angle] : undefined;
+    const { id, lamp } = fbx.light(name, stands[0], colors[0], strengths[0], cone);
+    fbx.connect(id, 0n);
+    keyPlaces(id, stands[0], stands);
+    keyColor(lamp, 'Color', colors[0], colors); // i18n-ignore – name in the file
+    if (strengths.some((strength) => Math.abs(strength - strengths[0]) > STILL)) {
+      keys(lamp, 'Intensity', 'Intensity', { Intensity: strengths }); // i18n-ignore – name in the file
+    }
+  }
   if (motion?.camera) {
     const { name, states } = motion.camera;
     const { id, lens } = cameraOf(name, states[0]);
