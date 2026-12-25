@@ -147,8 +147,18 @@ export interface ObjectShapes {
   list: StoredShape[];
 }
 
+/** one of the motions a file has */
+export interface StoredClip {
+  name: string;
+  /** empty while it plays: its keys are the group's own tracks then */
+  tracks: Tracks;
+}
+
 export interface ObjectAnimation {
   tracks: Tracks;
+  /** the clip that plays, and all there are */
+  clip?: string;
+  clips?: StoredClip[];
   /** the point it turns and scales about, in its own coordinates (default: the middle of its box) */
   pivot?: Vec;
   path?: PathLink;
@@ -222,10 +232,14 @@ const validTracks = (value: unknown) =>
 const validBone = (value: unknown) =>
   value === undefined || (isRecord(value) && typeof value.name === 'string' && Array.isArray(value.tail) && value.tail.length === 3);
 
+const validClips = (value: unknown) =>
+  value === undefined ||
+  (Array.isArray(value) && value.every((clip) => isRecord(clip) && typeof clip.name === 'string' && validTracks(clip.tracks)));
+
 const validRig = (value: unknown) => value === undefined || (isRecord(value) && Array.isArray(value.poses));
 
 export const validObjectAnimation = (value: unknown) =>
-  isRecord(value) && validTracks(value.tracks) && validBone(value.bone) && validRig(value.rig);
+  isRecord(value) && validTracks(value.tracks) && validBone(value.bone) && validRig(value.rig) && validClips(value.clips);
 
 export const validSceneAnimation = (value: unknown) =>
   isRecord(value) &&

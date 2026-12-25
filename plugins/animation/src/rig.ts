@@ -1,6 +1,7 @@
 import type { Instance } from '../../../src/core/model';
 import { objectAnimation, type BoneData, type IkChain, type ObjectAnimation, type RigPose, type Vec } from './data';
 import { editObjects, keyCamera, keyRotations, keySelected, shownPlacementOf } from './keying';
+import { shiftPlaces } from './clips';
 import { limitRotation, placementOf } from './pose';
 import { currentScene, overrides } from './apply';
 import { pluginContext, t, THREE } from './runtime';
@@ -94,14 +95,8 @@ const uniqueName = (wanted: string, taken: string[]) => {
 
 /** makes a group a bone: head (its joint) and tail in its own coordinates; the outermost group becomes the rig */
 export const writeBone = (animation: ObjectAnimation, instance: Instance, head: Vec, tail: Vec, name: string, taken: string[]) => {
-  // the keyed places stay where they are: the keys are moved by how far the pivot moves (exact for groups not turned)
-  const before = new THREE.Vector3(...pivotOf(instance, animation));
-  const shift = new THREE.Vector3(...head).sub(before);
-  for (const [index, channel] of ['x', 'y', 'z'].entries()) {
-    for (const key of animation.tracks[channel]?.keys ?? []) {
-      key.value += shift.getComponent(index);
-    }
-  }
+  const before = pivotOf(instance, animation);
+  shiftPlaces(animation, head.map((part, k) => part - before[k]) as Vec);
   animation.pivot = head;
   const finalName = animation.bone?.name ?? uniqueName(name, taken);
   animation.bone = { ...sideOfName(finalName), ...animation.bone, name: finalName, tail };

@@ -1,9 +1,11 @@
 import { removeKeyAt, setKey } from './curves';
 import type { Instance } from '../../../src/core/model';
 import { shapePreviews, showFrame } from './apply';
-import type { StoredShape, Tracks } from './data';
+import { endAfter, lastKey, showClip } from './clips';
+import { objectAnimation, writeObject, type SceneAnimation, type StoredShape, type Tracks } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
 import { limitChannel, limitRotation, placementAt, shapeAmount } from './pose';
+import { rigRootOf } from './rig';
 import { animatedNodes, findInstance } from './scene';
 import { t } from './runtime';
 import { learn, useAnimationState } from './state';
@@ -173,4 +175,29 @@ export const toHex = (r: number, g: number, b: number) =>
 export const fromHex = (hex: string) => {
   const part = (at: number) => parseInt(hex.slice(at, at + 2), 16) / 255;
   return { r: part(1), g: part(3), b: part(5) };
+};
+
+/** the clips of a group and all in it, or of the whole figure it belongs to: their names and the one that plays */
+export const clipsIn = (group: Instance) => {
+  const whole = rigRootOf(group) ?? group;
+  const nodes = animatedNodes().filter(
+    ({ instance, ancestors, animation }) => animation.clips && (instance === whole || ancestors.includes(whole)),
+  );
+  return {
+    names: [...new Set(nodes.flatMap(({ animation }) => animation.clips!.map((clip) => clip.name)))],
+    shown: nodes[0]?.animation.clip,
+    instances: nodes.map(({ instance }) => instance),
+  };
+};
+
+/** the change that plays another clip of a group – the timeline goes along with its length */
+export const clipChange = (group: Instance, name: string) => (scene: SceneAnimation) => {
+  const last = () => lastKey([...animatedNodes().map(({ animation }) => animation.tracks), ...scene.cameras.map(({ tracks }) => tracks)]);
+  const before = last();
+  for (const instance of clipsIn(group).instances) {
+    const animation = structuredClone(objectAnimation(instance)!);
+    showClip(animation, name);
+    writeObject(instance, animation);
+  }
+  scene.end = endAfter(scene, before, last());
 };
