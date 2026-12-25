@@ -220,6 +220,27 @@ try {
   ];
   const fanIn = inside((await sceneToEntities(alone, new Model(), upright, 'fan')).build().instances.values(), 'Fan');
   assert.deepEqual(Object.keys(data(fanIn).tracks), ['rz']);
+  // files hide a part by scaling it to nothing: it is gone from one frame to the next and keeps its turn meanwhile
+  alone.animations = [
+    new THREE.AnimationClip('Blink', 1, [
+      new THREE.QuaternionKeyframeTrack('Fan.quaternion', [0, 1], [...about('y', 30), ...about('y', 30)]),
+      new THREE.VectorKeyframeTrack('Fan.scale', [0, 8 / 24, 0.75], [1, 1, 1, 0, 0, 0, 1, 1, 1], THREE.InterpolateDiscrete),
+    ]),
+  ];
+  fan.rotation.y = THREE.MathUtils.degToRad(30);
+  const blinkIn = inside((await sceneToEntities(alone, new Model(), upright, 'blink')).build().instances.values(), 'Fan');
+  assert.deepEqual(Object.keys(data(blinkIn).tracks).sort(), ['sx', 'sy', 'sz']);
+  assert.deepEqual(
+    data(blinkIn).tracks.sx.keys.map(({ frame, value }: { frame: number; value: number }) => [frame, value]),
+    [
+      [1, 1],
+      [8, 1],
+      [9, 0],
+      [18, 0],
+      [19, 1],
+      [25, 1],
+    ],
+  );
 
   // shapes: a face scaled in its node, one shape on from the start and one keyed; a flat body on a bone turned by 90° that
   // bulges, its shape goes with the bone

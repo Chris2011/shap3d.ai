@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Entities, Instance } from '../core/model';
 import type { Model } from '../core/document';
 import type { ImportedShapes } from './importShapes';
+import { matrixParts } from './matrixParts.ts';
 
 type Vec = [number, number, number];
 
@@ -243,7 +244,8 @@ const sampleMotion = (
     const moves = nodes.map((): THREE.Matrix4[] => []);
     const strengths = new Map(shaped.map(({ uuid }): [string, number[][]] => [uuid, []]));
     for (let frame = 0; frame <= frames; frame++) {
-      mixer.setTime(Math.min(duration, frame / timeline.fps));
+      // as exact as tracks store their times, else a step comes a frame late
+      mixer.setTime(Math.min(duration, Math.fround(frame / timeline.fps)));
       scene.updateMatrixWorld(true);
       nodes.forEach((node, number) => moves[number].push(conv.clone().multiply(node.matrixWorld).multiply(restInverse[number])));
       shaped.forEach(({ uuid, morphTargetInfluences }) => strengths.get(uuid)!.push([...morphTargetInfluences!]));
@@ -267,8 +269,11 @@ const sampleMotion = (
 
 /** the channels of a matrix as the animation plugin has them: where the pivot is, the turn in degrees, the scale */
 const channelsOf = (matrix: THREE.Matrix4, pivot: Vec, before: number[]) => {
-  const [place, scale, turn] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
-  matrix.decompose(place, turn, scale);
+  const { place, turn, scale } = matrixParts(matrix);
+  // nothing left of it (files hide things so): it stays where it was
+  if (scale.length() < 1e-6) {
+    return [...before.slice(0, 6), 0, 0, 0];
+  }
   place.fromArray(pivot).applyMatrix4(matrix);
   const euler = new THREE.Euler().setFromQuaternion(turn, 'XYZ');
   return [

@@ -2,6 +2,7 @@
 // as the file says, materials with their pictures – embedded ones, or the files beside it.
 import * as THREE from 'three';
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
+import { matrixParts } from '../../../engine/matrixParts.ts';
 
 /** what ufbx.wasm exports (see glue.c) */
 export interface UfbxExports {
@@ -112,9 +113,14 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
       continue;
     }
     const times = Array.from({ length: steps + 1 }, (_, step) => step / rate);
-    const samples = groups.map(() => ({ moves: false, place: [] as number[], turn: [] as number[], scale: [] as number[] }));
+    const samples = groups.map(({ matrix }) => ({
+      moves: false,
+      place: [] as number[],
+      turn: [] as number[],
+      scale: [] as number[],
+      before: matrixParts(matrix).turn,
+    }));
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
-    const [place, turn, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
         throw new Error(text(ufbx.glue_error()));
@@ -127,7 +133,8 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
         const local = above < 0 ? worlds[node] : worlds[above].clone().invert().multiply(worlds[node]);
         const sample = samples[node];
         sample.moves ||= local.elements.some((part, k) => Math.abs(part - group.matrix.elements[k]) > 1e-5);
-        local.decompose(place, turn, scale);
+        const { place, turn, scale } = matrixParts(local, sample.before);
+        sample.before = turn;
         sample.place.push(...place.toArray());
         sample.turn.push(...turn.toArray());
         sample.scale.push(...scale.toArray());
