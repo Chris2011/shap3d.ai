@@ -16,6 +16,7 @@ export interface UfbxExports {
   glue_node_count(): number;
   glue_node_name(node: number): number;
   glue_node_has_mesh(node: number): number;
+  glue_node_blinks(node: number): number;
   glue_node_parent(node: number): number;
   glue_node_is_root(node: number): number;
   glue_node_prop_count(node: number): number;
@@ -45,6 +46,7 @@ export interface UfbxExports {
   glue_frame_rate(): number;
   glue_take_at(take: number, time: number): number;
   glue_moved_world(node: number): number;
+  glue_moved_visible(node: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
   glue_positions(): number;
@@ -99,6 +101,7 @@ const MOST_SAMPLES = 20_000;
 const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<number, THREE.Mesh>, text: (pointer: number) => string) => {
   const clips: THREE.AnimationClip[] = [];
   const parents = groups.map(({ parent }) => groups.indexOf(parent!));
+  const blinking = groups.flatMap((group, node) => (ufbx.glue_node_blinks(node) ? [{ group, node }] : []));
   const rate = Math.min(60, Math.max(1, ufbx.glue_frame_rate() || 24));
   for (let take = 0; take < ufbx.glue_take_count(); take++) {
     const name = text(ufbx.glue_take_name(take));
@@ -121,6 +124,7 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
       before: matrixParts(matrix).turn,
     }));
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
+    const shown = blinking.map((): boolean[] => []);
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
         throw new Error(text(ufbx.glue_error()));
@@ -139,6 +143,7 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
         sample.turn.push(...turn.toArray());
         sample.scale.push(...scale.toArray());
       });
+      blinking.forEach(({ node }, number) => shown[number].push(!!ufbx.glue_moved_visible(node)));
       shaped.forEach((mesh, node) =>
         strengths.get(node)!.push(...mesh.morphTargetInfluences!.map((_, number) => ufbx.glue_moved_strength(node, number))),
       );
@@ -162,6 +167,11 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
       const values = strengths.get(node)!;
       if (values.some((value, k) => Math.abs(value - rest[k % rest.length]) > 1e-5)) {
         tracks.push(new THREE.NumberKeyframeTrack(`${mesh.uuid}.morphTargetInfluences`, times, values));
+      }
+    });
+    blinking.forEach(({ group }, number) => {
+      if (shown[number].includes(false)) {
+        tracks.push(new THREE.BooleanKeyframeTrack(`${group.uuid}.visible`, times, shown[number]));
       }
     });
     if (tracks.length) {

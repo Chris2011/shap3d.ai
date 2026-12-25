@@ -7,6 +7,7 @@
 - **Figures from FBX files bring their skeleton along**: the bones become groups inside each other, the meshes bend with the weights of the file, as figures from glTF do. The Animation plugin (1.7.0) poses, keys and mirrors them. A point keeps its four strongest bones.
 - **Figures from FBX files bring their animation along** as keys on the bones, on the timeline of the Animation plugin. A file with several takes brings the first one that moves the figure; motions longer than 20,000 frames are cut off.
 - **Moving parts of FBX files keep moving**: a door or a wheel without a skeleton comes in as a group with keys.
+- **What an FBX file shows and hides over time** comes in as visibility keys, on parts and on the meshes of a figure. Until now a mesh hidden at the start was left out altogether.
 - **Shapes of FBX files** (blend shapes, morph targets) come in with their names, strengths and keys, on figures and on plain meshes. An in-between shape is a shape of its own, named after its place: "Smile 50 %".
 - **The FBX export writes what bends and moves** when the Animation plugin (1.7.0) is on: a figure's bones, standing at their joints, the weights of its skins, its shapes, and the animation with a key per frame – as the view plays it, inverse kinematics, paths and look-at worked out. What is hidden for some frames and the camera of the shots, with its flight and its zoom, go along too; colours and lights that change over time do not yet.
 

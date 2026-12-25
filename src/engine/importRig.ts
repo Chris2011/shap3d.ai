@@ -24,7 +24,7 @@ interface Skin {
 interface Key {
   frame: number;
   value: number;
-  interp: 'linear';
+  interp: 'linear' | 'constant';
 }
 /** a motion of the file that came in as keys */
 export interface ImportedMotion {
@@ -35,6 +35,8 @@ export interface ImportedMotion {
   end: number;
   /** per mesh with shapes (its uuid): how strong each one is, frame by frame */
   strengths: Map<string, number[][]>;
+  /** the objects the motion hides, frame by frame – what lies in them goes with them */
+  hidden: Map<THREE.Object3D, boolean[]>;
 }
 export interface ImportedRig {
   bones: RigBone[];
@@ -225,10 +227,15 @@ const sampleMotion = (
   scene.traverse((object) => shapes.has(object.uuid) && shaped.push(object as THREE.Mesh));
   const shapedNames = new Set(shaped.flatMap(({ name, uuid }) => [name, uuid]));
   const names = new Set([...movers].flatMap(({ name, uuid }) => [name, uuid]));
+  const objects = new Map<string, THREE.Object3D>();
+  scene.traverse((object) => objects.set(object.uuid, object).set(object.name, object));
   const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
   for (const { name, duration, tracks } of scene.animations) {
     const used = tracks.filter((track) => {
       const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(track.name);
+      if (propertyName === 'visible') {
+        return objects.has(nodeName);
+      }
       return propertyName === 'morphTargetInfluences'
         ? shapedNames.has(nodeName)
         : names.has(nodeName) && ['position', 'quaternion', 'scale', 'rotation'].includes(propertyName);
@@ -243,11 +250,17 @@ const sampleMotion = (
     const frames = Math.max(1, Math.round(duration * timeline.fps));
     const moves = nodes.map((): THREE.Matrix4[] => []);
     const strengths = new Map(shaped.map(({ uuid }): [string, number[][]] => [uuid, []]));
+    const blinking = used.flatMap((track) => {
+      const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(track.name);
+      return propertyName === 'visible' ? [objects.get(nodeName)!] : [];
+    });
+    const hidden = new Map(blinking.map((object): [THREE.Object3D, boolean[]] => [object, []]));
     for (let frame = 0; frame <= frames; frame++) {
       // as exact as tracks store their times, else a step comes a frame late
       mixer.setTime(Math.min(duration, Math.fround(frame / timeline.fps)));
       scene.updateMatrixWorld(true);
       nodes.forEach((node, number) => moves[number].push(conv.clone().multiply(node.matrixWorld).multiply(restInverse[number])));
+      hidden.forEach((list, object) => list.push(!object.visible));
       shaped.forEach(({ uuid, morphTargetInfluences }) => strengths.get(uuid)!.push([...morphTargetInfluences!]));
     }
     // back to the rest pose, the import goes on with it
@@ -257,11 +270,13 @@ const sampleMotion = (
     const changing = [...strengths].some(([uuid, list]) =>
       list.some((all) => all.some((strength, target) => Math.abs(strength - shapes.get(uuid)!.list[target].amount) > 1e-3)),
     );
+    hidden.forEach((list, object) => list.includes(true) || hidden.delete(object));
     if (
       changing ||
+      hidden.size ||
       moves.some((list) => list.some(({ elements }) => elements.some((part, k) => Math.abs(part - (k % 5 ? 0 : 1)) > 1e-5)))
     ) {
-      return { name, count: scene.animations.length, end: timeline.start + frames, moves, strengths };
+      return { name, count: scene.animations.length, end: timeline.start + frames, moves, strengths, hidden };
     }
   }
   return undefined;
@@ -373,7 +388,7 @@ export const readMovingParts = (
   };
   return {
     ...about,
-    nodes: new Set(sampled.filter((node) => !still(node))),
+    nodes: new Set(sampled.filter((node) => !still(node) || motion.hidden.has(node))),
     keep: (instance, node, above, frame, frameAbove = new THREE.Matrix4()) => {
       const around = above && movesOf.get(above);
       const locals = movesOf
@@ -469,4 +484,27 @@ export const markSkin = (instance: Instance, rig: ImportedRig, meshes: THREE.Mes
       shares: base64(Uint8Array.from(shares)),
     },
   });
+};
+
+/** keys that hide the group of `node` where the motion hides it; `upTo` is the group around it, which goes by itself */
+export const keepHidden = (
+  instance: Instance,
+  node: THREE.Object3D,
+  upTo: THREE.Object3D | null,
+  { hidden }: ImportedMotion,
+  start: number,
+) => {
+  const lists: boolean[][] = [];
+  for (let at: THREE.Object3D | null = node; at && at !== upTo; at = at.parent) {
+    lists.push(...(hidden.has(at) ? [hidden.get(at)!] : []));
+  }
+  const gone = lists[0]?.map((_, frame) => lists.some((list) => list[frame])) ?? [];
+  if (!gone.includes(true)) {
+    return;
+  }
+  const keys = gone.flatMap((away, frame): Key[] =>
+    frame && away === gone[frame - 1] ? [] : [{ frame: start + frame, value: away ? 0 : 1, interp: 'constant' }],
+  );
+  const { tracks, ...data } = (instance.pluginData?.animation ?? {}) as { tracks?: Tracks };
+  keepAnimation(instance, { ...data, tracks: { ...tracks, visible: { keys } } });
 };

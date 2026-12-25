@@ -164,13 +164,9 @@ const bytes = fbxOfScene(
   (object) => instances.get(object),
 );
 const fbx = readFbx(ufbx, bytes.buffer, new THREE.LoadingManager());
-// neither reader here knows keys of these two: they have to stand in the file
-const inBytes = Buffer.from(bytes);
-const valuesOf = (values: number[]) => Buffer.from(Float32Array.from(values).buffer);
-for (const list of hidden.values()) {
-  assert.ok(inBytes.includes(valuesOf(list.map((away) => (away ? 0 : 1)))), 'visibility');
-}
-assert.ok(inBytes.includes(valuesOf(states.map(({ fov }) => fov))), 'field of view');
+// no reader here knows keys of the lens: they have to stand in the file
+const lens = Buffer.from(Float32Array.from(states.map(({ fov }) => fov)).buffer);
+assert.ok(Buffer.from(bytes).includes(lens), 'field of view');
 
 // the same scene as glTF: it is changed on the way, so a copy of it, y up as the app hands it over
 const copy = root.clone();
@@ -303,6 +299,13 @@ for (const [format, read] of [
         return new THREE.Vector3(point.x, -point.z, point.y);
       });
       assert.equal(got.length, wanted.length);
+      if (format === 'FBX') {
+        let seen = true;
+        for (let at: THREE.Object3D | null = mesh; at; at = at.parent) {
+          seen &&= at.visible;
+        }
+        assert.equal(seen, !hiddenAt.get(instance)?.[frame], `frame ${frame}, ${object.name} is hidden`);
+      }
       if (format === 'glTF' && hiddenAt.get(instance)?.[frame]) {
         assert.ok(
           got.every((point) => point.distanceTo(got[0]) < 1e-6),

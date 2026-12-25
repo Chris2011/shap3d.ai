@@ -228,6 +228,12 @@ try {
     ]),
   ];
   fan.rotation.y = THREE.MathUtils.degToRad(30);
+  const gone = (name: string) => new THREE.BooleanKeyframeTrack(`${name}.visible`, [0, 8 / 24, 0.75], [true, false, true]);
+  const VISIBLE = [
+    { frame: 1, value: 1, interp: 'constant' },
+    { frame: 9, value: 0, interp: 'constant' },
+    { frame: 19, value: 1, interp: 'constant' },
+  ];
   const blinkIn = inside((await sceneToEntities(alone, new Model(), upright, 'blink')).build().instances.values(), 'Fan');
   assert.deepEqual(Object.keys(data(blinkIn).tracks).sort(), ['sx', 'sy', 'sz']);
   assert.deepEqual(
@@ -241,6 +247,31 @@ try {
       [25, 1],
     ],
   );
+  // others say so (FBX): a key that hides the part
+  alone.animations = [new THREE.AnimationClip('Hide', 1, [gone('Fan')])];
+  const hidIn = inside((await sceneToEntities(alone, new Model(), upright, 'hide')).build().instances.values(), 'Fan');
+  assert.deepEqual(data(hidIn).tracks, { visible: { keys: VISIBLE } });
+  // a figure's meshes lie beside its bones: one goes with whatever hides it in the file
+  const ghost = new THREE.Group();
+  const veil = new THREE.Group();
+  veil.name = 'Veil';
+  const spine = new THREE.Bone();
+  spine.name = 'Spine';
+  const cloth = new THREE.PlaneGeometry(1, 1);
+  cloth.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(16), 4));
+  cloth.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const sheet = new THREE.SkinnedMesh(cloth, wood);
+  sheet.name = 'Sheet';
+  veil.add(sheet);
+  ghost.add(spine, veil);
+  ghost.updateMatrixWorld(true);
+  sheet.bind(new THREE.Skeleton([spine]));
+  ghost.animations = [new THREE.AnimationClip('Haunt', 1, [gone('Veil')])];
+  const ghostIn = await sceneToEntities(ghost, new Model(), upright, 'ghost');
+  assert.equal(ghostIn.motion!.name, 'Haunt');
+  const sheetIn = inside(inside(ghostIn.build().instances.values(), 'ghost').definition.entities.instances.values(), 'Sheet');
+  assert.deepEqual(data(sheetIn).tracks, { visible: { keys: VISIBLE } });
+  assert.equal(data(sheetIn).skin, true);
 
   // shapes: a face scaled in its node, one shape on from the start and one keyed; a flat body on a bone turned by 90° that
   // bulges, its shape goes with the bone

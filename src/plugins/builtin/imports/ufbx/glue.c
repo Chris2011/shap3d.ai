@@ -47,7 +47,22 @@ EXPORT void glue_close(void) {
 
 EXPORT size_t glue_node_count(void) { return scene->nodes.count; }
 EXPORT const char *glue_node_name(size_t node) { return scene->nodes.data[node]->name.data; }
-EXPORT int glue_node_has_mesh(size_t node) { return scene->nodes.data[node]->mesh != NULL && scene->nodes.data[node]->visible; }
+/** whether a take shows and hides the node */
+EXPORT int glue_node_blinks(size_t node) {
+  for (size_t i = 0; i < scene->anim_layers.count; i++) {
+    ufbx_anim_prop_list props = ufbx_find_anim_props(scene->anim_layers.data[i], &scene->nodes.data[node]->element);
+    for (size_t k = 0; k < props.count; k++) {
+      if (!strcmp(props.data[k].prop_name.data, "Visibility")) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+/** a mesh to be seen – at least at some time */
+EXPORT int glue_node_has_mesh(size_t node) {
+  return scene->nodes.data[node]->mesh != NULL && (scene->nodes.data[node]->visible || glue_node_blinks(node));
+}
 /** the node it hangs in, −1 for the scene's root */
 EXPORT int32_t glue_node_parent(size_t node) {
   const ufbx_node *parent = scene->nodes.data[node]->parent;
@@ -213,6 +228,8 @@ EXPORT int glue_take_at(size_t take, double time) {
   moved = ufbx_evaluate_scene(scene, scene->anim_stacks.data[take]->anim, time, NULL, &error);
   return moved != NULL;
 }
+/** whether the node itself is shown at that moment; what hangs on a hidden one is hidden with it */
+EXPORT int glue_moved_visible(size_t node) { return moved->nodes.data[node]->visible; }
 /** where the node lies in the scene at that moment: a column-major 4 × 4 matrix */
 EXPORT const double *glue_moved_world(size_t node) {
   const ufbx_matrix *m = &moved->nodes.data[node]->node_to_world;

@@ -8,7 +8,7 @@ import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
-import { buildRig, markSkin, readMotion, readMovingParts, readRig, type ImportedMotion } from './importRig';
+import { buildRig, keepHidden, markSkin, readMotion, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -473,7 +473,12 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       if (moving?.nodes.has(node)) {
         moving.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
       }
-      keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), rig ? rig.motion : moving, timelineOf(model).start);
+      const motion = rig ? rig.motion : moving;
+      const { start } = timelineOf(model);
+      keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), motion, start);
+      if (motion) {
+        keepHidden(placed, node, above, motion, start);
+      }
     }
     return root;
   };
