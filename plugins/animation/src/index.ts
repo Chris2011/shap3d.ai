@@ -21,7 +21,7 @@ import { drawAnimation } from './drawing';
 import { refreshExplode, resetExplode, showExplode } from './exploding';
 import { addCamera, keySelected, selectedInstances } from './keying';
 import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, POSE_TOOL_ID } from './names';
-import { connect, jumpTo, setFrame, setLookThrough, togglePlay } from './player';
+import { connect, exportedMotion, jumpTo, setFrame, setLookThrough, togglePlay } from './player';
 import { applyRecipe } from './recipes';
 import { cancelRender, renderAnimation } from './render';
 import { keyWhatIsMeant } from './rig';
@@ -183,6 +183,9 @@ const plugin: S3dPlugin = {
     };
     window.addEventListener('keydown', onKey);
     context.onDispose(() => window.removeEventListener('keydown', onKey));
+
+    // apps before 0.36.0 do not have it
+    context.display.motion?.(exportedMotion());
 
     // what a script asked for once it is done: a frame, playing, the camera, a render
     onScriptRequest(() => {

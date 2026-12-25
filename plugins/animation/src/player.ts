@@ -4,6 +4,7 @@ import { objectAnimation } from './data';
 import { keyNewObject, onAnimationChange, selectedInstances, takeEdit } from './keying';
 import { matrixOf, placementAt } from './pose';
 import { pluginContext, type THREE } from './runtime';
+import type { MotionSource } from '../../../src/plugins/types';
 import { animatedNodes, modelFingerprint, pivotOf } from './scene';
 import { learn, useAnimationState } from './state';
 
@@ -66,6 +67,33 @@ export const refresh = () => {
     clearView();
   }
   remember();
+};
+
+/** the animation for exports: every frame as its keys have it, then the view as it was – places not keyed yet included */
+export const exportedMotion = (): MotionSource => {
+  let held: typeof overrides | null = null;
+  return {
+    range: () => {
+      const { fps, start, end } = currentScene();
+      return hasAnimation() ? { fps, start, end } : null;
+    },
+    show: (frame) => {
+      held ??= new Map(overrides);
+      overrides.clear();
+      showFrame(frame, { camera: false });
+    },
+    restore: () => {
+      held?.forEach((place, instance) => overrides.set(instance, place));
+      held = null;
+      refresh();
+    },
+    joints: () =>
+      new Map(
+        animatedNodes()
+          .filter(({ animation }) => animation.bone)
+          .map(({ instance, animation }) => [instance, pivotOf(instance, animation)]),
+      ),
+  };
 };
 
 export const play = () => {

@@ -214,7 +214,7 @@ const applySkins = (frame: number) => {
     const skin: Skin = {
       bones: bones.length ? bones.map((bone) => bone.instance) : [node.instance],
       weights,
-      shapes: offsets.map((moved, number) => ({ offsets: moved, amount: () => amounts[number] })),
+      shapes: offsets.map((moved, number) => ({ name: shapes!.list[number].name, offsets: moved, amount: () => amounts[number] })),
     };
     context.display.skin(node.instance, skin);
     skins.set(node.instance, { from, skin, amounts });
