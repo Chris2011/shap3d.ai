@@ -34,7 +34,7 @@ export const readLooks = (scene: THREE.Object3D, playing: THREE.AnimationClip | 
   const times = Array.from({ length: frames + 1 }, (_, frame) => Math.min(clip.duration, frame / fps));
   /** the values of a track at the frames, a list per frame */
   const sampled = (track: THREE.KeyframeTrack) => {
-    const between = new THREE.LinearInterpolant(track.times, track.values, track.getValueSize());
+    const between = (track as unknown as { createInterpolant: () => THREE.Interpolant }).createInterpolant();
     return times.map((time) => [...between.evaluate(time)] as number[]);
   };
   const shade = new THREE.Color();

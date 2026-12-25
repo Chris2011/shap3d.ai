@@ -52,6 +52,19 @@ export interface ExportMotion {
   lights: { name: string; states: PluginLight[] }[];
 }
 
+/**
+ * How a material shows frame by frame in groups with the `looks`, from the outside in: the innermost colour counts, opacities
+ * multiply. None: it does not change.
+ */
+export const looksOver = (material: THREE.MeshStandardMaterial, looks: DisplayLook[][], motion: ExportMotion | null | undefined) => {
+  const own = motion?.materials.get(material.name);
+  const color = `#${material.color.getHexString()}`;
+  return Array.from({ length: own || looks.length ? motion!.frames : 0 }, (_, frame) => ({
+    color: looks.reduce((shown, list) => list[frame].color ?? shown, own?.[frame].color ?? color),
+    opacity: looks.reduce((product, list) => product * (list[frame].opacity ?? 1), own?.[frame].opacity ?? material.opacity),
+  }));
+};
+
 /** where a camera stands (y up, metres) and how it is turned – it looks along its −z, as three.js' and glTF's do */
 export const cameraStand = ({ position, target }: Pick<CameraState, 'position' | 'target'>) => {
   const eye = new THREE.Vector3(position[0], position[2], -position[1]);

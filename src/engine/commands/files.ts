@@ -9,6 +9,7 @@ import { t } from '../../i18n';
 import { rememberProject } from '../projects';
 import { instanceOf, modelToThree } from './modelToThree';
 import { addFigures } from '../exportFigure';
+import { pointerWriter } from '../gltfPointers';
 import { sampleMotion } from '../exportMotion';
 
 export const download = (name: string, data: Blob | string, type = 'application/octet-stream') => {
@@ -60,8 +61,8 @@ export const exportFile = async (editor: Editor, kind: ExportKind): Promise<Expo
   }
   await imageTexturesReady();
   const motion = sampleMotion(editor);
-  const animations = motion ? addFigures(scene, motion, (group) => instanceOf.get(group)) : [];
-  const res: any = await new GLTFExporter().parseAsync(scene, { binary: kind === 'glb', animations });
+  const { animations, plugin } = pointerWriter(motion ? addFigures(scene, motion, (group) => instanceOf.get(group)) : []);
+  const res: any = await new GLTFExporter().register(plugin).parseAsync(scene, { binary: kind === 'glb', animations });
   if (kind === 'glb') {
     return { name: `${name}.glb`, mimeType: 'model/gltf-binary', data: new Blob([res], { type: 'model/gltf-binary' }) };
   }

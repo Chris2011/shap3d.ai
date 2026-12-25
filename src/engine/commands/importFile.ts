@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities, timelineOf } from '../importMesh';
 import { shiftKeys } from '../importRig';
+import { readPointers } from '../gltfPointers';
 import { cameraTracks } from '../importCameras';
 import { lightTracks } from '../importLights';
 import { lookTracks } from '../importLooks';
@@ -51,7 +52,8 @@ const convertLocally = async (ext: 'skp', file: File): Promise<ArrayBuffer> => {
 const gltfLoader = (manager?: THREE.LoadingManager) => new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
 
 /** its scene, with the motions where three.js keeps them */
-const gltfScene = ({ scene, animations }: Awaited<ReturnType<GLTFLoader['parseAsync']>>) => {
+const gltfScene = async ({ scene, animations, parser }: Awaited<ReturnType<GLTFLoader['parseAsync']>>) => {
+  await readPointers(parser, scene, animations);
   scene.animations = animations;
   return scene;
 };
@@ -95,10 +97,10 @@ const readForeign = async (ext: string, file: File, files: ReturnType<typeof com
       return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
     }
     case 'glb':
-      return { object: gltfScene(await gltfLoader(files.manager).parseAsync(await buf(), '')), upY: true, scale: 1 };
+      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await buf(), '')), upY: true, scale: 1 };
     // a .gltf with its .bin and pictures beside it
     case 'gltf':
-      return { object: gltfScene(await gltfLoader(files.manager).parseAsync(await txt(), '')), upY: true, scale: 1 };
+      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await txt(), '')), upY: true, scale: 1 };
     // SketchUp files are converted to glTF by the local converter (tools/convertBridge.ts + SketchUp SDK)
     // (tools/skp/skp2glb.py writes Z-up in metres, like SketchUp itself)
     case 'skp':

@@ -10,6 +10,7 @@ import type { Instance } from '../../src/core/model.ts';
 import type { ExportMotion } from '../../src/engine/exportMotion.ts';
 import type { MaterialTracks } from '../../src/engine/importLooks.ts';
 import { addFigures } from '../../src/engine/exportFigure.ts';
+import { pointerWriter, readPointers } from '../../src/engine/gltfPointers.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
 
@@ -245,7 +246,7 @@ lying.add(copy);
 const upright = new THREE.Group();
 upright.name = 'Scene';
 upright.add(lying);
-const animations = addFigures(upright, motion, (object) => copied.get(object));
+const { animations, plugin } = pointerWriter(addFigures(upright, motion, (object) => copied.get(object)));
 // node has no FileReader, the exporter asks for one
 class Reader {
   result: ArrayBuffer | null = null;
@@ -258,8 +259,9 @@ class Reader {
   }
 }
 Object.assign(globalThis, { FileReader: Reader });
-const glb = (await new GLTFExporter().parseAsync(upright, { binary: true, animations })) as ArrayBuffer;
-const { scene: gltf, animations: played } = await new GLTFLoader().parseAsync(glb, '');
+const glb = (await new GLTFExporter().register(plugin).parseAsync(upright, { binary: true, animations })) as ArrayBuffer;
+const { scene: gltf, animations: played, parser } = await new GLTFLoader().parseAsync(glb, '');
+await readPointers(parser, gltf, played);
 gltf.animations = played;
 gltf.updateMatrixWorld(true);
 
@@ -327,19 +329,16 @@ for (const [format, read] of [
     assert.ok(new THREE.Vector3().setFromMatrixPosition(lamp.matrixWorld).distanceTo(upwards(spot.position)) < 2e-5, `${format} lamp`);
     const beam = new THREE.Vector3(0, 0, -1);
     assert.ok(beam.transformDirection(lamp.matrixWorld).distanceTo(upwards(spot.direction).normalize()) < 1e-5, `${format} lamp shines`);
-    if (format === 'FBX') {
-      // glTF has no keys for it; 1 is 30 candela
-      const { intensity } = lamp.children.find((child) => (child as THREE.Light).isLight) as THREE.Light;
-      assert.ok(Math.abs(intensity - 30 * spot.intensity) < 1e-3, `frame ${frame}, FBX lamp: ${intensity}`);
-    }
+    // 1 is 30 candela
+    const { intensity } = [lamp, ...lamp.children].find((child) => (child as THREE.Light).isLight) as THREE.Light;
+    assert.ok(Math.abs(intensity - 30 * spot.intensity) < 1e-3, `frame ${frame}, ${format} lamp: ${intensity}`);
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;
     const wantedEye = new THREE.Vector3(x, z, -y);
     assert.ok(eye.distanceTo(wantedEye) < 2e-5, `frame ${frame}, ${format} camera`);
     const along = new THREE.Vector3(0, 0, -1).transformDirection(camera!.matrixWorld);
     assert.ok(along.distanceTo(new THREE.Vector3(0, 1, 0).sub(wantedEye).normalize()) < 1e-5, `frame ${frame}, ${format} camera looks`);
-    // glTF has no keys for the lens
-    assert.ok(Math.abs(camera!.fov - (format === 'FBX' ? states[frame].fov : 50)) < 1e-3, `${format}: ${camera!.fov}°`);
+    assert.ok(Math.abs(camera!.fov - states[frame].fov) < 1e-3, `${format}: ${camera!.fov}°`);
     for (const instance of [sleeve, ring, fore, door, bump]) {
       const object = objects.get(instance)!;
       const skin = skins.get(instance);
@@ -397,7 +396,7 @@ for (const [format, read] of [
     }
   }
   action.stop();
-  if (format === 'FBX') {
+  {
     // the colours over time: the skin turns from white to magenta, the upper arm fades
     const looks = clip.userData.materials as MaterialTracks[];
     const used = new Map<string, THREE.Material>();
@@ -435,8 +434,8 @@ for (const [format, read] of [
   assert.ok(Math.abs(meshIn('Bump').morphTargetInfluences![0] - 1) < 1e-6, format);
   assert.ok(compared > 2000, format);
   // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
-  // in FBX the strength of the lamp and the lens, in glTF the two things on the arm that are scaled away
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, 9, format);
+  // the strength of the lamp and the lens, and in glTF the two things on the arm that are scaled away
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 9 : 11, format);
 }
 // another reader finds the same figure
 // (it asks the window for a camera's shape)

@@ -2,9 +2,10 @@
 // skinned meshes, morph targets and clips (glTF).
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { cameraStand, lightStand, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { cameraStand, lightStand, looksOver, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
 import { CANDELA } from './pluginLighting.ts';
 import { matrixParts } from './matrixParts.ts';
+import type { DisplayLook } from './viewer';
 
 type Vec3 = [number, number, number];
 const ORIGIN: Vec3 = [0, 0, 0];
@@ -67,7 +68,7 @@ const bentMesh = (mesh: THREE.Mesh, instance: Instance, { weights, shapes }: Exp
   return made;
 };
 
-/** makes the groups of `scene` that are bones into bones, bends its meshes with them; returns the motions in which anything moves */
+/** makes the groups of `scene` that are bones into bones, bends its meshes with them; returns the motions in which anything moves or changes – the tracks of lights, lenses and materials are for pointerWriter */
 export const addFigures = (
   scene: THREE.Object3D,
   motion: ExportMotion,
@@ -180,6 +181,38 @@ export const addFigures = (
     }
     [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint));
   };
+  /** the materials that change over time: a copy of each, one more for groups with looks of their own */
+  const changing = new Map<string, THREE.MeshStandardMaterial>();
+  const keyLooks = (group: THREE.Object3D, looksAround: DisplayLook[][]) => {
+    const look = motion.looks.get(instanceOf(group)!);
+    const looks = look ? [...looksAround, look] : looksAround;
+    for (const mesh of meshesIn(group)) {
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      const frames = looksOver(material, looks, motion);
+      if (!frames.length) {
+        continue;
+      }
+      const key = `${material.uuid} ${looks.length ? JSON.stringify(frames) : ''}`;
+      let own = changing.get(key);
+      if (!own) {
+        own = material.clone();
+        own.name = looks.length ? `${material.name} ${group.name}` : material.name;
+        own.transparent ||= frames.some(({ opacity }) => opacity < 1);
+        changing.set(key, own);
+        const rest = material.color.toArray();
+        addKeys(
+          THREE.VectorKeyframeTrack,
+          `${own.uuid}.baseColorFactor`,
+          [...rest, material.opacity],
+          // a picture takes the colour's place
+          frames.flatMap(({ color, opacity }) => [...(material.map ? rest : new THREE.Color(color).toArray()), opacity]),
+        );
+      }
+      mesh.material = own;
+    }
+    group.children.forEach((child) => (child as THREE.Mesh).isMesh || keyLooks(child, looks));
+  };
+  keyLooks(scene, []);
   walk(scene, ORIGIN);
   /** puts a camera or a light into the scene, with keys if it moves */
   const stand = (object: THREE.Object3D, name: string, stands: { eye: THREE.Vector3; turn: THREE.Quaternion }[]) => {
@@ -193,7 +226,7 @@ export const addFigures = (
     );
   };
   for (const { name, states } of motion.lights) {
-    // shortcut: glTF has no keys for a light's strength and colour, it burns as at its brightest; KHR_animation_pointer has
+    // programs that do not know the pointers show it as at its brightest
     const strongest = states.reduce((best, state) => ((state.intensity ?? 1) > (best.intensity ?? 1) ? state : best));
     const { kind, color = '#ffffff', intensity = 1, range = 10, angle = 30, penumbra = 0.3 } = strongest;
     const made =
@@ -209,12 +242,29 @@ export const addFigures = (
       name,
       states.map((state) => lightStand(state, AHEAD)),
     );
+    addKeys(
+      THREE.NumberKeyframeTrack,
+      `${made.uuid}.intensity`,
+      [made.intensity],
+      states.map((state) => (state.intensity ?? 1) * CANDELA),
+    );
+    addKeys(
+      THREE.ColorKeyframeTrack,
+      `${made.uuid}.color`,
+      made.color.toArray(),
+      states.flatMap((state) => new THREE.Color(state.color ?? '#ffffff').toArray()),
+    );
   }
   if (motion.camera) {
     const { name, states } = motion.camera;
-    // shortcut: one field of view, glTF has no keys for it; KHR_animation_pointer has once readers know it
     const camera = new THREE.PerspectiveCamera(states[0].fov);
     stand(camera, name, states.map(cameraStand));
+    addKeys(
+      THREE.NumberKeyframeTrack,
+      `${camera.uuid}.fov`,
+      [camera.fov],
+      states.map(({ fov }) => fov),
+    );
   }
   scene.updateMatrixWorld(true);
 

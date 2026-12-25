@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
 import type { Instance } from '../../../core/model.ts';
-import { cameraStand, lightStand, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
+import { cameraStand, lightStand, looksOver, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
 import { matrixParts } from '../../../engine/matrixParts.ts';
 import type { DisplayLook } from '../../../engine/viewer.ts';
 import type { CameraState } from '../../../core/document.ts';
@@ -135,13 +135,8 @@ export const fbxOfScene = (
   const materials = new Map<string, bigint>();
   /** a material of the file; `looks` are those over time of the groups it lies in, from the outside in – it is theirs alone then */
   const materialOf = (material: THREE.MeshStandardMaterial, looks: DisplayLook[][], title: string) => {
-    const own = motion?.materials.get(material.name);
     const color = `#${material.color.getHexString()}`;
-    const frames = Array.from({ length: own || looks.length ? motion!.frames : 0 }, (_, frame) => ({
-      // as the view shows it: the innermost colour counts, opacities multiply
-      color: looks.reduce((shown, list) => list[frame].color ?? shown, own?.[frame].color ?? color),
-      opacity: looks.reduce((product, list) => product * (list[frame].opacity ?? 1), own?.[frame].opacity ?? material.opacity),
-    }));
+    const frames = looksOver(material, looks, motion);
     const key = `${material.uuid} ${looks.length ? JSON.stringify(frames) : ''}`;
     let id = materials.get(key);
     if (id === undefined) {
