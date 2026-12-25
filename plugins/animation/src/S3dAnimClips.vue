@@ -34,15 +34,30 @@
           {{ t('animation.clips.remove') }}
         </button>
       </div>
+      <div v-if="others.length" class="s3d-an-grid">
+        <label class="s3d-an-field">
+          <span>{{ t('animation.clips.blendInto') }}</span>
+          <select v-model="next" class="s3d-input">
+            <option v-for="name in others" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </label>
+        <label class="s3d-an-field">
+          <span>{{ t('animation.clips.blendFrames') }}</span>
+          <input v-model.number="frames" class="s3d-input" type="number" min="0" max="500" @keydown.stop />
+        </label>
+        <button type="button" class="s3d-btn" :title="t('animation.clips.blendHint')" @click="blend">
+          {{ t('animation.clips.blend') }}
+        </button>
+      </div>
     </template>
     <p class="s3d-an-hint">{{ t('animation.clips.hint') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { SceneAnimation } from './data';
-import { clipAdded, clipChange, clipRemoved, clipRenamed, clipsIn } from './fields';
+import { clipAdded, clipBlended, clipChange, clipRemoved, clipRenamed, clipsIn } from './fields';
 import { editScene, selectedInstances } from './keying';
 import { jumpTo, play } from './player';
 import { pluginContext, t } from './runtime';
@@ -66,6 +81,12 @@ const clips = computed(
   ),
 );
 
+/** the clips the one that plays can go over into, the one chosen and for how many frames both are mixed */
+const others = computed(() => clips.value.names.filter((name) => name !== clips.value.shown));
+const next = ref('');
+const frames = ref(12);
+watch(others, (names) => names.includes(next.value) || (next.value = names[0] ?? ''), { immediate: true });
+
 const rename = (input: HTMLInputElement) => {
   const name = input.value.trim();
   const { names, shown } = clips.value;
@@ -83,4 +104,6 @@ const edit = (change: (scene: SceneAnimation) => void) => {
     play();
   }
 };
+const blend = () =>
+  edit(clipBlended(group.value, clips.value.shown!, next.value, Math.min(500, Math.max(0, Math.round(+frames.value || 0)))));
 </script>

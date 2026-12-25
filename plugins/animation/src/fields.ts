@@ -1,12 +1,13 @@
+import { blendTracks } from './blend';
 import { removeKeyAt, setKey } from './curves';
 import type { Instance } from '../../../src/core/model';
 import { shapePreviews, showFrame } from './apply';
-import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, showClip } from './clips';
+import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, showClip, tracksOfClip } from './clips';
 import { objectAnimation, writeObject, type ObjectAnimation, type SceneAnimation, type StoredShape, type Tracks } from './data';
 import { editObjects, editScene, tracksOf } from './keying';
-import { limitChannel, limitRotation, placementAt, shapeAmount } from './pose';
+import { limitChannel, limitRotation, placementAt, placementOf, shapeAmount } from './pose';
 import { rigRootOf } from './rig';
-import { animatedNodes, findInstance } from './scene';
+import { animatedNodes, findInstance, pivotOf } from './scene';
 import { t } from './runtime';
 import { learn, useAnimationState } from './state';
 
@@ -191,18 +192,19 @@ export const clipsIn = (group: Instance) => {
 };
 
 /** a change to the clips of a group and all in it – the timeline goes along with the length of the one that plays */
-const changeClips = (group: Instance, change: (animation: ObjectAnimation) => void) => (scene: SceneAnimation) => {
-  const last = () => lastKey([...animatedNodes().map(({ animation }) => animation.tracks), ...scene.cameras.map(({ tracks }) => tracks)]);
-  const before = last();
-  const { names, shown, instances } = clipsIn(group);
-  for (const instance of instances) {
-    const animation = structuredClone(objectAnimation(instance)) ?? { tracks: {} };
-    joinClips(animation, names, shown);
-    change(animation);
-    writeObject(instance, animation);
-  }
-  scene.end = endAfter(scene, before, last());
-};
+const changeClips =
+  (group: Instance, change: (animation: ObjectAnimation, instance: Instance, scene: SceneAnimation) => void) => (scene: SceneAnimation) => {
+    const last = () => lastKey([...animatedNodes().map(({ animation }) => animation.tracks), ...scene.cameras.map(({ tracks }) => tracks)]);
+    const before = last();
+    const { names, shown, instances } = clipsIn(group);
+    for (const instance of instances) {
+      const animation = structuredClone(objectAnimation(instance)) ?? { tracks: {} };
+      joinClips(animation, names, shown);
+      change(animation, instance, scene);
+      writeObject(instance, animation);
+    }
+    scene.end = endAfter(scene, before, last());
+  };
 
 /** plays another clip of a group */
 export const clipChange = (group: Instance, name: string) => changeClips(group, (animation) => showClip(animation, name));
@@ -221,6 +223,35 @@ export const clipAdded = (group: Instance, wanted?: string, copy = false) => {
     if (copy) {
       animation.tracks = keys;
     }
+  });
+};
+
+/** what a channel of a group is without keys */
+const restOf = (instance: Instance, animation: ObjectAnimation) => {
+  const values: Record<string, number> = { ...placementOf(instance.matrix, pivotOf(instance, animation)), path: 0 };
+  for (const { name, amount = 0 } of animation.shapes?.list ?? []) {
+    values[`shape.${name}`] = amount;
+  }
+  for (const { name, weight = 1 } of animation.rig?.ik ?? []) {
+    values[`ik.${name}`] = weight;
+  }
+  return (channel: string) => values[channel] ?? 1;
+};
+
+/** a new clip that plays `from` and goes over into `to`, both mixed for some frames; it plays then */
+export const clipBlended = (group: Instance, from: string, to: string, frames: number, wanted?: string) => {
+  const { names, instances } = clipsIn(group);
+  const both = `${from}-${to}`;
+  const name = wanted ?? (names.includes(both) ? freeName(names, both) : both);
+  const endOf = (clip: string) =>
+    lastKey(instances.map((instance) => tracksOfClip(objectAnimation(instance) ?? { tracks: {} }, clip) ?? {}));
+  const [fromEnd, toEnd] = [endOf(from), endOf(to)];
+  return changeClips(group, (animation, instance, { start }) => {
+    const range = { start, fromEnd: Math.max(start, fromEnd), toEnd: Math.max(start, toEnd), frames };
+    const tracks = blendTracks(tracksOfClip(animation, from) ?? {}, tracksOfClip(animation, to) ?? {}, restOf(instance, animation), range);
+    joinClips(animation, [name], undefined);
+    showClip(animation, name);
+    animation.tracks = tracks;
   });
 };
 

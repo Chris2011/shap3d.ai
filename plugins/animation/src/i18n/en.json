@@ -343,7 +343,7 @@
         "animateSkin": "Skin: a group inside a rig bends with its bones – each point follows the bones nearest to it, weighted, only in the view; false makes it rigid again.",
         "animateSample": "A figure's motion frame by frame, for other programs: for each frame of the scene's range the matrix of every bone in its parent (16 numbers, column by column), with keys, paths, look-ats and IK worked out. places holds the figure's own matrix in the model per frame. Returns { fps, start, frames, places }.",
         "animateShape": "Shape (morph target, blend shape): a form the points of a group can take on. move(x, y, z) makes it – where each point lies at full strength, in the group’s own coordinates; amount (0–1) sets how strongly it shows, with frame as a key – in the group and everything in it. remove: true takes it away.",
-        "animateClip": "Plays another motion (clip) of a group: one its file brought along or one made here. add makes it if there is none of that name (empty; keys the group has already become a clip of their own), copy plays a copy of it under the name given, rename gives it another name, remove takes it away. Without a name it only returns { clips, shown }: the names and the one that plays."
+        "animateClip": "Plays another motion (clip) of a group: one its file brought along or one made here. add makes it if there is none of that name (empty; keys the group has already become a clip of their own), copy plays a copy of it under the name given, rename gives it another name, remove takes it away. blend makes a clip that goes over from it into the one named, both mixed for frames (12); copy then names the new one. Without a name it only returns { clips, shown }: the names and the one that plays."
       },
       "demos": {
         "showcase": {
@@ -516,7 +516,11 @@
         "add": "New clip",
         "remove": "Remove clip",
         "name": "Name of the clip that plays",
-        "copy": "Duplicate"
+        "copy": "Duplicate",
+        "blend": "Blend",
+        "blendInto": "Go over into",
+        "blendFrames": "Mixed frames",
+        "blendHint": "Makes a new clip: this one, which goes over smoothly into the chosen one"
       }
     }
   }

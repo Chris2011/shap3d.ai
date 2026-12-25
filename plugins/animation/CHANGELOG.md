@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [Unreleased]
+
+### Added
+
+- **Clips go over into each other**: _Blend_ in the panel makes a new clip of the one that plays and another one, with both mixed for as many frames as you say – a walk that becomes a run. Turns take the short way round, and what only one of them moves goes from or to its rest. The two clips stay as they are, and the exports take the new one along. For scripts `s3d.animateClip(group, name, { blend, frames, copy })`.
+
 ## [1.9.0] – 2026-12-25 · Shap3D.ai 0.37.0
 
 ### Added

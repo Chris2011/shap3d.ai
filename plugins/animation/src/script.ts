@@ -22,7 +22,7 @@ import {
   type Tracks,
   type Vec,
 } from './data';
-import { clipAdded, clipChange, clipRemoved, clipRenamed, clipsIn, shapesIn } from './fields';
+import { clipAdded, clipBlended, clipChange, clipRemoved, clipRenamed, clipsIn, shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, figureOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
@@ -748,23 +748,25 @@ export const scriptShape = (
 };
 
 /**
- * s3d.animateClip(group, name, { add, copy, rename, remove }) – plays another motion of the group; `add` makes it if there is none of
- * that name, `copy` plays a copy of it under the name given, `rename` gives it another name, `remove` takes it away. Without a name it only says which there are and which one
+ * s3d.animateClip(group, name, { add, copy, rename, remove, blend, frames }) – plays another motion of the group; `add` makes it if there is none of
+ * that name, `copy` plays a copy of it under the name given, `rename` gives it another name, `remove` takes it away; `blend` makes a clip that goes over from it into another one, both mixed for `frames` (12), called as `copy` says. Without a name it only says which there are and which one
  * plays: { clips, shown }
  */
 export const scriptClip = (
   _api: ScriptApi,
   target: TargetRef,
   name?: string,
-  options: { add?: boolean; copy?: string; rename?: string; remove?: boolean } = {},
+  options: { add?: boolean; copy?: string; rename?: string; remove?: boolean; blend?: string; frames?: number } = {},
 ) => {
   const instance = resolveTarget(target);
   if (name !== undefined) {
     const { names: known } = clipsIn(instance);
-    const { add, copy, rename, remove } = options;
+    const { add, copy, rename, remove, blend, frames = 12 } = options;
     const about = instance.name || instance.definition.name;
-    if (!known.includes(name) && !add) {
-      throw new Error(t('animation.errors.noClip', { target: about, name }));
+    for (const needed of [...(add ? [] : [name]), ...(blend === undefined ? [] : [name, blend])]) {
+      if (!known.includes(needed)) {
+        throw new Error(t('animation.errors.noClip', { target: about, name: needed }));
+      }
     }
     for (const wanted of [copy, rename]) {
       if (wanted !== undefined && (!wanted.trim() || (known.includes(wanted) && (wanted === copy || wanted !== name)))) {
@@ -773,6 +775,8 @@ export const scriptClip = (
     }
     if (remove) {
       editScene(clipRemoved(instance, name));
+    } else if (blend !== undefined) {
+      editScene(clipBlended(instance, name, blend, Math.max(0, Math.round(Number(frames)) || 0), copy));
     } else {
       editScene(known.includes(name) ? clipChange(instance, name) : clipAdded(instance, name));
       if (copy !== undefined) {
