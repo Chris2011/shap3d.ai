@@ -16,6 +16,8 @@
       </div>
     </section>
 
+    <S3dAnimClips />
+
     <!-- the way every animation is made: a frame, a place, a key -->
     <section class="s3d-an-section">
       <div class="s3d-an-heading">
@@ -96,6 +98,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import S3dAnimClips from './S3dAnimClips.vue';
 import S3dAnimRender from './S3dAnimRender.vue';
 import { currentScene, overrides } from './apply';
 import { objectAnimation } from './data';
@@ -133,6 +136,8 @@ const onPath = () => {
 const clearSelected = () =>
   editObjects(t('animation.undo.clear'), selected.value, (animation) => {
     animation.tracks = {};
+    delete animation.clip;
+    delete animation.clips;
     delete animation.path;
     delete animation.lookAt;
   });

@@ -187,6 +187,7 @@
       <p v-else class="s3d-an-hint">{{ t('animation.panel.selectHint') }}</p>
     </section>
 
+    <S3dAnimClips />
     <S3dAnimRig />
     <S3dAnimShapes />
 
@@ -439,11 +440,13 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import S3dAnimClips from './S3dAnimClips.vue';
 import S3dAnimField from './S3dAnimField.vue';
 import S3dAnimRender from './S3dAnimRender.vue';
 import S3dAnimRig from './S3dAnimRig.vue';
 import S3dAnimShapes from './S3dAnimShapes.vue';
 import { currentPose, currentScene, overrides } from './apply';
+import { shiftPlaces } from './clips';
 import { evaluate } from './curves';
 import { newId, objectAnimation, type Axis, type LightAnimation, type ObjectAnimation, type Tracks } from './data';
 import { fromHex, keyValues, statusOf, toggleKeys, toHex } from './fields';
@@ -559,18 +562,11 @@ const setPivot = (kind: string) => {
   const box = boxOf(instance.definition.entities);
   const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
   editObjects(t('animation.undo.pivot'), [instance], (edited) => {
-    // the keyed places stay where they are: the keys are moved by how far the pivot moves
     const before = pivotOf(instance, edited);
     const pivot: [number, number, number] | undefined =
       kind === 'origin' ? [0, 0, 0] : kind === 'bottom' ? [center.x, center.y, box.isEmpty() ? 0 : box.min.z] : undefined;
     const after = pivot ?? (center.toArray() as [number, number, number]);
-    const shift = new THREE.Vector3(...after).sub(new THREE.Vector3(...before));
-    for (const [index, channel] of ['x', 'y', 'z'].entries()) {
-      for (const key of edited.tracks[channel]?.keys ?? []) {
-        // exact for groups that are not turned or scaled
-        key.value += shift.getComponent(index);
-      }
-    }
+    shiftPlaces(edited, after.map((part, k) => part - before[k]) as [number, number, number]);
     if (pivot) {
       edited.pivot = pivot;
     } else {
@@ -639,6 +635,8 @@ const clearObject = () => {
   if (selected.value) {
     editObjects(t('animation.undo.clear'), [selected.value], (edited) => {
       edited.tracks = {};
+      delete edited.clip;
+      delete edited.clips;
       delete edited.path;
       delete edited.lookAt;
       delete edited.pivot;

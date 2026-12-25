@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [1.8.0] – Shap3D.ai 0.37.0
+
+### Added
+
+- **Clips**: a figure or a machine whose file has several animations keeps them all. The panel lists them for the selected group; a click plays another one, and the timeline takes its length. Changes go into the clip that plays, the others keep their keys. `s3d.animateClip(group, name)` does the same for scripts (`clip` and `clips` in the data format `animation.object`).
+
 ## [1.7.0] – Shap3D.ai 0.36.0
 
 ### Added

@@ -1,6 +1,7 @@
 import type { Entities, Instance } from '../../../src/core/model';
 import type { ScriptApi } from '../../../src/scripting/api';
 import { forgetScene } from './apply';
+import { allTracks } from './clips';
 import { setKey } from './curves';
 import {
   INTERPOLATIONS,
@@ -21,7 +22,7 @@ import {
   type Tracks,
   type Vec,
 } from './data';
-import { shapesIn } from './fields';
+import { clipChange, clipsIn, shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
@@ -646,7 +647,7 @@ export const scriptIk = (
   if (options.remove) {
     editObject(root, (animation) => {
       animation.rig!.ik = chains.filter((entry) => entry !== old);
-      delete animation.tracks[`ik.${name}`];
+      allTracks(animation).forEach((tracks) => delete tracks[`ik.${name}`]);
     });
     return;
   }
@@ -736,7 +737,7 @@ export const scriptShape = (
       const list = animation.shapes!.list;
       if (options.remove) {
         animation.shapes!.list = list.filter((shape) => shape.name !== name);
-        delete animation.tracks[channel];
+        allTracks(animation).forEach((tracks) => delete tracks[channel]);
       } else if (frame !== undefined) {
         setKey(trackOf(animation.tracks, channel), frame, amount ?? 1, channel, interpolation(options.interp));
       } else if (amount !== undefined) {
@@ -744,6 +745,22 @@ export const scriptShape = (
       }
     });
   }
+};
+
+/**
+ * s3d.animateClip(group, name) – plays another of the motions the group's file has; without a name it only says which there
+ * are and which one plays: { clips, shown }
+ */
+export const scriptClip = (_api: ScriptApi, target: TargetRef, name?: string) => {
+  const instance = resolveTarget(target);
+  if (name !== undefined) {
+    if (!clipsIn(instance).names.includes(name)) {
+      throw new Error(t('animation.errors.noClip', { target: instance.name || instance.definition.name, name }));
+    }
+    editScene(clipChange(instance, name));
+  }
+  const { names, shown } = clipsIn(instance);
+  return { clips: names, shown };
 };
 
 /** what a script asked for once it is done: a frame to show, playing, looking through the camera, a render */

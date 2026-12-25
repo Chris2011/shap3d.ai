@@ -33,6 +33,7 @@ import {
   scriptBone,
   scriptCamera,
   scriptClear,
+  scriptClip,
   scriptKeys,
   scriptLight,
   scriptLookAt,
@@ -77,7 +78,7 @@ const POSE_ICON =
 const plugin: S3dPlugin = {
   id: 'animation',
   name: 'animation.plugin.name',
-  version: '1.7.0',
+  version: '1.8.0',
   author: 'Shap3D.ai',
   icon: ICON,
   description: 'animation.plugin.description',
@@ -330,6 +331,12 @@ const plugin: S3dPlugin = {
       scriptShape,
       's3d.animateShape(group, name, { move, amount, frame, interp, remove })',
       "s3d.animateShape(face, 'Smile', { move: (x, y, z) => [x * 1.1, y, z + Math.abs(x) * 0.2] });\ns3d.animateShape(face, 'Smile', { amount: 0, frame: 1 });\ns3d.animateShape(face, 'Smile', { amount: 1, frame: 24 });",
+    );
+    extend(
+      'animateClip',
+      scriptClip,
+      's3d.animateClip(group, name?)',
+      "const { clips, shown } = s3d.animateClip('Fox');\nconsole.log(shown, clips.join(', '));\ns3d.animateClip('Fox', clips.at(-1));",
     );
     extend('animateSkin', scriptSkin, 's3d.animateSkin(group, on)', 's3d.animateSkin(sleeve);');
     extend('animateClear', scriptClear, 's3d.animateClear(group?)', 's3d.animateClear();');
