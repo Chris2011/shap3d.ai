@@ -132,10 +132,10 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
   const rig = readRig(obj, conv, titleOf);
   if (rig) {
-    rig.motions = readMotions(obj, conv, rig, shapes, timelineOf(model));
+    rig.moving = readMotions(obj, conv, rig, shapes, timelineOf(model));
   }
-  const moving = rig ? undefined : readMovingParts(obj, conv, shapes, timelineOf(model));
-  const motions = (rig ?? moving)?.motions ?? [];
+  const moving = rig ? rig.moving : readMovingParts(obj, conv, shapes, timelineOf(model));
+  const motions = moving?.motions ?? [];
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -471,8 +471,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       if (rig) {
         markSkin(placed, rig, owners.get(node) ?? []);
       }
-      if (moving?.nodes.has(node)) {
-        moving.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
+      // beside a figure the parts lie side by side, not in the tree of the file: one moves with all it lay in
+      if (rig || moving?.nodes.has(node)) {
+        moving?.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
       }
       const { start } = timelineOf(model);
       keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), motions, start);

@@ -63,6 +63,7 @@ try {
   assert.equal(result.bones, 4);
   const root = result.build();
   const inside = (instances: Iterable<Instance>, name: string) => [...instances].find((instance) => instance.name === name)!;
+  const wood = new THREE.MeshStandardMaterial({ name: 'Wood' });
   const data = (instance: Instance) => instance.pluginData!.animation as Record<string, any>;
   const near = (point: number[], wanted: number[], what: string) =>
     assert.ok(new THREE.Vector3(...point).distanceTo(new THREE.Vector3(...wanted)) < 1e-6, `${what}: ${point}`);
@@ -118,7 +119,20 @@ try {
   strip.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(corners * 4).fill(0.25), 4));
   const sleeve = new THREE.SkinnedMesh(strip, new THREE.MeshStandardMaterial({ name: 'Skin' }));
   frameNode.add(shoulder, sleeve);
-  walker.add(frameNode);
+  // beside the figure: a tray that slides, a disc on it that turns, a post that stands
+  const tray = new THREE.Group();
+  tray.name = 'Tray';
+  tray.position.set(0, 0, 3);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), wood);
+  plate.name = 'Plate';
+  const disc = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.1), wood);
+  disc.name = 'Disc';
+  disc.position.set(0.5, 1, 0);
+  tray.add(plate, disc);
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2, 0.1), wood);
+  post.name = 'Post';
+  post.position.set(-3, 1, 0);
+  walker.add(frameNode, tray, post);
   walker.updateMatrixWorld(true);
   sleeve.bind(new THREE.Skeleton([shoulder, elbow]));
   const turnAt = (degrees: number) =>
@@ -127,6 +141,8 @@ try {
     new THREE.AnimationClip('Nothing', 1, []),
     new THREE.AnimationClip('Walk', 2, [
       new THREE.VectorKeyframeTrack('Rig.position', [0, 2], [0, 0, 0, 1, 0, 0]),
+      new THREE.VectorKeyframeTrack('Tray.position', [0, 2], [0, 0, 3, 0, 0, 5]),
+      new THREE.QuaternionKeyframeTrack('Disc.quaternion', [0, 1, 2], [...turnAt(0), ...turnAt(90), ...turnAt(180)]),
       new THREE.QuaternionKeyframeTrack('Shoulder.quaternion', [0, 1, 2], [...turnAt(0), ...turnAt(100), ...turnAt(200)]),
     ]),
     new THREE.AnimationClip('Wave', 1, [new THREE.QuaternionKeyframeTrack('Elbow.quaternion', [0, 1], [...turnAt(0), ...turnAt(90)])]),
@@ -143,8 +159,18 @@ try {
       ['Wave 2', 13],
     ],
   );
-  const walkerIn = inside(walked.build().instances.values(), 'walker').definition.entities.instances.values();
+  const walkerIn = [...inside(walked.build().instances.values(), 'walker').definition.entities.instances.values()];
   const shoulderIn = inside(walkerIn, 'Shoulder');
+  // the parts beside it move too: the disc turns about its own middle on the way (−z of the file is y here)
+  const discIn = inside(walkerIn, 'Disc');
+  assert.deepEqual(Object.keys(data(inside(walkerIn, 'Plate')).tracks), ['y']);
+  assert.deepEqual(Object.keys(data(discIn).tracks).sort(), ['ry', 'y']);
+  near(data(discIn).pivot, [0.5, -3, 1], 'middle of the disc');
+  assert.ok(
+    Math.abs(data(discIn).tracks.y.keys.at(-1).value + 5) < 1e-4 && Math.abs(data(discIn).tracks.ry.keys.at(-1).value + 180) < 0.01,
+  );
+  assert.deepEqual(data(discIn).clips[1], { name: 'Wave', tracks: {} });
+  assert.equal(inside(walkerIn, 'Post').pluginData, undefined, 'the post stands');
   const { tracks, clip, clips } = data(shoulderIn);
   assert.equal(clip, 'Walk');
   // the one that plays has its keys in the tracks; a bone a clip leaves alone rests in it
@@ -186,7 +212,6 @@ try {
   // parts without a skeleton (y up): a cart that drives 2 m along x, its wheel turning twice about its hub, a door in it
   // that opens about its hinge; a lamp is keyed but rests, as Blender writes it
   const street = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ name: 'Wood' });
   const part = (name: string, size: number[], at: number[], box = [0, 0, 0]) => {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(...(size as [number, number, number])).translate(...(box as [number, number, number])),

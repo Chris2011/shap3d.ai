@@ -371,7 +371,7 @@ assert.deepEqual(
 );
 
 // its motions: the takes that move something, each from its own start on; the empty one does not count
-const takes = readMotions(armScene, new THREE.Matrix4(), armRig, new Map(), { fps: 24, start: 1 });
+const { motions: takes } = readMotions(armScene, new THREE.Matrix4(), armRig, new Map(), { fps: 24, start: 1 });
 assert.deepEqual(
   takes.map(({ name, end }) => [name, end]),
   [
@@ -476,9 +476,9 @@ for (const [skinned, content, moves] of [
   const rig = readRig(scene, new THREE.Matrix4(), ({ name }) => name);
   assert.equal(!!rig, skinned);
   const timeline = { fps: 24, start: 1 };
-  const [motion] = rig
-    ? readMotions(scene, new THREE.Matrix4(), rig, found, timeline)
-    : readMovingParts(scene, new THREE.Matrix4(), found, timeline)!.motions;
+  const [motion] = (
+    rig ? readMotions(scene, new THREE.Matrix4(), rig, found, timeline) : readMovingParts(scene, new THREE.Matrix4(), found, timeline)!
+  ).motions;
   // up to the half the in-between shape comes, then it goes as the full one comes
   const strengths = motion.strengths.get(uuid)!;
   assert.deepEqual(
@@ -497,7 +497,7 @@ for (const [skinned, content, moves] of [
 const restingScene = readFbx(ufbx, new TextEncoder().encode(shapedFile.replace('C: "OO",84,61\n', '')).buffer, new THREE.LoadingManager());
 const restingShapes = readShapes(restingScene, new THREE.Matrix4());
 const restingRig = readRig(restingScene, new THREE.Matrix4(), ({ name }) => name)!;
-const [resting] = readMotions(restingScene, new THREE.Matrix4(), restingRig, restingShapes, { fps: 24, start: 1 });
+const [resting] = readMotions(restingScene, new THREE.Matrix4(), restingRig, restingShapes, { fps: 24, start: 1 }).motions;
 const [[, restingStrengths]] = resting.strengths;
 assert.ok(
   restingStrengths.every(([half, full]) => half === 0.5 && full === 0),

@@ -38,13 +38,14 @@ export interface ImportedMotion {
   hidden: Map<THREE.Object3D, boolean[]>;
 }
 type Tracks = Record<string, { keys: Key[] }>;
+/** with keys per bone and channel (x, rx, sx …) */
 type BoneMotion = ImportedMotion & { tracks: Tracks[] };
 export interface ImportedRig {
   bones: RigBone[];
   /** the bones as the file's scene has them */
   nodes: THREE.Object3D[];
-  /** its motions, as keys per bone and channel (x, rx, sx …) */
-  motions?: BoneMotion[];
+  /** its motions and the parts beside it that move */
+  moving?: Omit<MovingParts, 'motions'> & { motions: BoneMotion[] };
   /** the meshes that move with bones */
   skins: Map<THREE.Mesh, Skin>;
 }
@@ -320,15 +321,28 @@ const tracksOf = (rest: THREE.Matrix4, locals: THREE.Matrix4[], pivot: Vec, star
   return tracks;
 };
 
-/** the motions of a skeleton: each bone's group moves as seen from its parent's */
+/** the meshes without a bone and the nodes they lie in, which can move them */
+const nodesOfParts = (scene: THREE.Object3D, bent?: ImportedRig['skins']) => {
+  const found = new Set<THREE.Object3D>();
+  scene.traverse((object) => {
+    const part = (object as THREE.Mesh).isMesh && !bent?.has(object as THREE.Mesh);
+    for (let at: THREE.Object3D | null = part ? object : null; at && at !== scene; at = at.parent) {
+      found.add(at);
+    }
+  });
+  return found;
+};
+
+/** the motions of a skeleton: each bone's group moves as seen from its parent's; what is beside it moves by itself */
 export const readMotions = (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
-  { bones, nodes }: ImportedRig,
+  { bones, nodes, skins }: ImportedRig,
   shapes: ImportedShapes,
   timeline: Timeline,
 ) => {
-  const movers = new Set<THREE.Object3D>();
+  const parts = nodesOfParts(scene, skins);
+  const movers = new Set(parts);
   for (const node of nodes) {
     // the nodes above the bones move them too
     for (let at: THREE.Object3D | null = node; at; at = at.parent) {
@@ -336,14 +350,16 @@ export const readMotions = (
     }
   }
   const motions: BoneMotion[] = [];
-  for (const { moves, ...about } of sampleMotions(scene, conv, nodes, movers, shapes, timeline)) {
+  const movesIn: PartMoves[] = [];
+  for (const { moves, ...about } of sampleMotions(scene, conv, [...nodes, ...parts], movers, shapes, timeline)) {
     const tracks = bones.map(({ parent, head }, bone) => {
       const locals = moves[bone].map((move, frame) => (parent < 0 ? move : moves[parent][frame].clone().invert().multiply(move)));
       return tracksOf(new THREE.Matrix4(), locals, head, timeline.start);
     });
     motions.push({ ...about, tracks });
+    movesIn.push(new Map([...parts].map((node, number) => [node, moves[nodes.length + number]])));
   }
-  return motions;
+  return { ...movingParts(conv, motions, movesIn, timeline), motions };
 };
 
 /** the motions of a scene without a skeleton: a door that opens, a wheel that turns */
@@ -360,30 +376,11 @@ export interface MovingParts {
     frameAbove: THREE.Matrix4 | undefined,
   ) => void;
 }
-export const readMovingParts = (
-  scene: THREE.Object3D,
-  conv: THREE.Matrix4,
-  shapes: ImportedShapes,
-  timeline: Timeline,
-): MovingParts | undefined => {
-  if (!scene.animations.length) {
-    return undefined;
-  }
-  // only what has a mesh in it
-  const candidates = new Set<THREE.Object3D>();
-  scene.traverse((object) => {
-    for (let at: THREE.Object3D | null = (object as THREE.Mesh).isMesh ? object : null; at && at !== scene; at = at.parent) {
-      candidates.add(at);
-    }
-  });
-  const sampled = [...candidates];
-  const motions = [...sampleMotions(scene, conv, sampled, candidates, shapes, timeline)];
-  if (!motions.length) {
-    return undefined;
-  }
-  const movesIn = motions.map(({ moves }) => new Map(sampled.map((node, number) => [node, moves[number]])));
+/** by the node, frame by frame: what takes it from its rest to where the motion has it */
+type PartMoves = Map<THREE.Object3D, THREE.Matrix4[]>;
+const movingParts = (conv: THREE.Matrix4, motions: ImportedMotion[], movesIn: PartMoves[], timeline: Timeline): MovingParts => {
   // files key everything there is: a part counts only if it moves against what it lies in
-  const still = (node: THREE.Object3D, movesOf: Map<THREE.Object3D, THREE.Matrix4[]>) => {
+  const still = (node: THREE.Object3D, movesOf: PartMoves) => {
     const around = movesOf.get(node.parent!);
     return movesOf
       .get(node)!
@@ -393,8 +390,15 @@ export const readMovingParts = (
   };
   return {
     motions,
-    nodes: new Set(sampled.filter((node) => motions.some(({ hidden }, number) => !still(node, movesIn[number]) || hidden.has(node)))),
+    nodes: new Set(
+      [...(movesIn[0]?.keys() ?? [])].filter((node) =>
+        motions.some(({ hidden }, number) => !still(node, movesIn[number]) || hidden.has(node)),
+      ),
+    ),
     keep: (instance, node, above, frame, frameAbove = new THREE.Matrix4()) => {
+      if (!movesIn[0]?.has(node)) {
+        return;
+      }
       // it turns about the node's own origin: the hinge of a door, the hub of a wheel
       const pivot = new THREE.Vector3().setFromMatrixPosition(node.matrixWorld).applyMatrix4(conv).applyMatrix4(frame.clone().invert());
       const rest = frameAbove.clone().invert().multiply(frame);
@@ -405,10 +409,29 @@ export const readMovingParts = (
           .map((move, k) => (around ? around[k].clone().multiply(frameAbove) : frameAbove.clone()).invert().multiply(move).multiply(frame));
         return tracksOf(rest, locals, pivot.toArray(), timeline.start);
       });
-      keepAnimation(instance, { pivot: pivot.toArray() });
-      addTracks(instance, motions, tracks);
+      if (tracks.some((keyed) => Object.keys(keyed).length)) {
+        keepAnimation(instance, { pivot: pivot.toArray() });
+        addTracks(instance, motions, tracks);
+      }
     },
   };
+};
+export const readMovingParts = (
+  scene: THREE.Object3D,
+  conv: THREE.Matrix4,
+  shapes: ImportedShapes,
+  timeline: Timeline,
+): MovingParts | undefined => {
+  if (!scene.animations.length) {
+    return undefined;
+  }
+  const parts = nodesOfParts(scene);
+  const motions = [...sampleMotions(scene, conv, [...parts], parts, shapes, timeline)];
+  if (!motions.length) {
+    return undefined;
+  }
+  const movesIn = motions.map(({ moves }) => new Map([...parts].map((node, number) => [node, moves[number]])));
+  return movingParts(conv, motions, movesIn, timeline);
 };
 
 interface KeyedData {
@@ -479,7 +502,7 @@ export const buildRig = (model: Model, into: Entities, rig: ImportedRig, name: s
     groups.push(definition.entities);
     const placed = (groups[parent] ?? figure.entities).addInstance(definition, new THREE.Matrix4(), bone);
     keepAnimation(placed, { pivot: head, bone: { name: bone, tail, ...sideOf(bone, names) } });
-    const motions = rig.motions ?? [];
+    const motions = rig.moving?.motions ?? [];
     addTracks(
       placed,
       motions,
