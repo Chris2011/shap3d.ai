@@ -324,8 +324,7 @@ for (const [format, read] of [
     const spot = spots[frame];
     const upwards = ([x, y, z]: [number, number, number]) => new THREE.Vector3(x, z, -y);
     assert.ok(new THREE.Vector3().setFromMatrixPosition(lamp.matrixWorld).distanceTo(upwards(spot.position)) < 2e-5, `${format} lamp`);
-    // an FBX spot shines along its −y, one of glTF along its −z
-    const beam = format === 'FBX' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(0, 0, -1);
+    const beam = new THREE.Vector3(0, 0, -1);
     assert.ok(beam.transformDirection(lamp.matrixWorld).distanceTo(upwards(spot.direction).normalize()) < 1e-5, `${format} lamp shines`);
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;

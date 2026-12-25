@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [Unreleased]
+
+### Added
+
+- **Lights of FBX files come in**: point lights and spots with their place, direction, colour, strength and cone, as they stand at rest. Suns, area and volume lights are left out.
+
 ## [1.13.0] – Shap3D.ai 0.37.0
 
 ### Added

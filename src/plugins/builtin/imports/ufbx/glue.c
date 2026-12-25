@@ -28,6 +28,8 @@ EXPORT int glue_load(const void *data, size_t size) {
   opts.generate_missing_normals = true;
   // cameras look along −z with y up, as three.js' do (FBX's own look along +x)
   opts.target_camera_axes = ufbx_axes_right_handed_y_up;
+  // and spots shine along −z (FBX's own along −y)
+  opts.target_light_axes = ufbx_axes_right_handed_y_up;
   scene = ufbx_load_memory(data, size, &opts, &error);
   return scene != NULL;
 }
@@ -135,6 +137,21 @@ EXPORT int glue_node_camera(size_t node) {
 }
 /** the camera's field of view from top to bottom (degrees) */
 EXPORT float glue_node_camera_fov(size_t node) { return (float)scene->nodes.data[node]->camera->field_of_view_deg.y; }
+
+/** 0 no lamp (a sun, an area and a volume are none), 1 point, 2 spot */
+EXPORT int glue_node_light(size_t node) {
+  const ufbx_light *light = scene->nodes.data[node]->light;
+  return !light || !light->cast_light ? 0 : light->type == UFBX_LIGHT_POINT ? 1 : light->type == UFBX_LIGHT_SPOT ? 2 : 0;
+}
+static float lamp[6];
+/** its colour (r, g, b as the file has them), strength (1 = 100 in the file) and a spot's inner and outer cone (degrees across) */
+EXPORT const float *glue_node_light_values(size_t node) {
+  const ufbx_light *light = scene->nodes.data[node]->light;
+  lamp[0] = (float)light->color.x, lamp[1] = (float)light->color.y, lamp[2] = (float)light->color.z;
+  lamp[3] = (float)light->intensity;
+  lamp[4] = (float)light->inner_angle, lamp[5] = (float)light->outer_angle;
+  return lamp;
+}
 
 // ---------- the skin of a node's mesh: the bones it hangs on (a mesh has one skin; a second one is left out)
 

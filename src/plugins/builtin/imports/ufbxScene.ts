@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { matrixParts } from '../../../engine/matrixParts.ts';
+import { CANDELA } from '../../../engine/pluginLighting.ts';
 
 /** what ufbx.wasm exports (see glue.c) */
 export interface UfbxExports {
@@ -28,6 +29,8 @@ export interface UfbxExports {
   glue_node_world(node: number): number;
   glue_node_camera(node: number): number;
   glue_node_camera_fov(node: number): number;
+  glue_node_light(node: number): number;
+  glue_node_light_values(node: number): number;
   glue_node_is_bone(node: number): number;
   glue_skin_bone_count(node: number): number;
   glue_skin_bone(node: number, number: number): number;
@@ -272,6 +275,20 @@ export const readFbx = (
         // it lies where its node does
         camera.name = groups[node].name;
         groups[node].add(camera);
+      }
+      const lamp = ufbx.glue_node_light(node);
+      if (lamp) {
+        const [r, g, b, strength, inner, outer] = new Float32Array(ufbx.memory.buffer, ufbx.glue_node_light_values(node), 6);
+        // the file's 100 is our 1
+        const light =
+          lamp === 1
+            ? new THREE.PointLight(0xffffff, strength * CANDELA)
+            : new THREE.SpotLight(0xffffff, strength * CANDELA, 0, THREE.MathUtils.degToRad(outer / 2), outer ? 1 - inner / outer : 0);
+        // it lies where its node does – a new spot of three.js stands above it
+        light.position.set(0, 0, 0);
+        light.color.setRGB(r, g, b, THREE.SRGBColorSpace);
+        light.name = groups[node].name;
+        groups[node].add(light);
       }
       if (!ufbx.glue_node_has_mesh(node)) {
         continue;

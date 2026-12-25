@@ -181,6 +181,43 @@ assert.ok(along(gate).distanceTo(new THREE.Vector3(0, 0, -1)) < 1e-6, `gate look
 assert.ok(Math.abs(gate.fov - 40) < 1e-3, `gate sees ${gate.fov}°`);
 assert.ok(along(cameraOf('Plan')).distanceTo(new THREE.Vector3(0, -1, 0)) < 1e-6, 'plan looks down');
 
+// lamps go out and come back: a spot 3 m up that shines down, and a point
+const none = () => new Map();
+const lamps = readFbx(
+  ufbx,
+  fbxOfScene(root, () => undefined, [], undefined, {
+    fps: 24,
+    frames: 1,
+    clips: [{ from: 0, count: 1 }],
+    joints: none(),
+    places: none(),
+    skins: none(),
+    hidden: none(),
+    looks: none(),
+    materials: none(),
+    camera: null,
+    lights: [
+      {
+        name: 'Spot',
+        states: [{ kind: 'spot', position: [1, 2, 3], direction: [0, 0, -1], color: '#ff8000', intensity: 2, angle: 40, penumbra: 0.5 }],
+      },
+      { name: 'Bulb', states: [{ kind: 'point', position: [0, 0, 1], intensity: 0.5 }] },
+    ],
+  }).buffer as ArrayBuffer,
+  new THREE.LoadingManager(),
+);
+lamps.updateMatrixWorld(true);
+const lampOf = (name: string) =>
+  lamps.getObjectByName(name)!.children.find((child) => (child as THREE.Light).isLight) as THREE.SpotLight & THREE.PointLight;
+const spot = lampOf('Spot');
+assert.ok(spot.isSpotLight && lampOf('Bulb').isPointLight, 'kinds');
+assert.ok(new THREE.Vector3().setFromMatrixPosition(spot.matrixWorld).distanceTo(new THREE.Vector3(1, 3, -2)) < 1e-6, 'spot stands');
+const shines = new THREE.Vector3(0, 0, -1).transformDirection(spot.matrixWorld);
+assert.ok(shines.distanceTo(new THREE.Vector3(0, -1, 0)) < 1e-6, `spot shines along ${shines.toArray()}`);
+assert.ok(Math.abs(THREE.MathUtils.radToDeg(spot.angle) - 40) < 1e-3 && Math.abs(spot.penumbra - 0.5) < 1e-3, 'cone');
+assert.ok(Math.abs(spot.intensity - 60) < 1e-3 && Math.abs(lampOf('Bulb').intensity - 15) < 1e-3, 'strengths');
+assert.equal(spot.color.getHexString(), 'ff8000');
+
 // a component placed twice is one mesh in the file – both groups get it, each with its own material
 const twice = new THREE.Group();
 twice.name = 'Twice';
