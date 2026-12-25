@@ -2,7 +2,8 @@
 // skinned meshes, morph targets and clips (glTF).
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { cameraStand, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { matrixParts } from './matrixParts.ts';
 
 type Vec3 = [number, number, number];
 const ORIGIN: Vec3 = [0, 0, 0];
@@ -73,12 +74,15 @@ export const addFigures = (
   const nodes = new Map<Instance, THREE.Object3D[]>();
   const figures: { instance: Instance; holder: THREE.Object3D }[] = [];
 
-  const keyPlaces = (node: THREE.Object3D, frames: THREE.Matrix4[]) => {
-    const [place, turn, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
+  /** keys of a node frame by frame; while it is `hidden` it is scaled to nothing – glTF itself cannot hide */
+  const keyPlaces = (node: THREE.Object3D, frames: THREE.Matrix4[], hidden?: boolean[]) => {
     const before = node.quaternion.clone();
     const values = { position: [] as number[], quaternion: [] as number[], scale: [] as number[] };
-    for (const matrix of frames) {
-      matrix.decompose(place, turn, scale);
+    for (const [frame, matrix] of frames.entries()) {
+      const { place, turn, scale } = matrixParts(matrix, before);
+      if (hidden?.[frame]) {
+        scale.setScalar(0);
+      }
       // the same turn written the other way round would spin between two keys
       if (turn.dot(before) < 0) {
         turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
@@ -92,12 +96,17 @@ export const addFigures = (
       const rest = node[channel].toArray();
       if (values[channel].some((part, k) => Math.abs(part - rest[k % rest.length]) > STILL)) {
         const Track = channel === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
-        tracks.push(new Track(`${node.uuid}.${channel}`, times, values[channel]));
+        const track = new Track(`${node.uuid}.${channel}`, times, values[channel]);
+        if (hidden && channel === 'scale') {
+          track.setInterpolation(THREE.InterpolateDiscrete);
+        }
+        tracks.push(track);
       }
     }
   };
 
-  const walk = (group: THREE.Object3D, jointAround: Vec3) => {
+  /** `hiddenAround`: when a bone further out is hidden – it stays in the file as it is, what hangs on it goes */
+  const walk = (group: THREE.Object3D, jointAround: Vec3, hiddenAround?: boolean[]) => {
     const instance = instanceOf(group);
     const ownJoint = instance && motion.joints.get(instance);
     const joint = ownJoint ?? ORIGIN;
@@ -125,14 +134,25 @@ export const addFigures = (
       group.updateMatrix();
       seen(group.matrix).decompose(node.position, node.quaternion, node.scale);
       nodes.set(instance, [...(nodes.get(instance) ?? []), node]);
-      const frames = motion.places.get(instance);
+      const own = motion.hidden.get(instance);
+      const hidden = own && hiddenAround ? own.map((gone, frame) => gone || hiddenAround[frame]) : (own ?? hiddenAround);
+      const frames = motion.places.get(instance) ?? (hidden && times.map(() => group.matrix));
       if (frames) {
-        keyPlaces(node, frames.map(seen));
+        // a bone scaled to nothing would pull the skin along
+        keyPlaces(node, frames.map(seen), ownJoint ? undefined : hidden);
+      }
+      if (ownJoint && hidden && holder !== group) {
+        holder.updateMatrix();
+        keyPlaces(
+          holder,
+          times.map(() => holder.matrix),
+          hidden,
+        );
       }
       if (motion.skins.has(instance)) {
         figures.push({ instance, holder });
       }
-      [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint));
+      [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint, ownJoint && hidden));
       if (holder !== group) {
         node.add(holder);
       }
@@ -141,6 +161,19 @@ export const addFigures = (
     [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint));
   };
   walk(scene, ORIGIN);
+  if (motion.camera) {
+    const { name, states } = motion.camera;
+    // shortcut: one field of view, glTF has no keys for it; KHR_animation_pointer has once readers know it
+    const camera = new THREE.PerspectiveCamera(states[0].fov);
+    camera.name = name;
+    const stands = states.map((state) => {
+      const { eye, turn } = cameraStand(state);
+      return new THREE.Matrix4().compose(eye, turn, new THREE.Vector3(1, 1, 1));
+    });
+    stands[0].decompose(camera.position, camera.quaternion, camera.scale);
+    scene.add(camera);
+    keyPlaces(camera, stands);
+  }
   scene.updateMatrixWorld(true);
 
   for (const { instance, holder } of figures) {

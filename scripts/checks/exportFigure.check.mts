@@ -85,8 +85,13 @@ const frames = (instance: Instance, of: (frame: number) => THREE.Matrix4): [Inst
 const places = new Map([
   frames(upper, (frame) => about(joints.get(upper)!, turn(0.4 * wave(frame), -1.2 * wave(frame), 0))),
   frames(fore, (frame) => fore.matrix.clone().multiply(about(joints.get(fore)!, turn(0, -1.9 * wave(frame), 0.5 * wave(frame))))),
-  // all the way round: no channel may jump
-  frames(door, (frame) => door.matrix.clone().multiply(turn(0, 0, (frame / (FRAMES - 1)) * 2 * Math.PI))),
+  // all the way round: no channel may jump; it grows out of nothing
+  frames(door, (frame) =>
+    door.matrix
+      .clone()
+      .multiply(turn(0, 0, (frame / (FRAMES - 1)) * 2 * Math.PI))
+      .scale(new THREE.Vector3().setScalar(Math.min(1, frame / 2))),
+  ),
 ]);
 const weights = new Map<number, [number, number][]>();
 const bulge = new Map<number, [number, number, number]>();
@@ -129,7 +134,25 @@ const skins: ExportMotion['skins'] = new Map([
     },
   ],
 ]);
-const motion: ExportMotion = { fps: FPS, frames: FRAMES, joints, places, skins };
+// the door is gone for three frames, then the arm with all that hangs on it – the sleeve, which it only bends, stays
+const gone = (from: number, to: number) => Array.from({ length: FRAMES }, (_, frame) => frame >= from && frame <= to);
+const hidden = new Map([
+  [door, gone(4, 6)],
+  [upper, gone(7, 8)],
+]);
+const hiddenAt = new Map([
+  [door, hidden.get(door)!],
+  [fore, hidden.get(upper)!],
+  [ring, hidden.get(upper)!],
+]);
+// the camera goes round, up and closes in
+const states = Array.from({ length: FRAMES }, (_, frame) => ({
+  position: [10 * Math.cos(frame / 3), 10 * Math.sin(frame / 3), 1 + frame / 4],
+  target: [0, 0, 1],
+  fov: 50 - frame,
+  ortho: false,
+}));
+const motion: ExportMotion = { fps: FPS, frames: FRAMES, joints, places, skins, hidden, camera: { name: 'Round', states } };
 root.updateMatrixWorld(true);
 
 const bytes = fbxOfScene(
@@ -141,6 +164,13 @@ const bytes = fbxOfScene(
   (object) => instances.get(object),
 );
 const fbx = readFbx(ufbx, bytes.buffer, new THREE.LoadingManager());
+// neither reader here knows keys of these two: they have to stand in the file
+const inBytes = Buffer.from(bytes);
+const valuesOf = (values: number[]) => Buffer.from(Float32Array.from(values).buffer);
+for (const list of hidden.values()) {
+  assert.ok(inBytes.includes(valuesOf(list.map((away) => (away ? 0 : 1)))), 'visibility');
+}
+assert.ok(inBytes.includes(valuesOf(states.map(({ fov }) => fov))), 'field of view');
 
 // the same scene as glTF: it is changed on the way, so a copy of it, y up as the app hands it over
 const copy = root.clone();
@@ -149,10 +179,12 @@ root.traverse((object) => originals.push(object));
 const copied = new Map<THREE.Object3D, Instance | undefined>();
 let number = 0;
 copy.traverse((object) => copied.set(object, instances.get(originals[number++])));
+const lying = new THREE.Group();
+lying.rotation.x = -Math.PI / 2;
+lying.add(copy);
 const upright = new THREE.Group();
 upright.name = 'Scene';
-upright.rotation.x = -Math.PI / 2;
-upright.add(copy);
+upright.add(lying);
 const animations = addFigures(upright, motion, (object) => copied.get(object));
 // node has no FileReader, the exporter asks for one
 class Reader {
@@ -222,8 +254,20 @@ for (const [format, read] of [
     return object.parent ? shown(object.parent, frame).multiply(local) : local.clone();
   };
   for (let frame = 0; frame < FRAMES; frame++) {
-    mixer.setTime(frame / FPS);
+    // as exact as the keys are, else a step would come a frame late
+    mixer.setTime(Math.fround(frame / FPS));
     read.updateMatrixWorld(true);
+    let camera: THREE.PerspectiveCamera | undefined;
+    read.traverse(
+      (object) => (camera ??= (object as THREE.PerspectiveCamera).isPerspectiveCamera ? (object as THREE.PerspectiveCamera) : undefined),
+    );
+    const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
+    const [x, y, z] = states[frame].position;
+    const wantedEye = new THREE.Vector3(x, z, -y);
+    assert.ok(eye.distanceTo(wantedEye) < 2e-5, `frame ${frame}, ${format} camera`);
+    const along = new THREE.Vector3(0, 0, -1).transformDirection(camera!.matrixWorld);
+    assert.ok(along.distanceTo(new THREE.Vector3(0, 1, 0).sub(wantedEye).normalize()) < 1e-5, `frame ${frame}, ${format} camera looks`);
+    assert.ok(Math.abs(camera!.fov - 50) < 1e-3, `${format}: ${camera!.fov}°`);
     for (const instance of [sleeve, ring, fore, door, bump]) {
       const object = objects.get(instance)!;
       const skin = skins.get(instance);
@@ -259,6 +303,13 @@ for (const [format, read] of [
         return new THREE.Vector3(point.x, -point.z, point.y);
       });
       assert.equal(got.length, wanted.length);
+      if (format === 'glTF' && hiddenAt.get(instance)?.[frame]) {
+        assert.ok(
+          got.every((point) => point.distanceTo(got[0]) < 1e-6),
+          `frame ${frame}, ${object.name} is hidden`,
+        );
+        continue;
+      }
       got.forEach((point, k) => {
         const off = point.distanceTo(wanted[k]);
         assert.ok(off < 2e-5, `frame ${frame}, ${format} ${object.name}, corner ${k}: ${off} m off`);
@@ -267,10 +318,13 @@ for (const [format, read] of [
     }
   }
   assert.ok(compared > 2000, format);
-  // what rests has no keys: only the bones that turn, the door and the two meshes with shapes that change
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, 5, format);
+  // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change and the camera –
+  // and in glTF the two things on the arm that are scaled away
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 6 : 8, format);
 }
 // another reader finds the same figure
+// (it asks the window for a camera's shape)
+Object.assign(globalThis, { window: { innerWidth: 16, innerHeight: 9 } });
 const other = new FBXLoader().parse(bytes.buffer, '');
 const skinned = other.getObjectByName('Sleeve') as THREE.SkinnedMesh;
 assert.ok(skinned.isSkinnedMesh);

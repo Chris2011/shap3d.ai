@@ -1,8 +1,9 @@
 // What moves in the view, for exporters: bones, skins with their weights and shapes, and where every group is frame by
 // frame. It comes from the plugin that shows it (display.motion) – so what an export gets is what the view plays, with
 // whatever works it out: keys, paths, inverse kinematics.
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { Editor } from './editor';
+import type { CameraState } from '../core/document';
 import type { Instance } from '../core/model';
 
 /** a plugin's motion of the model: it can show any frame of it through `display` */
@@ -14,6 +15,8 @@ export interface MotionSource {
   restore: () => void;
   /** the groups that are bones, each with its joint in its own coordinates */
   joints: () => Map<Instance, [number, number, number]>;
+  /** the camera the frame shown is seen through (z up, metres) – null: the motion has none */
+  camera?: () => (CameraState & { name: string }) | null;
 }
 
 export interface ExportSkin {
@@ -29,7 +32,20 @@ export interface ExportMotion {
   /** the matrix in its parent frame by frame, of the instances that leave their place */
   places: Map<Instance, THREE.Matrix4[]>;
   skins: Map<Instance, ExportSkin>;
+  /** frame by frame, of the instances that are out of sight in one of them */
+  hidden: Map<Instance, boolean[]>;
+  /** the camera frame by frame; shots of several cameras are one that jumps */
+  camera: { name: string; states: CameraState[] } | null;
 }
+
+/** where a camera stands (y up, metres) and how it is turned – it looks along its −z, as three.js' and glTF's do */
+export const cameraStand = ({ position, target }: Pick<CameraState, 'position' | 'target'>) => {
+  const eye = new THREE.Vector3(position[0], position[2], -position[1]);
+  const look = new THREE.Vector3(target[0], target[2], -target[1]);
+  // up is y – straight down or up a view needs another one
+  const up = Math.abs(look.clone().sub(eye).normalize().y) > 0.999 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+  return { eye, turn: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, look, up)) };
+};
 
 /** of the copies a component's group has in a scene the one nearest to `from` in the tree: the bone of the same figure */
 export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
@@ -57,10 +73,18 @@ export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
   const instances = [...paths.keys()];
   const places = new Map(instances.map((instance): [Instance, THREE.Matrix4[]] => [instance, []]));
   const skins: ExportMotion['skins'] = new Map();
+  const hidden = new Map(instances.map((instance): [Instance, boolean[]] => [instance, []]));
+  let camera: ExportMotion['camera'] = null;
   try {
     for (let frame = 0; frame < frames; frame++) {
       source.show(start + frame);
       places.forEach((list, instance) => list.push(viewer.shownMatrix(instance).clone()));
+      hidden.forEach((list, instance) => list.push(!!viewer.shownLook(instance)?.hidden));
+      const seen = source.camera?.();
+      if (seen) {
+        camera ??= { name: seen.name, states: [] };
+        camera.states.push(seen);
+      }
       for (const [instance, { bones, weights, shapes = [] }] of viewer.shownSkins()) {
         if (!paths.has(instance)) {
           continue;
@@ -85,7 +109,12 @@ export const sampleMotion = ({ viewer }: Editor): ExportMotion | null => {
         places.delete(instance);
       }
     }
-    return { fps, frames, joints: source.joints(), places, skins };
+    for (const [instance, list] of hidden) {
+      if (!list.includes(true)) {
+        hidden.delete(instance);
+      }
+    }
+    return { fps, frames, joints: source.joints(), places, skins, hidden, camera };
   } finally {
     source.restore();
   }

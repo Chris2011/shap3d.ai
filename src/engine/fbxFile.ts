@@ -237,6 +237,8 @@ export const createFbx = () => {
         ...lcl('Lcl Translation', place.at),
         ...lcl('Lcl Rotation', place.turn),
         ...lcl('Lcl Scaling', place.scale),
+        // with keys but without a value of its own a node counts as hidden (ufbx)
+        property('Visibility', 'Visibility', '', 'A', 1),
         ...Object.entries(attributes).map(([key, value]) => property(key, 'KString', '', 'A+U', value)),
       ),
       node('Shading', [true]),
@@ -254,7 +256,7 @@ export const createFbx = () => {
 
   /**
    * a camera: its place (centimetres), its turn (degrees – FBX cameras look along their +x, up their +y) and its field
-   * of view from top to bottom; connect it to its parent like a model
+   * of view from top to bottom; connect it to its parent like a model. `lens` is what its field of view is keyed on
    */
   const camera = (title: string, place: { at: Vec3; turn: Vec3 }, fov: number, ortho = false) => {
     const attribute = object('NodeAttribute', title, 'NodeAttribute', 'Camera', [
@@ -277,7 +279,7 @@ export const createFbx = () => {
       node('Culling', ['CullingOff']),
     ]);
     connect(attribute, id);
-    return id;
+    return { id, lens: attribute };
   };
 
   const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceMaterials }: FbxMesh) => {
@@ -401,7 +403,7 @@ export const createFbx = () => {
     });
   };
 
-  /** a motion with a key per frame, straight lines between them; give `stop` to `file` */
+  /** a motion with a key per frame, straight lines between them unless `stepped`; give `stop` to `file` */
   const animation = (title: string, fps: number, frames: number) => {
     const stop = ticks((frames - 1) / fps);
     const time = (key: string, value: bigint) => property(key, 'KTime', 'Time', '', value);
@@ -412,7 +414,7 @@ export const createFbx = () => {
     connect(layer, stack);
     const times = BigInt64Array.from({ length: frames }, (_, frame) => ticks(frame / fps));
     /** keys a property of an object: per axis (`X`, `Y`, `Z` or its own name) its values frame by frame */
-    const key = (target: bigint, name: string, short: string, axes: Record<string, number[]>) => {
+    const key = (target: bigint, name: string, short: string, axes: Record<string, number[]>, stepped = false) => {
       const curves = object('AnimationCurveNode', short, 'AnimCurveNode', '', [
         properties(...Object.entries(axes).map(([axis, values]) => property(`d|${axis}`, 'Number', '', 'A', values[0]))),
       ]);
@@ -424,7 +426,7 @@ export const createFbx = () => {
           node('KeyVer', [4008]),
           node('KeyTime', [times]),
           node('KeyValueFloat', [Float32Array.from(values)]),
-          node('KeyAttrFlags', [Int32Array.of(4)]), // linear, for all keys
+          node('KeyAttrFlags', [Int32Array.of(stepped ? 2 : 4)]), // constant or linear, for all keys
           node('KeyAttrDataFloat', [new Float32Array(4)]),
           node('KeyAttrRefCount', [Int32Array.of(values.length)]),
         ]);

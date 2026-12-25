@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
 import type { Instance } from '../../../core/model.ts';
-import { nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
+import { cameraStand, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
+import { matrixParts } from '../../../engine/matrixParts.ts';
 import type { CameraState } from '../../../core/document.ts';
 
 type Vec3 = [number, number, number];
@@ -17,15 +18,16 @@ const inFile = (matrix: THREE.Matrix4) => {
   return made.setPosition(new THREE.Vector3().setFromMatrixPosition(made).multiplyScalar(CM));
 };
 /** a group's place in its parent as the file has it */
-const placeOf = (matrix: THREE.Matrix4) => {
-  const [position, quaternion, scale] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
-  matrix.decompose(position, quaternion, scale);
+const placeOf = (matrix: THREE.Matrix4, flat?: THREE.Quaternion) => {
+  const { place, turn: quaternion, scale } = matrixParts(matrix, flat);
   return {
-    at: turned(position.x, position.y, position.z).map((part) => part * CM) as Vec3,
+    quaternion,
+    at: turned(place.x, place.y, place.z).map((part) => part * CM) as Vec3,
     turn: eulerOf([...turned(quaternion.x, quaternion.y, quaternion.z), quaternion.w]),
     scale: [scale.x, scale.z, scale.y] as Vec3,
   };
 };
+type Place = Omit<ReturnType<typeof placeOf>, 'quaternion'>;
 const moveBy = ([x, y, z]: Vec3, sign: 1 | -1) => new THREE.Matrix4().makeTranslation(x * sign, y * sign, z * sign);
 const ORIGIN: Vec3 = [0, 0, 0];
 /** a channel nearer than this to its rest in every frame gets no keys: centimetres, degrees, share */
@@ -51,14 +53,17 @@ export const fbxOfScene = (
   instanceOf: (group: THREE.Object3D) => Instance | undefined = () => undefined,
 ) => {
   const fbx = createFbx();
-  for (const { name, position, target, fov, ortho } of cameras) {
-    const eye = new THREE.Vector3(...turned(position[0], position[1], position[2])).multiplyScalar(CM);
-    const look = new THREE.Vector3(...turned(target[0], target[1], target[2])).multiplyScalar(CM);
-    // up is y – straight down or up a view needs another one
-    const up = Math.abs(look.clone().sub(eye).normalize().y) > 0.999 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
-    const turn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, look, up)).multiply(FBX_CAMERA);
-    fbx.connect(fbx.camera(name, { at: eye.toArray(), turn: eulerOf([turn.x, turn.y, turn.z, turn.w]) }, fov, ortho), 0n);
-  }
+  const standOf = (state: CameraState) => {
+    const { eye, turn } = cameraStand(state);
+    turn.multiply(FBX_CAMERA);
+    return { at: eye.multiplyScalar(CM).toArray(), turn: eulerOf([turn.x, turn.y, turn.z, turn.w]), scale: [1, 1, 1] as Vec3 };
+  };
+  const cameraOf = (name: string, state: CameraState) => {
+    const camera = fbx.camera(name, standOf(state), state.fov, state.ortho);
+    fbx.connect(camera.id, 0n);
+    return camera;
+  };
+  cameras.forEach((state) => cameraOf(state.name, state));
   const materials = new Map<THREE.Material, bigint>();
   const materialOf = (material: THREE.MeshStandardMaterial) => {
     let id = materials.get(material);
@@ -110,17 +115,14 @@ export const fbxOfScene = (
   };
 
   let take: ReturnType<typeof fbx.animation> | undefined;
-  const keys = (id: bigint, property: string, short: string, axes: Record<string, number[]>) => {
+  const keys = (id: bigint, property: string, short: string, axes: Record<string, number[]>, stepped = false) => {
     take ??= fbx.animation(root.name || 'Take 001', motion!.fps, motion!.frames); // i18n-ignore – name in the file
-    take.key(id, property, short, axes);
+    take.key(id, property, short, axes, stepped);
   };
   /** the keys of a node that rests at `rest`; a channel that rests gets none */
-  const keyPlaces = (id: bigint, rest: ReturnType<typeof placeOf>, frames: THREE.Matrix4[]) => {
+  const keyPlaces = (id: bigint, rest: Place, frames: Place[]) => {
     let before = rest.turn;
-    const places = frames.map((matrix) => {
-      const place = placeOf(matrix);
-      return { ...place, turn: (before = nearestTurn(place.turn, before)) };
-    });
+    const places = frames.map((place) => ({ ...place, turn: (before = nearestTurn(place.turn, before)) }));
     for (const [channel, property, short] of [
       ['at', 'Lcl Translation', 'T'],
       ['turn', 'Lcl Rotation', 'R'],
@@ -232,7 +234,17 @@ export const fbxOfScene = (
       written.set(instance, [...(written.get(instance) ?? []), node]);
       const frames = motion?.places.get(instance);
       if (frames) {
-        keyPlaces(id, place, frames.map(seen));
+        let before = place;
+        keyPlaces(
+          id,
+          place,
+          frames.map((matrix) => (before = placeOf(seen(matrix), before.quaternion))),
+        );
+      }
+      const hidden = motion?.hidden.get(instance);
+      if (hidden) {
+        // what hangs on it goes with it, as FBX has it by itself
+        keys(id, 'Visibility', 'Visibility', { Visibility: hidden.map((gone) => (gone ? 0 : 1)) }, true); // i18n-ignore – name in the file
       }
     }
     if (meshes.length) {
@@ -268,5 +280,13 @@ export const fbxOfScene = (
   write(root, 0n);
   // the bones have to be there first
   figures.forEach(bend);
+  if (motion?.camera) {
+    const { name, states } = motion.camera;
+    const { id, lens } = cameraOf(name, states[0]);
+    keyPlaces(id, standOf(states[0]), states.map(standOf));
+    if (states.some(({ fov }) => Math.abs(fov - states[0].fov) > STILL)) {
+      keys(lens, 'FieldOfView', 'FieldOfView', { FieldOfView: states.map(({ fov }) => fov) });
+    }
+  }
   return fbx.file(take && { fps: motion!.fps, stop: take.stop, take: root.name || 'Take 001' }); // i18n-ignore – name in the file
 };
