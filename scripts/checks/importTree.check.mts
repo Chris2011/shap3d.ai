@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
+import type * as LightsModule from '../../src/engine/importLights.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 
 const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'error', appType: 'custom' });
@@ -11,6 +12,7 @@ const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
 try {
   const THREE = await load<typeof ThreeModule>('three');
   const { sceneToEntities } = await load<typeof ImportModule>('/src/engine/importMesh.ts');
+  const { lightTracks } = await load<typeof LightsModule>('/src/engine/importLights.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
   const box = (name: string, x: number, z: number) => {
@@ -109,22 +111,47 @@ try {
   assert.ok(Math.abs(looking.length() - 10) < 1e-6, 'as far as the middle');
   assert.equal(result.lights.length, 2);
   const [down, point] = result.lights;
-  assert.deepEqual([down.name, down.kind, down.intensity, down.range], ['Spot', 'spot', 2, 7]);
-  assert.ok(Math.abs(down.angle - 45) < 1e-9 && Math.abs(down.color[1] - 128 / 255) < 1e-4);
+  assert.deepEqual([down.name, down.kind, down.range, down.states.length], ['Spot', 'spot', 7, 1]);
+  const [hangs] = down.states;
+  assert.ok(Math.abs(down.angle - 45) < 1e-9 && Math.abs(hangs.color[1] - 128 / 255) < 1e-4 && hangs.intensity === 2);
   assert.deepEqual(
-    [down.position, down.target],
+    [hangs.position, hangs.target],
     [
       [5, 0, 8],
       [5, 0, 7],
     ],
   );
-  assert.deepEqual([point.kind, point.intensity, point.position], ['point', 1, [1, 2, 3]]);
+  assert.deepEqual([point.kind, point.states[0].intensity, point.states[0].position], ['point', 1, [1, 2, 3]]);
   assert.ok(point.range >= 10, 'one without an end reaches over the model');
   // lamps far too bright here get darker together, and only the strongest come in
   spot.intensity = 60_000;
   const glaring = new THREE.Group().add(scene, ...Array.from({ length: 20 }, () => new THREE.PointLight('#ffffff', 6000)));
   const { lights: dimmed } = await sceneToEntities(glaring, new Model(), new THREE.Matrix4(), 'glaring');
-  assert.deepEqual([dimmed.length, dimmed[0].intensity, dimmed[1].intensity], [16, 10, 1]);
+  assert.deepEqual([dimmed.length, dimmed[0].states[0].intensity, dimmed[1].states[0].intensity], [16, 10, 1]);
+  // a lamp that swings and flares up on its own: keys where it moves, one where it rests, over the length of the clip
+  const lit = new THREE.Group();
+  const swinging = new THREE.PointLight('#ffffff', 0);
+  swinging.name = 'Swinging';
+  lit.add(group('Hall', {}, box('A', 0, 0)), swinging);
+  lit.animations = [
+    new THREE.AnimationClip('Swing', 1, [
+      new THREE.VectorKeyframeTrack('Swinging.position', [0, 0.5, 1], [0, 0, 2, 1, 0, 2, 0, 0, 2]),
+      new THREE.NumberKeyframeTrack('Swinging.intensity', [0, 1], [0, 30]),
+    ]),
+  ];
+  const { lights: swingingLights, motions: unmoved } = await sceneToEntities(lit, new Model(), new THREE.Matrix4(), 'hall');
+  assert.deepEqual([swingingLights.length, unmoved.length, swingingLights[0].states.length], [1, 0, 25]);
+  const keyed = lightTracks(swingingLights[0], new THREE.Vector3(10, 0, 0), 1);
+  assert.deepEqual(
+    keyed.x.keys.map(({ frame, value }) => [frame, value]),
+    [
+      [1, 10],
+      [13, 11],
+      [25, 10],
+    ],
+  );
+  assert.deepEqual([keyed.z.keys.length, keyed.intensity.keys.length, keyed.intensity.keys[1].value], [1, 2, 1]);
+  assert.equal(swinging.intensity, 0, 'it rests again');
   // a y-up file (glTF): a turn about its y is one about our z
   const yUp = new THREE.Group();
   const swung = group('Swung', {}, box('A', 0, 0), box('B', 1, 0));

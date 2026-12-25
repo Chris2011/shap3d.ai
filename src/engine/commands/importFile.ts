@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities, timelineOf } from '../importMesh';
 import { shiftKeys } from '../importRig';
+import { lightTracks } from '../importLights';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
 import { newId, type Definition } from '../../core/model';
@@ -251,20 +252,18 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     const lights = place ? [] : info.lights;
     if (motion || lights.length) {
       const timeline = timelineOf(editor.model);
+      const made = lights.map((light, number) => ({
+        id: newId(),
+        name: light.name || t('import.light', { number: number + 1 }),
+        kind: light.kind,
+        range: light.range,
+        angle: light.angle,
+        shadow: false,
+        tracks: lightTracks(light, new THREE.Vector3().setFromMatrixPosition(shift), timeline.start),
+      }));
       // a new timeline without a motion gets the length of an empty one
-      const end = motion ? Math.max(timeline.end, motion.end) : timeline.end > timeline.start ? timeline.end : 120;
-      const made = lights.map(({ name, kind, position, target, color, intensity, range, angle }, number) => {
-        const [x, y, z] = moved(position);
-        const [tx, ty, tz] = moved(target);
-        const [r, g, b] = color;
-        const tracks = Object.fromEntries(
-          Object.entries({ x, y, z, tx, ty, tz, intensity, r, g, b }).map(([channel, value]) => [
-            channel,
-            { keys: [{ frame: timeline.start, value, interp: 'linear' }] },
-          ]),
-        );
-        return { id: newId(), name: name || t('import.light', { number: number + 1 }), kind, range, angle, shadow: false, tracks };
-      });
+      const last = Math.max(motion?.end ?? 0, ...lights.map(({ states }) => timeline.start + states.length - 1));
+      const end = last > timeline.start ? Math.max(timeline.end, last) : timeline.end > timeline.start ? timeline.end : 120;
       writeData(editor, 'animation', null, { ...timeline, end, lights: [...timeline.lights, ...made] });
     }
     if (place) {

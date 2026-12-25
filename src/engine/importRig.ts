@@ -36,6 +36,8 @@ export interface ImportedMotion {
   strengths: Map<string, number[][]>;
   /** the objects the motion hides, frame by frame – what lies in them goes with them */
   hidden: Map<THREE.Object3D, boolean[]>;
+  /** the file's own */
+  clip: THREE.AnimationClip;
 }
 type Tracks = Record<string, { keys: Key[] }>;
 /** with keys per bone and channel (x, rx, sx …) */
@@ -210,7 +212,7 @@ const nearestTurn = (turn: number[], before: number[]) => {
   return first <= second ? ways[0] : ways[1];
 };
 
-type Timeline = { fps: number; start: number };
+export type Timeline = { fps: number; start: number };
 
 /**
  * The motions of the file that move some of `nodes` or change a shape, one by one: per frame and node what takes it from
@@ -232,7 +234,8 @@ const sampleMotions = function* (
   const objects = new Map<string, THREE.Object3D>();
   scene.traverse((object) => objects.set(object.uuid, object).set(object.name, object));
   const restInverse = nodes.map((node) => conv.clone().multiply(node.matrixWorld).invert());
-  for (const { name, duration, tracks } of scene.animations) {
+  for (const clip of scene.animations) {
+    const { name, duration, tracks } = clip;
     const used = tracks.filter((track) => {
       const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(track.name);
       if (propertyName === 'visible') {
@@ -284,7 +287,7 @@ const sampleMotions = function* (
         own = `${title} ${number}`;
       }
       taken.add(own);
-      yield { name: own, end: timeline.start + frames, moves, strengths, hidden };
+      yield { name: own, clip, end: timeline.start + frames, moves, strengths, hidden };
     }
   }
 };
