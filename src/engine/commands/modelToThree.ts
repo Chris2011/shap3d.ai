@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import { SMOOTH_MIN_COS, type Entities } from '../../core/model';
+import { SMOOTH_MIN_COS, type Entities, type Instance } from '../../core/model';
 import { textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 
@@ -9,6 +9,9 @@ import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
  * triangles. A face with holes stands there as its triangles.
  */
 export const polygonsOf = new WeakMap<THREE.BufferGeometry, number[][]>();
+
+/** the instance a group built here stands for */
+export const instanceOf = new WeakMap<THREE.Object3D, Instance>();
 
 /** Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures. */
 export const modelToThree = (editor: Editor): THREE.Group => {
@@ -153,6 +156,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
       }
       const group = new THREE.Group();
       group.name = instance.name || instance.definition.name;
+      instanceOf.set(group, instance);
       // glTF writes them as extras, FBX as user properties – the import makes them attributes again
       group.userData = { ...instance.definition.attributes };
       group.matrixAutoUpdate = false;

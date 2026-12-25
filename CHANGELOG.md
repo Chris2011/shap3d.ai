@@ -70,6 +70,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Figures from glTF and GLB files bring their animation along**: the bones get keys on the timeline of the Animation plugin, only where the motion needs them. The timeline grows to the length of the motion. A file with several animations brings its first one.
 - **Moving parts of glTF and GLB files keep moving**: a door that opens or a wheel that turns comes in as a group with keys, turning about its own hinge or hub.
 - **Shapes of glTF and GLB files** (morph targets, blend shapes) come in with their names, strengths and keys, on figures and on plain meshes; the Animation plugin (1.7.0) has a slider for each.
+- **Plugins can offer their motion to exports**: `display.motion({ range, show, restore, joints })` – the FBX export asks for each frame and writes what the view shows.
 
 ### Fixed
 

@@ -674,6 +674,10 @@ export const createPluginContext = (
             editor.invalidate();
           }
         },
+        motion: (source) => {
+          editor.viewer.motionSources.add(source);
+          return track(() => editor.viewer.motionSources.delete(source));
+        },
       };
     })(),
 

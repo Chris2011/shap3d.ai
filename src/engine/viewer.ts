@@ -30,6 +30,7 @@ import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
 import { applyHair, moreStrands } from './hairShading';
 import { applySkin, thickness, type SkinLook } from './skinShading';
+import type { MotionSource } from './exportMotion';
 import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from './viewQuality';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { drawingAxesMatrix } from './drawingAxes';
@@ -263,7 +264,11 @@ export interface DisplaySkin {
    * rest before it is bent, times `amount`, which is asked each time with how every bone has moved from its rest (a
    * matrix per bone, in the instance's coordinates)
    */
-  shapes?: { offsets: Map<number, [number, number, number]>; amount: (moved: THREE.Matrix4[]) => number }[];
+  shapes?: {
+    /** as exports call it */ name?: string;
+    offsets: Map<number, [number, number, number]>;
+    amount: (moved: THREE.Matrix4[]) => number;
+  }[];
 }
 
 /** how an instance marked as a hole is shown */
@@ -337,6 +342,12 @@ export class Viewer {
   }[] = [];
   /** geometry and materials per level of the model and look – instances that look the same share them */
   /** drawn by plugins over each frame (`render.pass`) – one that throws is taken out */
+  /** plugins that move the model over time, for exports (engine/exportMotion.ts) */
+  motionSources = new Set<MotionSource>();
+  /** the skins as they are shown */
+  shownSkins(): ReadonlyMap<Instance, DisplaySkin> {
+    return this.displaySkins;
+  }
   renderPasses = new Set<(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void>();
   private sharedParts = new Map<Entities, Map<string, EntityParts>>();
   private spheres = new Map<Entities, THREE.Sphere>();
@@ -1383,7 +1394,7 @@ export class Viewer {
   }
 
   /** the path of groups to every instance in the model (outermost first, itself last) – one walk */
-  private instancePaths() {
+  instancePaths() {
     const paths = new Map<Instance, Instance[]>();
     const walk = (entities: Entities, path: Instance[]) => {
       for (const child of entities.instances.values()) {
@@ -1437,6 +1448,22 @@ export class Viewer {
     return packed;
   }
 
+  /** how each bone is shown against its rest, in the own coordinates of the instance they bend; null: it is not in the model */
+  bonesMoved(instance: Instance, bones: Instance[], paths: Map<Instance, Instance[]>) {
+    const skinPath = paths.get(instance);
+    if (!skinPath) {
+      return null;
+    }
+    const restWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(step.matrix), new THREE.Matrix4());
+    const shownWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(this.shownMatrix(step)), new THREE.Matrix4());
+    const toOwn = shownWorld(skinPath).invert();
+    const fromOwn = restWorld(skinPath);
+    return bones.map((bone) => {
+      const path = paths.get(bone);
+      return path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4();
+    });
+  }
+
   /**
    * every skin bent to where its bones are shown: per bone shown × rest⁻¹ in the skin's own coordinates, mixed per
    * vertex once by its weights, then applied to the corners of its meshes
@@ -1444,19 +1471,11 @@ export class Viewer {
   private applySkins() {
     this.skinsStale = false;
     const paths = this.instancePaths();
-    const restWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(step.matrix), new THREE.Matrix4());
-    const shownWorld = (path: Instance[]) => path.reduce((matrix, step) => matrix.multiply(this.shownMatrix(step)), new THREE.Matrix4());
     for (const [instance, skin] of this.displaySkins) {
-      const skinPath = paths.get(instance);
-      if (!skinPath) {
+      const moved = this.bonesMoved(instance, skin.bones, paths);
+      if (!moved) {
         continue;
       }
-      const toOwn = shownWorld(skinPath).invert();
-      const fromOwn = restWorld(skinPath);
-      const moved = skin.bones.map((bone) => {
-        const path = paths.get(bone);
-        return path ? toOwn.clone().multiply(shownWorld(path)).multiply(restWorld(path).invert()).multiply(fromOwn) : new THREE.Matrix4();
-      });
       const bends = moved.map((matrix) => matrix.elements);
       // each vertex's matrix: its bones' mixed by weight (the 12 numbers of a 3 × 4 matrix)
       const packed = this.packSkin(skin);

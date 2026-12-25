@@ -11,6 +11,7 @@ import type { Definition, Entities, Instance } from '../core/model';
 import type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 import type { PluginAtmosphere, PluginLight, PluginSun } from '../engine/pluginLighting';
 import type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
+import type { MotionSource } from '../engine/exportMotion';
 import type { ApiCategory } from '../scripting/catalog';
 import type { ContextMenuEntry, TopBarButton } from './uiExtensions';
 import type { ViewRequest, ViewLines } from '../engine/viewRender';
@@ -25,6 +26,7 @@ export type { ViewRequest, ViewLines, ViewLine } from '../engine/viewRender';
 export type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 export type { PluginLight, PluginAtmosphere, PluginSun } from '../engine/pluginLighting';
 export type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
+export type { MotionSource } from '../engine/exportMotion';
 
 /**
  * A Shap3D.ai plugin: an ES module whose default export is this object.
@@ -454,6 +456,11 @@ export interface PluginContext {
     material: (name: string, look: DisplayMaterialLook | null) => void;
     /** leaves the lines along the edges of faces out of the view (false), over the model's style, or gives them back (true) */
     edges: (shown: boolean) => void;
+    /**
+     * offers the motion this plugin shows to exports (FBX): they ask for its frames one by one and read what
+     * `place` and `skin` show then. Returns how to take it back.
+     */
+    motion: (source: MotionSource) => () => void;
   };
   /**
    * A view of the model rendered on demand – camera, style, hidden tags, size and an optional drawing scale
