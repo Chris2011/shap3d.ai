@@ -8,6 +8,10 @@ import type { ObjectAnimation, SceneAnimation, Tracks, Vec } from './data';
 /** the tracks shown and those of the clips that wait */
 export const allTracks = ({ tracks, clips = [] }: ObjectAnimation) => [tracks, ...clips.map((clip) => clip.tracks)];
 
+/** the tracks of a clip, whether it plays or waits – undefined: the group does not have it */
+export const tracksOfClip = ({ tracks, clip, clips = [] }: ObjectAnimation, name: string) =>
+  name === clip ? tracks : clips.find((entry) => entry.name === name)?.tracks;
+
 /** plays another clip: its keys become the group's, the ones there were wait in the clip they belong to */
 export const showClip = (animation: ObjectAnimation, name: string) => {
   const clips = animation.clips ?? [];

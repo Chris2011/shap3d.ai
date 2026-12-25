@@ -5,6 +5,7 @@
 ### Added
 
 - **Clips**: a figure or a machine whose file has several animations keeps them all. The panel lists them for the selected group; a click plays another one, and the timeline takes its length. Changes go into the clip that plays, the others keep their keys. `s3d.animateClip(group, name)` does the same for scripts (`clip` and `clips` in the data format `animation.object`).
+- **The FBX, glTF and GLB exports take all clips along**, each as an animation of its own under its name. The one that plays comes first, with the cameras, lights and colours of the timeline; the others move only what has the clip.
 
 ## [1.7.0] – Shap3D.ai 0.36.0
 

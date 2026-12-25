@@ -1,4 +1,5 @@
 import type { Entities, Instance } from '../../../src/core/model';
+import { tracksOfClip } from './clips';
 import { objectAnimation, type ObjectAnimation, type Vec } from './data';
 import { pluginContext, THREE } from './runtime';
 
@@ -17,13 +18,22 @@ export interface AnimatedNode {
   ancestors: Instance[];
 }
 
+/** while an export takes a clip on its own: only that moves, what does not have it rests */
+let onlyClip: string | undefined;
+export const isolateClip = (name: string | undefined) => {
+  onlyClip = name;
+};
+export const isolatedClip = () => onlyClip;
+
 /** every animated instance, also inside groups – parents before their children */
 export const animatedNodes = (): AnimatedNode[] => {
   const nodes: AnimatedNode[] = [];
   const walk = (entities: Entities, ancestors: Instance[]) => {
     for (const instance of entities.instances.values()) {
-      const animation = objectAnimation(instance);
-      if (animation) {
+      const stored = objectAnimation(instance);
+      if (stored) {
+        const animation =
+          onlyClip === undefined ? stored : { ...stored, tracks: tracksOfClip(stored, onlyClip) ?? {}, path: undefined, lookAt: undefined };
         nodes.push({ instance, animation, ancestors });
       }
       walk(instance.definition.entities, [...ancestors, instance]);

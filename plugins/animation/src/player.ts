@@ -1,11 +1,12 @@
 import type { Instance } from '../../../src/core/model';
 import { cameraState, clearView, currentPose, currentScene, lightsOf, forgetScene, overrides, previews, showFrame } from './apply';
+import { lastKey, tracksOfClip } from './clips';
 import { objectAnimation } from './data';
 import { keyNewObject, onAnimationChange, selectedInstances, takeEdit } from './keying';
 import { matrixOf, placementAt } from './pose';
 import { pluginContext, type THREE } from './runtime';
 import type { MotionSource } from '../../../src/plugins/types';
-import { animatedNodes, modelFingerprint, pivotOf } from './scene';
+import { animatedNodes, isolateClip, modelFingerprint, pivotOf } from './scene';
 import { learn, useAnimationState } from './state';
 
 /**
@@ -72,17 +73,34 @@ export const refresh = () => {
 /** the animation for exports: every frame as its keys have it, then the view as it was – places not keyed yet included */
 export const exportedMotion = (): MotionSource => {
   let held: typeof overrides | null = null;
+  /** the clip all groups with clips play, if it is the same, and the names of the others */
+  const clipNames = () => {
+    const animations = animatedNodes().flatMap(({ animation }) => (animation.clips ? [animation] : []));
+    const playing = new Set(animations.map(({ clip }) => clip));
+    const name = playing.size === 1 ? [...playing][0] : undefined;
+    const names = new Set(animations.flatMap(({ clips }) => clips!.map((clip) => clip.name)));
+    return { name, others: [...names].filter((other) => other !== name) };
+  };
   return {
     range: () => {
       const { fps, start, end } = currentScene();
-      return hasAnimation() ? { fps, start, end } : null;
+      return hasAnimation() ? { fps, start, end, name: clipNames().name } : null;
     },
-    show: (frame) => {
+    clips: () => {
+      const { start } = currentScene();
+      const nodes = animatedNodes();
+      return clipNames()
+        .others.map((name) => ({ name, start, end: lastKey(nodes.map(({ animation }) => tracksOfClip(animation, name) ?? {})) }))
+        .filter(({ end }) => end > start);
+    },
+    show: (frame, clip) => {
       held ??= new Map(overrides);
       overrides.clear();
+      isolateClip(clip);
       showFrame(frame, { camera: false });
     },
     restore: () => {
+      isolateClip(undefined);
       held?.forEach((place, instance) => overrides.set(instance, place));
       held = null;
       refresh();

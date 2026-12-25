@@ -3,7 +3,7 @@ import { sceneAnimation, type SceneAnimation, type Vec } from './data';
 import { fovOf, poseAt, shapeAmount, type CameraPose, type ScenePose } from './pose';
 import { bonesOf, rigRootOf } from './rig';
 import { pluginContext, THREE } from './runtime';
-import { animatedNodes, chain, pivotOf } from './scene';
+import { animatedNodes, chain, isolatedClip, pivotOf } from './scene';
 import type { Point } from './ik';
 import { autoWeights, shapeOffsets, storedWeights } from './weights';
 import { useAnimationState } from './state';
@@ -34,7 +34,11 @@ let sunShown = 'null';
 let lightsSet = false;
 
 /** the scene as stored – read again after a change */
-export const currentScene = () => (scene ??= sceneAnimation());
+export const currentScene = (): SceneAnimation => {
+  scene ??= sceneAnimation();
+  // a clip belongs to its group: cameras, lights and colours are the timeline's
+  return isolatedClip() === undefined ? scene : { ...scene, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
+};
 export const forgetScene = () => {
   scene = null;
 };
