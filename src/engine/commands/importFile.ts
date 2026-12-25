@@ -247,18 +247,33 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     }
     const def = editor.model.newDefinition(editor.model.uniqueDefName(base), true, root);
     onCreated?.(def);
-    if (motion) {
+    const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
+    const lights = place ? [] : info.lights;
+    if (motion || lights.length) {
       const timeline = timelineOf(editor.model);
-      writeData(editor, 'animation', null, { ...timeline, end: Math.max(timeline.end, motion.end) });
+      // a new timeline without a motion gets the length of an empty one
+      const end = motion ? Math.max(timeline.end, motion.end) : timeline.end > timeline.start ? timeline.end : 120;
+      const made = lights.map(({ name, kind, position, target, color, intensity, range, angle }, number) => {
+        const [x, y, z] = moved(position);
+        const [tx, ty, tz] = moved(target);
+        const [r, g, b] = color;
+        const tracks = Object.fromEntries(
+          Object.entries({ x, y, z, tx, ty, tz, intensity, r, g, b }).map(([channel, value]) => [
+            channel,
+            { keys: [{ frame: timeline.start, value, interp: 'linear' }] },
+          ]),
+        );
+        return { id: newId(), name: name || t('import.light', { number: number + 1 }), kind, range, angle, shadow: false, tracks };
+      });
+      writeData(editor, 'animation', null, { ...timeline, end, lights: [...timeline.lights, ...made] });
     }
     if (place) {
-      // shortcut: placed by hand, the file's cameras would look past it – they become scenes only when it lies where the import puts it
+      // shortcut: placed by hand, the file's cameras and lights would miss it – they come only when it lies where the import puts it
       toPlace = def;
       return;
     }
     // the file's cameras as scenes, moved with the model
     for (const camera of info.cameras) {
-      const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
       editor.model.scenes.push({
         id: newId(),
         name: camera.name || t('scenes.defaultName', { number: editor.model.scenes.length + 1 }),
@@ -286,6 +301,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   }
   if (info.cameras.length && !toPlace) {
     counts.push(t('import.cameras', { count: info.cameras.length }));
+  }
+  if (info.lights.length && !toPlace) {
+    counts.push(t('import.lights', { count: info.lights.length }));
   }
   editor.toast(
     `${file.name}${unitNote}: ${counts.join(', ')}` + (info.skipped ? ` – ${t('import.skipped', { count: info.skipped })}` : ''),

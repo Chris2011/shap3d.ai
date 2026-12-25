@@ -9,6 +9,7 @@ import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
+import { CANDELA } from './pluginLighting';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -31,7 +32,55 @@ export interface ImportResult {
   motions: ImportedMotion[];
   /** the file's cameras, in the model's coordinates – the import makes scenes of them */
   cameras: (CameraState & { name: string })[];
+  /** its lamps, in the model's coordinates – they go on the timeline, the Animation plugin shows them */
+  lights: ImportedLight[];
 }
+export interface ImportedLight {
+  name: string;
+  kind: 'point' | 'spot';
+  position: number[];
+  /** a point it shines at */
+  target: number[];
+  /** sRGB, 0 … 1 */
+  color: number[];
+  intensity: number;
+  range: number;
+  angle: number;
+}
+
+/** files measure light in their own ways, up to thousands of times too bright here: the strongest gets this much at most */
+const MAX_INTENSITY = 10;
+/** shortcut: every light slows each face drawn, so only the strongest come in; more once the view can sort them by place */
+const MAX_LIGHTS = 16;
+/** the scene's lamps placed by `conv` – a sun is none: the model has its own */
+const lightsOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportedLight[] => {
+  const size = new THREE.Box3().setFromObject(obj).applyMatrix4(conv).getSize(new THREE.Vector3()).length();
+  const lights: ImportedLight[] = [];
+  obj.traverse((object) => {
+    const light = object as THREE.PointLight | THREE.SpotLight;
+    const spot = (light as THREE.SpotLight).isSpotLight;
+    if ((!spot && !(light as THREE.PointLight).isPointLight) || !(light.intensity > 0)) {
+      return;
+    }
+    const world = conv.clone().multiply(light.matrixWorld);
+    const position = new THREE.Vector3().setFromMatrixPosition(world);
+    const { r, g, b } = light.color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
+    lights.push({
+      name: light.name,
+      kind: spot ? 'spot' : 'point',
+      position: position.toArray(),
+      target: position.add(new THREE.Vector3(0, 0, -1).transformDirection(world)).toArray(),
+      color: [r, g, b],
+      intensity: light.intensity / CANDELA,
+      // without an end of its own it reaches over the whole model
+      range: light.distance || Math.max(10, Math.ceil(2 * size)),
+      angle: spot ? THREE.MathUtils.radToDeg((light as THREE.SpotLight).angle) : 30,
+    });
+  });
+  const strongest = lights.sort((a, b) => b.intensity - a.intensity).slice(0, MAX_LIGHTS);
+  const dim = Math.min(1, MAX_INTENSITY / (strongest[0]?.intensity ?? 1));
+  return strongest.map((light) => ({ ...light, intensity: light.intensity * dim }));
+};
 
 /** the scene's cameras placed by `conv`: each looks at the middle of the model, as far along its view as that lies */
 const camerasOf = (obj: THREE.Object3D, conv: THREE.Matrix4): ImportResult['cameras'] => {
@@ -118,7 +167,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
 
 /** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
 export const timelineOf = (model: Model) => {
-  const stored = model.pluginData?.animation as { fps: number; start: number; end: number } | undefined;
+  const stored = model.pluginData?.animation as { fps: number; start: number; end: number; lights: unknown[] } | undefined;
   return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
 };
 
@@ -493,5 +542,6 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     bones: rig?.bones.length ?? 0,
     motions: rig || useGroups ? motions : [],
     cameras: camerasOf(obj, conv),
+    lights: lightsOf(obj, conv),
   };
 };

@@ -181,6 +181,8 @@
       "skipped": "{count} triángulo por encima del límite omitido | {count} triángulos por encima del límite omitidos",
       "simplified": "simplificado a partir de {count} triángulo | simplificado a partir de {count} triángulos",
       "cameras": "{count} cámara como escena | {count} cámaras como escenas",
+      "lights": "{count} luz | {count} luces",
+      "light": "Luz {number}",
       "bones": "esqueleto de {count} hueso | esqueleto de {count} huesos",
       "motion": "animación «{name}»",
       "motions": "{count} animaciones como clips, primero «{name}»",

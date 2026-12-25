@@ -52,6 +52,13 @@ try {
   camera.up.set(0, 0, 1);
   camera.lookAt(5, 0, 1.5);
   scene.add(camera);
+  // a lamp above it that shines down, a weaker one without an end; a sun is no lamp
+  const spot = new THREE.SpotLight('#ff8000', 60, 7, Math.PI / 4);
+  spot.name = 'Spot';
+  spot.position.set(5, 0, 8);
+  const bulb = new THREE.PointLight('#ffffff', 30);
+  bulb.position.set(1, 2, 3);
+  scene.add(bulb, spot, new THREE.DirectionalLight());
   scene.updateMatrixWorld(true);
   const model = new Model();
   const result = await sceneToEntities(scene, model, new THREE.Matrix4(), 'test');
@@ -100,6 +107,24 @@ try {
     `looks along ${looking.toArray()}`,
   );
   assert.ok(Math.abs(looking.length() - 10) < 1e-6, 'as far as the middle');
+  assert.equal(result.lights.length, 2);
+  const [down, point] = result.lights;
+  assert.deepEqual([down.name, down.kind, down.intensity, down.range], ['Spot', 'spot', 2, 7]);
+  assert.ok(Math.abs(down.angle - 45) < 1e-9 && Math.abs(down.color[1] - 128 / 255) < 1e-4);
+  assert.deepEqual(
+    [down.position, down.target],
+    [
+      [5, 0, 8],
+      [5, 0, 7],
+    ],
+  );
+  assert.deepEqual([point.kind, point.intensity, point.position], ['point', 1, [1, 2, 3]]);
+  assert.ok(point.range >= 10, 'one without an end reaches over the model');
+  // lamps far too bright here get darker together, and only the strongest come in
+  spot.intensity = 60_000;
+  const glaring = new THREE.Group().add(scene, ...Array.from({ length: 20 }, () => new THREE.PointLight('#ffffff', 6000)));
+  const { lights: dimmed } = await sceneToEntities(glaring, new Model(), new THREE.Matrix4(), 'glaring');
+  assert.deepEqual([dimmed.length, dimmed[0].intensity, dimmed[1].intensity], [16, 10, 1]);
   // a y-up file (glTF): a turn about its y is one about our z
   const yUp = new THREE.Group();
   const swung = group('Swung', {}, box('A', 0, 0), box('B', 1, 0));

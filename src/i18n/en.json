@@ -181,6 +181,8 @@
       "skipped": "{count} triangle over the limit skipped | {count} triangles over the limit skipped",
       "simplified": "made coarser from {count} triangle | made coarser from {count} triangles",
       "cameras": "{count} camera as a scene | {count} cameras as scenes",
+      "lights": "{count} light | {count} lights",
+      "light": "Light {number}",
       "bones": "skeleton with {count} bone | skeleton with {count} bones",
       "motion": "animation “{name}”",
       "motions": "{count} animations as clips, “{name}” first",

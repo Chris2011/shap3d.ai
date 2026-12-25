@@ -181,6 +181,8 @@
       "skipped": "{count} triangle au-delà de la limite ignoré | {count} triangles au-delà de la limite ignorés",
       "simplified": "simplifié à partir de {count} triangle | simplifié à partir de {count} triangles",
       "cameras": "{count} caméra en scène | {count} caméras en scènes",
+      "lights": "{count} lumière | {count} lumières",
+      "light": "Lumière {number}",
       "bones": "squelette de {count} os | squelette de {count} os",
       "motion": "animation « {name} »",
       "motions": "{count} animations en clips, « {name} » en premier",

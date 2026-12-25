@@ -64,6 +64,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
+## [Unreleased]
+
+### Added
+
+- **The lights of a glTF, GLB or Collada file come in**: point lights and spots with their place, direction, colour, strength and cone stand on the timeline, where the Animation plugin shows them. The 16 strongest are taken; lights far too bright for the view get darker together. Suns are left out, and so are lights when the file is placed by hand.
+
 ## [0.37.1] – Unreleased
 
 ### Fixed
