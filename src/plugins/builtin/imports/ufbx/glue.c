@@ -145,13 +145,15 @@ EXPORT int glue_node_light(size_t node) {
 }
 static float lamp[6];
 /** its colour (r, g, b as the file has them), strength (1 = 100 in the file) and a spot's inner and outer cone (degrees across) */
-EXPORT const float *glue_node_light_values(size_t node) {
-  const ufbx_light *light = scene->nodes.data[node]->light;
+static const float *lamp_of(const ufbx_light *light) {
   lamp[0] = (float)light->color.x, lamp[1] = (float)light->color.y, lamp[2] = (float)light->color.z;
   lamp[3] = (float)light->intensity;
   lamp[4] = (float)light->inner_angle, lamp[5] = (float)light->outer_angle;
   return lamp;
 }
+EXPORT const float *glue_node_light_values(size_t node) { return lamp_of(scene->nodes.data[node]->light); }
+/** the same at the moment of glue_take_at */
+EXPORT const float *glue_moved_light_values(size_t node) { return lamp_of(moved->nodes.data[node]->light); }
 
 // ---------- the skin of a node's mesh: the bones it hangs on (a mesh has one skin; a second one is left out)
 

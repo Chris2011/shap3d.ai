@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Lights of FBX files come in**: point lights and spots with their place, direction, colour, strength and cone, as they stand at rest. Suns, area and volume lights are left out.
+- **Lights of FBX files come in**: point lights and spots with their place, direction, colour, strength and cone – and what moves or changes over time comes as keys. Suns, area and volume lights are left out.
 
 ## [1.13.0] – Shap3D.ai 0.37.0
 

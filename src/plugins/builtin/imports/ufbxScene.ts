@@ -31,6 +31,7 @@ export interface UfbxExports {
   glue_node_camera_fov(node: number): number;
   glue_node_light(node: number): number;
   glue_node_light_values(node: number): number;
+  glue_moved_light_values(node: number): number;
   glue_node_is_bone(node: number): number;
   glue_skin_bone_count(node: number): number;
   glue_skin_bone(node: number, number: number): number;
@@ -97,10 +98,22 @@ const loadPicture =
 /** a longer motion is cut off */
 const MOST_SAMPLES = 20_000;
 
+/** a lamp's colour, strength and cone (degrees across) as the glue gives them; the file's 100 is our 1 */
+const shineOf = (ufbx: UfbxExports, pointer: number) => {
+  const [r, g, b, strength, inner, outer] = new Float32Array(ufbx.memory.buffer, pointer, 6);
+  return { color: new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace), intensity: strength * CANDELA, inner, outer };
+};
+
 /**
  * The file's motions that move something, a sample per frame of the file.
  */
-const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<number, THREE.Mesh>, text: (pointer: number) => string) => {
+const readTakes = (
+  ufbx: UfbxExports,
+  groups: THREE.Object3D[],
+  shaped: Map<number, THREE.Mesh>,
+  lamps: Map<number, THREE.Light>,
+  text: (pointer: number) => string,
+) => {
   const clips: THREE.AnimationClip[] = [];
   const parents = groups.map(({ parent }) => groups.indexOf(parent!));
   const blinking = groups.flatMap((group, node) => (ufbx.glue_node_blinks(node) ? [{ group, node }] : []));
@@ -123,6 +136,7 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
     }));
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
     const shown = blinking.map((): boolean[] => []);
+    const shining = new Map([...lamps].map(([node]) => [node, { colors: [] as number[], intensities: [] as number[] }]));
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
         throw new Error(text(ufbx.glue_error()));
@@ -142,6 +156,11 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
         sample.scale.push(...scale.toArray());
       });
       blinking.forEach(({ node }, number) => shown[number].push(!!ufbx.glue_moved_visible(node)));
+      shining.forEach(({ colors, intensities }, node) => {
+        const { color, intensity } = shineOf(ufbx, ufbx.glue_moved_light_values(node));
+        colors.push(...color.toArray());
+        intensities.push(intensity);
+      });
       shaped.forEach((mesh, node) =>
         strengths.get(node)!.push(...mesh.morphTargetInfluences!.map((_, number) => ufbx.glue_moved_strength(node, number))),
       );
@@ -170,6 +189,16 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
     blinking.forEach(({ group }, number) => {
       if (shown[number].includes(false)) {
         tracks.push(new THREE.BooleanKeyframeTrack(`${group.uuid}.visible`, times, shown[number]));
+      }
+    });
+    lamps.forEach(({ uuid, color, intensity }, node) => {
+      const { colors, intensities } = shining.get(node)!;
+      const rest = color.toArray();
+      if (colors.some((part, k) => Math.abs(part - rest[k % 3]) > 1e-5)) {
+        tracks.push(new THREE.ColorKeyframeTrack(`${uuid}.color`, times, colors));
+      }
+      if (intensities.some((value) => Math.abs(value - intensity) > 1e-5)) {
+        tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.intensity`, times, intensities));
       }
     });
     if (tracks.length) {
@@ -267,6 +296,7 @@ export const readFbx = (
     });
     /** the meshes with shapes, by their node */
     const shaped = new Map<number, THREE.Mesh>();
+    const lamps = new Map<number, THREE.Light>();
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
       // cameras: the import makes scenes of them
       const kind = ufbx.glue_node_camera(node);
@@ -278,17 +308,16 @@ export const readFbx = (
       }
       const lamp = ufbx.glue_node_light(node);
       if (lamp) {
-        const [r, g, b, strength, inner, outer] = new Float32Array(ufbx.memory.buffer, ufbx.glue_node_light_values(node), 6);
-        // the file's 100 is our 1
+        const { color, intensity, inner, outer } = shineOf(ufbx, ufbx.glue_node_light_values(node));
         const light =
           lamp === 1
-            ? new THREE.PointLight(0xffffff, strength * CANDELA)
-            : new THREE.SpotLight(0xffffff, strength * CANDELA, 0, THREE.MathUtils.degToRad(outer / 2), outer ? 1 - inner / outer : 0);
+            ? new THREE.PointLight(color, intensity)
+            : new THREE.SpotLight(color, intensity, 0, THREE.MathUtils.degToRad(outer / 2), outer ? 1 - inner / outer : 0);
         // it lies where its node does – a new spot of three.js stands above it
         light.position.set(0, 0, 0);
-        light.color.setRGB(r, g, b, THREE.SRGBColorSpace);
         light.name = groups[node].name;
         groups[node].add(light);
+        lamps.set(node, light);
       }
       if (!ufbx.glue_node_has_mesh(node)) {
         continue;
@@ -373,7 +402,7 @@ export const readFbx = (
       }
       groups[node].add(mesh);
     }
-    root.animations = readTakes(ufbx, groups, shaped, text);
+    root.animations = readTakes(ufbx, groups, shaped, lamps, text);
     root.updateMatrixWorld(true);
     return root;
   } finally {

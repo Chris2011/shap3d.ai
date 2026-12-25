@@ -326,6 +326,11 @@ for (const [format, read] of [
     assert.ok(new THREE.Vector3().setFromMatrixPosition(lamp.matrixWorld).distanceTo(upwards(spot.position)) < 2e-5, `${format} lamp`);
     const beam = new THREE.Vector3(0, 0, -1);
     assert.ok(beam.transformDirection(lamp.matrixWorld).distanceTo(upwards(spot.direction).normalize()) < 1e-5, `${format} lamp shines`);
+    if (format === 'FBX') {
+      // glTF has no keys for it; 1 is 30 candela
+      const { intensity } = lamp.children.find((child) => (child as THREE.Light).isLight) as THREE.Light;
+      assert.ok(Math.abs(intensity - 30 * spot.intensity) < 1e-3, `frame ${frame}, FBX lamp: ${intensity}`);
+    }
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;
     const wantedEye = new THREE.Vector3(x, z, -y);
@@ -411,8 +416,8 @@ for (const [format, read] of [
   assert.ok(Math.abs(meshIn('Bump').morphTargetInfluences![0] - 1) < 1e-6, format);
   assert.ok(compared > 2000, format);
   // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
-  // and in glTF the two things on the arm that are scaled away
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 7 : 9, format);
+  // in FBX the strength of the lamp, in glTF the two things on the arm that are scaled away
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 8 : 9, format);
 }
 // another reader finds the same figure
 // (it asks the window for a camera's shape)
