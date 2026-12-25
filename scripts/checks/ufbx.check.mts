@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { readMotion, readMovingParts, readRig } from '../../src/engine/importRig.ts';
+import { readMotions, readMovingParts, readRig } from '../../src/engine/importRig.ts';
 import { readShapes } from '../../src/engine/importShapes.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
@@ -370,14 +370,22 @@ assert.deepEqual(
   ['0,4.9,0 | 0,0', '0,0.1,0 | 255,0', '1.075,-0.025,0 | 64,191', '0.925,0.025,0 | 64,191', '1.1,1,0 | 0,255', '0.9,1,0 | 0,255'].sort(),
 );
 
-// its motion: the first take that moves something, from its own start on; the empty one does not count
-const wave = readMotion(armScene, new THREE.Matrix4(), armRig, new Map(), { fps: 24, start: 1 })!;
-assert.deepEqual([wave.name, wave.count, wave.end], ['Wave', 2, 25]);
+// its motions: the takes that move something, each from its own start on; the empty one does not count
+const takes = readMotions(armScene, new THREE.Matrix4(), armRig, new Map(), { fps: 24, start: 1 });
+assert.deepEqual(
+  takes.map(({ name, end }) => [name, end]),
+  [
+    ['Wave', 25],
+    ['Rest', 25],
+  ],
+);
+const [wave, turnedLess] = takes;
 const [upperKeys, foreKeys] = wave.tracks;
 assert.deepEqual(Object.keys(upperKeys), ['rz']);
 assert.deepEqual(foreKeys, {}, 'the forearm goes with it');
 assert.deepEqual([upperKeys.rz.keys.length, upperKeys.rz.keys[0].value], [2, 0]);
 assert.ok(Math.abs(upperKeys.rz.keys[1].value - 90) < 0.01, `turned by ${upperKeys.rz.keys[1].value}`);
+assert.ok(Math.abs(turnedLess.tracks[0].rz.keys.at(-1)!.value - 45) < 0.01, `turned by ${turnedLess.tracks[0].rz.keys.at(-1)!.value}`);
 
 // the same take on the mesh node of a file without a skin: that node moves by itself
 const plainFile = armFile.replace('C: "OO",3,1', '').replaceAll(',10, "Lcl Rotation"', ',2, "Lcl Rotation"');
@@ -387,7 +395,7 @@ assert.equal(
   null,
 );
 const turning = readMovingParts(plainScene, new THREE.Matrix4(), new Map(), { fps: 24, start: 1 })!;
-assert.deepEqual([turning.name, turning.end, [...turning.nodes].map(({ name }) => name)], ['Wave', 25, ['Sleeve']]);
+assert.deepEqual([turning.motions[0].name, turning.motions[0].end, [...turning.nodes].map(({ name }) => name)], ['Wave', 25, ['Sleeve']]);
 
 // shapes: "Bend" lifts the hand's two points by 40 cm, with an in-between shape at half strength that lifts them by 10 cm
 // and pushes them out by 10 cm; it stands at a quarter and the take brings it to the full strength
@@ -468,11 +476,11 @@ for (const [skinned, content, moves] of [
   const rig = readRig(scene, new THREE.Matrix4(), ({ name }) => name);
   assert.equal(!!rig, skinned);
   const timeline = { fps: 24, start: 1 };
-  const motion = rig
-    ? readMotion(scene, new THREE.Matrix4(), rig, found, timeline)
-    : readMovingParts(scene, new THREE.Matrix4(), found, timeline);
+  const [motion] = rig
+    ? readMotions(scene, new THREE.Matrix4(), rig, found, timeline)
+    : readMovingParts(scene, new THREE.Matrix4(), found, timeline)!.motions;
   // up to the half the in-between shape comes, then it goes as the full one comes
-  const strengths = motion!.strengths.get(uuid)!;
+  const strengths = motion.strengths.get(uuid)!;
   assert.deepEqual(
     [0, 6, 12, 18, 24].map((frame) => strengths[frame].map((strength) => +strength.toFixed(4))),
     [
@@ -489,7 +497,7 @@ for (const [skinned, content, moves] of [
 const restingScene = readFbx(ufbx, new TextEncoder().encode(shapedFile.replace('C: "OO",84,61\n', '')).buffer, new THREE.LoadingManager());
 const restingShapes = readShapes(restingScene, new THREE.Matrix4());
 const restingRig = readRig(restingScene, new THREE.Matrix4(), ({ name }) => name)!;
-const resting = readMotion(restingScene, new THREE.Matrix4(), restingRig, restingShapes, { fps: 24, start: 1 })!;
+const [resting] = readMotions(restingScene, new THREE.Matrix4(), restingRig, restingShapes, { fps: 24, start: 1 });
 const [[, restingStrengths]] = resting.strengths;
 assert.ok(
   restingStrengths.every(([half, full]) => half === 0.5 && full === 0),

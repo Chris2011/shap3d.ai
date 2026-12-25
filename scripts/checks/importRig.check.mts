@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
+import type * as ImportRigModule from '../../src/engine/importRig.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 import type * as WeightsModule from '../../plugins/animation/src/weights.ts';
 import type { Instance } from '../../src/core/model.ts';
@@ -128,13 +129,30 @@ try {
       new THREE.VectorKeyframeTrack('Rig.position', [0, 2], [0, 0, 0, 1, 0, 0]),
       new THREE.QuaternionKeyframeTrack('Shoulder.quaternion', [0, 1, 2], [...turnAt(0), ...turnAt(100), ...turnAt(200)]),
     ]),
+    new THREE.AnimationClip('Wave', 1, [new THREE.QuaternionKeyframeTrack('Elbow.quaternion', [0, 1], [...turnAt(0), ...turnAt(90)])]),
+    new THREE.AnimationClip('Wave', 0.5, [new THREE.QuaternionKeyframeTrack('Elbow.quaternion', [0, 0.5], [...turnAt(0), ...turnAt(-90)])]),
   ];
   const upright = new THREE.Matrix4().makeRotationX(Math.PI / 2);
   const walked = await sceneToEntities(walker, new Model(), upright, 'walker');
-  assert.deepEqual([walked.motion!.name, walked.motion!.count, walked.motion!.end], ['Walk', 2, 49]);
+  // each motion that moves something, under a name of its own
+  assert.deepEqual(
+    walked.motions.map(({ name, end }) => [name, end]),
+    [
+      ['Walk', 49],
+      ['Wave', 25],
+      ['Wave 2', 13],
+    ],
+  );
   const walkerIn = inside(walked.build().instances.values(), 'walker').definition.entities.instances.values();
   const shoulderIn = inside(walkerIn, 'Shoulder');
-  const { tracks } = data(shoulderIn);
+  const { tracks, clip, clips } = data(shoulderIn);
+  assert.equal(clip, 'Walk');
+  // the one that plays has its keys in the tracks; a bone a clip leaves alone rests in it
+  assert.deepEqual(clips, [
+    { name: 'Walk', tracks: {} },
+    { name: 'Wave', tracks: {} },
+    { name: 'Wave 2', tracks: {} },
+  ]);
   // z of the file is −y here; the turn goes on past 180° instead of jumping back
   assert.deepEqual(Object.keys(tracks).sort(), ['ry', 'x']);
   assert.deepEqual(tracks.x.keys, [
@@ -144,7 +162,25 @@ try {
   assert.ok(tracks.ry.keys.length <= 4, `${tracks.ry.keys.length} keys for an even turn`);
   assert.ok(Math.abs(tracks.ry.keys.at(-1).value + 200) < 0.01, `turned by ${tracks.ry.keys.at(-1).value}`);
   // what hangs on it does not move by itself, and the figure rests where the file has it
-  assert.deepEqual(data(inside(shoulderIn.definition.entities.instances.values(), 'Elbow')).tracks, {});
+  const elbowIn = data(inside(shoulderIn.definition.entities.instances.values(), 'Elbow'));
+  assert.deepEqual(elbowIn.tracks, {});
+  // the motion before left nothing behind: each starts from the rest pose
+  assert.deepEqual(
+    elbowIn.clips.map(({ tracks: { ry } }: { tracks: Record<string, { keys: { frame: number; value: number }[] }> }) =>
+      ry?.keys.map(({ frame, value }) => [frame, Math.round(value)]),
+    ),
+    [
+      undefined,
+      [
+        [1, 0],
+        [25, -90],
+      ],
+      [
+        [1, 0],
+        [13, 90],
+      ],
+    ],
+  );
   near(data(shoulderIn).pivot, [1, 0, 0], 'shoulder at rest');
 
   // parts without a skeleton (y up): a cart that drives 2 m along x, its wheel turning twice about its hub, a door in it
@@ -185,9 +221,13 @@ try {
       new THREE.QuaternionKeyframeTrack('Door.quaternion', [0, 1], [...about('y', HINGE), ...about('y', HINGE + 80)]),
       new THREE.VectorKeyframeTrack('Lamp.position', [0, 1], [0, 3, 0, 0, 3, 0]),
     ]),
+    new THREE.AnimationClip('Close', 0.5, [
+      new THREE.QuaternionKeyframeTrack('Door.quaternion', [0, 0.5], [...about('y', HINGE), ...about('y', HINGE - 20)]),
+      new THREE.BooleanKeyframeTrack('Wheel.visible', [0, 0.25], [true, false]),
+    ]),
   ];
   const driven = await sceneToEntities(street, new Model(), upright, 'street');
-  assert.deepEqual([driven.motion!.name, driven.motion!.end, driven.bones], ['Drive', 25, 0]);
+  assert.deepEqual([driven.motions[0].name, driven.motions[0].end, driven.motions[1].name, driven.bones], ['Drive', 25, 'Close', 0]);
   const streetIn = driven.build().instances.values().toArray();
   const cartIn = inside(streetIn, 'Cart');
   assert.deepEqual(Object.keys(data(cartIn).tracks), ['x']);
@@ -209,6 +249,16 @@ try {
   assert.deepEqual(Object.keys(data(doorIn).tracks), ['rz']);
   const [shut, open] = [data(doorIn).tracks.rz.keys[0], data(doorIn).tracks.rz.keys.at(-1)];
   assert.ok(Math.abs(shut.value - HINGE) < 0.01 && Math.abs(open.value - HINGE - 80) < 0.01, `door ${shut.value} → ${open.value}`);
+  // the second clip: the cart stands, the door shuts a little, the wheel is gone from a quarter second on
+  const second = (instance: Instance) => data(instance).clips[1].tracks;
+  assert.deepEqual([second(cartIn), Object.keys(second(doorIn)), Object.keys(second(wheelIn))], [{}, ['rz'], ['visible']]);
+  assert.ok(Math.abs(second(doorIn).rz.keys.at(-1).value - HINGE + 20) < 0.01, `door ${second(doorIn).rz.keys.at(-1).value}`);
+  assert.equal(second(wheelIn).visible.keys[1].frame, 7);
+  // moved, all clips go along
+  const { shiftKeys } = await load<typeof ImportRigModule>('/src/engine/importRig.ts');
+  data(cartIn).clips[1].tracks.x = { keys: [{ frame: 1, value: 5, interp: 'linear' }] };
+  shiftKeys(cartIn, new THREE.Vector3(1, 0, 0));
+  assert.deepEqual([data(cartIn).tracks.x.keys[0].value, second(cartIn).x.keys[0].value], [6, 6]);
   // one part alone keeps its keys too
   const alone = new THREE.Group();
   const fan = part('Fan', [1, 0.1, 0.1], [0, 0, 0]);
@@ -268,7 +318,7 @@ try {
   sheet.bind(new THREE.Skeleton([spine]));
   ghost.animations = [new THREE.AnimationClip('Haunt', 1, [gone('Veil')])];
   const ghostIn = await sceneToEntities(ghost, new Model(), upright, 'ghost');
-  assert.equal(ghostIn.motion!.name, 'Haunt');
+  assert.equal(ghostIn.motions[0].name, 'Haunt');
   const sheetIn = inside(inside(ghostIn.build().instances.values(), 'ghost').definition.entities.instances.values(), 'Sheet');
   assert.deepEqual(data(sheetIn).tracks, { visible: { keys: VISIBLE } });
   assert.equal(data(sheetIn).skin, true);
@@ -314,7 +364,7 @@ try {
     ]),
   ];
   const talking = await sceneToEntities(faces, new Model(), upright, 'face');
-  assert.deepEqual([talking.motion!.name, talking.motion!.end], ['Talk', 25]);
+  assert.deepEqual([talking.motions[0].name, talking.motions[0].end], ['Talk', 25]);
   const faceIn = inside(talking.build().instances.values(), 'Face');
   assert.deepEqual(
     data(faceIn).shapes.list.map(({ name, amount }: { name: string; amount: number }) => [name, amount]),

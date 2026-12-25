@@ -28,9 +28,8 @@ interface Key {
 }
 /** a motion of the file that came in as keys */
 export interface ImportedMotion {
+  /** its own among the file's */
   name: string;
-  /** how many motions the file has – the first one that moves something comes in */
-  count: number;
   /** the last frame with a key */
   end: number;
   /** per mesh with shapes (its uuid): how strong each one is, frame by frame */
@@ -38,12 +37,14 @@ export interface ImportedMotion {
   /** the objects the motion hides, frame by frame – what lies in them goes with them */
   hidden: Map<THREE.Object3D, boolean[]>;
 }
+type Tracks = Record<string, { keys: Key[] }>;
+type BoneMotion = ImportedMotion & { tracks: Tracks[] };
 export interface ImportedRig {
   bones: RigBone[];
   /** the bones as the file's scene has them */
   nodes: THREE.Object3D[];
-  /** its motion, as keys per bone and channel (x, rx, sx …) */
-  motion?: ImportedMotion & { tracks: Record<string, { keys: Key[] }>[] };
+  /** its motions, as keys per bone and channel (x, rx, sx …) */
+  motions?: BoneMotion[];
   /** the meshes that move with bones */
   skins: Map<THREE.Mesh, Skin>;
 }
@@ -208,21 +209,21 @@ const nearestTurn = (turn: number[], before: number[]) => {
   return first <= second ? ways[0] : ways[1];
 };
 
-type Tracks = Record<string, { keys: Key[] }>;
 type Timeline = { fps: number; start: number };
 
 /**
- * The first motion of the file that moves some of `nodes`: per frame and node what takes it from where it rests to where
- * the motion has it, in the model's coordinates – or that changes a shape. `movers` are the objects whose tracks count.
+ * The motions of the file that move some of `nodes` or change a shape, one by one: per frame and node what takes it from
+ * where it rests to where the motion has it, in the model's coordinates. `movers` are the objects whose tracks count.
  */
-const sampleMotion = (
+const sampleMotions = function* (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
   nodes: THREE.Object3D[],
   movers: Set<THREE.Object3D>,
   shapes: ImportedShapes,
   timeline: Timeline,
-) => {
+) {
+  const taken = new Set<string>();
   const shaped: THREE.Mesh[] = [];
   scene.traverse((object) => shapes.has(object.uuid) && shaped.push(object as THREE.Mesh));
   const shapedNames = new Set(shaped.flatMap(({ name, uuid }) => [name, uuid]));
@@ -276,10 +277,15 @@ const sampleMotion = (
       hidden.size ||
       moves.some((list) => list.some(({ elements }) => elements.some((part, k) => Math.abs(part - (k % 5 ? 0 : 1)) > 1e-5)))
     ) {
-      return { name, count: scene.animations.length, end: timeline.start + frames, moves, strengths, hidden };
+      const title = name || `Clip ${taken.size + 1}`; // i18n-ignore – name in the model
+      let own = title;
+      for (let number = 2; taken.has(own); number++) {
+        own = `${title} ${number}`;
+      }
+      taken.add(own);
+      yield { name: own, end: timeline.start + frames, moves, strengths, hidden };
     }
   }
-  return undefined;
 };
 
 /** the channels of a matrix as the animation plugin has them: where the pivot is, the turn in degrees, the scale */
@@ -314,14 +320,14 @@ const tracksOf = (rest: THREE.Matrix4, locals: THREE.Matrix4[], pivot: Vec, star
   return tracks;
 };
 
-/** the motion of a skeleton: each bone's group moves as seen from its parent's */
-export const readMotion = (
+/** the motions of a skeleton: each bone's group moves as seen from its parent's */
+export const readMotions = (
   scene: THREE.Object3D,
   conv: THREE.Matrix4,
   { bones, nodes }: ImportedRig,
   shapes: ImportedShapes,
   timeline: Timeline,
-): (ImportedMotion & { tracks: Tracks[] }) | undefined => {
+) => {
   const movers = new Set<THREE.Object3D>();
   for (const node of nodes) {
     // the nodes above the bones move them too
@@ -329,20 +335,20 @@ export const readMotion = (
       movers.add(at);
     }
   }
-  const motion = sampleMotion(scene, conv, nodes, movers, shapes, timeline);
-  if (!motion) {
-    return undefined;
+  const motions: BoneMotion[] = [];
+  for (const { moves, ...about } of sampleMotions(scene, conv, nodes, movers, shapes, timeline)) {
+    const tracks = bones.map(({ parent, head }, bone) => {
+      const locals = moves[bone].map((move, frame) => (parent < 0 ? move : moves[parent][frame].clone().invert().multiply(move)));
+      return tracksOf(new THREE.Matrix4(), locals, head, timeline.start);
+    });
+    motions.push({ ...about, tracks });
   }
-  const { moves, ...about } = motion;
-  const tracks = bones.map(({ parent, head }, bone) => {
-    const locals = moves[bone].map((move, frame) => (parent < 0 ? move : moves[parent][frame].clone().invert().multiply(move)));
-    return tracksOf(new THREE.Matrix4(), locals, head, timeline.start);
-  });
-  return { ...about, tracks };
+  return motions;
 };
 
-/** the motion of a scene without a skeleton: a door that opens, a wheel that turns */
-export interface MovingParts extends ImportedMotion {
+/** the motions of a scene without a skeleton: a door that opens, a wheel that turns */
+export interface MovingParts {
+  motions: ImportedMotion[];
   /** the nodes that move by themselves */
   nodes: Set<THREE.Object3D>;
   /** keys for the group of one of them; `frame` and `frameAbove` say where its group and the one around it lie in the model */
@@ -371,14 +377,13 @@ export const readMovingParts = (
     }
   });
   const sampled = [...candidates];
-  const motion = sampleMotion(scene, conv, sampled, candidates, shapes, timeline);
-  if (!motion) {
+  const motions = [...sampleMotions(scene, conv, sampled, candidates, shapes, timeline)];
+  if (!motions.length) {
     return undefined;
   }
-  const { moves, ...about } = motion;
-  const movesOf = new Map(sampled.map((node, number) => [node, moves[number]]));
+  const movesIn = motions.map(({ moves }) => new Map(sampled.map((node, number) => [node, moves[number]])));
   // files key everything there is: a part counts only if it moves against what it lies in
-  const still = (node: THREE.Object3D) => {
+  const still = (node: THREE.Object3D, movesOf: Map<THREE.Object3D, THREE.Matrix4[]>) => {
     const around = movesOf.get(node.parent!);
     return movesOf
       .get(node)!
@@ -387,29 +392,39 @@ export const readMovingParts = (
       );
   };
   return {
-    ...about,
-    nodes: new Set(sampled.filter((node) => !still(node) || motion.hidden.has(node))),
+    motions,
+    nodes: new Set(sampled.filter((node) => motions.some(({ hidden }, number) => !still(node, movesIn[number]) || hidden.has(node)))),
     keep: (instance, node, above, frame, frameAbove = new THREE.Matrix4()) => {
-      const around = above && movesOf.get(above);
-      const locals = movesOf
-        .get(node)!
-        .map((move, k) => (around ? around[k].clone().multiply(frameAbove) : frameAbove.clone()).invert().multiply(move).multiply(frame));
       // it turns about the node's own origin: the hinge of a door, the hub of a wheel
       const pivot = new THREE.Vector3().setFromMatrixPosition(node.matrixWorld).applyMatrix4(conv).applyMatrix4(frame.clone().invert());
-      keepAnimation(instance, {
-        tracks: tracksOf(frameAbove.clone().invert().multiply(frame), locals, pivot.toArray(), timeline.start),
-        pivot: pivot.toArray(),
+      const rest = frameAbove.clone().invert().multiply(frame);
+      const tracks = movesIn.map((movesOf) => {
+        const around = above && movesOf.get(above);
+        const locals = movesOf
+          .get(node)!
+          .map((move, k) => (around ? around[k].clone().multiply(frameAbove) : frameAbove.clone()).invert().multiply(move).multiply(frame));
+        return tracksOf(rest, locals, pivot.toArray(), timeline.start);
       });
+      keepAnimation(instance, { pivot: pivot.toArray() });
+      addTracks(instance, motions, tracks);
     },
   };
 };
 
+interface KeyedData {
+  tracks?: Tracks;
+  clips?: { name: string; tracks: Tracks }[];
+}
+const keyedData = (instance: Instance) => (instance.pluginData?.animation ?? {}) as KeyedData;
+
 /** the keys of a group moved along with it */
 export const shiftKeys = (instance: Instance, by: THREE.Vector3) => {
-  const { tracks } = (instance.pluginData?.animation ?? {}) as { tracks?: Tracks };
-  for (const channel of ['x', 'y', 'z'] as const) {
-    for (const key of tracks?.[channel]?.keys ?? []) {
-      key.value += by[channel];
+  const { tracks, clips = [] } = keyedData(instance);
+  for (const moved of [tracks, ...clips.map((clip) => clip.tracks)]) {
+    for (const channel of ['x', 'y', 'z'] as const) {
+      for (const key of moved?.[channel]?.keys ?? []) {
+        key.value += by[channel];
+      }
     }
   }
 };
@@ -436,6 +451,22 @@ export const keepAnimation = (instance: Instance, data: Record<string, unknown>)
   instance.pluginData = { ...instance.pluginData, animation: { tracks: {}, ...data } };
 };
 
+/**
+ * Adds a group's keys in each of the motions. The first motion is the one that plays; several are clips the animation plugin
+ * switches between, the one that plays has its keys in `tracks` and none in its clip.
+ */
+export const addTracks = (instance: Instance, motions: ImportedMotion[], added: Tracks[]) => {
+  const { tracks, clips, ...data } = keyedData(instance);
+  keepAnimation(instance, {
+    ...data,
+    tracks: { ...tracks, ...added[0] },
+    ...(motions.length > 1 && {
+      clip: motions[0].name,
+      clips: motions.map(({ name }, number) => ({ name, tracks: number ? { ...clips?.[number].tracks, ...added[number] } : {} })),
+    }),
+  });
+};
+
 /** the group of the figure: its bones, a group each inside its parent's; the skins are put into it with `markSkin` */
 export const buildRig = (model: Model, into: Entities, rig: ImportedRig, name: string) => {
   const figure = model.newDefinition(model.uniqueDefName(name), false);
@@ -447,7 +478,13 @@ export const buildRig = (model: Model, into: Entities, rig: ImportedRig, name: s
     const definition = model.newDefinition(model.uniqueDefName(bone), false);
     groups.push(definition.entities);
     const placed = (groups[parent] ?? figure.entities).addInstance(definition, new THREE.Matrix4(), bone);
-    keepAnimation(placed, { tracks: rig.motion?.tracks[number] ?? {}, pivot: head, bone: { name: bone, tail, ...sideOf(bone, names) } });
+    keepAnimation(placed, { pivot: head, bone: { name: bone, tail, ...sideOf(bone, names) } });
+    const motions = rig.motions ?? [];
+    addTracks(
+      placed,
+      motions,
+      motions.map(({ tracks }) => tracks[number]),
+    );
   }
   return figure.entities;
 };
@@ -486,25 +523,29 @@ export const markSkin = (instance: Instance, rig: ImportedRig, meshes: THREE.Mes
   });
 };
 
-/** keys that hide the group of `node` where the motion hides it; `upTo` is the group around it, which goes by itself */
+/** keys that hide the group of `node` where a motion hides it; `upTo` is the group around it, which goes by itself */
 export const keepHidden = (
   instance: Instance,
   node: THREE.Object3D,
   upTo: THREE.Object3D | null,
-  { hidden }: ImportedMotion,
+  motions: ImportedMotion[],
   start: number,
 ) => {
-  const lists: boolean[][] = [];
-  for (let at: THREE.Object3D | null = node; at && at !== upTo; at = at.parent) {
-    lists.push(...(hidden.has(at) ? [hidden.get(at)!] : []));
+  const added = motions.map(({ hidden }): Tracks => {
+    const lists: boolean[][] = [];
+    for (let at: THREE.Object3D | null = node; at && at !== upTo; at = at.parent) {
+      lists.push(...(hidden.has(at) ? [hidden.get(at)!] : []));
+    }
+    const gone = lists[0]?.map((_, frame) => lists.some((list) => list[frame])) ?? [];
+    if (!gone.includes(true)) {
+      return {};
+    }
+    const keys = gone.flatMap((away, frame): Key[] =>
+      frame && away === gone[frame - 1] ? [] : [{ frame: start + frame, value: away ? 0 : 1, interp: 'constant' }],
+    );
+    return { visible: { keys } };
+  });
+  if (added.some(({ visible }) => visible)) {
+    addTracks(instance, motions, added);
   }
-  const gone = lists[0]?.map((_, frame) => lists.some((list) => list[frame])) ?? [];
-  if (!gone.includes(true)) {
-    return;
-  }
-  const keys = gone.flatMap((away, frame): Key[] =>
-    frame && away === gone[frame - 1] ? [] : [{ frame: start + frame, value: away ? 0 : 1, interp: 'constant' }],
-  );
-  const { tracks, ...data } = (instance.pluginData?.animation ?? {}) as { tracks?: Tracks };
-  keepAnimation(instance, { ...data, tracks: { ...tracks, visible: { keys } } });
 };

@@ -2,7 +2,7 @@
 // the animation plugin (animation.object): it has a slider and keys for each – without it the meshes stay at rest.
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { base64, keepAnimation, keysOf, type ImportedMotion } from './importRig.ts';
+import { addTracks, base64, keepAnimation, keysOf, type ImportedMotion } from './importRig.ts';
 
 /** a mesh's points and how far each shape moves them at full strength, in the model's coordinates */
 interface MeshShapes {
@@ -73,14 +73,14 @@ export const keepShapes = (
   meshes: THREE.Mesh[],
   shapes: ImportedShapes,
   frame: THREE.Matrix4,
-  motion: ImportedMotion | undefined,
+  motions: ImportedMotion[],
   start: number,
 ) => {
   const into = frame.clone().invert();
   const turn = new THREE.Matrix3().setFromMatrix4(into);
   const numbers = new Map<string, number>();
   const points: number[] = [];
-  const found = new Map<string, { amount: number; at: Map<number, number[]>; strengths?: number[] }>();
+  const found = new Map<string, { amount: number; at: Map<number, number[]>; strengths: (number[] | undefined)[] }>();
   const vector = new THREE.Vector3();
   for (const mesh of meshes) {
     const own = shapes.get(mesh.uuid);
@@ -98,7 +98,11 @@ export const keepShapes = (
       return number;
     };
     own?.list.forEach(({ name, amount, offsets }, target) => {
-      const shape = found.get(name) ?? { amount, at: new Map(), strengths: motion?.strengths.get(mesh.uuid)?.map((all) => all[target]) };
+      const shape = found.get(name) ?? {
+        amount,
+        at: new Map(),
+        strengths: motions.map((motion) => motion.strengths.get(mesh.uuid)?.map((all) => all[target])),
+      };
       for (let k = 0; k < offsets.length; k += 3) {
         if (vector.fromArray(offsets, k).length() < LEAST_MOVE) {
           continue;
@@ -114,15 +118,8 @@ export const keepShapes = (
   if (!found.size) {
     return;
   }
-  const { tracks, ...data } = (instance.pluginData?.animation ?? {}) as { tracks?: object };
-  const keyed = [...found].flatMap(([name, { amount, strengths }]) =>
-    strengths?.some((strength) => Math.abs(strength - amount) > STRENGTH_OFF)
-      ? [[`shape.${name}`, { keys: keysOf(strengths, start, STRENGTH_OFF) }]]
-      : [],
-  );
   keepAnimation(instance, {
-    ...data,
-    tracks: { ...tracks, ...Object.fromEntries(keyed) },
+    ...(instance.pluginData?.animation as object | undefined),
     shapes: {
       points: base64(Float32Array.from(points)),
       list: [...found].map(([name, { amount, at }]) => ({
@@ -133,4 +130,14 @@ export const keepShapes = (
       })),
     },
   });
+  const keysIn = motions.map((_, number) =>
+    Object.fromEntries(
+      [...found].flatMap(([name, { amount, strengths }]) =>
+        strengths[number]?.some((strength) => Math.abs(strength - amount) > STRENGTH_OFF)
+          ? [[`shape.${name}`, { keys: keysOf(strengths[number], start, STRENGTH_OFF) }]]
+          : [],
+      ),
+    ),
+  );
+  addTracks(instance, motions, keysIn);
 };

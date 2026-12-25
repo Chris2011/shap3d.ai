@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.37.0](#0370--unreleased) | –          | All animations of an imported file come in                                                                                                                                                 |
 | [0.36.0](#0360--unreleased) | –          | Figures from glTF files bring their skeleton along                                                                                                                                         |
 | [0.35.0](#0350--unreleased) | –          | Copies in an imported file come in as one component; exported files hold each component once, keep soft edges smooth and carry attributes                                                  |
 | [0.34.0](#0340--unreleased) | –          | The FBX writer writes cameras                                                                                                                                                              |
@@ -61,6 +62,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Remote API](src/plugins/builtin/remote/CHANGELOG.md) (`remote`)       | –         | –         | **1.0.0** |
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
+
+## [0.37.0] – Unreleased
+
+### Added
+
+- **All animations of a glTF or GLB file come in**, on figures and on moving parts. The first one is on the timeline, the others are clips the Animation plugin (1.8.0) switches to. Until now all but the first were lost.
 
 ## [0.36.0] – Unreleased
 

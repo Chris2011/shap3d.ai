@@ -227,6 +227,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   const info = await sceneToEntities(obj, editor.model, conv, base).finally(() => {
     editor.ui.status = statusBefore;
   });
+  const [motion] = info.motions;
   let toPlace: Definition | undefined;
   editor.commit('undo.import', () => {
     const root = info.build();
@@ -246,9 +247,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     }
     const def = editor.model.newDefinition(editor.model.uniqueDefName(base), true, root);
     onCreated?.(def);
-    if (info.motion) {
+    if (motion) {
       const timeline = timelineOf(editor.model);
-      writeData(editor, 'animation', null, { ...timeline, end: Math.max(timeline.end, info.motion.end) });
+      writeData(editor, 'animation', null, { ...timeline, end: Math.max(timeline.end, motion.end) });
     }
     if (place) {
       // shortcut: placed by hand, the file's cameras would look past it – they become scenes only when it lies where the import puts it
@@ -277,8 +278,8 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.bones) {
     counts.push(t('import.bones', { count: info.bones }));
   }
-  if (info.motion) {
-    counts.push(t(info.motion.count > 1 ? 'import.firstMotion' : 'import.motion', { name: info.motion.name, count: info.motion.count }));
+  if (motion) {
+    counts.push(t(info.motions.length > 1 ? 'import.motions' : 'import.motion', { name: motion.name, count: info.motions.length }));
   }
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));

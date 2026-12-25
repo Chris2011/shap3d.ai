@@ -95,8 +95,7 @@ const loadPicture =
 const MOST_SAMPLES = 20_000;
 
 /**
- * The file's motions, a sample per frame of the file. Only the first one that moves something gets its
- * tracks – the import takes that one; the others after it are there by name.
+ * The file's motions that move something, a sample per frame of the file.
  */
 const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<number, THREE.Mesh>, text: (pointer: number) => string) => {
   const clips: THREE.AnimationClip[] = [];
@@ -105,10 +104,6 @@ const readTakes = (ufbx: UfbxExports, groups: THREE.Object3D[], shaped: Map<numb
   const rate = Math.min(60, Math.max(1, ufbx.glue_frame_rate() || 24));
   for (let take = 0; take < ufbx.glue_take_count(); take++) {
     const name = text(ufbx.glue_take_name(take));
-    if (clips.length) {
-      clips.push(new THREE.AnimationClip(name, 0, []));
-      continue;
-    }
     const start = ufbx.glue_take_start(take);
     // shortcut: 5 minutes at 60 frames a second – sample in a worker when longer motions show up
     const steps = Math.min(MOST_SAMPLES, Math.ceil((ufbx.glue_take_end(take) - start) * rate - 1e-6));

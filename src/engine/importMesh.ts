@@ -8,7 +8,7 @@ import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
 import { importedImage, importedMaps } from './importTexture';
-import { buildRig, keepHidden, markSkin, readMotion, readMovingParts, readRig, type ImportedMotion } from './importRig';
+import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
 /**
@@ -27,8 +27,8 @@ export interface ImportResult {
   build: () => Entities;
   /** the bones of the figure in it – 0: none */
   bones: number;
-  /** the motion its bones or parts got keys from */
-  motion?: ImportedMotion;
+  /** the motions its bones or parts got keys from – the first one plays, the others are clips */
+  motions: ImportedMotion[];
   /** the file's cameras, in the model's coordinates – the import makes scenes of them */
   cameras: (CameraState & { name: string })[];
 }
@@ -132,9 +132,10 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
   const rig = readRig(obj, conv, titleOf);
   if (rig) {
-    rig.motion = readMotion(obj, conv, rig, shapes, timelineOf(model));
+    rig.motions = readMotions(obj, conv, rig, shapes, timelineOf(model));
   }
   const moving = rig ? undefined : readMovingParts(obj, conv, shapes, timelineOf(model));
+  const motions = (rig ?? moving)?.motions ?? [];
   const meshes: THREE.Mesh[] = [];
   obj.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
@@ -473,12 +474,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       if (moving?.nodes.has(node)) {
         moving.keep(placed, node, above, frameOf(node), above ? frameOf(above) : undefined);
       }
-      const motion = rig ? rig.motion : moving;
       const { start } = timelineOf(model);
-      keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), motion, start);
-      if (motion) {
-        keepHidden(placed, node, above, motion, start);
-      }
+      keepShapes(placed, owners.get(node) ?? [], shapes, frameOf(node), motions, start);
+      keepHidden(placed, node, above, motions, start);
     }
     return root;
   };
@@ -492,7 +490,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     simplifiedFrom,
     build,
     bones: rig?.bones.length ?? 0,
-    motion: rig ? rig.motion : useGroups ? moving : undefined,
+    motions: rig || useGroups ? motions : [],
     cameras: camerasOf(obj, conv),
   };
 };
