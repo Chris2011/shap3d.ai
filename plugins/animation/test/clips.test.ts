@@ -73,6 +73,7 @@ test('keys without a clip belong to the one that plays; a new one starts empty',
     ],
   });
   assert.equal(freeName(['Clip 1', 'Clip 3'], 'Clip'), 'Clip 2');
+  assert.equal(freeName(['Walk'], 'Walk'), 'Walk 2');
 });
 
 test('a clip renamed or removed leaves the keys of the others', () => {

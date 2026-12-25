@@ -64,9 +64,9 @@ export const removeClip = (animation: ObjectAnimation, name: string, next: strin
   animation.clips = animation.clips?.filter((clip) => clip.name !== name);
 };
 
-/** the first free name "Clip 1", "Clip 2" … */
+/** the first free name "Clip 1", "Clip 2" … – "Walk 2", if there is a "Walk" */
 export const freeName = (names: string[], base: string) => {
-  let number = 1;
+  let number = names.includes(base) ? 2 : 1;
   while (names.includes(`${base} ${number}`)) {
     number++;
   }
