@@ -1,0 +1,286 @@
+// Self-check of figures in the FBX and glTF exports: bones, weights, shapes and keys written and read back have to put
+// every point where the view shows it, in every frame. Run with: node scripts/checks/exportFigure.check.mts
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import type { Instance } from '../../src/core/model.ts';
+import type { ExportMotion } from '../../src/engine/exportMotion.ts';
+import { addFigures } from '../../src/engine/exportFigure.ts';
+import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
+import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
+
+const ufbx = await ufbxFrom(readFileSync(new URL('../../src/plugins/builtin/imports/ufbx/ufbx.wasm', import.meta.url)));
+const FRAMES = 13;
+const FPS = 24;
+const look = new THREE.MeshStandardMaterial();
+look.name = 'Skin';
+
+const instances = new Map<THREE.Object3D, Instance>();
+/** a group of the model (z up, metres) with some points of its own, three per face */
+const group = (name: string, parent: THREE.Object3D, matrix: THREE.Matrix4, geometry?: THREE.BufferGeometry) => {
+  const made = new THREE.Group();
+  made.name = name;
+  matrix.decompose(made.position, made.quaternion, made.scale);
+  made.updateMatrix();
+  parent.add(made);
+  if (geometry) {
+    made.add(new THREE.Mesh(geometry, look));
+  }
+  const positionOf = (id: number) => new THREE.Vector3().fromBufferAttribute(geometry!.attributes.position, id);
+  const instance = { name, matrix: made.matrix.clone(), definition: { entities: { positionOf } } } as unknown as Instance;
+  instances.set(made, instance);
+  return instance;
+};
+const turn = (x: number, y: number, z: number) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z));
+const move = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z);
+/** a turn about a point */
+const about = (point: [number, number, number], by: THREE.Matrix4) =>
+  move(...point)
+    .multiply(by)
+    .multiply(move(-point[0], -point[1], -point[2]));
+
+const root = new THREE.Group();
+root.name = 'Scene';
+const objects = new Map<Instance, THREE.Object3D>();
+const add = (...args: Parameters<typeof group>) => {
+  const instance = group(...args);
+  objects.set(instance, args[1].children.at(-1)!);
+  return instance;
+};
+// the figure stands turned and doubled; the bones' groups are not turned, as an import makes them – the forearm's is, too
+const figure = add(
+  'Figure',
+  root,
+  move(3, 1, 0)
+    .multiply(turn(0.2, 0, 0.7))
+    .scale(new THREE.Vector3(2, 2, 2)),
+);
+const inFigure = objects.get(figure)!;
+const upper = add('arm.L', inFigure, new THREE.Matrix4());
+const fore = add('forearm.L', objects.get(upper)!, move(0.1, 0, 0).multiply(turn(0, 0.3, 0)));
+const hand = add('hand.L', objects.get(fore)!, new THREE.Matrix4());
+const ring = add('Ring', objects.get(hand)!, move(0.4, 0, 0), new THREE.TorusGeometry(0.1, 0.03, 4, 6).toNonIndexed());
+const sleeveShape = new THREE.PlaneGeometry(2, 0.3, 8, 2).translate(1, 0, 1).toNonIndexed();
+const sleeve = add('Sleeve', inFigure, move(0, 0.1, 0).multiply(turn(0, 0, 0.1)), sleeveShape);
+// a bone with faces of its own, and a door without any bone
+const plate = new THREE.BoxGeometry(0.2, 0.1, 0.1).toNonIndexed();
+objects.get(fore)!.add(new THREE.Mesh(plate, look));
+const door = add('Door', root, move(-2, 0, 0), new THREE.BoxGeometry(1, 0.1, 2).translate(0.5, 0, 1).toNonIndexed());
+const bump = add('Bump', root, move(-4, 0, 0), new THREE.PlaneGeometry(1, 1, 2, 2).toNonIndexed());
+add('Still', root, move(0, 5, 0), new THREE.BoxGeometry(1, 1, 1).toNonIndexed());
+
+const wave = (frame: number) => Math.sin((frame / (FRAMES - 1)) * Math.PI);
+const joints = new Map<Instance, [number, number, number]>([
+  [upper, [0, 0, 1]],
+  [fore, [0.9, 0, 1.2]],
+  [hand, [1.6, 0, 1.1]],
+]);
+const frames = (instance: Instance, of: (frame: number) => THREE.Matrix4): [Instance, THREE.Matrix4[]] => [
+  instance,
+  Array.from({ length: FRAMES }, (_, frame) => of(frame)),
+];
+const places = new Map([
+  frames(upper, (frame) => about(joints.get(upper)!, turn(0.4 * wave(frame), -1.2 * wave(frame), 0))),
+  frames(fore, (frame) => fore.matrix.clone().multiply(about(joints.get(fore)!, turn(0, -1.9 * wave(frame), 0.5 * wave(frame))))),
+  // all the way round: no channel may jump
+  frames(door, (frame) => door.matrix.clone().multiply(turn(0, 0, (frame / (FRAMES - 1)) * 2 * Math.PI))),
+]);
+const weights = new Map<number, [number, number][]>();
+const bulge = new Map<number, [number, number, number]>();
+const { position } = sleeveShape.attributes;
+for (let id = 0; id < position.count; id++) {
+  const share = THREE.MathUtils.smoothstep(position.getX(id), 0.6, 1.2);
+  weights.set(id, [
+    [0, 1 - share],
+    [1, share],
+  ]);
+  if (position.getX(id) < 1) {
+    bulge.set(id, [0, 0.1, 0.2]);
+  }
+}
+const skins: ExportMotion['skins'] = new Map([
+  [
+    sleeve,
+    {
+      bones: [upper, fore],
+      weights,
+      shapes: [
+        { name: 'Bulge', offsets: bulge, strengths: Array.from({ length: FRAMES }, (_, frame) => wave(frame)) },
+        { name: 'Resting', offsets: new Map([[3, [0, 0, 0.5]]]), strengths: Array.from({ length: FRAMES }, () => 0.25) },
+        { name: 'Empty', offsets: new Map(), strengths: Array.from({ length: FRAMES }, () => 0) },
+      ],
+    },
+  ],
+  [
+    bump,
+    {
+      bones: [],
+      weights: new Map(),
+      shapes: [
+        {
+          name: 'Up',
+          offsets: new Map([[1, [0, 0, 1]]]),
+          strengths: Array.from({ length: FRAMES }, (_, frame) => frame / 12),
+        },
+      ],
+    },
+  ],
+]);
+const motion: ExportMotion = { fps: FPS, frames: FRAMES, joints, places, skins };
+root.updateMatrixWorld(true);
+
+const bytes = fbxOfScene(
+  root,
+  () => undefined,
+  [],
+  undefined,
+  motion,
+  (object) => instances.get(object),
+);
+const fbx = readFbx(ufbx, bytes.buffer, new THREE.LoadingManager());
+
+// the same scene as glTF: it is changed on the way, so a copy of it, y up as the app hands it over
+const copy = root.clone();
+const originals: THREE.Object3D[] = [];
+root.traverse((object) => originals.push(object));
+const copied = new Map<THREE.Object3D, Instance | undefined>();
+let number = 0;
+copy.traverse((object) => copied.set(object, instances.get(originals[number++])));
+const upright = new THREE.Group();
+upright.name = 'Scene';
+upright.rotation.x = -Math.PI / 2;
+upright.add(copy);
+const animations = addFigures(upright, motion, (object) => copied.get(object));
+// node has no FileReader, the exporter asks for one
+class Reader {
+  result: ArrayBuffer | null = null;
+  onloadend = () => {};
+  readAsArrayBuffer(blob: Blob) {
+    void blob.arrayBuffer().then((buffer) => {
+      this.result = buffer;
+      this.onloadend();
+    });
+  }
+}
+Object.assign(globalThis, { FileReader: Reader });
+const glb = (await new GLTFExporter().parseAsync(upright, { binary: true, animations })) as ArrayBuffer;
+const { scene: gltf, animations: played } = await new GLTFLoader().parseAsync(glb, '');
+gltf.animations = played;
+gltf.updateMatrixWorld(true);
+
+/** the loader for glTF leaves out dots and numbers equal names */
+const plainName = (name: string) => name.replace(/_\d+$/, '').replaceAll('.', '');
+let compared = 0;
+for (const [format, read] of [
+  ['FBX', fbx],
+  ['glTF', gltf],
+] as const) {
+  const node = (name: string) => {
+    let found: THREE.Object3D | undefined;
+    read.traverse((object) => (found ??= plainName(object.name) === plainName(name) ? object : undefined));
+    return found!;
+  };
+  for (const [bone, above] of [
+    ['forearm.L', 'arm.L'],
+    ['hand.L', 'forearm.L'],
+  ]) {
+    // glTF knows bones only by the skins that use them, no skin holds the hand
+    assert.equal(!!(node(bone) as THREE.Bone).isBone, format === 'FBX' || bone !== 'hand.L', `${format}: ${bone}`);
+    assert.equal(node(bone).parent, node(above));
+  }
+  // a bone stands at its joint, y up
+  const jointAt = new THREE.Vector3(...joints.get(hand)!).applyMatrix4(objects.get(hand)!.matrixWorld);
+  assert.ok(
+    new THREE.Vector3().setFromMatrixPosition(node('hand.L').matrixWorld).distanceTo(new THREE.Vector3(jointAt.x, jointAt.z, -jointAt.y)) <
+      1e-5,
+  );
+
+  const [clip] = read.animations;
+  assert.equal(clip.name, 'Scene');
+  assert.ok(Math.abs(clip.duration - (FRAMES - 1) / FPS) < 1e-6);
+  const mixer = new THREE.AnimationMixer(read);
+  const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+
+  const meshIn = (name: string) => {
+    let found: THREE.Mesh | undefined;
+    node(name).traverse((object) => {
+      if ((object as THREE.Mesh).isMesh && plainName(object.parent!.name) === plainName(name)) {
+        found ??= object as THREE.Mesh;
+      }
+    });
+    return found!;
+  };
+  /** where the model's groups are shown in a frame */
+  const shown = (object: THREE.Object3D, frame: number): THREE.Matrix4 => {
+    const own = instances.get(object);
+    const local = (own && places.get(own)?.[frame]) ?? object.matrix;
+    return object.parent ? shown(object.parent, frame).multiply(local) : local.clone();
+  };
+  for (let frame = 0; frame < FRAMES; frame++) {
+    mixer.setTime(frame / FPS);
+    read.updateMatrixWorld(true);
+    for (const instance of [sleeve, ring, fore, door, bump]) {
+      const object = objects.get(instance)!;
+      const skin = skins.get(instance);
+      const geometry = (object.children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh).geometry;
+      const wanted = Array.from({ length: geometry.attributes.position.count }, (_, id) => {
+        const point = new THREE.Vector3().fromBufferAttribute(geometry.attributes.position, id);
+        // an offset counts for all corners at its place, as that of a vertex of the model does
+        const twin = Array.from({ length: geometry.attributes.position.count }, (__, other) => other).filter((other) =>
+          new THREE.Vector3().fromBufferAttribute(geometry.attributes.position, other).equals(point),
+        );
+        for (const { offsets, strengths } of skin?.shapes ?? []) {
+          const key = twin.find((other) => offsets.has(other));
+          if (key !== undefined) {
+            point.addScaledVector(new THREE.Vector3(...offsets.get(key)!), strengths[frame]);
+          }
+        }
+        if (!skin?.bones.length) {
+          return point.applyMatrix4(shown(object, frame));
+        }
+        const bent = new THREE.Vector3();
+        for (const [bone, share] of skin.weights.get(id)!) {
+          const at = objects.get(skin.bones[bone])!;
+          bent.addScaledVector(
+            point.clone().applyMatrix4(object.matrixWorld).applyMatrix4(at.matrixWorld.clone().invert()).applyMatrix4(shown(at, frame)),
+            share,
+          );
+        }
+        return bent;
+      });
+      const mesh = meshIn(object.name);
+      const got = Array.from({ length: mesh.geometry.attributes.position.count }, (_, k) => {
+        const point = mesh.getVertexPosition(k, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+        return new THREE.Vector3(point.x, -point.z, point.y);
+      });
+      assert.equal(got.length, wanted.length);
+      got.forEach((point, k) => {
+        const off = point.distanceTo(wanted[k]);
+        assert.ok(off < 2e-5, `frame ${frame}, ${format} ${object.name}, corner ${k}: ${off} m off`);
+        compared++;
+      });
+    }
+  }
+  assert.ok(compared > 2000, format);
+  // what rests has no keys: only the bones that turn, the door and the two meshes with shapes that change
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, 5, format);
+}
+// another reader finds the same figure
+const other = new FBXLoader().parse(bytes.buffer, '');
+const skinned = other.getObjectByName('Sleeve') as THREE.SkinnedMesh;
+assert.ok(skinned.isSkinnedMesh);
+assert.deepEqual(
+  skinned.skeleton.bones.map(({ name }) => name),
+  ['armL', 'forearmL'],
+);
+assert.deepEqual(Object.keys(skinned.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
+assert.equal(other.animations.length, 1);
+const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
+assert.ok(glTFSleeve.isSkinnedMesh);
+assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
+console.log(`figure exports: ok (${compared} corners)`);
