@@ -66,6 +66,16 @@ export const rigRootOf = (instance: Instance): Instance | null => {
   return [...(found?.ancestors ?? []), instance].find((candidate) => objectAnimation(candidate)?.rig) ?? null;
 };
 
+/** the figure a group belongs to, or the only one in it – an import puts its figure into a group of its own */
+export const figureOf = (instance: Instance): Instance | null => {
+  const own = rigRootOf(instance);
+  if (own) {
+    return own;
+  }
+  const inside = animatedNodes().filter(({ ancestors, animation }) => animation.rig && ancestors.includes(instance));
+  return inside.length === 1 ? inside[0].instance : null;
+};
+
 /** the deepest bone on a path of groups (the groups a picked face or edge lies in) */
 export const boneOnPath = (path: Instance[]) => [...path].reverse().find((instance) => objectAnimation(instance)?.bone) ?? null;
 

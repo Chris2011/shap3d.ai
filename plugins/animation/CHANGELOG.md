@@ -1,6 +1,6 @@
 # Changelog – Animation plugin
 
-## [1.9.0] – Shap3D.ai 0.37.0
+## [1.9.0] – 2026-12-25 · Shap3D.ai 0.37.0
 
 ### Added
 
@@ -13,6 +13,7 @@
 ### Fixed
 
 - A part without a bone lost the keys of all its clips when a clip was shown that has none for it.
+- An imported figure is found by the group its file came in as: a click on it shows its poses and IK chains in the panel, and `s3d.animatePose`, `s3d.animateIk` and `s3d.animateSample` take it. Until now only the figure inside worked.
 
 ## [1.8.0] – Shap3D.ai 0.37.0
 

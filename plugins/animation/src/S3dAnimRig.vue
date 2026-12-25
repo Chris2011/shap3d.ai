@@ -105,7 +105,7 @@
         <button class="s3d-btn" :title="t('animation.rig.restHint')" @click="restPose(root)">{{ t('animation.rig.rest') }}</button>
       </div>
 
-      <label v-if="current && !bone && current !== root" class="s3d-an-check" :title="t('animation.rig.skinHint')">
+      <label v-if="current && canBend" class="s3d-an-check" :title="t('animation.rig.skinHint')">
         <input type="checkbox" :checked="isSkin" @change="setSkin(current, ($event.target as HTMLInputElement).checked)" />
         {{ t('animation.rig.skin') }}
       </label>
@@ -169,6 +169,7 @@ import {
   bonesOf,
   changeBone,
   changeIk,
+  figureOf,
   keyPose,
   mirrorPose,
   removeBone,
@@ -199,7 +200,9 @@ const current = computed<Instance | null>(() => {
 });
 const bone = computed(() => (current.value && objectAnimation(current.value)?.bone ? current.value : null));
 const boneData = computed<BoneData | undefined>(() => (tick(), bone.value ? objectAnimation(bone.value)?.bone : undefined));
-const root = computed(() => (tick(), current.value ? rigRootOf(current.value) : null));
+const root = computed(() => (tick(), current.value ? figureOf(current.value) : null));
+/** only what lies in the figure can bend with its bones */
+const canBend = computed(() => (tick(), !!current.value && !bone.value && current.value !== root.value && !!rigRootOf(current.value)));
 const poses = computed(() => (tick(), root.value ? (objectAnimation(root.value)?.rig?.poses ?? []) : []));
 /** the other bones of the figure */
 const partners = computed(() => {

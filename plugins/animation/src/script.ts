@@ -24,7 +24,7 @@ import {
 } from './data';
 import { clipAdded, clipChange, clipRemoved, clipRenamed, clipsIn, shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
-import { bonesOf, rigRootOf, writeBone } from './rig';
+import { bonesOf, figureOf, rigRootOf, writeBone } from './rig';
 import { pluginContext, t, THREE } from './runtime';
 import { chain, findInstance, pivotOf } from './scene';
 import { useAnimationState } from './state';
@@ -490,7 +490,7 @@ export const scriptScene = (_api: ScriptApi, options: { fps?: number; start?: nu
  */
 export const scriptSample = (_api: ScriptApi, target: TargetRef) => {
   const instance = resolveTarget(target);
-  const root = rigRootOf(instance);
+  const root = figureOf(instance);
   if (!root) {
     throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
   }
@@ -583,7 +583,7 @@ export const scriptRigPose = (
   options: { bones?: Record<string, [number, number, number]>; frame?: number; interp?: Interpolation } = {},
 ) => {
   const instance = resolveTarget(target);
-  const root = rigRootOf(instance);
+  const root = figureOf(instance);
   if (!root) {
     throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
   }
@@ -638,7 +638,7 @@ export const scriptIk = (
   options: Partial<Omit<IkChain, 'name'>> & { frame?: number; interp?: Interpolation; remove?: boolean } = {},
 ) => {
   const instance = resolveTarget(target);
-  const root = rigRootOf(instance);
+  const root = figureOf(instance);
   if (!root) {
     throw new Error(t('animation.errors.noRig', { target: instance.name || instance.definition.name }));
   }
