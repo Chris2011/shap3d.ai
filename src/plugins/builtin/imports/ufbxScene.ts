@@ -30,6 +30,7 @@ export interface UfbxExports {
   glue_node_world(node: number): number;
   glue_node_camera(node: number): number;
   glue_node_camera_fov(node: number): number;
+  glue_moved_camera_fov(node: number): number;
   glue_node_light(node: number): number;
   glue_node_light_values(node: number): number;
   glue_moved_light_values(node: number): number;
@@ -120,6 +121,7 @@ const readTakes = (
   groups: THREE.Object3D[],
   shaped: Map<number, THREE.Mesh>,
   lamps: Map<number, THREE.Light>,
+  cameras: Map<number, THREE.PerspectiveCamera>,
   materials: THREE.MeshStandardMaterial[],
   text: (pointer: number) => string,
 ) => {
@@ -147,6 +149,7 @@ const readTakes = (
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
     const shown = blinking.map((): boolean[] => []);
     const shining = new Map([...lamps].map(([node]) => [node, { colors: [] as number[], intensities: [] as number[] }]));
+    const views = new Map([...cameras].map(([node]): [number, number[]] => [node, []]));
     const looks = changing.map(() => ({ colors: [] as number[], opacities: [] as number[] }));
     for (const time of times) {
       if (!ufbx.glue_take_at(take, start + time)) {
@@ -167,6 +170,7 @@ const readTakes = (
         sample.scale.push(...scale.toArray());
       });
       blinking.forEach(({ node }, number) => shown[number].push(!!ufbx.glue_moved_visible(node)));
+      views.forEach((list, node) => list.push(ufbx.glue_moved_camera_fov(node) || cameras.get(node)!.fov));
       changing.forEach(({ index }, number) => {
         const { color, opacity } = colorOf(ufbx, ufbx.glue_moved_material_color(index));
         looks[number].colors.push(...color.toArray());
@@ -215,6 +219,12 @@ const readTakes = (
       }
       if (intensities.some((value) => Math.abs(value - intensity) > 1e-5)) {
         tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.intensity`, times, intensities));
+      }
+    });
+    cameras.forEach(({ uuid, fov }, node) => {
+      const list = views.get(node)!;
+      if (list.some((value) => Math.abs(value - fov) > 1e-3)) {
+        tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.fov`, times, list));
       }
     });
     const changes = changing.flatMap(({ material: { uuid, color, opacity, map } }, number): MaterialTracks[] => {
@@ -331,14 +341,18 @@ export const readFbx = (
     /** the meshes with shapes, by their node */
     const shaped = new Map<number, THREE.Mesh>();
     const lamps = new Map<number, THREE.Light>();
+    const cameras = new Map<number, THREE.PerspectiveCamera>();
     for (let node = 0; node < ufbx.glue_node_count(); node++) {
-      // cameras: the import makes scenes of them
+      // cameras: the import makes scenes of them, and cameras of the timeline of those that move
       const kind = ufbx.glue_node_camera(node);
       if (kind) {
         const camera = kind === 1 ? new THREE.PerspectiveCamera(ufbx.glue_node_camera_fov(node) || 40) : new THREE.OrthographicCamera();
         // it lies where its node does
         camera.name = groups[node].name;
         groups[node].add(camera);
+        if (camera instanceof THREE.PerspectiveCamera) {
+          cameras.set(node, camera);
+        }
       }
       const lamp = ufbx.glue_node_light(node);
       if (lamp) {
@@ -436,7 +450,7 @@ export const readFbx = (
       }
       groups[node].add(mesh);
     }
-    root.animations = readTakes(ufbx, groups, shaped, lamps, materials, text);
+    root.animations = readTakes(ufbx, groups, shaped, lamps, cameras, materials, text);
     root.updateMatrixWorld(true);
     return root;
   } finally {

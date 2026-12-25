@@ -137,6 +137,8 @@ EXPORT int glue_node_camera(size_t node) {
 }
 /** the camera's field of view from top to bottom (degrees) */
 EXPORT float glue_node_camera_fov(size_t node) { return (float)scene->nodes.data[node]->camera->field_of_view_deg.y; }
+/** the same at the moment of glue_take_at */
+EXPORT float glue_moved_camera_fov(size_t node) { return (float)moved->nodes.data[node]->camera->field_of_view_deg.y; }
 
 /** 0 no lamp (a sun, an area and a volume are none), 1 point, 2 spot */
 EXPORT int glue_node_light(size_t node) {

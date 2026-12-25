@@ -338,7 +338,8 @@ for (const [format, read] of [
     assert.ok(eye.distanceTo(wantedEye) < 2e-5, `frame ${frame}, ${format} camera`);
     const along = new THREE.Vector3(0, 0, -1).transformDirection(camera!.matrixWorld);
     assert.ok(along.distanceTo(new THREE.Vector3(0, 1, 0).sub(wantedEye).normalize()) < 1e-5, `frame ${frame}, ${format} camera looks`);
-    assert.ok(Math.abs(camera!.fov - 50) < 1e-3, `${format}: ${camera!.fov}°`);
+    // glTF has no keys for the lens
+    assert.ok(Math.abs(camera!.fov - (format === 'FBX' ? states[frame].fov : 50)) < 1e-3, `${format}: ${camera!.fov}°`);
     for (const instance of [sleeve, ring, fore, door, bump]) {
       const object = objects.get(instance)!;
       const skin = skins.get(instance);
@@ -434,8 +435,8 @@ for (const [format, read] of [
   assert.ok(Math.abs(meshIn('Bump').morphTargetInfluences![0] - 1) < 1e-6, format);
   assert.ok(compared > 2000, format);
   // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
-  // in FBX the strength of the lamp, in glTF the two things on the arm that are scaled away
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 8 : 9, format);
+  // in FBX the strength of the lamp and the lens, in glTF the two things on the arm that are scaled away
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, 9, format);
 }
 // another reader finds the same figure
 // (it asks the window for a camera's shape)
