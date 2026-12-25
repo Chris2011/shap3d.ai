@@ -748,32 +748,36 @@ export const scriptShape = (
 };
 
 /**
- * s3d.animateClip(group, name, { add, rename, remove }) – plays another motion of the group; `add` makes it if there is none of
- * that name, `rename` gives it another name, `remove` takes it away. Without a name it only says which there are and which one
+ * s3d.animateClip(group, name, { add, copy, rename, remove }) – plays another motion of the group; `add` makes it if there is none of
+ * that name, `copy` plays a copy of it under the name given, `rename` gives it another name, `remove` takes it away. Without a name it only says which there are and which one
  * plays: { clips, shown }
  */
 export const scriptClip = (
   _api: ScriptApi,
   target: TargetRef,
   name?: string,
-  options: { add?: boolean; rename?: string; remove?: boolean } = {},
+  options: { add?: boolean; copy?: string; rename?: string; remove?: boolean } = {},
 ) => {
   const instance = resolveTarget(target);
   if (name !== undefined) {
     const { names: known } = clipsIn(instance);
-    const { add, rename, remove } = options;
+    const { add, copy, rename, remove } = options;
     const about = instance.name || instance.definition.name;
     if (!known.includes(name) && !add) {
       throw new Error(t('animation.errors.noClip', { target: about, name }));
     }
-    if (rename !== undefined && (!rename.trim() || (rename !== name && known.includes(rename)))) {
-      throw new Error(t('animation.errors.clipName', { target: about, name: rename }));
+    for (const wanted of [copy, rename]) {
+      if (wanted !== undefined && (!wanted.trim() || (known.includes(wanted) && (wanted === copy || wanted !== name)))) {
+        throw new Error(t('animation.errors.clipName', { target: about, name: wanted }));
+      }
     }
     if (remove) {
       editScene(clipRemoved(instance, name));
     } else {
       editScene(known.includes(name) ? clipChange(instance, name) : clipAdded(instance, name));
-      if (rename !== undefined) {
+      if (copy !== undefined) {
+        editScene(clipAdded(instance, copy, true));
+      } else if (rename !== undefined) {
         editScene(clipRenamed(instance, name, rename));
       }
     }

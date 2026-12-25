@@ -343,7 +343,7 @@
         "animateSkin": "Hülle: Eine Gruppe in einem Rig biegt sich mit seinen Knochen – jeder Punkt folgt gewichtet den nächsten Knochen, nur in der Ansicht; false macht sie wieder starr.",
         "animateSample": "Die Bewegung einer Figur Bild für Bild, für andere Programme: je Bild des Szenenbereichs die Matrix jedes Knochens in seinem Elternteil (16 Zahlen, spaltenweise), mit Schlüsselbildern, Pfaden, Blickzielen und IK ausgerechnet. places enthält je Bild die Matrix der Figur im Modell. Gibt { fps, start, frames, places } zurück.",
         "animateShape": "Form (Morph-Target, Blend Shape): eine Gestalt, die die Punkte einer Gruppe annehmen können. move(x, y, z) legt sie an – wo jeder Punkt bei voller Stärke liegt, in den Koordinaten der Gruppe; amount (0–1) stellt die Stärke ein, mit frame als Keyframe – in der Gruppe und allem darin. remove: true entfernt sie.",
-        "animateClip": "Spielt eine andere Bewegung (Clip) einer Gruppe ab: eine aus ihrer Datei oder eine hier angelegte. add legt sie an, wenn es den Namen noch nicht gibt (leer; vorhandene Schlüsselbilder werden ein eigener Clip), rename gibt ihr einen anderen Namen, remove entfernt sie. Ohne Namen kommt nur { clips, shown } zurück: die Namen und der laufende Clip."
+        "animateClip": "Spielt eine andere Bewegung (Clip) einer Gruppe ab: eine aus ihrer Datei oder eine hier angelegte. add legt sie an, wenn es den Namen noch nicht gibt (leer; vorhandene Schlüsselbilder werden ein eigener Clip), copy spielt eine Kopie unter dem angegebenen Namen, rename gibt ihr einen anderen Namen, remove entfernt sie. Ohne Namen kommt nur { clips, shown } zurück: die Namen und der laufende Clip."
       },
       "demos": {
         "showcase": {
@@ -515,7 +515,8 @@
         "hint": "Ein Clip läuft und nimmt die Änderungen auf, die anderen behalten ihre Schlüsselbilder. Ein neuer beginnt leer.",
         "add": "Neuer Clip",
         "remove": "Clip entfernen",
-        "name": "Name des laufenden Clips"
+        "name": "Name des laufenden Clips",
+        "copy": "Duplizieren"
       }
     }
   }

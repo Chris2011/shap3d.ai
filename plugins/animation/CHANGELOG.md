@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Clips of your own**: _New clip_ in the panel starts an empty one for the selected group and all in it, beside those of its file; keys the group already has become a clip of their own. The clip that plays can be renamed and removed. For scripts `s3d.animateClip(group, name, { add, rename, remove })`.
+- **Clips of your own**: _New clip_ in the panel starts an empty one for the selected group and all in it, beside those of its file; keys the group already has become a clip of their own. The clip that plays can be duplicated, renamed and removed. For scripts `s3d.animateClip(group, name, { add, copy, rename, remove })`.
 
 ### Changed
 

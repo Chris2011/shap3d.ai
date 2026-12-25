@@ -19,19 +19,22 @@
         <span class="s3d-an-name">{{ name }}</span>
       </button>
     </div>
-    <div v-if="clips.shown !== undefined" class="s3d-an-row">
+    <template v-if="clips.shown !== undefined">
       <input
-        class="s3d-input s3d-an-grow"
+        class="s3d-input"
         :aria-label="t('animation.clips.name')"
         :title="t('animation.clips.name')"
         :value="clips.shown"
         @change="rename($event.target as HTMLInputElement)"
         @keydown.stop
       />
-      <button v-if="clips.names.length > 1" type="button" class="s3d-btn" @click="edit(clipRemoved(group, clips.shown))">
-        {{ t('animation.clips.remove') }}
-      </button>
-    </div>
+      <div class="s3d-an-row">
+        <button type="button" class="s3d-btn" @click="edit(clipAdded(group, undefined, true))">{{ t('animation.clips.copy') }}</button>
+        <button v-if="clips.names.length > 1" type="button" class="s3d-btn" @click="edit(clipRemoved(group, clips.shown))">
+          {{ t('animation.clips.remove') }}
+        </button>
+      </div>
+    </template>
     <p class="s3d-an-hint">{{ t('animation.clips.hint') }}</p>
   </section>
 </template>

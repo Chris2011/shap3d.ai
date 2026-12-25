@@ -335,7 +335,7 @@ const plugin: S3dPlugin = {
     extend(
       'animateClip',
       scriptClip,
-      's3d.animateClip(group, name?, { add, rename, remove })',
+      's3d.animateClip(group, name?, { add, copy, rename, remove })',
       "const { clips, shown } = s3d.animateClip('Fox');\nconsole.log(shown, clips.join(', '));\ns3d.animateClip('Fox', clips.at(-1));\ns3d.animateClip('Fox', 'Sleep', { add: true });",
     );
     extend('animateSkin', scriptSkin, 's3d.animateSkin(group, on)', 's3d.animateSkin(sleeve);');

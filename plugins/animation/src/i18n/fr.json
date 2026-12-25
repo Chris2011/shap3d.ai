@@ -343,7 +343,7 @@
         "animateSkin": "Peau : un groupe dans un rig se plie avec ses os – chaque point suit les os les plus proches, pondérés, seulement dans la vue ; false le rend rigide à nouveau.",
         "animateSample": "Le mouvement d’une figure image par image, pour d’autres programmes : pour chaque image de la plage, la matrice de chaque os dans son parent (16 nombres, par colonnes), clés, trajectoires, regards et IK calculés. places contient la matrice de la figure dans le modèle pour chaque image. Renvoie { fps, start, frames, places }.",
         "animateShape": "Forme (morph target, blend shape) : une forme que les points d’un groupe peuvent prendre. move(x, y, z) la crée – où se trouve chaque point à pleine force, dans les coordonnées du groupe ; amount (0–1) règle sa force, avec frame comme image clé – dans le groupe et tout ce qu’il contient. remove: true la supprime.",
-        "animateClip": "Joue un autre mouvement (clip) d’un groupe : venu de son fichier ou créé ici. add le crée si ce nom n’existe pas encore (vide ; les images clés déjà présentes deviennent un clip à part), rename lui donne un autre nom, remove le supprime. Sans nom, renvoie seulement { clips, shown } : les noms et le clip en cours."
+        "animateClip": "Joue un autre mouvement (clip) d’un groupe : venu de son fichier ou créé ici. add le crée si ce nom n’existe pas encore (vide ; les images clés déjà présentes deviennent un clip à part), copy en joue une copie sous le nom donné, rename lui donne un autre nom, remove le supprime. Sans nom, renvoie seulement { clips, shown } : les noms et le clip en cours."
       },
       "demos": {
         "showcase": {
@@ -515,7 +515,8 @@
         "hint": "Un clip est joué et reçoit les modifications ; les autres gardent leurs images clés. Un nouveau clip commence vide.",
         "add": "Nouveau clip",
         "remove": "Supprimer le clip",
-        "name": "Nom du clip en cours"
+        "name": "Nom du clip en cours",
+        "copy": "Dupliquer"
       }
     }
   }

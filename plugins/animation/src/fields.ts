@@ -207,16 +207,20 @@ const changeClips = (group: Instance, change: (animation: ObjectAnimation) => vo
 /** plays another clip of a group */
 export const clipChange = (group: Instance, name: string) => changeClips(group, (animation) => showClip(animation, name));
 
-/** a new clip without keys, which plays then; the keys of a group without clips become one of their own */
-export const clipAdded = (group: Instance, wanted?: string) => {
-  const { names, keyed } = clipsIn(group);
+/** a new clip, which plays then – without keys or with a copy of those that played; the keys of a group without clips become one of their own */
+export const clipAdded = (group: Instance, wanted?: string, copy = false) => {
+  const { names, shown, keyed } = clipsIn(group);
   const base = t('animation.undo.clip');
   const own = !names.length && keyed ? [freeName(wanted ? [wanted] : [], base)] : [];
-  const name = wanted ?? freeName([...names, ...own], base);
+  const name = wanted ?? freeName([...names, ...own], (copy && shown?.replace(/ \d+$/, '')) || base);
   return changeClips(group, (animation) => {
     joinClips(animation, own, own[0]);
     joinClips(animation, [name], undefined);
+    const keys = structuredClone(animation.tracks);
     showClip(animation, name);
+    if (copy) {
+      animation.tracks = keys;
+    }
   });
 };
 
