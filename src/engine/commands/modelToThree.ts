@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import { SMOOTH_MIN_COS, type Entities, type Instance } from '../../core/model';
+import { SMOOTH_MIN_COS, shownColors, type Entities, type Instance } from '../../core/model';
 import { textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 
@@ -13,14 +13,21 @@ export const polygonsOf = new WeakMap<THREE.BufferGeometry, number[][]>();
 /** the instance a group built here stands for */
 export const instanceOf = new WeakMap<THREE.Object3D, Instance>();
 
-/** Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures. */
-export const modelToThree = (editor: Editor): THREE.Group => {
+/** the one mesh of all faces with colours of their own per corner */
+const GRADIENTS = '__gradients';
+
+/**
+ * Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures.
+ * Faces with colours per corner get them as vertex colours – without `gradients` their plain colour, for formats that know none.
+ */
+export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.Group => {
   const root = new THREE.Group();
   root.name = editor.model.name;
   const mats = new Map<string, THREE.MeshStandardMaterial>();
   const makeMat = (name: string | undefined, fallback: string, map?: THREE.Texture) => {
     const material = editor.model.material(name);
     const made = new THREE.MeshStandardMaterial({
+      vertexColors: name === GRADIENTS,
       // a texture already carries the colour
       color: map ? '#ffffff' : (material?.color ?? fallback),
       map: map ?? null,
@@ -31,7 +38,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
       roughness: material?.roughness ?? 0.8,
       metalness: material?.metalness ?? 0,
     });
-    made.name = name ?? 'Standard';
+    made.name = name === GRADIENTS ? 'Vertex colours' : (name ?? 'Standard'); // i18n-ignore – name in the file
     return made;
   };
   const getMat = (name: string | undefined, fallback: string, map?: THREE.Texture) => {
@@ -54,13 +61,18 @@ export const modelToThree = (editor: Editor): THREE.Group => {
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
     const polygonsByMat = new Map<string, number[][]>();
+    const cornerColors: number[] = [];
     const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
     for (const face of ents.faces.values()) {
       if (face.hidden || (face.tag && hidden.has(face.tag))) {
         continue;
       }
-      const key = face.material ?? inherit ?? '__default';
+      const colors = gradients ? shownColors(face) : undefined;
+      const key = colors ? GRADIENTS : (face.material ?? inherit ?? '__default');
       const tri = ents.faceTriangles(face);
+      if (colors) {
+        cornerColors.push(...tri.flatMap((i) => colors.slice(i * 3, i * 3 + 3)));
+      }
       const corners = [...face.outer, ...face.holes.flat()];
       const pts = corners.map((vertex) => ents.positionOf(vertex));
       const normal = ents.faceNormal(face);
@@ -104,6 +116,9 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         ),
       );
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normalsByMat.get(materialKey)!, 3));
+      if (materialKey === GRADIENTS) {
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(cornerColors, 3));
+      }
       polygonsOf.set(geometry, polygonsByMat.get(materialKey)!);
       let material: THREE.MeshStandardMaterial | undefined;
       const shader = materialShader(definition);
@@ -138,7 +153,7 @@ export const modelToThree = (editor: Editor): THREE.Group => {
         }
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       }
-      meshes.push(new THREE.Mesh(geometry, material ?? getMat(name, frontColor)));
+      meshes.push(new THREE.Mesh(geometry, material ?? getMat(name, name === GRADIENTS ? '#ffffff' : frontColor)));
     }
     return meshes;
   };
@@ -176,4 +191,22 @@ export const modelToThree = (editor: Editor): THREE.Group => {
   wrap.add(yup);
   wrap.updateMatrixWorld(true);
   return wrap;
+};
+
+/** an OBJ text with the vertex colours of its scene (`v x y z r g b`) – the exporter writes them for loose points only */
+export const withColors = (text: string, scene: THREE.Object3D) => {
+  const tints: string[] = [];
+  const color = new THREE.Color();
+  // the points stand in the text mesh by mesh, as the exporter goes through the scene
+  scene.traverse((object) => {
+    if ((object as THREE.Mesh).isMesh) {
+      const { position, color: colors } = (object as THREE.Mesh).geometry.attributes;
+      for (let k = 0; k < position.count; k++) {
+        const { r, g, b } = colors ? color.fromBufferAttribute(colors, k).convertLinearToSRGB() : color;
+        tints.push(colors ? ` ${[r, g, b].map((part) => +part.toFixed(4)).join(' ')}` : '');
+      }
+    }
+  });
+  let point = 0;
+  return tints.some(Boolean) ? text.replace(/^v .*$/gm, (line) => line + tints[point++]) : text;
 };

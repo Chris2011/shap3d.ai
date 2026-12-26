@@ -153,7 +153,8 @@ const readScene = async (ext: string, file: File, manager: THREE.LoadingManager)
 
 /** the model as USDZ – the materials as they are exported to glTF, in the metres and Z up of the model */
 export const exportUsdz = async (editor: Editor) => {
-  const scene = modelToThree(editor);
+  // the exporter's materials do not take up vertex colours
+  const scene = modelToThree(editor, { gradients: false });
   await imageTexturesReady();
   const bytes = await new USDZExporter().parseAsync(scene);
   return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'model/vnd.usdz+zip' });

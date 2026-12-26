@@ -7,7 +7,7 @@ import type { Editor } from '../editor';
 import { imageTexturesReady } from '../../core/textures';
 import { t } from '../../i18n';
 import { rememberProject } from '../projects';
-import { instanceOf, modelToThree } from './modelToThree';
+import { instanceOf, modelToThree, withColors } from './modelToThree';
 import { addFigures } from '../exportFigure';
 import { pointerWriter } from '../gltfPointers';
 import { sampleMotion } from '../exportMotion';
@@ -57,7 +57,7 @@ export const exportFile = async (editor: Editor, kind: ExportKind): Promise<Expo
     return { name: `${name}.stl`, mimeType: 'model/stl', data: new STLExporter().parse(scene, { binary: false }) as string };
   }
   if (kind === 'obj') {
-    return { name: `${name}.obj`, mimeType: 'text/plain', data: new OBJExporter().parse(scene) };
+    return { name: `${name}.obj`, mimeType: 'text/plain', data: withColors(new OBJExporter().parse(scene), scene) };
   }
   await imageTexturesReady();
   const motion = sampleMotion(editor);

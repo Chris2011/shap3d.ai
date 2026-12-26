@@ -1,9 +1,10 @@
 // Exports write a component placed many times once: its copies share the geometry, painted copies have their own. Faces
-// stay whole for formats that can (FBX), those with holes are triangles.
+// stay whole for formats that can (FBX), those with holes are triangles. Faces with colours per corner are one mesh.
 // Run: node --experimental-strip-types scripts/checks/exportShared.check.mts
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import type * as ThreeModule from 'three';
+import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 import type * as ExportModule from '../../src/engine/commands/modelToThree.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 
@@ -11,7 +12,7 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
 const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
 try {
   const THREE = await load<typeof ThreeModule>('three');
-  const { modelToThree, polygonsOf } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
+  const { modelToThree, polygonsOf, withColors } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
   const model = new Model();
@@ -74,6 +75,68 @@ try {
   assert.deepEqual(
     faces[0].map((k) => points[k]),
     corner,
+  );
+
+  // two faces with a gradient each and different plain colours share one white material, their corners have the colours
+  const tinted = new Model();
+  const triangle = (x: number, material: string, colors: number[]) =>
+    tinted.root.createFaceRaw(
+      [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+      ].map(([px, py]) => tinted.root.addVertex(new THREE.Vector3(px + x, py, 0))),
+      [],
+      { material, colors },
+    );
+  const [left, right] = [
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [0, 0, 0, 0.5, 0.5, 0.5, 1, 1, 1],
+  ];
+  triangle(0, '#606060', left);
+  triangle(5, '#808080', right);
+  const meshesOf = (gradients: boolean) => {
+    const found: ThreeModule.Mesh<ThreeModule.BufferGeometry, ThreeModule.MeshStandardMaterial>[] = [];
+    modelToThree({ model: tinted } as never, { gradients }).traverse((object) => 'geometry' in object && found.push(object as never));
+    return found;
+  };
+  const [mesh, ...more] = meshesOf(true);
+  assert.equal(more.length, 0);
+  assert.ok(mesh.material.vertexColors && mesh.material.color.getHexString() === 'ffffff');
+  const { position, color } = mesh.geometry.attributes;
+  assert.equal(color.count, 6);
+  for (let k = 0; k < 6; k++) {
+    const [x, y, colors] =
+      position.getX(k) < 5 ? [position.getX(k), position.getY(k), left] : [position.getX(k) - 5, position.getY(k), right];
+    const from = (x ? 1 : y ? 2 : 0) * 3;
+    assert.deepEqual([color.getX(k), color.getY(k), color.getZ(k)], colors.slice(from, from + 3), `corner ${k}`);
+  }
+  assert.deepEqual(
+    meshesOf(false).map(({ geometry, material }) => [material.color.getHexString(), !!geometry.attributes.color]),
+    [
+      ['606060', false],
+      ['808080', false],
+    ],
+  );
+  // OBJ: the points of the first of two meshes get their colours, those of the plain one none
+  tinted.root.addInstance(definition, new THREE.Matrix4());
+  const scene = modelToThree({ model: tinted } as never);
+  const lines = withColors(new OBJExporter().parse(scene), scene)
+    .split('\n')
+    .filter((line) => line.startsWith('v '));
+  assert.deepEqual(
+    lines.map((line) => line.split(' ').length),
+    [...Array(6).fill(7), ...Array(6).fill(4)],
+  );
+  assert.ok(
+    lines.some((line) => line.endsWith(' 0.7354 0.7354 0.7354')),
+    'sRGB',
+  );
+  // saved with the model
+  const stored = JSON.parse(JSON.stringify(tinted.toJSON()));
+  assert.deepEqual(
+    [...Model.fromJSON(stored).root.faces.values()].map(({ colors }) => colors),
+    [left, right],
   );
 } finally {
   await server.close();

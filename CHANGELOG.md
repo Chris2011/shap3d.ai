@@ -70,9 +70,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **The sun of a file comes in** (glTF, GLB, FBX, Collada) when it is imported into an empty model: hour, month, latitude and north are set so that shadows fall as in the file. A sun that wanders or changes its strength over time comes in as keys of the hour and the daylight (Animation plugin). A model that already holds something keeps its sun.
+- **Colours run from corner to corner within a face**: scans, PLY, glTF, GLB and OBJ files with colours per point look as in the file, no longer one flat colour per face. The gradient stays in place when faces are cut, joined, pushed and copied, and is saved with the model; painting a face replaces it. `v x y z r g b` lines in `s3d.mesh` do the same.
+- **glTF, GLB and OBJ files hold these colours** as vertex colours, in one mesh instead of one material per colour. USDZ files get the mean colour of each face.
 
 ### Fixed
 
+- **`s3d.mesh` colours its faces** after `v x y z r g b` lines – until now it dropped the colours.
 - **Shapes are lit as they stand**: light and shadow on a surface follow a shape (a smile, a bulging muscle) – until now it was shaded as at rest and looked flat. Hard edges stay hard, soft ones soft. glTF files carry these normals too, so other programs show the same.
 - **Points no bone holds stay in place in glTF and GLB files** too, as they do in the view. Until now they went along with the first bone of the figure. A resting bone called _neutral_bone_ holds them there. Shapes move such points too.
 
