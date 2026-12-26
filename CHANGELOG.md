@@ -67,6 +67,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ## [Unreleased]
 
+### Added
+
+- **The sun of a file comes in** (glTF, GLB, FBX, Collada) when it is imported into an empty model: hour, month, latitude and north are set so that shadows fall as in the file. A sun that wanders or changes its strength over time comes in as keys of the hour and the daylight (Animation plugin). A model that already holds something keeps its sun.
+
 ### Fixed
 
 - **Shapes are lit as they stand**: light and shadow on a surface follow a shape (a smile, a bulging muscle) – until now it was shaded as at rest and looked flat. Hard edges stay hard, soft ones soft. glTF files carry these normals too, so other programs show the same.

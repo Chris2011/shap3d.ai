@@ -10,6 +10,7 @@ import { shiftKeys } from '../importRig';
 import { readPointers } from '../gltfPointers';
 import { cameraTracks } from '../importCameras';
 import { lightTracks } from '../importLights';
+import { sunTracks } from '../importSun';
 import { lookTracks } from '../importLooks';
 import { companionLoading } from '../companionFiles';
 import type { Editor } from '../editor';
@@ -255,7 +256,11 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     const moved = (point: number[]) => new THREE.Vector3().fromArray(point).applyMatrix4(shift).toArray();
     const lights = place ? [] : info.lights;
     const flying = place ? [] : info.cameras.flatMap(({ name, states }) => (states ? [{ name, states }] : []));
-    if (motion || lights.length || flying.length || info.looks.size) {
+    const sun = place ? null : info.sun;
+    if (sun) {
+      Object.assign(editor.model.settings, sun.settings);
+    }
+    if (motion || lights.length || flying.length || info.looks.size || sun?.states) {
       const timeline = timelineOf(editor.model);
       const by = new THREE.Vector3().setFromMatrixPosition(shift);
       const cameras = flying.map(({ name, states }, number) => ({
@@ -278,6 +283,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
       // a new timeline without a motion gets the length of an empty one
       const lengths = [
         ...[...lights, ...flying].map(({ states }) => states.length),
+        sun?.states?.length ?? 0,
         ...[...info.looks.values()].map((look) => Object.values(look)[0].length),
       ];
       const last = Math.max(motion?.end ?? 0, ...lengths.map((length) => timeline.start + length - 1));
@@ -288,6 +294,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
         end,
         cameras: [...timeline.cameras, ...cameras],
         shots,
+        ...(sun?.states && { sun: { tracks: sunTracks(sun.states, timeline.start) } }),
         lights: [...timeline.lights, ...made],
         materials: { ...timeline.materials, ...looks },
       });
@@ -329,6 +336,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   }
   if (info.lights.length && !toPlace) {
     counts.push(t('import.lights', { count: info.lights.length }));
+  }
+  if (info.sun && !toPlace) {
+    counts.push(t('import.sun'));
   }
   editor.toast(
     `${file.name}${unitNote}: ${counts.join(', ')}` + (info.skipped ? ` – ${t('import.skipped', { count: info.skipped })}` : ''),

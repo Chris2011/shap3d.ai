@@ -11,6 +11,7 @@ import { importedImage, importedMaps } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
+import { readSun, type ImportedSun } from './importSun';
 import { readLooks, type MaterialLook } from './importLooks';
 import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
 
@@ -36,6 +37,8 @@ export interface ImportResult {
   cameras: ImportedCamera[];
   /** its lamps, in the model's coordinates – they go on the timeline, the Animation plugin shows them */
   lights: ImportedLight[];
+  /** null: the file has none, or the model holds something already – its sun stays */
+  sun: ImportedSun | null;
   /** its materials that change over time, by their names in the model */
   looks: Map<string, MaterialLook>;
 }
@@ -101,13 +104,23 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
 /** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
 export const timelineOf = (model: Model) => {
   const stored = model.pluginData?.animation as
-    | { fps: number; start: number; end: number; cameras: unknown[]; shots: unknown[]; lights: unknown[]; materials: object }
+    | {
+        fps: number;
+        start: number;
+        end: number;
+        cameras: unknown[];
+        shots: unknown[];
+        sun: { tracks: object };
+        lights: unknown[];
+        materials: object;
+      }
     | undefined;
   return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
 };
 
 export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: THREE.Matrix4, baseName: string): Promise<ImportResult> => {
   obj.updateMatrixWorld(true);
+  const isEmpty = !model.root.faces.size && !model.root.instances.size && !Object.keys(timelineOf(model).sun.tracks).length;
   /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
   const titleOf = ({ name, userData }: THREE.Object3D) =>
     typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
@@ -482,5 +495,6 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     cameras: readCameras(obj, conv, motions[0]?.clip, timelineOf(model)),
     looks: new Map([...changing].flatMap(([uuid, look]) => (matName.get(uuid) ? [[matName.get(uuid)!, look]] : []))),
     lights: readLights(obj, conv, motions[0]?.clip, timelineOf(model)),
+    sun: isEmpty ? readSun(obj, conv, motions[0]?.clip, timelineOf(model), model.settings) : null,
   };
 };

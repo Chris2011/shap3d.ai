@@ -59,7 +59,7 @@ const partsOf = ({ position, target, color, intensity, range, angle }: LightStat
 ];
 
 /**
- * The scene's lamps placed by `conv` – a sun is none: the model has its own. They belong to the timeline, not to a clip: they
+ * The scene's lamps placed by `conv` – a sun is none, see `readSun`. They belong to the timeline, not to a clip: they
  * move as in `playing`, the motion the timeline gets, or as in the first one they move in.
  */
 export const readLights = (

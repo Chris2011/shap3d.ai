@@ -521,6 +521,8 @@
       "cameras#en": "{count} camera as a scene | {count} cameras as scenes",
       "lights": "",
       "lights#en": "{count} light | {count} lights",
+      "sun": "",
+      "sun#en": "the sun",
       "light": "",
       "light#en": "Light {number}",
       "bones": "",

@@ -182,6 +182,7 @@
       "simplified": "simplificado a partir de {count} triángulo | simplificado a partir de {count} triángulos",
       "cameras": "{count} cámara como escena | {count} cámaras como escenas",
       "lights": "{count} luz | {count} luces",
+      "sun": "el sol",
       "light": "Luz {number}",
       "bones": "esqueleto de {count} hueso | esqueleto de {count} huesos",
       "motion": "animación «{name}»",

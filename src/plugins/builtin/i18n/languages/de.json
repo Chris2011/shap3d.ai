@@ -182,6 +182,7 @@
       "simplified": "vergröbert aus {count} Dreieck | vergröbert aus {count} Dreiecken",
       "cameras": "{count} Kamera als Szene | {count} Kameras als Szenen",
       "lights": "{count} Licht | {count} Lichter",
+      "sun": "die Sonne",
       "light": "Licht {number}",
       "bones": "Skelett mit {count} Knochen | Skelett mit {count} Knochen",
       "motion": "Animation „{name}“",
