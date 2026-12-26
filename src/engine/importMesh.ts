@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { MaterialDef, Model } from '../core/document';
 import { Entities, type Definition } from '../core/model';
-import { plainColor } from '../core/plainColor';
+import { colorsOfFace } from '../core/plainColor';
 import { t } from '../i18n';
 import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
@@ -278,17 +278,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
   const materialNames: string[] = [];
   /** where each plain colour is in materialNames – a scan has thousands */
   const colorAt = new Map<string, number>();
-  const mean = new THREE.Color(),
-    cornerColor = new THREE.Color();
-  /** the plain colour ("#rrggbb", no material needed) of the triangle at `first`, as an index into materialNames */
-  const colorIndex = (colors: THREE.BufferAttribute, index: THREE.BufferAttribute | null, first: number, base: THREE.Color) => {
-    mean.setRGB(0, 0, 0);
-    for (let k = 0; k < 3; k++) {
-      mean.add(cornerColor.fromBufferAttribute(colors, index ? index.getX(first + k) : first + k));
-    }
-    mean.multiplyScalar(1 / 3).multiply(base);
-    const { r, g, b } = mean.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
-    const hex = plainColor(r, g, b);
+  /** a plain colour ("#rrggbb", no material needed) as an index into materialNames */
+  const colorIndex = (hex: string) => {
     let at = colorAt.get(hex);
     if (at === undefined) {
       at = materialNames.push(hex) - 1;
@@ -301,6 +292,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     const positions: number[] = [];
     const materials: number[] = [];
     const uvs: number[] = [];
+    /** the corner colours of the triangles that have more than one, by their number */
+    const tints = new Map<number, number[]>();
+    const tint = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
     const place = new THREE.Vector2();
     const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     for (const mesh of list) {
@@ -317,7 +311,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       const flip = matrix.determinant() < 0;
       for (const group of groups) {
         const mat = mats[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined;
-        // colours per corner (scans, PLY, OBJ with colours): each triangle gets their mean as a plain colour
+        // colours per corner (scans, PLY, OBJ with colours): each triangle keeps them, and their mean as a plain colour
         const colors = mat?.vertexColors && !mat.map ? (geometry.getAttribute('color') as THREE.BufferAttribute | undefined) : undefined;
         const name = colors ? undefined : materialFor(mat, geometry, group.start, group.count, matrix);
         let material = name ? materialNames.indexOf(name) : -1;
@@ -336,6 +330,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
             const corner = i + (flip ? 2 - k : k);
             corners[k].fromBufferAttribute(pos, index ? index.getX(corner) : corner).applyMatrix4(matrix);
             positions.push(corners[k].x, corners[k].y, corners[k].z);
+            if (colors) {
+              tint[k].fromBufferAttribute(colors, index ? index.getX(corner) : corner).multiply(mat!.color ?? WHITE);
+            }
             if (uv) {
               place.fromBufferAttribute(uv, index ? index.getX(corner) : corner).applyMatrix3(map.matrix);
               uvs.push(place.x, map.flipY ? place.y : 1 - place.y);
@@ -343,16 +340,26 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
               uvs.push(NaN, NaN);
             }
           }
-          materials.push(colors ? colorIndex(colors, index, i, mat!.color ?? WHITE) : material);
+          if (colors) {
+            const own = colorsOfFace(tint);
+            if (own.colors) {
+              tints.set(materials.length, own.colors);
+            }
+            material = colorIndex(own.material);
+          }
+          materials.push(material);
           triangles++;
         }
       }
     }
+    const colors = tints.size ? new Float32Array(materials.length * 9).fill(NaN) : undefined;
+    tints.forEach((values, triangle) => colors!.set(values, triangle * 9));
     return {
       bends: !!rig || hasShapes(list),
       positions: Float64Array.from(positions),
       materials: Int32Array.from(materials),
       uvs: Float32Array.from(uvs),
+      ...(colors && { colors }),
     };
   };
 

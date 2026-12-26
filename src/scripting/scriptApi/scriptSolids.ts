@@ -148,8 +148,9 @@ export class ScriptSolids extends ScriptSketch {
       const mesh = parseObj(obj);
       // named while building: painted afterwards, the faces would lose their texture coordinates
       const material = opts.material && this.ensureMaterial(opts.material);
-      const materials = mesh.faces.map(() => material);
-      buildMesh(this.ents, { ...mesh, materials }, { size: this.length(opts.size ?? 1), yUp: opts.yUp, smooth: opts.smooth });
+      // a material takes the place of the text's own colours
+      const painted = material ? { ...mesh, materials: mesh.faces.map(() => material), colors: undefined } : mesh;
+      buildMesh(this.ents, painted, { size: this.length(opts.size ?? 1), yUp: opts.yUp, smooth: opts.smooth });
     });
     if (opts.at) {
       group.move(opts.at);
