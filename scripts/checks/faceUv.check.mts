@@ -1,4 +1,4 @@
-// A picture a file brought along stays where it is when faces are joined, cut, pushed, copied and painted over. Run:
+// A picture or a gradient a file brought along stays where it is when faces are joined, cut, pushed, copied and painted over. Run:
 // node --experimental-strip-types scripts/checks/faceUv.check.mts
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
@@ -15,7 +15,7 @@ try {
   const { packEntities, unpackInto } = await load<typeof PreparedModule>('/src/scripting/preparedMesh.ts');
 
   /** a wall 2 × 1 m in x and z as two triangles; `place` says where the picture lies */
-  const wall = async (place: (x: number, z: number, triangle: number) => [number, number]) => {
+  const wall = async (place: (x: number, z: number, triangle: number) => [number, number], tint?: (x: number, z: number) => number[]) => {
     const corners = [
       [0, 0],
       [2, 0],
@@ -32,6 +32,7 @@ try {
           positions: Float64Array.from(corners.flatMap(([x, z]) => [x, 0, z])),
           materials: Int32Array.from([0, 0]),
           uvs: Float32Array.from(corners.flatMap(([x, z], corner) => place(x, z, Math.floor(corner / 3)))),
+          ...(tint && { colors: Float32Array.from(corners.flatMap(([x, z]) => tint(x, z))) }),
         },
       ],
     });
@@ -122,15 +123,55 @@ try {
   buildMesh(made, { ...obj, faces: obj.faces.slice(0, 2) }, { yUp: false });
   assert.equal(made.faces.size, 2);
 
-  // colours per point: each face their mean, in steps of 8; two flat faces of one colour join
-  const tinted = parseObj('v 0 0 0 1 0 0\nv 1 0 0 1 0 0\nv 1 1 0 1 0.02 0\nv 0 1 0 1 0 0\nv 2 0 0\nf 1 2 3\nf 1 3 4\nf 2 5 3');
+  // colours per point: two flat faces of one plain colour join
+  const tinted = parseObj('v 0 0 0 1 0 0\nv 1 0 0 1 0 0\nv 1 1 0 1 0 0\nv 0 1 0 1 0 0\nv 2 0 0\nf 1 2 3\nf 1 3 4\nf 2 5 3');
   assert.deepEqual(tinted.materials, ['#ff0000', '#ff0000', null]);
+  assert.equal(tinted.colors, undefined);
   const joined = new Entities();
   buildMesh(joined, { ...tinted, faces: tinted.faces.slice(0, 2) }, { yUp: false });
   assert.deepEqual(
     [...joined.faces.values()].map((face) => face.material),
     ['#ff0000'],
   );
+
+  // a gradient: each corner keeps its colour (linear), the face has their mean as its plain colour
+  const faded = parseObj('v 0 0 0 1 0 0\nv 1 0 0 0 0 1\nv 1 1 0 0 0 1\nf 1 2 3');
+  assert.deepEqual(faded.colors, [[1, 0, 0, 0, 0, 1, 0, 0, 1]]);
+  assert.match(faded.materials![0]!, /^#[0-9a-f]{6}$/);
+  const shaded = new Entities();
+  buildMesh(shaded, faded, { yUp: false });
+  assert.deepEqual([...shaded.faces.values()][0].colors, faded.colors![0]);
+
+  // the gradient runs on over both triangles of a wall: one face – cut, copied, turned round and joined again, every
+  // corner keeps the colour of its place
+  const gradient = (x: number, z: number) => [0.1 + x * 0.3, z * 0.5, 0.4];
+  const sky = await wall(() => [NaN, NaN], gradient);
+  const inColour = (entities: Wall) => {
+    for (const face of entities.faces.values()) {
+      const points = [...face.outer, ...face.holes.flat()].map((vertex) => entities.positionOf(vertex));
+      assert.equal(face.colors?.length, points.length * 3, 'a colour for every corner');
+      points.forEach((point, corner) =>
+        gradient(point.x, point.z).forEach((part, k) => assert.ok(Math.abs(face.colors![corner * 3 + k] - part) < 1e-5, 'the same colour')),
+      );
+    }
+    return entities.faces.size;
+  };
+  assert.equal(inColour(sky), 1);
+  sky.addPointOnEdges(at(0.5, 0));
+  assert.equal(inColour(sky), 1);
+  sky.addLoop([at(0.5, 0.25), at(1, 0.25), at(1, 0.75), at(0.5, 0.75)]);
+  assert.equal(inColour(sky), 2);
+  [...sky.faces.values()].forEach((face) => sky.reverseFace(face));
+  assert.equal(inColour(sky), 2);
+  const skyCopy = new Entities();
+  unpackInto(skyCopy, packEntities(sky));
+  assert.equal(inColour(skyCopy), 2);
+  const pane = [...sky.faces.values()].find((face) => !face.holes.length)!;
+  sky.eraseEdge(sky.faceEdges(pane)[0].id);
+  assert.equal(inColour(sky), 1, 'joined again');
+  const [skyFace] = sky.faces.values();
+  paintFace(skyFace, 'brick');
+  assert.ok(!skyFace.colors);
 
   // another material does not take the place of the old picture
   const [wallFace] = whole.faces.values();

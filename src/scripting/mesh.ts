@@ -3,11 +3,11 @@ import type { Editor } from '../engine/editor';
 import { Entities, MESH_POINT_TOLERANCE } from '../core/model';
 import type { RunResult } from './api';
 import { t } from '../i18n';
-import { plainColor } from '../core/plainColor';
+import { colorsOfFace } from '../core/plainColor';
 
 /**
  * OBJ meshes (e.g. raw LLaMA-Mesh output: only `v x y z` and `f a b c` lines), with texture coordinates (`vt u v`,
- * `f a/ta b/tb c/tc`) and colours per point (`v x y z r g b`, a face gets their mean) where they have some. Everything else – prose, code fences, normals, groups – is ignored.
+ * `f a/ta b/tb c/tc`) and colours per point (`v x y z r g b`) where they have some. Everything else – prose, code fences, normals, groups – is ignored.
  */
 export interface ObjMesh {
   verts: THREE.Vector3[];
@@ -16,6 +16,8 @@ export interface ObjMesh {
   materials?: (string | null | undefined)[];
   /** optional texture coordinates per face: u, v for each of its corners after another */
   uvs?: (number[] | null | undefined)[];
+  /** optional colours per face: red, green, blue (linear, 0 … 1) for each of its corners after another */
+  colors?: (number[] | null | undefined)[];
 }
 export interface MeshOptions {
   /** largest side in metres (default 1) */
@@ -40,6 +42,7 @@ export const parseObj = (text: string): ObjMesh => {
   const faces: number[][] = [];
   const places: [number, number][] = [];
   const uvs: (number[] | null)[] = [];
+  const tints: (THREE.Color | null)[] = [];
   const colors: (number[] | null)[] = [];
   const materials: (string | null)[] = [];
   for (const line of text.split(/\r?\n/)) {
@@ -47,7 +50,8 @@ export const parseObj = (text: string): ObjMesh => {
     if (parts[0] === 'v' && parts.length >= 4) {
       verts.push(new THREE.Vector3(+parts[1], +parts[2], +parts[3]));
       const rgb = parts.slice(4, 7).map(Number);
-      colors.push(rgb.length === 3 && rgb.every(Number.isFinite) ? rgb : null);
+      const whole = rgb.length === 3 && rgb.every(Number.isFinite);
+      tints.push(whole ? new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace) : null);
     } else if (parts[0] === 'vt' && parts.length >= 3) {
       places.push([+parts[1], +parts[2]]);
     } else if (parts[0] === 'f' && parts.length >= 4) {
@@ -55,14 +59,15 @@ export const parseObj = (text: string): ObjMesh => {
       const at = (number: number, count: number) => (number < 0 ? count + number : number - 1);
       const face = corners.map(([vertex]) => at(vertex, verts.length));
       faces.push(face);
-      const tints = face.map((vertex) => colors[vertex]);
-      const part = (k: number) => tints.reduce((sum, tint) => sum + tint![k], 0) / tints.length;
-      materials.push(tints.every(Boolean) ? plainColor(part(0), part(1), part(2)) : null);
+      const own = face.flatMap((vertex) => tints[vertex] ?? []);
+      const colored = own.length === face.length ? colorsOfFace(own) : null;
+      materials.push(colored?.material ?? null);
+      colors.push(colored?.colors ?? null);
       const uv = corners.flatMap(([, place]) => places[at(place, places.length)] ?? []);
       uvs.push(uv.length === corners.length * 2 && uv.every(Number.isFinite) ? uv : null);
     }
   }
-  return { verts, faces, uvs, ...(materials.some(Boolean) && { materials }) };
+  return { verts, faces, uvs, ...(materials.some(Boolean) && { materials }), ...(colors.some(Boolean) && { colors }) };
 };
 
 /** Builds the mesh into `ents`: scaled to `size`, centred in X/Y, standing on z = 0 (or kept in place with `fit: false`). Returns the face count. */
@@ -93,10 +98,12 @@ export const buildMesh = (ents: Entities, mesh: ObjMesh, opts: MeshOptions = {})
       continue;
     }
     const material = mesh.materials?.[faceNumber] ?? undefined;
-    const given = mesh.uvs?.[faceNumber];
-    // the corners' texture coordinates, without those of corners that fell together
-    const uv = given?.length === faceIndices.length * 2 ? given.filter((_, k) => kept[k >> 1]) : undefined;
-    if (ents.createFaceRaw(loop, [], { ...(material ? { material } : {}), ...(uv ? { uv } : {}) })) {
+    /** the corners' texture coordinates or colours, without those of corners that fell together */
+    const own = (given: number[] | null | undefined, width: number) =>
+      given?.length === faceIndices.length * width ? given.filter((_, k) => kept[Math.floor(k / width)]) : undefined;
+    const uv = own(mesh.uvs?.[faceNumber], 2);
+    const colors = own(mesh.colors?.[faceNumber], 3);
+    if (ents.createFaceRaw(loop, [], { ...(material && { material }), ...(uv && { uv }), ...(colors && { colors }) })) {
       made++;
     }
   }

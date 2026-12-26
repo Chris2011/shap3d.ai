@@ -381,6 +381,7 @@ export class Model implements DefinitionRegistry {
         tag: face.tag,
         hidden: face.hidden || undefined,
         uv: face.uv?.map((value) => Math.round(value * 1e5) / 1e5),
+        colors: face.colors?.map((value) => Math.round(value * 1e4) / 1e4),
       })),
       instances: [...entities.instances.values()].map((instance) => ({
         id: instance.id,
@@ -541,6 +542,7 @@ export class Model implements DefinitionRegistry {
             tag: face.tag,
             hidden: face.hidden || undefined,
             uv: Array.isArray(face.uv) && face.uv.every(Number.isFinite) ? face.uv : undefined,
+            colors: Array.isArray(face.colors) && face.colors.every(Number.isFinite) ? face.colors : undefined,
           },
           seen(face.id),
         );

@@ -5,7 +5,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
-import { SMOOTH_MIN_COS, Entities, hasInputs, isProcedureInput, type Instance, type EntityRef } from '../core/model';
+import { SMOOTH_MIN_COS, Entities, hasInputs, isProcedureInput, shownColors, type Instance, type EntityRef } from '../core/model';
 import type { Model } from '../core/document';
 import { CameraRig } from './camera';
 import { Overlay } from './overlay';
@@ -1094,6 +1094,9 @@ export class Viewer {
       }
       const color = fadeCol(frontLook.color),
         backColor = fadeCol(backLook.color);
+      // a gradient of its own (a file's colours per corner) – seen from behind too, unless the back is painted
+      const gradient = mono ? undefined : shownColors(face);
+      const cornerColors = gradient && corners.map((_, corner) => fadeCol(new THREE.Color().fromArray(gradient, corner * 3)));
       for (let i = 0; i < tri.length; i += 3) {
         for (let k = 0; k < 3; k++) {
           const point = pts[tri[i + k]];
@@ -1101,8 +1104,10 @@ export class Viewer {
           target.vertices.push(corners[tri[i + k]]);
           const shading = cornerNormals?.[tri[i + k]] ?? normal;
           target.normals.push(shading.x, shading.y, shading.z);
-          target.frontColors.push(color.r, color.g, color.b);
-          target.backColors.push(backColor.r, backColor.g, backColor.b);
+          const front = cornerColors?.[tri[i + k]] ?? color;
+          const back = (!face.backMaterial && cornerColors?.[tri[i + k]]) || backColor;
+          target.frontColors.push(front.r, front.g, front.b);
+          target.backColors.push(back.r, back.g, back.b);
           if (tile && texU && texV) {
             const corner = tri[i + k];
             // the face's own texture coordinates (from a file or a plugin), else laid on flat

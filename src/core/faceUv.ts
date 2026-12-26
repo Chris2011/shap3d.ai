@@ -1,23 +1,36 @@
-// Texture coordinates a face brought along (Face.uv): how the picture lies in the plane of the face, so that faces
-// can be joined and cut without the picture moving.
+// Texture coordinates and colours a face brought along for its corners (Face.uv, Face.colors): how the picture and the
+// gradient lie in the plane of the face, so that faces can be joined and cut without them moving.
 import * as THREE from 'three';
 import type { V3 } from './geometry';
 
-/** the picture's place at a point of the face's plane */
-export type UvMap = (point: V3) => [number, number];
+/** what a face keeps per corner, one corner after another */
+export interface CornerValues {
+  /** u, v */
+  uv?: number[];
+  /** red, green, blue – linear, 0 … 1 */
+  colors?: number[];
+}
+export const CORNER_SIZES = { uv: 2, colors: 3 } as const;
+export const CORNER_LISTS = ['uv', 'colors'] as const;
 
-/** corners may miss the plane's picture by this much (of its width): files round their coordinates */
+/** the lists of a face, each changed the same way */
+export const changeCorners = (from: CornerValues, change: (values: number[], size: number) => number[] | undefined): CornerValues => ({
+  uv: from.uv && change(from.uv, CORNER_SIZES.uv),
+  colors: from.colors && change(from.colors, CORNER_SIZES.colors),
+});
+
+/** the values (the picture's place, the colour) at a point of the face's plane */
+export type CornerMap = (point: V3) => number[];
+
+/** corners may miss the plane's picture by this much (of its width; of full light): files round their numbers */
 const TOLERANCE = 2e-3;
 
 /** do these corners show what `map` says? */
-export const uvFits = (map: UvMap, points: V3[], uv: number[]) =>
-  points.every((point, corner) => {
-    const [u, v] = map(point);
-    return Math.abs(u - uv[corner * 2]) <= TOLERANCE && Math.abs(v - uv[corner * 2 + 1]) <= TOLERANCE;
-  });
+export const cornersFit = (map: CornerMap, points: V3[], values: number[], size: number) =>
+  points.every((point, corner) => map(point).every((value, k) => Math.abs(value - values[corner * size + k]) <= TOLERANCE));
 
-/** how the picture lies in the plane of a face with these corners; null when it is bent or pulled between them */
-export const uvMapOf = (points: V3[], uv: number[]): UvMap | null => {
+/** how the picture or the gradient lies in the plane of a face with these corners; null when it is bent or pulled between them */
+export const cornerMapOf = (points: V3[], values: number[], size: number): CornerMap | null => {
   // the two directions from the first corner that span the most: a thin triangle would say little
   const sides = points.map((point) => point.clone().sub(points[0]));
   const far = sides.reduce((best, side, corner) => (side.lengthSq() > sides[best].lengthSq() ? corner : best), 0);
@@ -30,13 +43,14 @@ export const uvMapOf = (points: V3[], uv: number[]): UvMap | null => {
   const [aa, ab, bb] = [a.dot(a), a.dot(b), b.dot(b)];
   const det = aa * bb - ab * ab;
   const origin = points[0].clone();
-  const along = (corner: number, axis: 0 | 1) => uv[corner * 2 + axis] - uv[axis];
-  const map: UvMap = (point) => {
+  const first = values.slice(0, size);
+  const along = (corner: number, k: number) => values[corner * size + k] - first[k];
+  const map: CornerMap = (point) => {
     const side = point.clone().sub(origin);
     const [pa, pb] = [side.dot(a), side.dot(b)];
     const s = (pa * bb - pb * ab) / det;
     const t = (pb * aa - pa * ab) / det;
-    return [uv[0] + s * along(far, 0) + t * along(wide, 0), uv[1] + s * along(far, 1) + t * along(wide, 1)];
+    return first.map((value, k) => value + s * along(far, k) + t * along(wide, k));
   };
-  return uvFits(map, points, uv) ? map : null;
+  return cornersFit(map, points, values, size) ? map : null;
 };
