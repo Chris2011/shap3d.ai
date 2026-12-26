@@ -55,9 +55,11 @@ export interface UfbxExports {
   glue_moved_visible(node: number): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
+  glue_mesh_has_colors(node: number): number;
   glue_positions(): number;
   glue_normals(): number;
   glue_uvs(): number;
+  glue_colors(): number;
   glue_materials(): number;
   glue_joints(): number;
   glue_weights(): number;
@@ -316,6 +318,17 @@ export const readFbx = (
       return material;
     });
     const plain = new THREE.MeshStandardMaterial();
+    const colored = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    /** the same material showing the corners' colours; a picture takes their place */
+    const withColors = (material: THREE.MeshStandardMaterial) => {
+      let made = colored.get(material);
+      if (!made) {
+        made = material.map ? material : material.clone();
+        made.vertexColors = !material.map;
+        colored.set(material, made);
+      }
+      return made;
+    };
 
     // the node tree: a group per node where the node lies (its turn is the group's axes), named, with its own
     // properties – the meshes lie in it as the node has them
@@ -405,6 +418,15 @@ export const readFbx = (
       if (ufbx.glue_mesh_has_uvs(node)) {
         geometry.setAttribute('uv', new THREE.BufferAttribute(pick(uvs, 6), 2));
       }
+      let colors: Float32Array | null = null;
+      if (ufbx.glue_mesh_has_colors(node)) {
+        colors = pick(new Float32Array(memory, ufbx.glue_colors(), count * 9), 9);
+        const color = new THREE.Color();
+        for (let at = 0; at < colors.length; at += 3) {
+          color.setRGB(colors[at], colors[at + 1], colors[at + 2], THREE.SRGBColorSpace).toArray(colors, at);
+        }
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      }
       const boneCount = ufbx.glue_skin_bone_count(node);
       if (boneCount) {
         geometry.setAttribute(
@@ -423,7 +445,10 @@ export const readFbx = (
         while (end < count && ofTriangle[order[end]] === material) {
           end++;
         }
-        geometry.addGroup(at * 3, (end - at) * 3, used.push(materials[material] ?? plain) - 1);
+        const look = materials[material] ?? plain;
+        // all white (many programs write that) says nothing: the material stays as it is
+        const tinted = colors?.subarray(at * 9, end * 9).some((part) => part < 0.999);
+        geometry.addGroup(at * 3, (end - at) * 3, used.push(tinted ? withColors(look) : look) - 1);
         at = end;
       }
       // last: the memory may grow here, the arrays above are gone then

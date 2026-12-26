@@ -541,6 +541,32 @@ assert.ok(
   `stands at ${restingStrengths[0]}`,
 );
 
+// colours per corner go out and come back beside a plain material, which keeps its own look
+const vertexColours = material('Vertex', '#ffffff');
+vertexColours.vertexColors = true;
+const patch = new THREE.BufferGeometry();
+patch.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+patch.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+const tints = [1, 0, 0, 0, 0.5, 0, 0, 0, 0.2];
+patch.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+const painted = new THREE.Group();
+painted.name = 'Painted';
+painted.add(new THREE.Mesh(patch, vertexColours), box(1, red));
+const paintedFile = fbxOfScene(painted, () => undefined).buffer as ArrayBuffer;
+const paintedBack = readFbx(ufbx, paintedFile, new THREE.LoadingManager())
+  .getObjectByName('Painted')!
+  .children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+assert.deepEqual(paintedBack.material.map(({ name, vertexColors }) => [name, vertexColors]).sort(), [
+  ['Red', false],
+  ['Vertex', true],
+]);
+const { start } = paintedBack.geometry.groups[paintedBack.material.findIndex(({ vertexColors }) => vertexColors)];
+const cameBack = Array.from(paintedBack.geometry.attributes.color.array).slice(start * 3, start * 3 + 9);
+assert.ok(
+  cameBack.every((part, k) => Math.abs(part - tints[k]) < 1e-4),
+  `colours ${cameBack}`,
+);
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

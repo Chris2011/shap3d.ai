@@ -266,7 +266,7 @@ EXPORT const double *glue_moved_world(size_t node) {
 
 // ---------- the triangles of a node's mesh: 3 corners each, flat arrays
 
-static float *positions, *normals, *uvs;
+static float *positions, *normals, *uvs, *colors;
 /** per corner up to four bones (numbers of the skin's) and their shares, which sum to 1 – all 0 where none moves it */
 static float *joints, *weights;
 static int32_t *materials;
@@ -280,10 +280,11 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   const ufbx_mesh *mesh = owner->mesh;
   size_t count = mesh->num_triangles;
   if (count > capacity) {
-    free(positions), free(normals), free(uvs), free(materials), free(joints), free(weights), free(points);
+    free(positions), free(normals), free(uvs), free(colors), free(materials), free(joints), free(weights), free(points);
     positions = malloc(count * 9 * sizeof(float));
     normals = malloc(count * 9 * sizeof(float));
     uvs = malloc(count * 6 * sizeof(float));
+    colors = malloc(count * 9 * sizeof(float));
     materials = malloc(count * sizeof(int32_t));
     joints = malloc(count * 12 * sizeof(float));
     weights = malloc(count * 12 * sizeof(float));
@@ -313,6 +314,8 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
       normals[at * 3] = (float)normal.x, normals[at * 3 + 1] = (float)normal.y, normals[at * 3 + 2] = (float)normal.z;
       ufbx_vec2 uv = mesh->vertex_uv.exists ? ufbx_get_vertex_vec2(&mesh->vertex_uv, index) : (ufbx_vec2){0};
       uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
+      ufbx_vec4 color = mesh->vertex_color.exists ? ufbx_get_vertex_vec4(&mesh->vertex_color, index) : (ufbx_vec4){0};
+      colors[at * 3] = (float)color.x, colors[at * 3 + 1] = (float)color.y, colors[at * 3 + 2] = (float)color.z;
       uint32_t vertex = mesh->vertex_indices.data[index];
       points[at] = vertex;
       if (skin) {
@@ -353,10 +356,12 @@ EXPORT const float *glue_shape_offsets(size_t node, size_t number, size_t count)
 EXPORT const float *glue_positions(void) { return positions; }
 EXPORT const float *glue_normals(void) { return normals; }
 EXPORT const float *glue_uvs(void) { return uvs; }
+EXPORT const float *glue_colors(void) { return colors; }
 EXPORT const int32_t *glue_materials(void) { return materials; }
 EXPORT const float *glue_joints(void) { return joints; }
 EXPORT const float *glue_weights(void) { return weights; }
 EXPORT int glue_mesh_has_uvs(size_t node) { return scene->nodes.data[node]->mesh->vertex_uv.exists; }
+EXPORT int glue_mesh_has_colors(size_t node) { return scene->nodes.data[node]->mesh->vertex_color.exists; }
 
 // ---------- materials
 

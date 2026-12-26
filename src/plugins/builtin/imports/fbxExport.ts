@@ -83,9 +83,11 @@ export const fbxOfScene = (
     const normals: number[] = [];
     const faces: number[][] = [];
     const faceUvs: (number[] | null)[] = [];
+    const faceColors: (number[] | null)[] = [];
+    const tint = new THREE.Color();
     const faceMaterials: number[] = [];
     meshes.forEach(({ geometry }, material) => {
-      const { position, normal, uv } = geometry.attributes;
+      const { position, normal, uv, color } = geometry.attributes;
       const triangles = () => Array.from({ length: position.count / 3 }, (_, at) => [at * 3, at * 3 + 1, at * 3 + 2]);
       for (const corners of polygonsOf(geometry) ?? triangles()) {
         faces.push(
@@ -103,10 +105,12 @@ export const fbxOfScene = (
           }),
         );
         faceUvs.push(uv ? corners.flatMap((k) => [uv.getX(k), uv.getY(k)]) : null);
+        // the file has them as pictures have theirs (sRGB)
+        faceColors.push(color ? corners.flatMap((k) => tint.fromBufferAttribute(color, k).convertLinearToSRGB().toArray()) : null);
         faceMaterials.push(material);
       }
     });
-    return { id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceMaterials }), numbers };
+    return { id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceColors, faceMaterials }), numbers };
   };
 
   /** per clip of the motion the keys of all that leaves its rest in it – written last, so the takes are in the order of the clips */

@@ -5,6 +5,7 @@
 ### Added
 
 - **The sun of an FBX file comes in**: a directional light becomes the sun of an empty model, with its motion over time.
+- **Vertex colours of FBX files come in**, and an exported FBX file holds the colours that run within a face.
 
 ## [1.14.0] – Shap3D.ai 0.38.0
 

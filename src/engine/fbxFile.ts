@@ -203,6 +203,8 @@ export interface FbxMesh {
   normalsBy: 'vertex' | 'corner';
   /** per face u, v of each corner, v upwards; null: none */
   faceUvs: (number[] | null)[];
+  /** per face red, green, blue (sRGB, 0 … 1) of each corner; null: white. Left out: the mesh has none */
+  faceColors?: (number[] | null)[];
   /** per face the number of its material, in the order they are connected to the model */
   faceMaterials: number[];
 }
@@ -299,23 +301,28 @@ export const createFbx = () => {
     return { id, lamp: attribute };
   };
 
-  const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceMaterials }: FbxMesh) => {
-    const uvs: number[] = [];
-    const uvNumbers = new Map<string, number>();
-    const uvIndex = faces.flatMap((face, f) =>
-      face.map((_, k) => {
-        const own = faceUvs[f];
-        const [u, v] = own ? [own[k * 2], own[k * 2 + 1]] : [0, 0];
-        const key = `${u} ${v}`;
-        let at = uvNumbers.get(key);
-        if (at === undefined) {
-          at = uvNumbers.size;
-          uvNumbers.set(key, at);
-          uvs.push(u, v);
-        }
-        return at;
-      }),
-    );
+  const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceColors, faceMaterials }: FbxMesh) => {
+    /** the different values of all corners, and which of them each corner has */
+    const indexed = (own: (number[] | null)[], none: number[]) => {
+      const values: number[] = [];
+      const numbers = new Map<string, number>();
+      const index = faces.flatMap((face, f) =>
+        face.map((_, k) => {
+          const value = own[f]?.slice(k * none.length, (k + 1) * none.length) ?? none;
+          const key = value.join(' ');
+          let at = numbers.get(key);
+          if (at === undefined) {
+            at = numbers.size;
+            numbers.set(key, at);
+            values.push(...value);
+          }
+          return at;
+        }),
+      );
+      return { values, index };
+    };
+    const uvs = indexed(faceUvs, [0, 0]);
+    const colors = faceColors?.some(Boolean) ? indexed(faceColors, [1, 1, 1]) : null;
     const layer = (type: string, name: string, mapping: string, reference: string, ...data: FbxNode[]) =>
       node(
         type,
@@ -347,16 +354,29 @@ export const createFbx = () => {
         'UVMap',
         'ByPolygonVertex',
         'IndexToDirect',
-        node('UV', [Float64Array.from(uvs)]),
-        node('UVIndex', [Int32Array.from(uvIndex)]),
+        node('UV', [Float64Array.from(uvs.values)]),
+        node('UVIndex', [Int32Array.from(uvs.index)]),
       ),
+      ...(colors
+        ? [
+            layer(
+              'LayerElementColor',
+              'Col',
+              'ByPolygonVertex',
+              'IndexToDirect',
+              // with an opacity each
+              node('Colors', [Float64Array.from(colors.values.flatMap((part, k) => (k % 3 === 2 ? [part, 1] : [part])))]),
+              node('ColorIndex', [Int32Array.from(colors.index)]),
+            ),
+          ]
+        : []),
       layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', node('Materials', [Int32Array.from(faceMaterials)])),
       node(
         'Layer',
         [0],
         [
           node('Version', [100]),
-          ...['LayerElementNormal', 'LayerElementUV', 'LayerElementMaterial'].map((type) =>
+          ...['LayerElementNormal', 'LayerElementUV', ...(colors ? ['LayerElementColor'] : []), 'LayerElementMaterial'].map((type) =>
             node('LayerElement', [], [node('Type', [type]), node('TypedIndex', [0])]),
           ),
         ],
