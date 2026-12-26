@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blendTracks, onwardBy } from '../src/blend.ts';
+import { blendTracks, headingTurn, onwardBy, travels, turnedTracks } from '../src/blend.ts';
 import { evaluate } from '../src/curves.ts';
 import type { Track, Tracks } from '../src/data.ts';
-import { rotationOf } from '../src/joint.ts';
+import { rotationOf, transpose as transposed } from '../src/joint.ts';
 
 const line = (...keys: [number, number][]): Track => ({ keys: keys.map(([frame, value]) => ({ frame, value, interp: 'linear' })) });
 const RANGE = { start: 1, fromEnd: 21, toEnd: 31, frames: 10 };
@@ -82,7 +82,7 @@ test('a motion that gets somewhere goes on from there, one on the spot stays', (
       to,
       () => 0,
       range,
-      onwardBy(from, to, () => 0, range)!,
+      onwardBy(from, to, () => 0, range),
     ).x!;
   const x = onward(walk, run);
   assert.deepEqual([evaluate(x, 1), evaluate(x, 11)], [0, 10]);
@@ -105,8 +105,26 @@ test('a motion that gets somewhere goes on from there, one on the spot stays', (
     [20, 22, 80],
   );
   const sway: Tracks = { x: line([1, 0], [6, 1], [16, -1], [21, 0]) };
-  assert.equal(
-    onwardBy(sway, { x: line([1, 1], [16, 0], [31, 1]) }, () => 0, RANGE),
-    null,
-  );
+  assert.ok(travels(walk, 1, 21, () => 0) && !travels(sway, 1, 21, () => 0));
+});
+
+test('a figure that has turned goes on the way it faces', () => {
+  const none = () => 0;
+  // it walks along x, its front, while it turns to the left, the second motion runs along x
+  const from: Tracks = { x: line([1, 0], [21, 20]), rz: line([1, 0], [16, 90]) };
+  const run: Tracks = { x: line([1, 0], [31, 60]), z: line([1, 1], [31, 1]) };
+  const upright = rotationOf(0, 0, 0);
+  const turn = headingTurn(from, run, none, RANGE, upright)!;
+  const second = turnedTracks(run, turn, none, 1, 31);
+  const { x, y, z, rz } = blendTracks(from, second, none, RANGE, onwardBy(from, second, none, RANGE));
+  const steps = [30, 41].map((frame) => [x, y, z, rz].map((track) => evaluate(track!, frame)));
+  assert.ok(Math.abs(steps[1][0] - steps[0][0]) < 1e-3 && Math.abs(steps[1][1] - steps[0][1] - 22) < 1e-3, `runs along y: ${steps}`);
+  assert.ok(Math.abs(steps[1][3] - 90) < 0.02, 'and faces there');
+  // in a parent that has y up: the turn is about its y
+  const lying = rotationOf(90, 0, 0);
+  const [, up] = transposed(headingTurn({ ry: line([1, 0], [21, 90]) }, {}, none, RANGE, lying)!);
+  assert.ok(Math.hypot(up[0], up[1] - 1, up[2]) < 1e-9, `its y stays: ${up}`);
+  // swaying hips have not turned, and what rolls has no front
+  assert.equal(headingTurn({ rz: line([1, 0], [21, 12]) }, {}, none, RANGE, upright), null);
+  assert.equal(headingTurn({ rx: line([1, 0], [21, 170]) }, {}, none, RANGE, upright), null);
 });

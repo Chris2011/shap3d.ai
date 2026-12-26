@@ -523,7 +523,7 @@
         "blendFrames": "Fotogr. mezclados",
         "blendHint": "Crea un clip nuevo: este pasa suavemente al elegido",
         "onward": "Seguir desde ahí",
-        "onwardHint": "Una figura que camina sigue desde donde está; si no, el segundo clip queda en su sitio"
+        "onwardHint": "Una figura que camina sigue desde donde está, en su dirección; si no, el segundo clip queda en su sitio"
       }
     }
   }

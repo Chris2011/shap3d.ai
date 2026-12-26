@@ -523,7 +523,7 @@
         "blendFrames": "Images mêlées",
         "blendHint": "Crée un clip : celui-ci passe en douceur au clip choisi",
         "onward": "Continuer de là",
-        "onwardHint": "Un personnage qui marche continue d’où il est ; sinon le second clip reste à sa place"
+        "onwardHint": "Un personnage qui marche continue d’où il est, dans sa direction ; sinon le second clip reste à sa place"
       }
     }
   }

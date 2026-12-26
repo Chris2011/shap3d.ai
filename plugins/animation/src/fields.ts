@@ -1,9 +1,10 @@
-import { blendTracks, onwardBy, type BlendRange } from './blend';
+import { blendTracks, headingTurn, onwardBy, travels, turnedTracks, type BlendRange } from './blend';
 import { removeKeyAt, setKey } from './curves';
 import type { Instance } from '../../../src/core/model';
 import { shapePreviews, showFrame } from './apply';
 import { endAfter, freeName, joinClips, lastKey, removeClip, renameClip, showClip, tracksOfClip } from './clips';
 import { objectAnimation, writeObject, type ObjectAnimation, type SceneAnimation, type StoredShape, type Tracks, type Vec } from './data';
+import { multiply, type Matrix3 } from './joint';
 import { editObjects, editScene, tracksOf } from './keying';
 import { limitChannel, limitRotation, placementAt, placementOf, shapeAmount } from './pose';
 import { rigRootOf } from './rig';
@@ -239,34 +240,46 @@ const restOf = (instance: Instance, animation: ObjectAnimation) => {
 };
 
 /**
- * How much the place is moved in each group of a figure for the second motion to go on where the first one has got to:
- * all that get somewhere by themselves go as far as the outermost one, over the ground – its height stays that of the motion.
+ * What makes the second motion go on where the first one has got to, for the groups of a figure that get somewhere or
+ * turn by themselves: how much their place is moved, and their keys turned the way the figure faces by then. All go as
+ * the outermost one, over the ground – the height stays that of the motion.
  */
-const onwardShifts = (instances: Instance[], from: string, to: string, range: BlendRange) => {
-  const shifts = new Map<Instance, Vec[]>();
+const goingOn = (instances: Instance[], from: string, to: string, range: BlendRange) => {
+  const { start, fromEnd, toEnd } = range;
+  const found = new Map<Instance, { shifts: Vec[]; second: Tracks }>();
   const nodes = animatedNodes()
     .filter(({ instance }) => instances.includes(instance))
     .sort((a, b) => a.ancestors.length - b.ancestors.length);
-  let over: InstanceType<typeof THREE.Vector3>[] | undefined;
+  /** of the outermost one, in the model: its way and its turn */
+  let lead: { over: InstanceType<typeof THREE.Vector3>[]; turn: Matrix3 | null } | undefined;
   for (const { instance, animation, ancestors } of nodes) {
-    if (ancestors.some((ancestor) => shifts.has(ancestor))) {
+    if (ancestors.some((ancestor) => found.has(ancestor))) {
       continue;
     }
-    const by = onwardBy(tracksOfClip(animation, from) ?? {}, tracksOfClip(animation, to) ?? {}, restOf(instance, animation), range);
-    if (by) {
-      const world = new THREE.Matrix3().setFromMatrix4(chain(ancestors));
-      over ??= by.map((shift) => new THREE.Vector3(...shift).applyMatrix3(world).setZ(0));
-      const back = world.clone().invert();
-      shifts.set(
-        instance,
-        over.map((shift) => shift.clone().applyMatrix3(back).toArray() as Vec),
-      );
+    const rest = restOf(instance, animation);
+    const [first, second] = [from, to].map((clip) => tracksOfClip(animation, clip) ?? {});
+    const world = new THREE.Matrix3().setFromMatrix4(chain(ancestors));
+    const columns = [0, 1, 2].map((k) => new THREE.Vector3().setFromMatrix3Column(world, k).normalize().toArray());
+    const axes: Matrix3 = [0, 1, 2].map((row) => columns.map((column) => column[row]));
+    const back = [0, 1, 2].map((row) => columns[row]);
+    const own = headingTurn(first, second, rest, range, axes);
+    if (!own && !travels(first, start, fromEnd, rest) && !travels(second, start, toEnd, rest)) {
+      continue;
     }
+    const turn: Matrix3 | null = lead ? lead.turn && multiply(multiply(back, lead.turn), axes) : own;
+    const turned = turn ? turnedTracks(second, turn, rest, start, toEnd) : second;
+    lead ??= {
+      over: onwardBy(first, turned, rest, range).map((shift) => new THREE.Vector3(...shift).applyMatrix3(world).setZ(0)),
+      turn: own && multiply(multiply(axes, own), back),
+    };
+    const inside = world.clone().invert();
+    const shifts = lead.over.map((shift) => shift.clone().applyMatrix3(inside).toArray() as Vec);
+    found.set(instance, { shifts, second: turned });
   }
-  return shifts;
+  return found;
 };
 
-/** a new clip that plays `from` and goes over into `to`, both mixed for some frames; it plays then. `onward`: a figure that walks goes on from where it is, else `to` stays in its place */
+/** a new clip that plays `from` and goes over into `to`, both mixed for some frames; it plays then. `onward`: a figure that walks goes on from where it is and the way it faces, else `to` stays in its place */
 export const clipBlended = (group: Instance, from: string, to: string, frames: number, onward: boolean, wanted?: string) => {
   const { names, instances } = clipsIn(group);
   const both = `${from}-${to}`;
@@ -274,13 +287,14 @@ export const clipBlended = (group: Instance, from: string, to: string, frames: n
   const endOf = (clip: string) =>
     lastKey(instances.map((instance) => tracksOfClip(objectAnimation(instance) ?? { tracks: {} }, clip) ?? {}));
   const [fromEnd, toEnd] = [endOf(from), endOf(to)];
-  let shifts: Map<Instance, Vec[]> | undefined;
+  let going: ReturnType<typeof goingOn> | undefined;
   return changeClips(group, (animation, instance, { start }) => {
     const range = { start, fromEnd: Math.max(start, fromEnd), toEnd: Math.max(start, toEnd), frames };
     // worked out once, before the first group is changed
-    shifts ??= onward ? onwardShifts(instances, from, to, range) : new Map();
-    const [first, second] = [from, to].map((clip) => tracksOfClip(animation, clip) ?? {});
-    const tracks = blendTracks(first, second, restOf(instance, animation), range, shifts.get(instance));
+    going ??= onward ? goingOn(instances, from, to, range) : new Map();
+    const [first, asMade] = [from, to].map((clip) => tracksOfClip(animation, clip) ?? {});
+    const { shifts, second = asMade } = going.get(instance) ?? {};
+    const tracks = blendTracks(first, second, restOf(instance, animation), range, shifts);
     joinClips(animation, [name], undefined);
     showClip(animation, name);
     animation.tracks = tracks;

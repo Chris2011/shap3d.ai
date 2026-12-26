@@ -73,11 +73,48 @@ const mixOf = ({ start, fromEnd, toEnd, frames }: BlendRange) => {
 type RestOf = (channel: string) => number;
 const valueOf = (tracks: Tracks, channel: string, frame: number, restOf: RestOf) =>
   tracks[channel]?.keys.length ? evaluate(tracks[channel]!, frame, channel) : restOf(channel);
+const turnAt = (tracks: Tracks, frame: number, restOf: RestOf) => TURNS.map((channel) => valueOf(tracks, channel, frame, restOf)) as Vec;
 const placeAt = (tracks: Tracks, frame: number, restOf: RestOf) =>
   ['x', 'y', 'z'].map((channel) => valueOf(tracks, channel, frame, restOf)) as Vec;
 
+/** of the readings of a turn the one nearest the angles before, so no channel jumps */
+const nearestReading = (ways: Vec[], before: Vec | undefined) =>
+  ways
+    .map((angles) => (before ? (angles.map((angle, at) => angle + 360 * Math.round((before[at] - angle) / 360)) as Vec) : angles))
+    .map((angles) => ({ angles, far: angles.reduce((sum, angle, at) => sum + Math.abs(angle - (before?.[at] ?? angle)), 0) }))
+    .reduce((best, way) => (way.far < best.far ? way : best)).angles;
+
+/** a figure that faces another way than the second motion begins with by more than this (degrees) has turned – less is swaying */
+const TURNED = 20;
+
+/**
+ * The turn about the vertical that gives the second motion the way the first one faces at its end, in the coordinates of
+ * the group's parent; `world`: how that lies in the model (z up). Null if they face the same way, or one lies or tumbles.
+ */
+export const headingTurn = (from: Tracks, to: Tracks, restOf: RestOf, { start, fromEnd }: BlendRange, world: Matrix3): Matrix3 | null => {
+  const [end, begin] = [turnAt(from, fromEnd, restOf), turnAt(to, start, restOf)].map((angles) => rotationOf(...angles));
+  const way = multiply(multiply(world, multiply(end, transpose(begin))), transpose(world));
+  const angle = (Math.atan2(way[1][0] - way[0][1], way[0][0] + way[1][1]) * 180) / Math.PI;
+  return way[2][2] > 0.5 && Math.abs(angle) > TURNED ? multiply(multiply(transpose(world), rotationOf(0, 0, angle)), world) : null;
+};
+
+/** a motion turned as a whole about the origin of its parent: its places and its turns, frame by frame */
+export const turnedTracks = (tracks: Tracks, turn: Matrix3, restOf: RestOf, start: number, end: number): Tracks => {
+  let before: Vec | undefined;
+  const frames = Array.from({ length: end - start + 1 }, (_, k) => {
+    const place = placeAt(tracks, start + k, restOf);
+    before = nearestReading(eulersOf(multiply(turn, rotationOf(...turnAt(tracks, start + k, restOf)))), before);
+    return [...turn.map((row) => row[0] * place[0] + row[1] * place[1] + row[2] * place[2]), ...before];
+  });
+  const turned = ['x', 'y', 'z', ...TURNS].map((channel, at): [string, Track] => [
+    channel,
+    { keys: frames.map((values, k) => ({ frame: start + k, value: values[at], interp: 'linear' })) },
+  ]);
+  return { ...tracks, ...Object.fromEntries(turned) };
+};
+
 /** whether a motion gets a group somewhere: it ends far from where it began – swaying and steps on the spot do not */
-const travels = (tracks: Tracks, start: number, end: number, restOf: RestOf) => {
+export const travels = (tracks: Tracks, start: number, end: number, restOf: RestOf) => {
   const first = placeAt(tracks, start, restOf);
   let far = 0;
   let last = 0;
@@ -97,13 +134,10 @@ const shareAt = (mixed: number, k: number) => {
 /**
  * How much the place has to be moved for a motion to go on from where the first one has got to: the steps from frame to
  * frame are mixed, not the places – so nothing slides back. A value for each frame from the second one's first on, the
- * last one stays. Null if neither gets anywhere.
+ * last one stays.
  */
-export const onwardBy = (from: Tracks, to: Tracks, restOf: RestOf, range: BlendRange): Vec[] | null => {
-  const { start, fromEnd, toEnd } = range;
-  if (!travels(from, start, fromEnd, restOf) && !travels(to, start, toEnd, restOf)) {
-    return null;
-  }
+export const onwardBy = (from: Tracks, to: Tracks, restOf: RestOf, range: BlendRange): Vec[] => {
+  const { start } = range;
   const { mixed, join } = mixOf(range);
   const places = Array.from({ length: mixed + 2 }, (_, k) => [placeAt(from, join + k, restOf), placeAt(to, start + k, restOf)]);
   const at = [...places[0][0]];
@@ -148,18 +182,18 @@ export const blendTracks = (from: Tracks, to: Tracks, restOf: RestOf, range: Ble
     }
   }
   if (TURNS.some(used)) {
-    let before: number[] | undefined;
+    let before: Vec | undefined;
     const turns = shares.map((share, k) => {
       const pairs = TURNS.map((channel) => both(channel, k));
-      const [a, b] = [0, 1].map((side) => pairs.map((pair) => pair[side]) as [number, number, number]);
-      const ways = share === 0 ? [a] : share === 1 ? [b] : eulersOf(turnBetween(rotationOf(...a), rotationOf(...b), share));
-      // the reading nearest the frame before, so no channel jumps
-      const near = ways
-        .map((angles) => (before ? angles.map((angle, at) => angle + 360 * Math.round((before![at] - angle) / 360)) : angles))
-        .map((angles) => ({ angles, far: angles.reduce((sum, angle, at) => sum + Math.abs(angle - (before?.[at] ?? angle)), 0) }))
-        .reduce((best, way) => (way.far < best.far ? way : best)).angles;
-      before = near;
-      return near;
+      const [a, b] = [0, 1].map((side) => pairs.map((pair) => pair[side]) as Vec);
+      const ways =
+        share === 0
+          ? [a]
+          : share === 1
+            ? [b, ...eulersOf(rotationOf(...b))]
+            : eulersOf(turnBetween(rotationOf(...a), rotationOf(...b), share));
+      before = nearestReading(ways, before);
+      return before;
     });
     TURNS.forEach((channel, at) => {
       values[channel] = turns.map((angles) => angles[at]);

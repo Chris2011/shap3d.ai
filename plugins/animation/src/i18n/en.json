@@ -523,7 +523,7 @@
         "blendFrames": "Mixed frames",
         "blendHint": "Makes a new clip: this one, which goes over smoothly into the chosen one",
         "onward": "Go on from there",
-        "onwardHint": "A figure that walks goes on from where it is; otherwise the second clip stays where it was made"
+        "onwardHint": "A figure that walks goes on from where it is, the way it faces; otherwise the second clip stays where it was made"
       }
     }
   }

@@ -523,7 +523,7 @@
         "blendFrames": "Bilder gemischt",
         "blendHint": "Erstellt einen neuen Clip: dieser geht weich in den gewählten über",
         "onward": "Von dort weiter",
-        "onwardHint": "Eine Figur, die läuft, läuft von ihrer Stelle aus weiter; sonst bleibt der zweite Clip, wo er entstand"
+        "onwardHint": "Eine Figur, die läuft, läuft von ihrer Stelle aus in ihrer Richtung weiter; sonst bleibt der zweite Clip, wo er entstand"
       }
     }
   }
