@@ -74,6 +74,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Fixed
 
 - **Shapes are lit as they stand**: light and shadow on a surface follow a shape (a smile, a bulging muscle) – until now it was shaded as at rest and looked flat. Hard edges stay hard, soft ones soft. glTF files carry these normals too, so other programs show the same.
+- **Points no bone holds stay in place in glTF and GLB files** too, as they do in the view. Until now they went along with the first bone of the figure. A resting bone called _neutral_bone_ holds them there. Shapes move such points too.
 
 ## [0.38.0] – 2026-12-26
 

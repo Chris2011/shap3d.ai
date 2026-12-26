@@ -100,10 +100,13 @@ const bulge = new Map<number, [number, number, number]>();
 const { position } = sleeveShape.attributes;
 for (let id = 0; id < position.count; id++) {
   const share = THREE.MathUtils.smoothstep(position.getX(id), 0.6, 1.2);
-  weights.set(id, [
-    [0, 1 - share],
-    [1, share],
-  ]);
+  // its rim hangs on no bone: it stays where the mesh is
+  if (position.getX(id) > 0.05) {
+    weights.set(id, [
+      [0, 1 - share],
+      [1, share],
+    ]);
+  }
   if (position.getX(id) < 1) {
     bulge.set(id, [0, 0.1, 0.2]);
   }
@@ -376,7 +379,11 @@ for (const [format, read] of [
           return point.applyMatrix4(shown(object, frame));
         }
         const bent = new THREE.Vector3();
-        for (const [bone, share] of skin.weights.get(id)!) {
+        const held = skin.weights.get(id);
+        if (!held) {
+          return point.applyMatrix4(shown(object, frame));
+        }
+        for (const [bone, share] of held) {
           const at = objects.get(skin.bones[bone])!;
           bent.addScaledVector(
             point.clone().applyMatrix4(object.matrixWorld).applyMatrix4(at.matrixWorld.clone().invert()).applyMatrix4(shown(at, frame)),
@@ -387,7 +394,11 @@ for (const [format, read] of [
       });
       const mesh = meshIn(object.name);
       const got = Array.from({ length: mesh.geometry.attributes.position.count }, (_, k) => {
-        const point = mesh.getVertexPosition(k, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+        // in FBX a point may hang on no bone; it stays with the mesh then, as our import has it
+        const isLoose = (mesh as THREE.SkinnedMesh).isSkinnedMesh && !mesh.geometry.attributes.skinWeight.getX(k);
+        assert.ok(!isLoose || format === 'FBX', 'glTF wants a bone for every point');
+        const from: THREE.Mesh = isLoose ? THREE.Mesh.prototype : mesh;
+        const point = from.getVertexPosition.call(mesh, k, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
         return new THREE.Vector3(point.x, -point.z, point.y);
       });
       assert.equal(got.length, wanted.length);
@@ -469,8 +480,10 @@ assert.deepEqual(
   other.animations.map(({ name }) => name),
   ['Scene', 'Nod'],
 );
-const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
-assert.ok(glTFSleeve.isSkinnedMesh);
+const glTFSleeve = gltf
+  .getObjectByName('Sleeve')!
+  .children.find((child): child is THREE.SkinnedMesh => (child as THREE.SkinnedMesh).isSkinnedMesh)!;
+assert.equal(glTFSleeve.skeleton.bones.at(-1)!.name, 'neutral_bone');
 assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
 // the bulge ends in a slope: there the normals lean with it, where nothing moves they stay
 const leans = glTFSleeve.geometry.morphAttributes.normal.map((normals) => Math.max(...normals.array.map(Math.abs)));

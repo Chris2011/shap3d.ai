@@ -33,8 +33,8 @@ const cornersOf = (instance: Instance, geometry: THREE.BufferGeometry, ids: Iter
   );
 };
 
-/** a mesh with the shapes and the bones of its skin; three.js holds four bones a corner, the strongest */
-const bentMesh = (mesh: THREE.Mesh, instance: Instance, { weights, shapes }: ExportSkin, skeleton: THREE.Skeleton | null) => {
+/** a mesh with the shapes and the bones of its skin; three.js holds four bones a corner, the strongest; what none holds hangs on the one after those of the skin */
+const bentMesh = (mesh: THREE.Mesh, instance: Instance, { bones, weights, shapes }: ExportSkin, skeleton: THREE.Skeleton | null) => {
   // copies share the geometry, its bones and shapes are its own
   const geometry = mesh.geometry.clone();
   const { count } = geometry.attributes.position;
@@ -66,7 +66,7 @@ const bentMesh = (mesh: THREE.Mesh, instance: Instance, { weights, shapes }: Exp
     const joints = new THREE.BufferAttribute(new Uint16Array(count * 4), 4);
     const shares = new THREE.BufferAttribute(new Float32Array(count * 4), 4);
     cornersOf(instance, geometry, weights.keys()).forEach((id, corner) => {
-      const strongest = [...(weights.get(id!) ?? [[0, 1]])].sort((left, right) => right[1] - left[1]).slice(0, 4);
+      const strongest = [...(weights.get(id!) ?? [[bones.length, 1]])].sort((left, right) => right[1] - left[1]).slice(0, 4);
       const total = strongest.reduce((sum, [, share]) => sum + share, 0);
       strongest.forEach(([bone, share], k) => {
         joints.setComponent(corner, k, bone);
@@ -318,8 +318,18 @@ export const addFigures = (
     const skin = motion.skins.get(instance)!;
     const bones = skin.bones.map((bone) => nearestCopy(nodes.get(bone) ?? [], holder));
     // without all its bones (one is hidden) it stays as it stands
-    const skeleton = bones.length && bones.every((bone) => bone) ? new THREE.Skeleton(bones as THREE.Bone[]) : null;
-    for (const mesh of meshesIn(holder)) {
+    const isWhole = bones.length > 0 && bones.every((bone) => bone);
+    const meshes = meshesIn(holder);
+    // glTF wants a bone for every point: those without one get one that rests with the group, called as Blender does
+    if (isWhole && meshes.some(({ geometry }) => cornersOf(instance, geometry, skin.weights.keys()).includes(undefined))) {
+      const resting = new THREE.Bone();
+      resting.name = 'neutral_bone'; // i18n-ignore – name in the file
+      holder.add(resting);
+      resting.updateMatrixWorld(true);
+      bones.push(resting);
+    }
+    const skeleton = isWhole ? new THREE.Skeleton(bones as THREE.Bone[]) : null;
+    for (const mesh of meshes) {
       const bent = bentMesh(mesh, instance, skin, skeleton);
       holder.add(bent);
       mesh.removeFromParent();

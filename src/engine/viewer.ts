@@ -246,7 +246,7 @@ export interface DisplaySkin {
   /** per vertex id of the instance's own entities: [bone index, weight] pairs, weights summing to 1; points without stay */
   weights: Map<number, [number, number][]>;
   /**
-   * corrective shapes – a muscle swelling as it shortens: how far each vertex (by id, only weighted ones) is moved at
+   * corrective shapes – a muscle swelling as it shortens: how far each vertex (by id) is moved at
    * rest before it is bent, times `amount`, which is asked each time with how every bone has moved from its rest (a
    * matrix per bone, in the instance's coordinates)
    */
@@ -1415,27 +1415,28 @@ export class Viewer {
     let packed = this.packedSkins.get(skin);
     if (!packed) {
       const index = new Map<number, number>();
-      const starts = new Int32Array(skin.weights.size + 1);
+      const starts: number[] = [];
       const bones: number[] = [];
       const weights: number[] = [];
-      for (const [vertex, list] of skin.weights) {
-        starts[index.size] = bones.length;
+      const vertices = new Set([...skin.weights.keys(), ...(skin.shapes ?? []).flatMap(({ offsets }) => [...offsets.keys()])]);
+      for (const vertex of vertices) {
+        const list = skin.weights.get(vertex) ?? [];
+        starts.push(bones.length);
         index.set(vertex, index.size);
         for (const [bone, weight] of list) {
           bones.push(bone);
           weights.push(weight);
         }
       }
-      starts[index.size] = bones.length;
+      starts.push(bones.length);
       const shapes = (skin.shapes ?? []).map(({ offsets, amount }) => {
-        const moved = [...offsets].filter(([vertex]) => index.has(vertex));
         return {
-          vertices: Int32Array.from(moved, ([vertex]) => index.get(vertex)!),
-          offsets: Float32Array.from(moved.flatMap(([, offset]) => offset)),
+          vertices: Int32Array.from(offsets.keys(), (vertex) => index.get(vertex)!),
+          offsets: Float32Array.from([...offsets.values()].flat()),
           amount,
         };
       });
-      packed = { index, starts, bones: Int32Array.from(bones), weights: Float32Array.from(weights), shapes };
+      packed = { index, starts: Int32Array.from(starts), bones: Int32Array.from(bones), weights: Float32Array.from(weights), shapes };
       this.packedSkins.set(skin, packed);
     }
     return packed;
@@ -1475,6 +1476,10 @@ export class Viewer {
       const mixed = new Float32Array(packed.index.size * 12);
       const ROWS = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14];
       for (let vertex = 0; vertex < packed.index.size; vertex++) {
+        // moved by shapes alone
+        if (packed.starts[vertex] === packed.starts[vertex + 1]) {
+          mixed[vertex * 12] = mixed[vertex * 12 + 4] = mixed[vertex * 12 + 8] = 1;
+        }
         for (let at = packed.starts[vertex]; at < packed.starts[vertex + 1]; at++) {
           const bend = bends[packed.bones[at]] ?? bends[0];
           const weight = packed.weights[at];
