@@ -276,17 +276,19 @@ export const createFbx = () => {
 
   /**
    * a lamp: its place (centimetres), its turn (degrees – FBX lights shine along their −y), colour (0 … 1 each), strength
-   * (100 is 1) and for a spot its inner and outer cone (degrees from edge to edge); connect it to its parent like a model.
+   * (100 is 1) and for a spot its inner and outer cone (degrees from edge to edge), 'sun' for one that
+   * shines from afar everywhere alike; connect it to its parent like a model.
    * `lamp` is what its strength, colour and cone are keyed on
    */
-  const light = (title: string, place: { at: Vec3; turn: Vec3 }, color: Vec3, intensity: number, cone?: [number, number]) => {
+  const light = (title: string, place: { at: Vec3; turn: Vec3 }, color: Vec3, intensity: number, reach?: [number, number] | 'sun') => {
+    const cone = reach === 'sun' ? undefined : reach;
     const attribute = object('NodeAttribute', title, 'NodeAttribute', 'Light', [
       properties(
-        property('LightType', 'enum', '', '', cone ? 2 : 0),
+        property('LightType', 'enum', '', '', reach === 'sun' ? 1 : cone ? 2 : 0),
         property('Color', 'Color', '', 'A', ...color),
         property('Intensity', 'Number', '', 'A', intensity),
-        // 2: weaker with the square of the distance
-        property('DecayType', 'enum', '', '', 2),
+        // 0: the same everywhere, 2: weaker with the square of the distance
+        property('DecayType', 'enum', '', '', reach === 'sun' ? 0 : 2),
         ...(cone ? [property('InnerAngle', 'Number', '', 'A', cone[0]), property('OuterAngle', 'Number', '', 'A', cone[1])] : []),
       ),
       node('TypeFlags', ['Light']),

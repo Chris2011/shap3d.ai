@@ -72,6 +72,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **A camera that moves in an imported file keeps its flight**: it becomes a camera of the timeline with keys for its place, target and lens, besides the scene it makes as before. The film is seen through the first one, unless there are shots already. A camera that tilts sideways is held level, and one without perspective stays a scene only.
 - **glTF and GLB files hold everything the timeline changes**: colour and opacity of materials and groups, colour, strength, range and cone of lights and the lens of the camera are written over time and read again (extension `KHR_animation_pointer`). Programs that do not know the extension show them unchanging, as before.
 - **Materials of an FBX file that change over time keep their colour and opacity as keys** on the timeline. Such a material is always a new one in the model, so nothing that has a material of the same name changes with it.
+- **An animated sun goes into glTF and GLB files** as a directional light that wanders over the sky and dims with the daylight. On import the suns of a file are left out as before, the model has its own.
 
 ## [0.37.1] – Unreleased
 

@@ -167,6 +167,11 @@ const spots = steps.map((frame) => ({
   angle: 40 - 2 * (FRAMES - 1 - frame),
   penumbra: 0.5,
 }));
+// the sun wanders over the sky and goes down
+const suns = steps.map((frame) => ({
+  direction: new THREE.Vector3(Math.cos(frame / 5), 0.3, Math.sin(frame / 5)).normalize(),
+  strength: 1 - frame / 24,
+}));
 const first: ExportMotion = {
   fps: FPS,
   frames: FRAMES,
@@ -182,6 +187,7 @@ const first: ExportMotion = {
   ]),
   materials: new Map([['Skin', steps.map((frame) => ({ color: `rgb(255, ${255 - ramp(frame)}, 255)` }))]]),
   lights: [{ name: 'Lamp', states: spots }],
+  sun: suns,
 };
 // a second clip behind it: the forearm nods, the bump stays up; all else rests, camera and lights have no part in it
 const NOD = 7;
@@ -336,6 +342,14 @@ for (const [format, read] of [
     // FBX has no range
     assert.ok(Math.abs(distance - (format === 'FBX' ? 0 : spot.range)) < 1e-4, `frame ${frame}, ${format} range: ${distance}`);
     assert.ok(Math.abs(intensity - 30 * spot.intensity) < 1e-3, `frame ${frame}, ${format} lamp: ${intensity}`);
+    // our FBX reader leaves suns out, its node is there
+    const sunlit = new THREE.Vector3(0, 0, 1).transformDirection(node('Sun').matrixWorld);
+    const { direction, strength } = suns[frame];
+    if (format !== 'FBX') {
+      assert.ok(sunlit.distanceTo(new THREE.Vector3(direction.x, direction.z, -direction.y)) < 1e-5, `frame ${frame}, sun stands`);
+      const sunlight = [node('Sun'), ...node('Sun').children].find((child) => (child as THREE.Light).isLight) as THREE.Light;
+      assert.ok(Math.abs(sunlight.intensity - 2.6 * strength) < 1e-4, `frame ${frame}, sunlight: ${sunlight.intensity}`);
+    }
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;
     const wantedEye = new THREE.Vector3(x, z, -y);
@@ -437,9 +451,9 @@ for (const [format, read] of [
   assert.ok(off < 2e-5, `${format} nod: ${off} m off`);
   assert.ok(Math.abs(meshIn('Bump').morphTargetInfluences![0] - 1) < 1e-6, format);
   assert.ok(compared > 2000, format);
-  // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp and camera –
-  // the strength of the lamp and the lens, and in glTF the two things on the arm that are scaled away
-  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 9 : 11, format);
+  // what rests has no keys: only the bones that turn, the door, the two meshes with shapes that change, lamp, sun and camera –
+  // the strength of the lamp and the lens, and in glTF the strength of the sun and the two things on the arm that are scaled away
+  assert.deepEqual(new Set(clip.tracks.map(({ name }) => name.split('.')[0])).size, format === 'FBX' ? 10 : 13, format);
 }
 // another reader finds the same figure
 // (it asks the window for a camera's shape)
@@ -459,6 +473,17 @@ assert.deepEqual(
 const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
 assert.ok(glTFSleeve.isSkinnedMesh);
 assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
+// a reader of its own finds the sun in the FBX file: shining along −y of its node, at full strength
+const day = other.getObjectByProperty('isDirectionalLight', true) as THREE.DirectionalLight;
+assert.ok(day?.name === 'Sun' && Math.abs(day.intensity - 1) < 1e-6, `FBX sun: ${day?.intensity}`);
+other.updateMatrixWorld(true);
+const [noon] = suns;
+assert.ok(
+  new THREE.Vector3(0, 1, 0)
+    .transformDirection(day.matrixWorld)
+    .distanceTo(new THREE.Vector3(noon.direction.x, noon.direction.z, -noon.direction.y)) < 1e-5,
+  'FBX sun stands',
+);
 // at its brightest, in candela
 const lamp = gltf.getObjectByProperty('isSpotLight', true) as THREE.SpotLight;
 assert.deepEqual([lamp.intensity, lamp.color.getHexString()], [90, 'ff8000']);

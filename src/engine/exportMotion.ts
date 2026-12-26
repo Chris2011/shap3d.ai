@@ -6,6 +6,7 @@ import type { Editor } from './editor';
 import type { CameraState } from '../core/document';
 import type { Instance } from '../core/model';
 import type { PluginLight } from './pluginLighting';
+import { pluginSunState } from './sun.ts';
 import type { DisplayLook, DisplayMaterialLook } from './viewer';
 
 /** a plugin's motion of the model: it can show any frame of it through `display` */
@@ -50,6 +51,8 @@ export interface ExportMotion {
   looks: Map<Instance, DisplayLook[]>;
   materials: Map<string, DisplayMaterialLook[]>;
   lights: { name: string; states: PluginLight[] }[];
+  /** the sun, if the motion has one: the way towards it (z up) and how bright it is (0 … 1), in the first clip only */
+  sun?: { direction: THREE.Vector3; strength: number }[] | null;
 }
 
 /**
@@ -75,10 +78,17 @@ export const cameraStand = ({ position, target }: Pick<CameraState, 'position' |
 };
 
 /** where a light stands (y up, metres) and how it is turned: a spot shines along `forward` of its own axes */
-export const lightStand = ({ position: [x, y, z], direction: [dx, dy, dz] = [0, 0, 0] }: PluginLight, forward: THREE.Vector3) => ({
+export const lightStand = (
+  { position: [x, y, z], direction: [dx, dy, dz] = [0, 0, 0] }: Pick<PluginLight, 'position' | 'direction'>,
+  forward: THREE.Vector3,
+) => ({
   eye: new THREE.Vector3(x, z, -y),
   turn: new THREE.Quaternion().setFromUnitVectors(forward, dx || dy || dz ? new THREE.Vector3(dx, dz, -dy).normalize() : forward),
 });
+
+/** the same for the sun: only its turn counts, it stands at the origin */
+export const sunStand = ({ direction }: { direction: THREE.Vector3 }, forward: THREE.Vector3) =>
+  lightStand({ position: [0, 0, 0], direction: [-direction.x, -direction.y, -direction.z] }, forward);
 
 /** of the copies a component's group has in a scene the one nearest to `from` in the tree: the bone of the same figure */
 export const nearestCopy = (copies: THREE.Object3D[], from: THREE.Object3D) => {
@@ -114,6 +124,7 @@ const sampleFrames = ({ viewer, model }: Editor): ExportMotion | null => {
   const looks = new Map(instances.map((instance): [Instance, DisplayLook[]] => [instance, []]));
   const materials = new Map(model.materials.map(({ name }): [string, DisplayMaterialLook[]] => [name, []]));
   const lights: ExportMotion['lights'] = [];
+  const sun: NonNullable<ExportMotion['sun']> = [];
   try {
     const steps = [first, ...(source.clips?.() ?? [])].flatMap(({ name, start, end }, number) => {
       const count = Math.max(1, Math.round(end - start) + 1);
@@ -128,6 +139,9 @@ const sampleFrames = ({ viewer, model }: Editor): ExportMotion | null => {
       looks.forEach((list, instance) => list.push(viewer.shownLook(instance) ?? {}));
       materials.forEach((list, name) => list.push(viewer.shownMaterial(name) ?? {}));
       source.lights?.().forEach((light, number) => (lights[number] ??= { name: light.name, states: [] }).states.push(light));
+      if (viewer.pluginLighting.sun) {
+        sun.push(pluginSunState(model.settings, viewer.pluginLighting.sun));
+      }
       const seen = source.camera?.();
       if (seen) {
         camera ??= { name: seen.name, states: [] };
@@ -169,7 +183,20 @@ const sampleFrames = ({ viewer, model }: Editor): ExportMotion | null => {
         }
       });
     }
-    return { fps, frames, clips, joints: source.joints(), places, skins, hidden, camera, looks, materials, lights };
+    return {
+      fps,
+      frames,
+      clips,
+      joints: source.joints(),
+      places,
+      skins,
+      hidden,
+      camera,
+      looks,
+      materials,
+      lights,
+      sun: sun.length ? sun : null,
+    };
   } finally {
     source.restore();
   }

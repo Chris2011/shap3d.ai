@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PluginLighting } from './pluginLighting';
+import { pluginSunState, SUNLIGHT, sunDirection } from './sun';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
@@ -204,22 +205,6 @@ interface ProfileRec {
   /** the built group the edge belongs to – it moves with it when its instance is shown elsewhere (display places) */
   built?: { group: THREE.Group; world: THREE.Matrix4; path: Instance[] };
 }
-
-/** from the model towards the sun: x east, y north (the green axis, unless `north` turns it), z up */
-const sunDirection = (hour: number, month: number, latitude: number, north: number): THREE.Vector3 => {
-  const lat = THREE.MathUtils.degToRad(latitude);
-  const decl = THREE.MathUtils.degToRad(23.44) * Math.sin((2 * Math.PI * ((month - 1) * 30.4 + 15 - 81)) / 365);
-  const hourAngle = THREE.MathUtils.degToRad((hour - 12) * 15);
-  const alt = Math.asin(Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(hourAngle));
-  const azimuth = Math.atan2(-Math.sin(hourAngle), Math.tan(decl) * Math.cos(lat) - Math.sin(lat) * Math.cos(hourAngle));
-  // azimuth clockwise from north, as seen from above
-  const x = Math.cos(alt) * Math.sin(azimuth),
-    y = Math.cos(alt) * Math.cos(azimuth),
-    z = Math.sin(alt);
-  return new THREE.Vector3(x, y, Math.max(z, 0.05))
-    .normalize()
-    .applyAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(-north));
-};
 
 /** Full quality first, then cheaper settings – weak or software GPUs sometimes refuse antialias/preserveDrawingBuffer. */
 const createRenderer = (canvas: HTMLCanvasElement): THREE.WebGLRenderer => {
@@ -740,12 +725,9 @@ export class Viewer {
     // a plugin's sun (an animation's sunset) – else the model's
     const pluginSun = this.pluginLighting.sun;
     const { latitude, north } = model.settings;
-    const sunDir = sunDirection(
-      pluginSun?.hour ?? model.settings.shadowHour,
-      pluginSun?.month ?? model.settings.shadowMonth,
-      latitude,
-      north,
-    );
+    const { direction: sunDir, strength } = pluginSun
+      ? pluginSunState(model.settings, pluginSun)
+      : { direction: sunDirection(model.settings.shadowHour, model.settings.shadowMonth, latitude, north), strength: 1 };
     const box = model.bounds();
     const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
     // the finer shadows keep closely to the model – a person gets the whole map, not a spot in it
@@ -773,7 +755,7 @@ export class Viewer {
     // three.js divides Lambert irradiance by π – these values give SketchUp-like light/dark (≈ 80/45)
     if (model.settings.shadows) {
       this.ambient.intensity = 1.45;
-      this.sun.intensity = 2.6;
+      this.sun.intensity = SUNLIGHT;
     } else {
       this.ambient.intensity = 1.85;
       this.sun.intensity = 1.55;
@@ -794,13 +776,7 @@ export class Viewer {
     // a plugin's atmosphere: less daylight (night, a dark house) and fog
     const daylight = this.pluginLighting.daylight();
     this.ambient.intensity *= daylight * (0.25 + 0.75 * (pluginSun?.daylight ?? 1));
-    this.sun.intensity *= daylight * (pluginSun?.daylight ?? 1);
-    // a plugin's sun near the horizon fades out, below it is gone
-    if (pluginSun?.hour !== undefined) {
-      const height = sunDirection(pluginSun.hour, pluginSun.month ?? model.settings.shadowMonth, latitude, north).z;
-      const night = pluginSun.hour < 4 || pluginSun.hour > 22;
-      this.sun.intensity *= night ? 0 : Math.min(1, Math.max(0, (height - 0.05) / 0.2) + 0.15);
-    }
+    this.sun.intensity *= daylight * strength;
     this.lightEnvironment();
     this.needsRender = true;
   }

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { CM, createFbx, eulerOf, nearestTurn } from '../../../engine/fbxFile.ts';
 import type { Instance } from '../../../core/model.ts';
-import { cameraStand, lightStand, looksOver, nearestCopy, type ExportMotion } from '../../../engine/exportMotion.ts';
+import { cameraStand, lightStand, looksOver, nearestCopy, sunStand, type ExportMotion } from '../../../engine/exportMotion.ts';
 import { matrixParts } from '../../../engine/matrixParts.ts';
 import type { DisplayLook } from '../../../engine/viewer.ts';
 import type { CameraState } from '../../../core/document.ts';
@@ -363,6 +363,14 @@ export const fbxOfScene = (
       keyValue(lamp, 'InnerAngle', inner[0], inner); // i18n-ignore – name in the file
       keyValue(lamp, 'OuterAngle', cones[0], cones); // i18n-ignore – name in the file
     }
+  }
+  if (motion?.sun) {
+    const stands = motion.sun.map((state) => standIn(sunStand(state, FBX_LIGHT)));
+    const strengths = motion.sun.map(({ strength }) => strength * 100);
+    const { id, lamp } = fbx.light('Sun', stands[0], [1, 1, 1], strengths[0], 'sun'); // i18n-ignore – name in the file
+    fbx.connect(id, 0n);
+    keyPlaces(id, stands[0], stands);
+    keyValue(lamp, 'Intensity', strengths[0], strengths); // i18n-ignore – name in the file
   }
   if (motion?.camera) {
     const { name, states } = motion.camera;

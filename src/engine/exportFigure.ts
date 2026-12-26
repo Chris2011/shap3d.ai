@@ -2,8 +2,9 @@
 // skinned meshes, morph targets and clips (glTF).
 import * as THREE from 'three';
 import type { Instance } from '../core/model';
-import { cameraStand, lightStand, looksOver, nearestCopy, type ExportMotion, type ExportSkin } from './exportMotion.ts';
+import { cameraStand, lightStand, looksOver, nearestCopy, sunStand, type ExportMotion, type ExportSkin } from './exportMotion.ts';
 import { CANDELA } from './pluginLighting.ts';
+import { SUNLIGHT } from './sun.ts';
 import { matrixParts } from './matrixParts.ts';
 import type { DisplayLook } from './viewer';
 
@@ -272,6 +273,18 @@ export const addFigures = (
       made.color.toArray(),
       states.flatMap((state) => new THREE.Color(state.color ?? '#ffffff').toArray()),
     );
+  }
+  if (motion.sun) {
+    const strengths = motion.sun.map(({ strength }) => strength * SUNLIGHT);
+    const light = new THREE.DirectionalLight('#ffffff', Math.max(...strengths));
+    light.target.position.copy(AHEAD);
+    light.add(light.target);
+    stand(
+      light,
+      'Sun', // i18n-ignore – name in the file
+      motion.sun.map((state) => sunStand(state, AHEAD)),
+    );
+    addKeys(THREE.NumberKeyframeTrack, `${light.uuid}.intensity`, [light.intensity], strengths);
   }
   if (motion.camera) {
     const { name, states } = motion.camera;

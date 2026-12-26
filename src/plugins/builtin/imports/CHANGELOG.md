@@ -8,6 +8,7 @@
 - **The zoom of an FBX camera comes in** over time.
 - **Colour and opacity of FBX materials over time come in.** Where a picture gives the colour, only the opacity does.
 - **The cone of a spot over time** goes into an FBX file and comes in from one.
+- **An animated sun goes into an FBX file** as a directional light, with its turn and strength over time.
 
 ## [1.13.0] – Shap3D.ai 0.37.0
 
