@@ -6,6 +6,10 @@
 
 - **Clips that blend keep the way a figure faces**: after a turn in the first clip the second one goes on in the new direction. Until now the figure turned back to that of the second clip. Swaying up to 20° does not count as a turn, and without _Go on from there_ all stays as the clips were made.
 
+### Fixed
+
+- **Points a file hangs on no bone stay in place**, as in the program it comes from. Until now they were given the nearest bones and went along. Points drawn later still get the nearest bones.
+
 ## [1.10.0] – 2026-12-26 · Shap3D.ai 0.38.0
 
 ### Added

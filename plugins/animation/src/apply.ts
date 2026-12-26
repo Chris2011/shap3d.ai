@@ -213,6 +213,8 @@ const applySkins = (frame: number) => {
       .filter((id) => !weights.has(id))
       .map((id): [number, Point] => [id, entities.positionOf(id).clone().applyMatrix4(skinWorld).toArray()]);
     autoWeights(points, segments).forEach((list, id) => weights.set(id, list));
+    // what the file hangs on no bone stays where the group is
+    weights.forEach((list, id) => !list.length && weights.delete(id));
     if (!bones.length) {
       offsets.forEach((moved) => moved.forEach((_, id) => weights.set(id, [[0, 1]])));
     }

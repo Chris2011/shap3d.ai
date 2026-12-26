@@ -115,7 +115,8 @@ export const withShape = (stored: ObjectShapes | undefined, name: string, amount
 
 /**
  * The weights a file gave, per point id: each point (in the skin's own coordinates) takes those of the stored point at
- * its place. `numbers` are the bones' indices by name. Points the file does not have, or whose bones are gone, are left out.
+ * its place. `numbers` are the bones' indices by name. Points the file does not have, or whose bones are gone, are left out;
+ * those the file hangs on no bone have an empty list.
  */
 export const storedWeights = (stored: StoredWeights, points: Iterable<[number, Point]>, numbers: Map<string, number>) => {
   const find = finder(new Float32Array(bytesOf(stored.points)));
@@ -125,6 +126,10 @@ export const storedWeights = (stored: StoredWeights, points: Iterable<[number, P
   for (const [id, point] of points) {
     const at = find(point);
     if (at < 0) {
+      continue;
+    }
+    if (!shares.subarray(at * 4, at * 4 + 4).some((share) => share)) {
+      weights.set(id, []);
       continue;
     }
     const byBone = new Map<number, number>();

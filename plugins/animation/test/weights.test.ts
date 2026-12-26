@@ -86,13 +86,13 @@ test('shapes: points shared, found again by place; one of the same name made ane
   );
 });
 
-test('weights of a file: found by place, bones by name, a bone twice added up, unknown points and bones left out', () => {
+test('weights of a file: found by place, bones by name, a bone twice added up, unknown points and bones left out, a loose one stays loose', () => {
   const base64 = (array: Float32Array | Uint16Array | Uint8Array) => Buffer.from(array.buffer).toString('base64');
   const stored = {
     bones: ['Arm', 'Hand', 'Gone'],
-    points: base64(Float32Array.from([0, 0, 0, 1, 0, 0, 2, 0, 0])),
-    joints: base64(Uint16Array.from([0, 1, 0, 0, 1, 1, 0, 0, 2, 0, 0, 0])),
-    shares: base64(Uint8Array.from([204, 51, 0, 0, 100, 155, 0, 0, 255, 0, 0, 0])),
+    points: base64(Float32Array.from([0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0])),
+    joints: base64(Uint16Array.from([0, 1, 0, 0, 1, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0])),
+    shares: base64(Uint8Array.from([204, 51, 0, 0, 100, 155, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0])),
   };
   const weights = storedWeights(
     stored,
@@ -101,6 +101,7 @@ test('weights of a file: found by place, bones by name, a bone twice added up, u
       [8, [1, 0, 0]],
       [9, [2, 0, 0]],
       [10, [1, 0.5, 0]],
+      [11, [3, 0, 0]],
     ],
     new Map([
       ['Hand', 0],
@@ -118,6 +119,7 @@ test('weights of a file: found by place, bones by name, a bone twice added up, u
         ],
       ],
       [8, [[0, 1]]],
+      [11, []],
     ],
   );
 });
