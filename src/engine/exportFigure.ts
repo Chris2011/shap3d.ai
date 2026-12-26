@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Instance } from '../core/model';
 import { cameraStand, lightStand, looksOver, nearestCopy, sunStand, type ExportMotion, type ExportSkin } from './exportMotion.ts';
 import { CANDELA } from './pluginLighting.ts';
+import { shapedNormals } from './shapedNormals.ts';
 import { SUNLIGHT } from './sun.ts';
 import { matrixParts } from './matrixParts.ts';
 import type { DisplayLook } from './viewer';
@@ -45,6 +46,20 @@ const bentMesh = (mesh: THREE.Mesh, instance: Instance, { weights, shapes }: Exp
       cornersOf(instance, geometry, offsets.keys()).forEach((id, corner) => id !== undefined && target.setXYZ(corner, ...offsets.get(id)!));
       return target;
     });
+    // shortcut: each mesh for itself; take those of a group together if seams between two materials show in other programs
+    const { position, normal } = geometry.attributes;
+    if (normal && !geometry.index) {
+      const turned = shapedNormals([{ positions: position.array, normals: normal.array }]);
+      geometry.morphAttributes.normal = geometry.morphAttributes.position.map(({ name, array }) => {
+        const [normals] = turned([Float32Array.from(position.array, (value, k) => value + array[k])]);
+        const target = new THREE.BufferAttribute(
+          normals.map((value, k) => value - normal.array[k]),
+          3,
+        );
+        target.name = name;
+        return target;
+      });
+    }
     geometry.morphTargetsRelative = true;
   }
   if (skeleton) {

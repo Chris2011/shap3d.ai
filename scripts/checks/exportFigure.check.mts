@@ -473,6 +473,9 @@ assert.deepEqual(
 const glTFSleeve = gltf.getObjectByName('Sleeve')!.children[0] as THREE.SkinnedMesh;
 assert.ok(glTFSleeve.isSkinnedMesh);
 assert.deepEqual(Object.keys(glTFSleeve.morphTargetDictionary!), ['Bulge', 'Resting', 'Empty']);
+// the bulge ends in a slope: there the normals lean with it, where nothing moves they stay
+const leans = glTFSleeve.geometry.morphAttributes.normal.map((normals) => Math.max(...normals.array.map(Math.abs)));
+assert.ok(leans[0] > 0.2 && leans[2] === 0, `normals of the shapes: ${leans}`);
 // a reader of its own finds the sun in the FBX file: shining along −y of its node, at full strength
 const day = other.getObjectByProperty('isDirectionalLight', true) as THREE.DirectionalLight;
 assert.ok(day?.name === 'Sun' && Math.abs(day.intensity - 1) < 1e-6, `FBX sun: ${day?.intensity}`);

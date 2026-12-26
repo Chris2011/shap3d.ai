@@ -31,6 +31,7 @@ import { GroundGrid } from './gridView';
 import { AmbientOcclusion } from './ambientOcclusion';
 import { applyHair, moreStrands } from './hairShading';
 import { applySkin, thickness, type SkinLook } from './skinShading';
+import { shapedNormals } from './shapedNormals';
 import type { MotionSource } from './exportMotion';
 import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from './viewQuality';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -1482,27 +1483,26 @@ export class Viewer {
           }
         }
       }
-      // a shape's offset goes through the vertex's matrix like the point itself: it adds to the place it ends at
-      // shortcut: normals keep the unswollen shape; work them out again if strong shapes look flat
+      // how far the shapes move each vertex at rest, before it is bent
+      const lift = new Float32Array(packed.index.size * 3);
+      let lifted = false;
       for (const shape of packed.shapes) {
         const amount = shape.amount(moved);
         if (!amount) {
           continue;
         }
-        for (let k = 0; k < shape.vertices.length; k++) {
-          const m = shape.vertices[k] * 12;
-          const x = shape.offsets[k * 3] * amount,
-            y = shape.offsets[k * 3 + 1] * amount,
-            z = shape.offsets[k * 3 + 2] * amount;
-          mixed[m + 9] += mixed[m] * x + mixed[m + 3] * y + mixed[m + 6] * z;
-          mixed[m + 10] += mixed[m + 1] * x + mixed[m + 4] * y + mixed[m + 7] * z;
-          mixed[m + 11] += mixed[m + 2] * x + mixed[m + 5] * y + mixed[m + 8] * z;
-        }
+        lifted = true;
+        shape.vertices.forEach((vertex, k) => {
+          for (let axis = 0; axis < 3; axis++) {
+            lift[vertex * 3 + axis] += shape.offsets[k * 3 + axis] * amount;
+          }
+        });
       }
       for (const built of this.builtGroups) {
         if (built.path[built.path.length - 1] !== instance) {
           continue;
         }
+        const turned = lifted ? this.liftedNormals(built.group, packed.index, lift) : undefined;
         // front and back share their points: bend each set once
         const done = new Map<THREE.BufferAttribute, { position: THREE.BufferAttribute; normal: THREE.BufferAttribute }>();
         for (const child of built.group.children) {
@@ -1528,7 +1528,7 @@ export class Viewer {
               mesh.userData.restGeometry ? mesh.geometry.getAttribute('normal') : restNormal.clone()
             ) as THREE.BufferAttribute;
             const from = restPosition.array,
-              fromNormal = restNormal.array,
+              fromNormal = turned?.get(restPosition) ?? restNormal.array,
               to = position.array as Float32Array,
               toNormal = normal.array as Float32Array;
             const dense = this.denseCorners(vertices, packed.index);
@@ -1539,9 +1539,9 @@ export class Viewer {
               }
               const m = vertex * 12;
               const c = corner * 3;
-              const x = from[c],
-                y = from[c + 1],
-                z = from[c + 2];
+              const x = from[c] + lift[vertex * 3],
+                y = from[c + 1] + lift[vertex * 3 + 1],
+                z = from[c + 2] + lift[vertex * 3 + 2];
               to[corner * 3] = mixed[m] * x + mixed[m + 3] * y + mixed[m + 6] * z + mixed[m + 9];
               to[corner * 3 + 1] = mixed[m + 1] * x + mixed[m + 4] * y + mixed[m + 7] * z + mixed[m + 10];
               to[corner * 3 + 2] = mixed[m + 2] * x + mixed[m + 5] * y + mixed[m + 8] * z + mixed[m + 11];
@@ -1576,6 +1576,47 @@ export class Viewer {
       }
     }
     this.highlightStale = true;
+  }
+
+  /** by the first points of a level: its meshes made ready for `shapedNormals` */
+  private normalTurners = new WeakMap<THREE.BufferAttribute, ReturnType<typeof shapedNormals>>();
+  /** the normals at rest of a level whose vertices are lifted by shapes, by the points of its meshes */
+  private liftedNormals(group: THREE.Group, index: Map<number, number>, lift: Float32Array) {
+    const parts = new Map<THREE.BufferAttribute, { normals: ArrayLike<number>; vertices: number[] }>();
+    for (const child of group.children) {
+      const { geometry, userData } = child as THREE.Mesh;
+      if (geometry?.userData.vertices) {
+        const rest = (userData.restGeometry as THREE.BufferGeometry | undefined) ?? geometry;
+        parts.set(rest.getAttribute('position') as THREE.BufferAttribute, {
+          normals: rest.getAttribute('normal').array,
+          vertices: geometry.userData.vertices,
+        });
+      }
+    }
+    const [first] = parts.keys();
+    if (!first) {
+      return undefined;
+    }
+    let turn = this.normalTurners.get(first);
+    if (!turn) {
+      turn = shapedNormals([...parts].map(([position, { normals }]) => ({ positions: position.array, normals })));
+      this.normalTurners.set(first, turn);
+    }
+    const points = [...parts].map(([position, { vertices }]) => {
+      const dense = this.denseCorners(vertices, index);
+      const lifted = new Float32Array(position.array);
+      for (let corner = 0; corner < dense.length; corner++) {
+        const vertex = dense[corner];
+        if (vertex >= 0) {
+          lifted[corner * 3] += lift[vertex * 3];
+          lifted[corner * 3 + 1] += lift[vertex * 3 + 1];
+          lifted[corner * 3 + 2] += lift[vertex * 3 + 2];
+        }
+      }
+      return lifted;
+    });
+    const normals = turn(points);
+    return new Map([...parts.keys()].map((position, k) => [position, normals[k]]));
   }
 
   /** each corner's dense vertex number in a packed skin (−1: not weighted) – worked out once per mesh and skin */

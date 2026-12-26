@@ -65,6 +65,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
+## [Unreleased]
+
+### Fixed
+
+- **Shapes are lit as they stand**: light and shadow on a surface follow a shape (a smile, a bulging muscle) – until now it was shaded as at rest and looked flat. Hard edges stay hard, soft ones soft. glTF files carry these normals too, so other programs show the same.
+
 ## [0.38.0] – 2026-12-26
 
 ### Added
