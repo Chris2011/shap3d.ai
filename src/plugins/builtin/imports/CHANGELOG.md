@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [Unreleased]
+
+### Added
+
+- **The sun of an FBX file comes in**: a directional light becomes the sun of an empty model, with its motion over time.
+
 ## [1.14.0] – Shap3D.ai 0.38.0
 
 ### Added

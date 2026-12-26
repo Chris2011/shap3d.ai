@@ -140,10 +140,11 @@ EXPORT float glue_node_camera_fov(size_t node) { return (float)scene->nodes.data
 /** the same at the moment of glue_take_at */
 EXPORT float glue_moved_camera_fov(size_t node) { return (float)moved->nodes.data[node]->camera->field_of_view_deg.y; }
 
-/** 0 no lamp (a sun, an area and a volume are none), 1 point, 2 spot */
+/** 0 no lamp (an area and a volume are none), 1 point, 2 spot, 3 sun */
 EXPORT int glue_node_light(size_t node) {
   const ufbx_light *light = scene->nodes.data[node]->light;
-  return !light || !light->cast_light ? 0 : light->type == UFBX_LIGHT_POINT ? 1 : light->type == UFBX_LIGHT_SPOT ? 2 : 0;
+  if (!light || !light->cast_light) return 0;
+  return light->type == UFBX_LIGHT_POINT ? 1 : light->type == UFBX_LIGHT_SPOT ? 2 : light->type == UFBX_LIGHT_DIRECTIONAL ? 3 : 0;
 }
 static float lamp[6];
 /** its colour (r, g, b as the file has them), strength (1 = 100 in the file) and a spot's inner and outer cone (degrees across) */

@@ -367,9 +367,15 @@ export const readFbx = (
         const light =
           lamp === 1
             ? new THREE.PointLight(color, intensity)
-            : new THREE.SpotLight(color, intensity, 0, THREE.MathUtils.degToRad(outer / 2), outer ? 1 - inner / outer : 0);
-        // it lies where its node does – a new spot of three.js stands above it
+            : lamp === 2
+              ? new THREE.SpotLight(color, intensity, 0, THREE.MathUtils.degToRad(outer / 2), outer ? 1 - inner / outer : 0)
+              : new THREE.DirectionalLight(color, intensity);
+        // it lies where its node does – a new spot or sun of three.js stands above it
         light.position.set(0, 0, 0);
+        if (light instanceof THREE.DirectionalLight) {
+          light.target.position.set(0, 0, -1);
+          light.add(light.target);
+        }
         light.name = groups[node].name;
         groups[node].add(light);
         lamps.set(node, light);
