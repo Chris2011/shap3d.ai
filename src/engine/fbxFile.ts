@@ -191,6 +191,9 @@ export interface FbxMaterial {
   /** pictures as data URLs */
   image?: string;
   normal?: string;
+  /** grey ones, times `roughness` and `metalness` */
+  roughnessImage?: string;
+  metalnessImage?: string;
 }
 
 export interface FbxMesh {
@@ -504,7 +507,17 @@ export const createFbx = () => {
     connect(video, picture);
     connect(picture, material, slot);
   };
-  const material = ({ name, color, opacity, roughness = 0.8, metalness = 0, image, normal }: FbxMaterial) => {
+  const material = ({
+    name,
+    color,
+    opacity,
+    roughness = 0.8,
+    metalness = 0,
+    image,
+    normal,
+    roughnessImage,
+    metalnessImage,
+  }: FbxMaterial) => {
     const [r, g, b] = image ? [1, 1, 1] : [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255 || 0);
     const id = object('Material', name, 'Material', '', [
       node('Version', [102]),
@@ -523,6 +536,9 @@ export const createFbx = () => {
     ]);
     texture(image, name, id, 'DiffuseColor');
     texture(normal, `${name} normal`, id, 'NormalMap');
+    // where Blender writes and reads them
+    texture(roughnessImage, `${name} roughness`, id, 'ShininessExponent');
+    texture(metalnessImage, `${name} metalness`, id, 'ReflectionFactor');
     return id;
   };
 

@@ -6,6 +6,8 @@
 
 - **The sun of an FBX file comes in**: a directional light becomes the sun of an empty model, with its motion over time.
 - **Vertex colours of FBX files come in**, and an exported FBX file holds the colours that run within a face.
+- **Exported FBX files hold the normal, roughness and metalness pictures** of their materials, where Blender keeps them. FBX has no place for ao pictures and the wet layer.
+- **Metalness from Blender's and our own FBX files comes in**, its picture too.
 
 ## [1.14.0] – Shap3D.ai 0.38.0
 

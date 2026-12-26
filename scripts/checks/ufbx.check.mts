@@ -567,6 +567,30 @@ assert.ok(
   `colours ${cameBack}`,
 );
 
+// the further pictures of a material: normal, roughness and metalness, the last two with their channel
+const physical = material('Physical', '#ffffff');
+[physical.normalMap, physical.roughnessMap] = [new THREE.Texture(), new THREE.Texture()];
+physical.metalnessMap = physical.roughnessMap;
+physical.metalness = 0.6;
+const asked: (number | undefined)[] = [];
+const plated = new THREE.Group();
+plated.name = 'Plated';
+plated.add(box(1, physical));
+const platedFile = fbxOfScene(plated, (_texture, channel) => {
+  asked.push(channel);
+  return `data:image/png;base64,${PNG}`;
+});
+const platedBack = readFbx(ufbx, platedFile.buffer as ArrayBuffer, new THREE.LoadingManager(), (_url, _name, done) => {
+  done();
+  return new THREE.Texture();
+})
+  .getObjectByName('Plated')!
+  .children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+assert.deepEqual(asked, [undefined, 1, 2]);
+const { normalMap, roughnessMap, metalnessMap, metalness } = platedBack.material;
+assert.ok(Math.abs(metalness - 0.6) < 1e-3, `metalness ${metalness}`);
+assert.deepEqual([!!normalMap, !!roughnessMap, !!metalnessMap], [true, true, true], 'pictures');
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

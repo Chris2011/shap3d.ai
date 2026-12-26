@@ -160,10 +160,10 @@ export const exportUsdz = async (editor: Editor) => {
   return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'model/vnd.usdz+zip' });
 };
 
-/** a texture as a data URL FBX readers know: an own PNG or JPEG as it is, all else drawn */
-const pictureOf = ({ image, userData }: THREE.Texture) => {
+/** a texture as a data URL FBX readers know: an own PNG or JPEG as it is, all else drawn; with `channel` that one alone as grey */
+const pictureOf = ({ image, userData }: THREE.Texture, channel?: 1 | 2) => {
   const source = image as HTMLImageElement | HTMLCanvasElement;
-  if (source instanceof HTMLImageElement && /^data:image\/(png|jpeg);base64,/.test(source.src)) {
+  if (channel === undefined && source instanceof HTMLImageElement && /^data:image\/(png|jpeg);base64,/.test(source.src)) {
     return source.src;
   }
   if (!source.width) {
@@ -172,7 +172,15 @@ const pictureOf = ({ image, userData }: THREE.Texture) => {
   const canvas = document.createElement('canvas');
   canvas.width = source.width;
   canvas.height = source.height;
-  canvas.getContext('2d')!.drawImage(source, 0, 0);
+  const context = canvas.getContext('2d', { willReadFrequently: channel !== undefined })!;
+  context.drawImage(source, 0, 0);
+  if (channel !== undefined) {
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    for (let k = 0; k < pixels.data.length; k += 4) {
+      pixels.data.fill(pixels.data[k + channel], k, k + 3);
+    }
+    context.putImageData(pixels, 0, 0);
+  }
   return canvas.toDataURL(userData.mimeType ?? 'image/png');
 };
 

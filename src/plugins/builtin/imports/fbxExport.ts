@@ -51,10 +51,10 @@ const partsOf = (css: string): Vec3 => {
 /** an FBX camera looks along its +x, a three.js one along its −z: a quarter turn about y between them */
 const FBX_CAMERA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 
-/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG); `cameras` (z up, metres) become cameras; `polygonsOf` gives a geometry's faces as corner numbers – without it they are its triangles; `motion` is what bends and moves, of the instances `instanceOf` gives for the groups */
+/** the scene's `root` as a file; `pictureOf` gives a texture as a data URL (PNG or JPEG), with `channel` its green (1) or blue (2) alone as grey; `cameras` (z up, metres) become cameras; `polygonsOf` gives a geometry's faces as corner numbers – without it they are its triangles; `motion` is what bends and moves, of the instances `instanceOf` gives for the groups */
 export const fbxOfScene = (
   root: THREE.Object3D,
-  pictureOf: (texture: THREE.Texture) => string | undefined,
+  pictureOf: (texture: THREE.Texture, channel?: 1 | 2) => string | undefined,
   cameras: (CameraState & { name: string })[] = [],
   polygonsOf: (geometry: THREE.BufferGeometry) => number[][] | undefined = () => undefined,
   motion: ExportMotion | null = null,
@@ -151,6 +151,10 @@ export const fbxOfScene = (
         roughness: material.roughness,
         metalness: material.metalness,
         image: material.map ? pictureOf(material.map) : undefined,
+        normal: material.normalMap ? pictureOf(material.normalMap) : undefined,
+        // three.js reads the roughness from the green, the metalness from the blue of what may be one picture
+        roughnessImage: material.roughnessMap ? pictureOf(material.roughnessMap, 1) : undefined,
+        metalnessImage: material.metalnessMap ? pictureOf(material.metalnessMap, 2) : undefined,
       });
       materials.set(key, id);
       // a picture takes the colour's place

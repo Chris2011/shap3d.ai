@@ -26,6 +26,7 @@ EXPORT int glue_load(const void *data, size_t size) {
   opts.target_unit_meters = 1.0f;
   opts.space_conversion = UFBX_SPACE_CONVERSION_MODIFY_GEOMETRY;
   opts.generate_missing_normals = true;
+  opts.use_blender_pbr_material = true;
   // cameras look along −z with y up, as three.js' do (FBX's own look along +x)
   opts.target_camera_axes = ufbx_axes_right_handed_y_up;
   // and spots shine along −z (FBX's own along −y)
@@ -396,14 +397,18 @@ EXPORT int glue_material_changes(size_t material) {
   return 0;
 }
 EXPORT float glue_material_roughness(size_t material) { return (float)scene->materials.data[material]->pbr.roughness.value_real; }
-EXPORT float glue_material_metalness(size_t material) { return (float)scene->materials.data[material]->pbr.metalness.value_real; }
+/** Blender keeps the metalness as a reflection, and so do we – ufbx reads it as such in Blender's files only */
+static const ufbx_material_map *metal_of(const ufbx_material *m) {
+  return strcmp(scene->metadata.creator.data, "Shap3D.ai") == 0 ? &m->fbx.reflection_factor : &m->pbr.metalness;
+}
+EXPORT float glue_material_metalness(size_t material) { return (float)metal_of(scene->materials.data[material])->value_real; }
 
 static const ufbx_material_map *map_of(const ufbx_material *m, int slot) {
   switch (slot) {
     case 0: return &m->pbr.base_color;
     case 1: return m->pbr.normal_map.texture ? &m->pbr.normal_map : &m->fbx.normal_map;
     case 2: return &m->pbr.roughness;
-    case 3: return &m->pbr.metalness;
+    case 3: return metal_of(m);
     case 4: return &m->pbr.ambient_occlusion;
     default: return NULL;
   }
