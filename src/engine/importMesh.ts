@@ -251,7 +251,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         ? '#c8c4bc'
         : hex;
     const opacity = mat.transparent ? THREE.MathUtils.clamp(mat.opacity, 0.05, 1) : 1;
-    const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent) : null;
+    const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0) : null;
     let name = (mat.name || `${baseName} Material`).trim();
     const same = known().find((material) => material.name === name);
     // one that changes over time is its own, else what has the material already would change with it
@@ -263,8 +263,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       name = `${name} ${i}`;
     }
     if (!known().some((material) => material.name === name)) {
+      const wet = (mat as THREE.MeshPhysicalMaterial).clearcoat;
       // the other pictures need the colour picture's texture coordinates and size
-      newMaterials.push({ name, color, opacity, ...picture, ...(picture && importedMaps(mat)) });
+      newMaterials.push({ name, color, opacity, ...picture, ...(picture && importedMaps(mat)), ...(wet > 0 && { wet }) });
     }
     if (picture) {
       pictured.add(name);

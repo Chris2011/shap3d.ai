@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
 import { SMOOTH_MIN_COS, shownColors, type Entities, type Instance } from '../../core/model';
-import { textureAxes, textureTile, tileUv } from '../../core/textures';
+import { imageTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
+import { MAP_SLOTS } from '../importTexture';
+import type { MaterialMapKind } from '../../core/document';
 
 /**
  * The faces of a geometry built here, each as the numbers of its corners in order – for formats that know more than
@@ -24,9 +26,18 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
   const root = new THREE.Group();
   root.name = editor.model.name;
   const mats = new Map<string, THREE.MeshStandardMaterial>();
-  const makeMat = (name: string | undefined, fallback: string, map?: THREE.Texture) => {
+  const makeMat = (name: string | undefined, fallback: string, map?: THREE.Texture, isBaked = false) => {
     const material = editor.model.material(name);
-    const made = new THREE.MeshStandardMaterial({
+    // a shader draws its pattern in place of the pictures
+    const maps = isBaked ? undefined : material?.maps;
+    const pictures = Object.fromEntries(
+      Object.entries(MAP_SLOTS).flatMap(([kind, slot]) => {
+        const url = maps?.[kind as MaterialMapKind];
+        return url ? [[slot, imageTexture(url, true)]] : [];
+      }),
+    );
+    const wet = Math.min(1, material?.wet ?? 0);
+    const made = new (wet ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({
       vertexColors: name === GRADIENTS,
       // a texture already carries the colour
       color: map ? '#ffffff' : (material?.color ?? fallback),
@@ -34,9 +45,13 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
       transparent: (material?.opacity ?? 1) < 1,
       opacity: material?.opacity ?? 1,
       side: THREE.DoubleSide,
-      // shortcut: values only, the pictures of physically based materials are not exported; add them with their UVs when needed
-      roughness: material?.roughness ?? 0.8,
-      metalness: material?.metalness ?? 0,
+      // see-through parts are cut out as in the view – a JPEG has none
+      alphaTest: map && !isBaked && material?.image && !material.image.startsWith('data:image/jpeg') ? 0.5 : 0,
+      // the picture times the value, which is 1 where only the picture is given
+      roughness: material?.roughness ?? (maps?.roughness ? 1 : 0.8),
+      metalness: material?.metalness ?? (maps?.metalness ? 1 : 0),
+      ...pictures,
+      ...(wet && { clearcoat: wet, clearcoatRoughness: 0.03 }),
     });
     made.name = name === GRADIENTS ? 'Vertex colours' : (name ?? 'Standard'); // i18n-ignore – name in the file
     return made;
@@ -122,7 +137,9 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
       polygonsOf.set(geometry, polygonsByMat.get(materialKey)!);
       let material: THREE.MeshStandardMaterial | undefined;
       const shader = materialShader(definition);
-      const tile = shader ? undefined : textureTile(definition);
+      const picture = shader ? undefined : textureTile(definition);
+      // the further pictures of a material lie as its colour picture would, without one too
+      const tile = picture ?? (!shader && definition && Object.keys(definition.maps ?? {}).length ? mapTile(definition) : undefined);
       if (shader && definition) {
         let perLevel = baked.get(ents);
         if (!perLevel) {
@@ -131,7 +148,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
         }
         if (!perLevel.has(materialKey)) {
           const surface = bakeSurface(shader, definition, faces);
-          perLevel.set(materialKey, surface && { material: makeMat(name, frontColor, surface.texture), uvs: surface.uvs });
+          perLevel.set(materialKey, surface && { material: makeMat(name, frontColor, surface.texture, true), uvs: surface.uvs });
         }
         const surface = perLevel.get(materialKey);
         if (surface) {
@@ -139,7 +156,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
           geometry.setAttribute('uv', new THREE.Float32BufferAttribute(surface.uvs, 2));
         }
       } else if (tile) {
-        material = getMat(name, frontColor, tile.map);
+        material = getMat(name, frontColor, picture?.map);
         const uvs: number[] = [];
         for (const face of faces) {
           if (face.uv) {

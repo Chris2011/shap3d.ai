@@ -138,6 +138,35 @@ try {
     [...Model.fromJSON(stored).root.faces.values()].map(({ colors }) => colors),
     [left, right],
   );
+
+  // a material's further pictures go along and lie as its colour picture would, times its values; a wet layer and a
+  // picture's holes too
+  Object.assign(globalThis, { Image: function Image() {} });
+  const plated = new Model();
+  const png = 'data:image/png;base64,';
+  plated.materials.push(
+    { name: 'Steel', color: '#808080', opacity: 1, textureSize: 2, metalness: 0.5, maps: { normal: `${png}n`, roughness: `${png}r` } },
+    { name: 'Leaf', color: '#00ff00', opacity: 1, wet: 0.4, image: `${png}l` },
+    { name: 'Photo', color: '#ffffff', opacity: 1, image: 'data:image/jpeg;base64,p' },
+  );
+  plated.materials.slice(-3).forEach(({ name }, x) => {
+    const ring = square(0, 1).map(([px, py]) => plated.root.addVertex(new THREE.Vector3(px + x * 3, py, 0)));
+    plated.root.createFaceRaw(ring, [], { material: name });
+  });
+  const looks = new Map<string, ThreeModule.Mesh<ThreeModule.BufferGeometry, ThreeModule.MeshPhysicalMaterial>>();
+  modelToThree({ model: plated } as never).traverse((object) => {
+    const found = object as ThreeModule.Mesh<ThreeModule.BufferGeometry, ThreeModule.MeshPhysicalMaterial>;
+    if (found.isMesh) {
+      looks.set(found.material.name, found);
+    }
+  });
+  const steel = looks.get('Steel')!;
+  assert.ok(steel.material.normalMap && steel.material.roughnessMap && !steel.material.map && !steel.material.metalnessMap);
+  assert.deepEqual([steel.material.roughness, steel.material.metalness, steel.material.alphaTest], [1, 0.5, 0]);
+  assert.equal(Math.max(...steel.geometry.attributes.uv.array), 0.5, 'a tile of 2 m on a side of 1 m');
+  const leaf = looks.get('Leaf')!.material;
+  assert.deepEqual([leaf.isMeshPhysicalMaterial, leaf.clearcoat, leaf.alphaTest], [true, 0.4, 0.5]);
+  assert.equal(looks.get('Photo')!.material.alphaTest, 0, 'a JPEG has no holes');
 } finally {
   await server.close();
 }

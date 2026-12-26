@@ -72,6 +72,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **The sun of a file comes in** (glTF, GLB, FBX, Collada) when it is imported into an empty model: hour, month, latitude and north are set so that shadows fall as in the file. A sun that wanders or changes its strength over time comes in as keys of the hour and the daylight (Animation plugin). A model that already holds something keeps its sun.
 - **Colours run from corner to corner within a face**: scans, PLY, glTF, GLB and OBJ files with colours per point look as in the file, no longer one flat colour per face. The gradient stays in place when faces are cut, joined, pushed and copied, and is saved with the model; painting a face replaces it. `v x y z r g b` lines in `s3d.mesh` do the same.
 - **glTF, GLB and OBJ files hold these colours** as vertex colours, in one mesh instead of one material per colour. USDZ files get the mean colour of each face.
+- **Exported materials are complete**: the normal, roughness, metalness and ao pictures go into glTF, GLB and USDZ files, the wet layer into glTF and GLB, and pictures with holes (hair, leaves) are cut out there as in the view. Until now a file held the colour picture and plain values only.
+- **The wet layer and the holes of pictures come in** from glTF and GLB files.
 
 ### Fixed
 

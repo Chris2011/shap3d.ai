@@ -416,7 +416,12 @@ export const textureAxes = (material: Pick<MaterialDef, 'projection'> | undefine
   material?.projection === 'top' ? TOP_AXES : planeBasis(normal);
 
 /** texture coordinates of a point on a face with the axes `basisU`, `basisV` (planar mapping, like SketchUp) */
-export const tileUv = (tile: TextureTile, point: THREE.Vector3, basisU: THREE.Vector3, basisV: THREE.Vector3): [number, number] => {
+export const tileUv = (
+  tile: Omit<TextureTile, 'map'>,
+  point: THREE.Vector3,
+  basisU: THREE.Vector3,
+  basisV: THREE.Vector3,
+): [number, number] => {
   const along = point.dot(basisU),
     across = point.dot(basisV);
   return [

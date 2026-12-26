@@ -103,7 +103,8 @@ export const importedImage = (
   return { image, textureSize: size.u, imageAspect: size.v / size.u };
 };
 
-const MAP_SLOTS = { normal: 'normalMap', roughness: 'roughnessMap', metalness: 'metalnessMap', ao: 'aoMap' } as const;
+/** where three.js' materials have the further pictures of ours */
+export const MAP_SLOTS = { normal: 'normalMap', roughness: 'roughnessMap', metalness: 'metalnessMap', ao: 'aoMap' } as const;
 
 /**
  * The material's normal, roughness, metalness and ao pictures – they lie on like its colour picture. With a roughness or
