@@ -372,18 +372,21 @@
               )
             "
           />
-          <label class="s3d-an-field">
-            <span>{{ t('animation.light.range') }}</span>
-            <input
-              class="s3d-input"
-              type="number"
-              min="0.5"
-              step="0.5"
-              :value="light.light.range"
-              @change="changeLight(light.light.id, { range: Number(($event.target as HTMLInputElement).value) })"
-              @keydown.stop
-            />
-          </label>
+          <S3dAnimField
+            v-for="channel in light.light.kind === 'spot' ? (['range', 'angle'] as const) : (['range'] as const)"
+            :key="channel"
+            :label="t(`animation.channels.light.${channel}`)"
+            :value="light[channel]"
+            :step="channel === 'range' ? 0.5 : 1"
+            :min="channel === 'range' ? 0.5 : 1"
+            :max="channel === 'range' ? undefined : 89"
+            :digits="1"
+            :status="lightStatus(light.light.id, channel)"
+            @change="setLight(light.light.id, channel, Number($event))"
+            @key="
+              toggleKeys(`light:${light.light.id}`, frame, { [channel]: light[channel] }, lightStatus(light.light.id, channel) === 'keyed')
+            "
+          />
         </div>
         <div class="s3d-an-row">
           <label class="s3d-an-check">
@@ -792,6 +795,11 @@ const changeLight = (id: string, change: Partial<LightAnimation>) => {
     }
   });
 };
+/** the range or the cone: keyed if it has keys, else the same all the time */
+const setLight = (id: string, channel: 'range' | 'angle', number: number) =>
+  lightStatus(id, channel) === 'none'
+    ? changeLight(id, { [channel]: number })
+    : keyValues(`light:${id}`, frame.value, { [channel]: number });
 const removeLight = (id: string) => {
   editScene(t('animation.undo.light'), (edited) => {
     edited.lights = edited.lights.filter((light) => light.id !== id);

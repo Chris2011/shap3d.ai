@@ -168,6 +168,8 @@
           "ty": "Cible Y",
           "tz": "Cible Z",
           "intensity": "Luminosité",
+          "range": "Portée (m)",
+          "angle": "Cône (°)",
           "r": "Rouge",
           "g": "Vert",
           "b": "Bleu"
@@ -191,7 +193,6 @@
         "spot": "Spot",
         "pointName": "Lampe {number}",
         "spotName": "Spot {number}",
-        "range": "Portée (m)",
         "shadow": "Projette des ombres",
         "here": "Clé là où est la vue",
         "hereHint": "Un spot à l’œil, dirigé vers la cible – une lampe au-dessus de la cible"
@@ -330,7 +331,7 @@
         "animateCamera": "Une caméra (créée au premier usage de son nom, avec un plan si c’est la première), avec une clé à une image : position, cible, focale ; ou regardant un groupe, ou volant le long d’une trajectoire. Renvoie son nom.",
         "animateShot": "À partir de cette image, le film passe par cette caméra.",
         "animateSun": "L’heure du soleil (0 … 24) et la lumière du jour (0 … 1) à une image.",
-        "animateLight": "Une lampe ou un spot (créé au premier usage du nom), avec une clé à une image : position, cible, luminosité, couleur.",
+        "animateLight": "Une lampe ou un spot (créé au premier usage du nom), avec une clé à une image : position, cible, luminosité, couleur, portée et cône d’un spot (angle, degrés depuis son axe).",
         "animateMaterial": "La couleur et l’opacité d’un matériau à une image.",
         "animateScene": "La fréquence d’images, la première et la dernière image ; les renvoie.",
         "animatePlay": "Une fois le script fini : montre une image, lit, regarde par la caméra.",

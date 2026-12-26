@@ -47,6 +47,8 @@ const COLOURS: Record<string, string> = {
   hour: '#f59f00',
   daylight: '#fab005',
   intensity: '#f08c00',
+  range: '#0ca678',
+  angle: '#ae3ec9',
 };
 
 /** the channel's name for people: "X position", "Lens" … */
@@ -75,6 +77,8 @@ const ORDER = [
   'b',
   'opacity',
   'intensity',
+  'range',
+  'angle',
   'hour',
   'daylight',
 ];

@@ -168,6 +168,8 @@
           "ty": "Y-Ziel",
           "tz": "Z-Ziel",
           "intensity": "Helligkeit",
+          "range": "Reichweite (m)",
+          "angle": "Kegel (°)",
           "r": "Rot",
           "g": "Grün",
           "b": "Blau"
@@ -191,7 +193,6 @@
         "spot": "Spot",
         "pointName": "Lampe {number}",
         "spotName": "Spot {number}",
-        "range": "Reichweite (m)",
         "shadow": "Wirft Schatten",
         "here": "Schlüsselbild, wo die Ansicht ist",
         "hereHint": "Ein Spot am Auge, auf das Ziel gerichtet – eine Lampe über dem Ziel"
@@ -330,7 +331,7 @@
         "animateCamera": "Eine Kamera (beim ersten Gebrauch ihres Namens angelegt, mit Schnitt, wenn sie die erste ist), in einem Bild gekeyt: Position, Ziel, Brennweite; oder auf eine Gruppe schauend oder einen Pfad entlang fliegend. Gibt ihren Namen zurück.",
         "animateShot": "Ab diesem Bild zeigt der Film diese Kamera.",
         "animateSun": "Uhrzeit der Sonne (0 … 24) und Tageslicht (0 … 1) in einem Bild.",
-        "animateLight": "Eine Lampe oder ein Spot (beim ersten Gebrauch des Namens angelegt), in einem Bild gekeyt: Position, Ziel, Helligkeit, Farbe.",
+        "animateLight": "Eine Lampe oder ein Spot (beim ersten Gebrauch des Namens angelegt), in einem Bild gekeyt: Position, Ziel, Helligkeit, Farbe, Reichweite und Kegel eines Spots (angle, Grad ab seiner Achse).",
         "animateMaterial": "Farbe und Deckkraft eines Materials in einem Bild.",
         "animateScene": "Bildrate sowie erstes und letztes Bild; gibt sie zurück.",
         "animatePlay": "Wenn das Skript fertig ist: zeigt ein Bild, spielt ab, schaut durch die Kamera.",

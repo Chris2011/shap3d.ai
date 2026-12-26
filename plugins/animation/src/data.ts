@@ -40,7 +40,7 @@ export type Tracks = Partial<Record<string, Track>>;
 export const OBJECT_CHANNELS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz', 'visible', 'r', 'g', 'b', 'opacity', 'path'] as const;
 export const CAMERA_CHANNELS = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'lens', 'path'] as const;
 export const SUN_CHANNELS = ['hour', 'daylight'] as const;
-export const LIGHT_CHANNELS = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'intensity', 'r', 'g', 'b'] as const;
+export const LIGHT_CHANNELS = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'intensity', 'range', 'angle', 'r', 'g', 'b'] as const;
 export const MATERIAL_CHANNELS = ['r', 'g', 'b', 'opacity'] as const;
 
 /** an object that moves along the edges of another group (a line, an arc, a path drawn with the line tool) */
@@ -192,7 +192,7 @@ export interface LightAnimation {
   id: string;
   name: string;
   kind: 'point' | 'spot';
-  /** metres it reaches, a spot's cone (degrees from its axis) */
+  /** metres it reaches, a spot's cone (degrees from its axis) – as long as they have no keys */
   range: number;
   angle: number;
   shadow: boolean;

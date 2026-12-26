@@ -168,6 +168,8 @@
           "ty": "Y target",
           "tz": "Z target",
           "intensity": "Brightness",
+          "range": "Range (m)",
+          "angle": "Cone (°)",
           "r": "Red",
           "g": "Green",
           "b": "Blue"
@@ -191,7 +193,6 @@
         "spot": "Spot",
         "pointName": "Lamp {number}",
         "spotName": "Spot {number}",
-        "range": "Range (m)",
         "shadow": "Casts shadows",
         "here": "Key where the view is",
         "hereHint": "A spot at the eye, shining at the target – a lamp above the target"
@@ -330,7 +331,7 @@
         "animateCamera": "A camera (made on first use of its name, with a shot if it is the first), keyed at a frame: position, target, lens; or looking at a group, or flying along a path. Returns its name.",
         "animateShot": "From this frame on the film is seen through that camera.",
         "animateSun": "The sun's hour (0 … 24) and the daylight (0 … 1) at a frame.",
-        "animateLight": "A lamp or a spot (made on first use of its name), keyed at a frame: position, target, brightness, colour.",
+        "animateLight": "A lamp or a spot (made on first use of its name), keyed at a frame: position, target, brightness, colour, range and a spot’s cone (angle, degrees from its axis).",
         "animateMaterial": "A material's colour and opacity at a frame.",
         "animateScene": "The frame rate and the first and last frame; returns them.",
         "animatePlay": "Once the script is done: shows a frame, plays, looks through the camera.",

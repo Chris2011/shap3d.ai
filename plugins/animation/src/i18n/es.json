@@ -168,6 +168,8 @@
           "ty": "Objetivo Y",
           "tz": "Objetivo Z",
           "intensity": "Brillo",
+          "range": "Alcance (m)",
+          "angle": "Cono (°)",
           "r": "Rojo",
           "g": "Verde",
           "b": "Azul"
@@ -191,7 +193,6 @@
         "spot": "Foco",
         "pointName": "Lámpara {number}",
         "spotName": "Foco {number}",
-        "range": "Alcance (m)",
         "shadow": "Proyecta sombras",
         "here": "Clave donde está la vista",
         "hereHint": "Un foco en el ojo, apuntando al objetivo – una lámpara sobre el objetivo"
@@ -330,7 +331,7 @@
         "animateCamera": "Una cámara (creada al usar su nombre por primera vez, con un plano si es la primera), con clave en un fotograma: posición, objetivo, focal; o mirando a un grupo, o volando por una trayectoria. Devuelve su nombre.",
         "animateShot": "Desde este fotograma la película se ve por esa cámara.",
         "animateSun": "La hora del sol (0 … 24) y la luz del día (0 … 1) en un fotograma.",
-        "animateLight": "Una lámpara o un foco (creado al usar el nombre por primera vez), con clave en un fotograma: posición, objetivo, brillo, color.",
+        "animateLight": "Una lámpara o un foco (creado al usar el nombre por primera vez), con clave en un fotograma: posición, objetivo, brillo, color, alcance y cono de un foco (angle, grados desde su eje).",
         "animateMaterial": "El color y la opacidad de un material en un fotograma.",
         "animateScene": "La frecuencia y el primer y último fotograma; los devuelve.",
         "animatePlay": "Cuando el script termina: muestra un fotograma, reproduce, mira por la cámara.",

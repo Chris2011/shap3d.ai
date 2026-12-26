@@ -281,7 +281,7 @@ const plugin: S3dPlugin = {
       'animateLight',
       scriptLight,
       "s3d.animateLight({ name, kind: 'point' | 'spot', frame, position, target, intensity, color, range, angle, shadow })",
-      "s3d.animateLight({ name: 'Lamp', frame: 1, position: [0, 0, 3], intensity: 0 });\ns3d.animateLight({ name: 'Lamp', frame: 24, intensity: 2 });",
+      "s3d.animateLight({ name: 'Lamp', frame: 1, position: [0, 0, 3], intensity: 0 });\ns3d.animateLight({ name: 'Lamp', frame: 24, intensity: 2 });\ns3d.animateLight({ name: 'Spot', kind: 'spot', frame: 1, position: [0, 0, 5], angle: 10 });\ns3d.animateLight({ name: 'Spot', frame: 24, angle: 45 });",
     );
     extend(
       'animateMaterial',

@@ -140,6 +140,9 @@ export interface LightPose {
   position: Vec;
   target: Vec;
   intensity: number;
+  range: number;
+  /** a spot's cone, degrees from its axis */
+  angle: number;
   color: Vec;
 }
 
@@ -275,12 +278,16 @@ export const cameraPose = (camera: CameraAnimation, scene: SceneAnimation, frame
 };
 
 const lightPose = (light: LightAnimation, frame: number): LightPose => {
-  const values = keyed(light.tracks, frame, { x: 0, y: 0, z: 3, tx: 0, ty: 0, tz: 0, intensity: 1, r: 1, g: 0.9, b: 0.75 });
+  const { range, angle } = light;
+  const values = keyed(light.tracks, frame, { x: 0, y: 0, z: 3, tx: 0, ty: 0, tz: 0, intensity: 1, range, angle, r: 1, g: 0.9, b: 0.75 });
   return {
     light,
     position: [values.x, values.y, values.z],
     target: [values.tx, values.ty, values.tz],
     intensity: Math.max(0, values.intensity),
+    // 0 would be without an end
+    range: Math.max(0.01, values.range),
+    angle: Math.min(89, Math.max(1, values.angle)),
     color: [values.r, values.g, values.b].map((part) => Math.min(1, Math.max(0, part))) as Vec,
   };
 };

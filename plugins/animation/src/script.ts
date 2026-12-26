@@ -440,6 +440,12 @@ export const scriptLight = (_api: ScriptApi, options: LightOptions) => {
     if (options.intensity !== undefined) {
       key('intensity', options.intensity);
     }
+    if (options.range !== undefined) {
+      key('range', options.range);
+    }
+    if (options.angle !== undefined) {
+      key('angle', options.angle);
+    }
     if (options.color !== undefined) {
       const color = rgb(options.color);
       key('r', color.r);
