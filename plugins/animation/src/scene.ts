@@ -206,6 +206,13 @@ export const modelFingerprint = () => {
   const add = (value: number) => {
     hash = (hash * 31 + Math.round(value * 1e4)) % 2147483647;
   };
+  /** by its text, not only its length: a key undone from 50 to 35 is as long as before */
+  const addData = (data: unknown) => {
+    const text = JSON.stringify(data ?? null);
+    for (let k = 0; k < text.length; k++) {
+      hash = (Math.imul(hash, 31) + text.charCodeAt(k)) | 0;
+    }
+  };
   const walk = (entities: Entities) => {
     if (seen.has(entities)) {
       return;
@@ -218,11 +225,11 @@ export const modelFingerprint = () => {
       add(instance.id);
       instance.matrix.elements.forEach(add);
       add(instance.hidden ? 1 : 0);
-      add(JSON.stringify(instance.pluginData ?? null).length);
+      addData(instance.pluginData);
       walk(instance.definition.entities);
     }
   };
   walk(model.root);
-  add(JSON.stringify(model.pluginData ?? null).length);
+  addData(model.pluginData);
   return hash;
 };

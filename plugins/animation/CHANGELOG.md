@@ -5,6 +5,11 @@
 ### Added
 
 - **Clips go over into each other**: _Blend_ in the panel makes a new clip of the one that plays and another one, with both mixed for as many frames as you say – a walk that becomes a run. Turns take the short way round, and what only one of them moves goes from or to its rest. A figure that walks goes on from where it is instead of sliding back (_Go on from there_, can be switched off). The two clips stay as they are, and the exports take the new one along. For scripts `s3d.animateClip(group, name, { blend, frames, onward, copy })`.
+- **Range and cone of lights over time**: both have keys as the brightness does, and the cone of a spot can be set in the panel. For scripts `range` and `angle` of `s3d.animateLight` now are keys at the frame.
+
+### Fixed
+
+- **Undoing a changed key shows at once** in the view and the panel. Until the next frame the value undone went on showing when it had as many digits as the one before.
 
 ## [1.9.0] – 2026-12-25 · Shap3D.ai 0.37.0
 
