@@ -69,6 +69,7 @@ For changes you can see, check them in the running app (`npm run dev`). If scree
 - Short commit subjects in English, in the imperative: _Add …_, _Fix …_, _Move …_. A body with bullet points for larger commits.
 - One topic per commit. Split app, plugin and documentation changes when they stand on their own – and commit a core API before the plugin that uses it.
 - Pull requests target `main`. Describe what changed and how you checked it.
+- A pull request changes at most 10 files and 400 lines (added + deleted, all its commits together). Bigger ones, also from forks, are closed automatically: split the work into pull requests that each work on their own.
 
 ## Community plugins
 

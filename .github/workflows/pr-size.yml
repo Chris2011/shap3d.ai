@@ -1,0 +1,36 @@
+# Closes pull requests that change more than 10 files or 400 lines (added + deleted), with a comment that says why.
+# GitHub cannot keep a pull request from being opened, so this happens right after. The rule is in CONTRIBUTING.md.
+#
+# pull_request_target may write to pull requests from forks too. It runs this file as it is on the default branch;
+# never check out or run anything of the pull request here.
+
+name: Pull request size
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  size:
+    name: At most 10 files and 400 changed lines
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          FILES: ${{ github.event.pull_request.changed_files }}
+          ADDED: ${{ github.event.pull_request.additions }}
+          DELETED: ${{ github.event.pull_request.deletions }}
+        run: |
+          lines=$((ADDED + DELETED))
+          echo "$FILES files, $lines changed lines"
+          if [ "$FILES" -le 10 ] && [ "$lines" -le 400 ]; then
+            exit 0
+          fi
+          gh pr close "$NUMBER" --comment "Thanks for the contribution! This pull request changes $FILES files and $lines lines (added + deleted). The limit is 10 files and 400 lines, so it was closed automatically. Please split it into smaller pull requests that each work on their own, or make this one smaller and reopen it."
+          echo "::error::Too big: at most 10 files and 400 changed lines"
+          exit 1
