@@ -7,6 +7,7 @@
 - **Lights of FBX files come in**: point lights and spots with their place, direction, colour, strength and cone – and what moves or changes over time comes as keys. Suns, area and volume lights are left out.
 - **The zoom of an FBX camera comes in** over time.
 - **Colour and opacity of FBX materials over time come in.** Where a picture gives the colour, only the opacity does.
+- **The cone of a spot over time** goes into an FBX file and comes in from one.
 
 ## [1.13.0] – Shap3D.ai 0.37.0
 

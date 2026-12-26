@@ -249,6 +249,24 @@ export const addFigures = (
       states.map((state) => (state.intensity ?? 1) * CANDELA),
     );
     addKeys(
+      THREE.NumberKeyframeTrack,
+      `${made.uuid}.distance`,
+      [range],
+      states.map((state) => state.range ?? 10),
+    );
+    if (made instanceof THREE.SpotLight) {
+      const cones = states.map((state) => THREE.MathUtils.degToRad(state.angle ?? 30));
+      addKeys(THREE.NumberKeyframeTrack, `${made.uuid}.angle`, [made.angle], cones);
+      // the soft edge keeps its share, as the file has it at rest
+      const inner = 1 - penumbra;
+      addKeys(
+        THREE.NumberKeyframeTrack,
+        `${made.uuid}.innerAngle`,
+        [made.angle * inner],
+        cones.map((cone) => cone * inner),
+      );
+    }
+    addKeys(
       THREE.ColorKeyframeTrack,
       `${made.uuid}.color`,
       made.color.toArray(),

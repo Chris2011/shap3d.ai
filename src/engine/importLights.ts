@@ -11,12 +11,14 @@ interface LightState {
   /** sRGB, 0 … 1 */
   color: number[];
   intensity: number;
+  /** metres */
+  range: number;
+  /** a spot's cone, degrees from its axis */
+  angle: number;
 }
 export interface ImportedLight {
   name: string;
   kind: 'point' | 'spot';
-  range: number;
-  angle: number;
   /** frame by frame; a single one, if it rests */
   states: LightState[];
 }
@@ -28,10 +30,13 @@ const MAX_LIGHTS = 16;
 /** how far a channel may be off between two keys: metres, share */
 const PLACE_OFF = 1e-3;
 const SHARE_OFF = 2e-3;
+/** metres of range, degrees of the cone */
+const REACH_OFF = 0.02;
 
 type Lamp = THREE.PointLight | THREE.SpotLight;
 
-const stateOf = (light: Lamp, conv: THREE.Matrix4): LightState => {
+/** `far`: the range of a lamp without an end of its own */
+const stateOf = (light: Lamp, conv: THREE.Matrix4, far: number): LightState => {
   const world = conv.clone().multiply(light.matrixWorld);
   const position = new THREE.Vector3().setFromMatrixPosition(world);
   const { r, g, b } = light.color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
@@ -40,9 +45,18 @@ const stateOf = (light: Lamp, conv: THREE.Matrix4): LightState => {
     target: position.add(new THREE.Vector3(0, 0, -1).transformDirection(world)).toArray(),
     color: [r, g, b],
     intensity: light.intensity / CANDELA,
+    range: light.distance || far,
+    angle: (light as THREE.SpotLight).isSpotLight ? THREE.MathUtils.radToDeg((light as THREE.SpotLight).angle) : 30,
   };
 };
-const partsOf = ({ position, target, color, intensity }: LightState) => [...position, ...target, ...color, intensity];
+const partsOf = ({ position, target, color, intensity, range, angle }: LightState) => [
+  ...position,
+  ...target,
+  ...color,
+  intensity,
+  range,
+  angle,
+];
 
 /**
  * The scene's lamps placed by `conv` – a sun is none: the model has its own. They belong to the timeline, not to a clip: they
@@ -63,17 +77,16 @@ export const readLights = (
   if (!lamps.length) {
     return [];
   }
-  const moving = sampleMoving(scene, lamps, playing, fps, (lamp) => stateOf(lamp as Lamp, conv), partsOf);
+  // without an end of its own a lamp reaches over the whole model
   const size = new THREE.Box3().setFromObject(scene).applyMatrix4(conv).getSize(new THREE.Vector3()).length();
+  const far = Math.max(10, Math.ceil(2 * size));
+  const moving = sampleMoving(scene, lamps, playing, fps, (lamp) => stateOf(lamp as Lamp, conv, far), partsOf);
   const lights = lamps.map((lamp, number) => {
-    const states = moving?.[number] ?? [stateOf(lamp, conv)];
+    const states = moving?.[number] ?? [stateOf(lamp, conv, far)];
     const spot = (lamp as THREE.SpotLight).isSpotLight;
     const light: ImportedLight = {
       name: lamp.name,
       kind: spot ? 'spot' : 'point',
-      // without an end of its own it reaches over the whole model
-      range: lamp.distance || Math.max(10, Math.ceil(2 * size)),
-      angle: spot ? THREE.MathUtils.radToDeg((lamp as THREE.SpotLight).angle) : 30,
       states,
     };
     return { light, peak: states.reduce((most, { intensity }) => Math.max(most, intensity), 0) };
@@ -89,11 +102,15 @@ export const readLights = (
   }));
 };
 
-/** the light's keys as the animation plugin has them, moved by `shift`; a channel that rests has one */
+/** the light's keys as the animation plugin has them, moved by `shift`; a channel that rests has one, the range and the cone then have none */
 export const lightTracks = ({ states }: ImportedLight, shift: THREE.Vector3, start: number) => {
-  const moved = [...shift.toArray(), ...shift.toArray(), 0, 0, 0, 0];
+  const moved = [...shift.toArray(), ...shift.toArray(), 0, 0, 0, 0, 0, 0];
   const frames = states.map((state) => partsOf(state).map((part, k) => part + moved[k]));
-  return channelTracks(['x', 'y', 'z', 'tx', 'ty', 'tz', 'r', 'g', 'b', 'intensity'], frames, start, (channel) =>
-    channel < 6 ? PLACE_OFF : SHARE_OFF,
+  const { range, angle, ...tracks } = channelTracks(
+    ['x', 'y', 'z', 'tx', 'ty', 'tz', 'r', 'g', 'b', 'intensity', 'range', 'angle'],
+    frames,
+    start,
+    (channel) => (channel < 6 ? PLACE_OFF : channel < 10 ? SHARE_OFF : REACH_OFF),
   );
+  return { ...tracks, ...(range.keys.length > 1 && { range }), ...(angle.keys.length > 1 && { angle }) };
 };

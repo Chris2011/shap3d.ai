@@ -351,13 +351,18 @@ export const fbxOfScene = (
     const stands = states.map((state) => standIn(lightStand(state, FBX_LIGHT)));
     const colors = states.map(({ color = '#ffffff' }) => partsOf(color));
     const strengths = states.map(({ intensity = 1 }) => intensity * 100);
-    const { kind, angle = 30, penumbra = 0.3 } = states[0];
-    const cone: [number, number] | undefined = kind === 'spot' ? [2 * angle * (1 - penumbra), 2 * angle] : undefined;
-    const { id, lamp } = fbx.light(name, stands[0], colors[0], strengths[0], cone);
+    // degrees from edge to edge
+    const cones = states[0].kind === 'spot' ? states.map(({ angle = 30 }) => 2 * angle) : [];
+    const inner = cones.map((cone, frame) => cone * (1 - (states[frame].penumbra ?? 0.3)));
+    const { id, lamp } = fbx.light(name, stands[0], colors[0], strengths[0], cones.length ? [inner[0], cones[0]] : undefined);
     fbx.connect(id, 0n);
     keyPlaces(id, stands[0], stands);
     keyColor(lamp, 'Color', colors[0], colors); // i18n-ignore – name in the file
     keyValue(lamp, 'Intensity', strengths[0], strengths); // i18n-ignore – name in the file
+    if (cones.length) {
+      keyValue(lamp, 'InnerAngle', inner[0], inner); // i18n-ignore – name in the file
+      keyValue(lamp, 'OuterAngle', cones[0], cones); // i18n-ignore – name in the file
+    }
   }
   if (motion?.camera) {
     const { name, states } = motion.camera;

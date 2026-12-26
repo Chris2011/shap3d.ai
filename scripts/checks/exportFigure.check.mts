@@ -163,7 +163,8 @@ const spots = steps.map((frame) => ({
   direction: [Math.sin(frame / 4), 1, -1] as [number, number, number],
   color: '#ff8000',
   intensity: frame / 4,
-  angle: 40,
+  range: 4 + frame,
+  angle: 40 - 2 * (FRAMES - 1 - frame),
   penumbra: 0.5,
 }));
 const first: ExportMotion = {
@@ -330,7 +331,10 @@ for (const [format, read] of [
     const beam = new THREE.Vector3(0, 0, -1);
     assert.ok(beam.transformDirection(lamp.matrixWorld).distanceTo(upwards(spot.direction).normalize()) < 1e-5, `${format} lamp shines`);
     // 1 is 30 candela
-    const { intensity } = [lamp, ...lamp.children].find((child) => (child as THREE.Light).isLight) as THREE.Light;
+    const { intensity, angle, distance } = [lamp, ...lamp.children].find((child) => (child as THREE.Light).isLight) as THREE.SpotLight;
+    assert.ok(Math.abs(THREE.MathUtils.radToDeg(angle) - spot.angle) < 1e-3, `frame ${frame}, ${format} cone: ${angle}`);
+    // FBX has no range
+    assert.ok(Math.abs(distance - (format === 'FBX' ? 0 : spot.range)) < 1e-4, `frame ${frame}, ${format} range: ${distance}`);
     assert.ok(Math.abs(intensity - 30 * spot.intensity) < 1e-3, `frame ${frame}, ${format} lamp: ${intensity}`);
     const eye = new THREE.Vector3().setFromMatrixPosition(camera!.matrixWorld);
     const [x, y, z] = states[frame].position;

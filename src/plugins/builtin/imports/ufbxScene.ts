@@ -148,7 +148,9 @@ const readTakes = (
     }));
     const strengths = new Map([...shaped].map(([node]): [number, number[]] => [node, []]));
     const shown = blinking.map((): boolean[] => []);
-    const shining = new Map([...lamps].map(([node]) => [node, { colors: [] as number[], intensities: [] as number[] }]));
+    const shining = new Map(
+      [...lamps].map(([node]) => [node, { colors: [] as number[], intensities: [] as number[], angles: [] as number[] }]),
+    );
     const views = new Map([...cameras].map(([node]): [number, number[]] => [node, []]));
     const looks = changing.map(() => ({ colors: [] as number[], opacities: [] as number[] }));
     for (const time of times) {
@@ -176,10 +178,11 @@ const readTakes = (
         looks[number].colors.push(...color.toArray());
         looks[number].opacities.push(opacity);
       });
-      shining.forEach(({ colors, intensities }, node) => {
-        const { color, intensity } = shineOf(ufbx, ufbx.glue_moved_light_values(node));
+      shining.forEach(({ colors, intensities, angles }, node) => {
+        const { color, intensity, outer } = shineOf(ufbx, ufbx.glue_moved_light_values(node));
         colors.push(...color.toArray());
         intensities.push(intensity);
+        angles.push(THREE.MathUtils.degToRad(outer / 2));
       });
       shaped.forEach((mesh, node) =>
         strengths.get(node)!.push(...mesh.morphTargetInfluences!.map((_, number) => ufbx.glue_moved_strength(node, number))),
@@ -211,14 +214,18 @@ const readTakes = (
         tracks.push(new THREE.BooleanKeyframeTrack(`${group.uuid}.visible`, times, shown[number]));
       }
     });
-    lamps.forEach(({ uuid, color, intensity }, node) => {
-      const { colors, intensities } = shining.get(node)!;
+    lamps.forEach((lamp, node) => {
+      const { uuid, color, intensity } = lamp;
+      const { colors, intensities, angles } = shining.get(node)!;
       const rest = color.toArray();
       if (colors.some((part, k) => Math.abs(part - rest[k % 3]) > 1e-5)) {
         tracks.push(new THREE.ColorKeyframeTrack(`${uuid}.color`, times, colors));
       }
       if (intensities.some((value) => Math.abs(value - intensity) > 1e-5)) {
         tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.intensity`, times, intensities));
+      }
+      if (lamp instanceof THREE.SpotLight && angles.some((value) => Math.abs(value - lamp.angle) > 1e-5)) {
+        tracks.push(new THREE.NumberKeyframeTrack(`${uuid}.angle`, times, angles));
       }
     });
     cameras.forEach(({ uuid, fov }, node) => {

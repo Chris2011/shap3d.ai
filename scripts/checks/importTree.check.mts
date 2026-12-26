@@ -115,9 +115,9 @@ try {
   assert.ok(Math.abs(looking.length() - 10) < 1e-6, 'as far as the middle');
   assert.equal(result.lights.length, 2);
   const [down, point] = result.lights;
-  assert.deepEqual([down.name, down.kind, down.range, down.states.length], ['Spot', 'spot', 7, 1]);
+  assert.deepEqual([down.name, down.kind, down.states[0].range, down.states.length], ['Spot', 'spot', 7, 1]);
   const [hangs] = down.states;
-  assert.ok(Math.abs(down.angle - 45) < 1e-9 && Math.abs(hangs.color[1] - 128 / 255) < 1e-4 && hangs.intensity === 2);
+  assert.ok(Math.abs(hangs.angle - 45) < 1e-9 && Math.abs(hangs.color[1] - 128 / 255) < 1e-4 && hangs.intensity === 2);
   assert.deepEqual(
     [hangs.position, hangs.target],
     [
@@ -126,7 +126,7 @@ try {
     ],
   );
   assert.deepEqual([point.kind, point.states[0].intensity, point.states[0].position], ['point', 1, [1, 2, 3]]);
-  assert.ok(point.range >= 10, 'one without an end reaches over the model');
+  assert.ok(point.states[0].range >= 10, 'one without an end reaches over the model');
   // lamps far too bright here get darker together, and only the strongest come in
   spot.intensity = 60_000;
   const glaring = new THREE.Group().add(scene, ...Array.from({ length: 20 }, () => new THREE.PointLight('#ffffff', 6000)));
@@ -141,6 +141,7 @@ try {
     new THREE.AnimationClip('Swing', 1, [
       new THREE.VectorKeyframeTrack('Swinging.position', [0, 0.5, 1], [0, 0, 2, 1, 0, 2, 0, 0, 2]),
       new THREE.NumberKeyframeTrack('Swinging.intensity', [0, 1], [0, 30]),
+      new THREE.NumberKeyframeTrack('Swinging.distance', [0, 1], [2, 8]),
     ]),
   ];
   const { lights: swingingLights, motions: unmoved } = await sceneToEntities(lit, new Model(), new THREE.Matrix4(), 'hall');
@@ -155,6 +156,11 @@ try {
     ],
   );
   assert.deepEqual([keyed.z.keys.length, keyed.intensity.keys.length, keyed.intensity.keys[1].value], [1, 2, 1]);
+  assert.deepEqual(
+    keyed.range?.keys.map(({ value }) => value),
+    [2, 8],
+  );
+  assert.equal(keyed.angle, undefined, 'no keys for a cone that rests');
   assert.equal(swinging.intensity, 0, 'it rests again');
   // a camera on a moving dolly that zooms in: frame by frame, looking as far ahead as at rest; one beside it rests
   const stage = new THREE.Group().add(group('Set', {}, box('A', 0, 0)));

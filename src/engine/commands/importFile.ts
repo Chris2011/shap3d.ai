@@ -270,8 +270,8 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
         id: newId(),
         name: light.name || t('import.light', { number: number + 1 }),
         kind: light.kind,
-        range: light.range,
-        angle: light.angle,
+        range: light.states[0].range,
+        angle: light.states[0].angle,
         shadow: false,
         tracks: lightTracks(light, by, timeline.start),
       }));

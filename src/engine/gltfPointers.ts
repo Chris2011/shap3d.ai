@@ -1,4 +1,4 @@
-// What glTF itself has no keys for – colours and strengths of lights, the lens of a camera, colours and opacity of
+// What glTF itself has no keys for – colours, strengths, ranges and cones of lights, the lens of a camera, colours and opacity of
 // materials – over time: the extension KHR_animation_pointer, which three.js neither writes nor reads.
 import * as THREE from 'three';
 import type { GLTFExporterPlugin, GLTFWriter } from 'three/examples/jsm/exporters/GLTFExporter.js';
@@ -28,11 +28,14 @@ interface Writer {
   processAccessor: (attribute: THREE.BufferAttribute) => number;
 }
 
+/** what a light's tracks are called in the file */
+const LIGHT_PROPERTIES: Record<string, string> = { distance: 'range', angle: 'spot/outerConeAngle', innerAngle: 'spot/innerConeAngle' };
+
 /** the property of a track that three.js' exporter does not know, and the object or material it belongs to */
-const pointed = ({ name }: THREE.KeyframeTrack) => /^(.+)\.(color|intensity|fov|baseColorFactor)$/.exec(name);
+const pointed = ({ name }: THREE.KeyframeTrack) => /^(.+)\.(color|intensity|distance|angle|innerAngle|fov|baseColorFactor)$/.exec(name);
 
 /**
- * Takes the tracks named `<uuid>.color` and `<uuid>.intensity` (lights), `<uuid>.fov` (cameras) and
+ * Takes the tracks named `<uuid>.color`, `.intensity`, `.distance`, `.angle` and `.innerAngle` (lights), `<uuid>.fov` (cameras) and
  * `<uuid>.baseColorFactor` (materials: linear r, g, b and opacity) out of the clips; the plugin writes them.
  */
 export const pointerWriter = (clips: THREE.AnimationClip[]) => ({
@@ -61,7 +64,7 @@ export const pointerWriter = (clips: THREE.AnimationClip[]) => ({
             return node?.camera === undefined ? null : `/cameras/${node.camera}/perspective/yfov`;
           }
           const light = node?.extensions?.[LIGHTS]?.light;
-          return light === undefined ? null : `/extensions/${LIGHTS}/lights/${light}/${property}`;
+          return light === undefined ? null : `/extensions/${LIGHTS}/lights/${light}/${LIGHT_PROPERTIES[property] ?? property}`;
         };
         clips.forEach(({ tracks }, number) => {
           const { samplers, channels } = json.animations![number];
@@ -124,7 +127,7 @@ export const readPointers = async (parser: GLTFParser, scene: THREE.Object3D, cl
     const materials: MaterialTracks[] = [];
     for (const { sampler, target } of channels) {
       const [, path, index, property] =
-        /^\/(extensions\/KHR_lights_punctual\/lights|cameras|materials)\/(\d+)\/(color|intensity|perspective\/yfov|pbrMetallicRoughness\/baseColorFactor)$/.exec(
+        /^\/(extensions\/KHR_lights_punctual\/lights|cameras|materials)\/(\d+)\/(color|intensity|range|spot\/outerConeAngle|perspective\/yfov|pbrMetallicRoughness\/baseColorFactor)$/.exec(
           target.extensions?.[POINTER]?.pointer ?? '',
         ) ?? [];
       const things = found.get(`${path === 'cameras' ? 'camera' : path === 'materials' ? 'material' : 'light'} ${index}`);
@@ -150,6 +153,10 @@ export const readPointers = async (parser: GLTFParser, scene: THREE.Object3D, cl
           clip.tracks.push(made(new THREE.ColorKeyframeTrack(`${uuid}.color`, times, part(0, 3))));
         } else if (property === 'intensity') {
           clip.tracks.push(made(new THREE.NumberKeyframeTrack(`${uuid}.intensity`, times, part(0, 1))));
+        } else if (property === 'range') {
+          clip.tracks.push(made(new THREE.NumberKeyframeTrack(`${uuid}.distance`, times, part(0, 1))));
+        } else if (property === 'spot/outerConeAngle') {
+          clip.tracks.push(made(new THREE.NumberKeyframeTrack(`${uuid}.angle`, times, part(0, 1))));
         } else if (property === 'perspective/yfov') {
           clip.tracks.push(made(new THREE.NumberKeyframeTrack(`${uuid}.fov`, times, part(0, 1).map(THREE.MathUtils.radToDeg))));
         } else if (thing instanceof THREE.Material) {

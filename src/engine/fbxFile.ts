@@ -277,7 +277,7 @@ export const createFbx = () => {
   /**
    * a lamp: its place (centimetres), its turn (degrees – FBX lights shine along their −y), colour (0 … 1 each), strength
    * (100 is 1) and for a spot its inner and outer cone (degrees from edge to edge); connect it to its parent like a model.
-   * `lamp` is what its strength and colour are keyed on
+   * `lamp` is what its strength, colour and cone are keyed on
    */
   const light = (title: string, place: { at: Vec3; turn: Vec3 }, color: Vec3, intensity: number, cone?: [number, number]) => {
     const attribute = object('NodeAttribute', title, 'NodeAttribute', 'Light', [
