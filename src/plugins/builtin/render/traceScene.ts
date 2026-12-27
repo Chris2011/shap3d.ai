@@ -2,12 +2,14 @@
 // model's environment or a sky gradient, and the sun.
 import * as THREE from 'three';
 import { GradientEquirectTexture } from 'three-gpu-pathtracer';
+import type { MaterialDef } from '../../../core/document';
+import { glowLook } from '../../../core/textures';
 import type { Editor } from '../../../engine/editor';
 
 /** what the viewer keeps on a face mesh about its material */
 interface FaceSetup {
   map?: THREE.Texture;
-  pbr?: { roughness?: number; metalness?: number };
+  pbr?: MaterialDef;
   transparent: boolean;
   opacity: number;
 }
@@ -18,7 +20,7 @@ const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cac
   const roughness = setup?.pbr?.roughness ?? 0.8;
   const metalness = setup?.pbr?.metalness ?? 0;
   const opacity = setup?.opacity ?? 1;
-  const key = `${map?.uuid ?? '-'}|${roughness}|${metalness}|${opacity}|${source.side}`;
+  const key = `${map?.uuid ?? '-'}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || setup?.pbr?.maps?.glow ? setup.pbr.name : ''}`;
   let material = cache.get(key);
   if (!material) {
     material = new THREE.MeshStandardMaterial({
@@ -30,17 +32,23 @@ const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cac
       transparent: opacity < 1,
       opacity,
       side: source.side,
+      ...glowLook(setup?.pbr, map),
     });
     cache.set(key, material);
   }
   return material;
 };
 
+/** how far the backs of the faces lie behind their fronts (m) */
+const BACK_GAP = 1e-4;
+
 /**
- * the face mesh's triangles for the path tracer: position and normals shared, the vertex colours as RGBA – the tracer
- * reads four values per vertex, and the view's RGB colours would slide into the alpha and make faces see-through
+ * the face mesh's triangles for the path tracer: position (of the fronts) and normals shared, the vertex colours as RGBA – the tracer
+ * reads four values per vertex, and the view's RGB colours would slide into the alpha and make faces see-through.
+ * The backs move a little behind the fronts: in the same place a ray that meets the wrong one of the two first skips
+ * both, runs on inside the solid and never sees the light.
  */
-const traceGeometry = (source: THREE.BufferGeometry, cache: Map<THREE.BufferGeometry, THREE.BufferGeometry>) => {
+const traceGeometry = (source: THREE.BufferGeometry, isBack: boolean, cache: Map<THREE.BufferGeometry, THREE.BufferGeometry>) => {
   let geometry = cache.get(source);
   if (!geometry) {
     geometry = new THREE.BufferGeometry();
@@ -48,6 +56,11 @@ const traceGeometry = (source: THREE.BufferGeometry, cache: Map<THREE.BufferGeom
       if (name !== 'color') {
         geometry.setAttribute(name, attribute);
       }
+    }
+    if (isBack) {
+      const { position, normal } = source.attributes;
+      const moved = Float32Array.from(position.array, (value, k) => value - normal.array[k] * BACK_GAP);
+      geometry.setAttribute('position', new THREE.BufferAttribute(moved, 3));
     }
     const color = source.getAttribute('color');
     if (color) {
@@ -91,7 +104,7 @@ export const buildTraceScene = (editor: Editor, aspect: number) => {
     }
     const source = mesh.material as THREE.Material;
     const copy = new THREE.Mesh(
-      traceGeometry(mesh.geometry, geometries),
+      traceGeometry(mesh.geometry, source.side === THREE.BackSide, geometries),
       traceMaterial(source, mesh.userData.setup as FaceSetup | undefined, materials),
     );
     copy.matrixAutoUpdate = false;

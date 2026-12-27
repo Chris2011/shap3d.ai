@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Glowing materials light what is around them.**
+
+### Fixed
+
+- **Light from the sky and from other faces reaches every face.** Until now shadows were black and some faces showed the inside of a solid.
 
 ## [1.0.1] – Shap3D.ai 0.14.0 (unreleased)
 
