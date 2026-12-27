@@ -1,5 +1,15 @@
 # Changelog – Import formats
 
+## [Unreleased]
+
+### Added
+
+- **FBX files hold a second set of texture coordinates**, read and written: a relief, gloss, metal or glow picture that lies otherwise than the colour picture does so in the file too. Until now such pictures stayed out of exported files and lay wrong in imported ones.
+
+### Fixed
+
+- **Pictures that repeat in an FBX file repeat here too**, moved and turned as the file says. Until now each lay on once. Blender writes the size of a tile where Autodesk's programs write how often it repeats; both are read as they are meant.
+
 ## [1.15.0] – Shap3D.ai 0.39.0
 
 ### Added

@@ -1,7 +1,7 @@
 // The picture of an imported textured material, kept in the model, and how large it lies on the faces.
 import * as THREE from 'three';
 import { IMAGE_LIMIT } from '../utils/imageFile';
-import { uvAttribute } from './meshSimplify';
+import { uvAttribute, uvMatrix } from './meshSimplify';
 import type { MaterialDef, MaterialMapKind } from '../core/document';
 
 /** this many triangles of a mesh are looked at to find how large the picture lies */
@@ -123,7 +123,7 @@ const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start
   if (!uv || !position) {
     return null;
   }
-  map.updateMatrix();
+  const placed = uvMatrix(map);
   const index = geometry.getIndex();
   const corner = (i: number) => (index ? index.getX(i) : i);
   const points = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -134,7 +134,7 @@ const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start
   for (let i = start; i + 2 < start + count; i += step) {
     for (let k = 0; k < 3; k++) {
       points[k].fromBufferAttribute(position as THREE.BufferAttribute, corner(i + k)).applyMatrix4(matrix);
-      coords[k].fromBufferAttribute(uv, corner(i + k)).applyMatrix3(map.matrix);
+      coords[k].fromBufferAttribute(uv, corner(i + k)).applyMatrix3(placed);
     }
     const edge1 = points[1].clone().sub(points[0]),
       edge2 = points[2].clone().sub(points[0]);
@@ -243,10 +243,8 @@ export const importedShine = (material: THREE.Material): Pick<MaterialDef, 'roug
 };
 
 /** how a texture lies on: by which coordinates, moved, turned and repeated how */
-const layOf = (texture: THREE.Texture) => {
-  texture.updateMatrix();
-  return [texture.channel, texture.flipY, ...texture.matrix.elements.map((part) => part.toFixed(5))].join(' ');
-};
+const layOf = (texture: THREE.Texture) =>
+  [texture.channel, texture.flipY, ...uvMatrix(texture).elements.map((part) => part.toFixed(5))].join(' ');
 
 /** the first of the further pictures that lies otherwise than the leading one (ao over the whole object, a fine relief) */
 export const secondMap = (material: THREE.Material): THREE.Texture | null => {

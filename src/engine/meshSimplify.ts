@@ -5,6 +5,14 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 export const uvAttribute = (geometry: THREE.BufferGeometry, map: THREE.Texture) =>
   geometry.getAttribute(map.channel ? `uv${map.channel}` : 'uv') as THREE.BufferAttribute | undefined;
 
+/** where a map's own move, turn and repeat put texture coordinates; a loader may have set the matrix itself */
+export const uvMatrix = (map: THREE.Texture) => {
+  if (map.matrixAutoUpdate) {
+    map.updateMatrix();
+  }
+  return map.matrix;
+};
+
 /**
  * Meshes too fine to import (a scan, a generated model of millions of triangles) are made coarser as a whole with
  * meshoptimizer – the whole shape comes in with less detail, instead of only the part up to the limit.

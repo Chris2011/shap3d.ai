@@ -83,11 +83,13 @@ export const fbxOfScene = (
     const normals: number[] = [];
     const faces: number[][] = [];
     const faceUvs: (number[] | null)[] = [];
+    const faceUvs2: (number[] | null)[] = [];
     const faceColors: (number[] | null)[] = [];
     const tint = new THREE.Color();
+    const hasSecond = meshes.some(({ geometry }) => geometry.attributes.uv1);
     const faceMaterials: number[] = [];
     meshes.forEach(({ geometry }, material) => {
-      const { position, normal, uv, color } = geometry.attributes;
+      const { position, normal, uv, uv1, color } = geometry.attributes;
       const triangles = () => Array.from({ length: position.count / 3 }, (_, at) => [at * 3, at * 3 + 1, at * 3 + 2]);
       for (const corners of polygonsOf(geometry) ?? triangles()) {
         faces.push(
@@ -105,12 +107,18 @@ export const fbxOfScene = (
           }),
         );
         faceUvs.push(uv ? corners.flatMap((k) => [uv.getX(k), uv.getY(k)]) : null);
+        // each set is there for all: what has no second one shows by its first
+        const second = uv1 ?? uv;
+        faceUvs2.push(hasSecond && second ? corners.flatMap((k) => [second.getX(k), second.getY(k)]) : null);
         // the file has them as pictures have theirs (sRGB)
         faceColors.push(color ? corners.flatMap((k) => tint.fromBufferAttribute(color, k).convertLinearToSRGB().toArray()) : null);
         faceMaterials.push(material);
       }
     });
-    return { id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceColors, faceMaterials }), numbers };
+    return {
+      id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceUvs2, faceColors, faceMaterials }),
+      numbers,
+    };
   };
 
   /** per clip of the motion the keys of all that leaves its rest in it – written last, so the takes are in the order of the clips */
@@ -144,11 +152,8 @@ export const fbxOfScene = (
     const key = `${material.uuid} ${looks.length ? JSON.stringify(frames) : ''}`;
     let id = materials.get(key);
     if (id === undefined) {
-      // shortcut: a picture on the second texture coordinates stays out, the file has one set – write two when it is missed
-      const [normalMap, roughnessMap, metalnessMap] = [material.normalMap, material.roughnessMap, material.metalnessMap].map((map) =>
-        map?.channel ? null : map,
-      );
-      const glows = !!material.emissive.getHex() && !material.emissiveMap?.channel;
+      const { normalMap, roughnessMap, metalnessMap, emissiveMap } = material;
+      const pictures = { normal: normalMap, roughnessImage: roughnessMap, metalnessImage: metalnessMap, glowImage: emissiveMap };
       id = fbx.material({
         name: looks.length ? `${material.name} ${title}` : material.name,
         color,
@@ -161,9 +166,10 @@ export const fbxOfScene = (
         // three.js reads the roughness from the green, the metalness from the blue of what may be one picture
         roughnessImage: roughnessMap ? pictureOf(roughnessMap, 1) : undefined,
         metalnessImage: metalnessMap ? pictureOf(metalnessMap, 2) : undefined,
-        glow: glows ? material.emissiveIntensity : 0,
+        glow: material.emissive.getHex() ? material.emissiveIntensity : 0,
         glowColor: `#${material.emissive.getHexString()}`,
-        glowImage: glows && material.emissiveMap ? pictureOf(material.emissiveMap) : undefined,
+        glowImage: emissiveMap ? pictureOf(emissiveMap) : undefined,
+        second: (Object.keys(pictures) as (keyof typeof pictures)[]).filter((kind) => pictures[kind]?.channel),
       });
       materials.set(key, id);
       // a picture takes the colour's place

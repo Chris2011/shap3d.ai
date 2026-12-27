@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { readMotions, readMovingParts, readRig } from '../../src/engine/importRig.ts';
+import { uvMatrix } from '../../src/engine/meshSimplify.ts';
 import { readShapes } from '../../src/engine/importShapes.ts';
 import { fbxOfScene } from '../../src/plugins/builtin/imports/fbxExport.ts';
 import { readFbx, ufbxFrom } from '../../src/plugins/builtin/imports/ufbxScene.ts';
@@ -614,6 +615,102 @@ assert.deepEqual([platedBack.material.alphaTest, platedBack.material.opacity], [
 const { normalMap, roughnessMap, metalnessMap, metalness } = platedBack.material;
 assert.ok(Math.abs(metalness - 0.6) < 1e-3, `metalness ${metalness}`);
 assert.deepEqual([!!normalMap, !!roughnessMap, !!metalnessMap], [true, true, true], 'pictures');
+
+// pictures on the second texture coordinates: the set goes into the file, and each picture says which is its own
+const veneer = material('Veneer', '#ffffff');
+[veneer.map, veneer.normalMap, veneer.emissiveMap] = [new THREE.Texture(), new THREE.Texture(), new THREE.Texture()];
+veneer.emissive.set('#ffffff');
+veneer.normalMap.channel = veneer.emissiveMap.channel = 1;
+const twoSets = box(1, veneer);
+const { uv } = twoSets.geometry.attributes;
+twoSets.geometry.setAttribute(
+  'uv1',
+  new THREE.BufferAttribute(
+    Float32Array.from(uv.array, (value) => value * 0.25 + 0.5),
+    2,
+  ),
+);
+const veneered = new THREE.Group();
+veneered.name = 'Plated';
+// beside it a mesh with one set, whose second then is its first
+const oneSet = box(1, material('Plain', '#808080'));
+veneered.add(twoSets, oneSet);
+const veneerBack = readPlated(fbxOfScene(veneered, () => `data:image/png;base64,${PNG}`));
+const veneerLook = [veneerBack.material].flat()[0];
+assert.deepEqual([veneerLook.map!.channel, veneerLook.normalMap!.channel, veneerLook.emissiveMap!.channel], [0, 1, 1]);
+const [setA, setB] = [veneerBack.geometry.attributes.uv, veneerBack.geometry.attributes.uv1];
+assert.equal(setB.count, setA.count);
+const halves = [0, 0];
+for (let corner = 0; corner < setA.count; corner++) {
+  const [a, b] = [setA.getX(corner), setB.getX(corner)];
+  assert.ok(Math.abs(b - a * 0.25 - 0.5) < 1e-6 || Math.abs(b - a) < 1e-6, `${a} ${b}`);
+  halves[Math.abs(b - a * 0.25 - 0.5) < 1e-6 ? 0 : 1]++;
+}
+assert.deepEqual(halves, [36, 36]);
+
+// a picture that repeats: Autodesk's programs write how often, Blender the size of one
+const repeating = (creator: string) => `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+  FBXVersion: 7400
+  Creator: "${creator}"
+}
+Objects:  {
+  Geometry: 1, "Geometry::Plated", "Mesh" {
+    Vertices: *9 { a: 0,0,0,1,0,0,0,1,0 }
+    PolygonVertexIndex: *3 { a: 0,1,-3 }
+    LayerElementUV: 0 {
+      Name: "map1"
+      MappingInformationType: "ByPolygonVertex"
+      ReferenceInformationType: "Direct"
+      UV: *6 { a: 0,0,1,0,0,1 }
+    }
+    LayerElementMaterial: 0 {
+      MappingInformationType: "AllSame"
+      ReferenceInformationType: "IndexToDirect"
+      Materials: *1 { a: 0 }
+    }
+    Layer: 0 {
+      LayerElement:  { Type: "LayerElementUV"
+        TypedIndex: 0 }
+      LayerElement:  { Type: "LayerElementMaterial"
+        TypedIndex: 0 }
+    }
+  }
+  Model: 2, "Model::Plated", "Mesh" { }
+  Material: 3, "Material::Tiles", "" { ShadingModel: "phong" }
+  Texture: 4, "Texture::Tiles", "" {
+    Properties70:  {
+      P: "Translation", "Vector", "", "A",0.25,0,0
+      P: "Scaling", "Vector", "", "A",4,2,1
+    }
+    RelativeFilename: "tiles.png"
+  }
+}
+Connections:  {
+  C: "OO",1,2
+  C: "OO",2,0
+  C: "OO",3,2
+  C: "OP",4,3, "DiffuseColor"
+}
+`;
+const placeOf = (creator: string) => {
+  const scene = readFbx(
+    ufbx,
+    new TextEncoder().encode(repeating(creator)).slice().buffer,
+    new THREE.LoadingManager(),
+    (_url, _name, done) => {
+      done();
+      return new THREE.Texture();
+    },
+  );
+  let map: THREE.Texture | null = null;
+  scene.traverse((node) => {
+    map ??= [(node as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material].flat()[0]?.map ?? null;
+  });
+  return new THREE.Vector2(1, 1).applyMatrix3(uvMatrix(map!)).toArray();
+};
+assert.deepEqual(placeOf('FBX SDK/FBX Plugins version 2020.3'), [4.25, 2]);
+assert.deepEqual(placeOf('Blender (stable FBX IO) - 4.2.0'), [(1 - 0.25) / 4, 0.5]);
 
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);

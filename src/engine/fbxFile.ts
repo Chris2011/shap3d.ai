@@ -200,6 +200,8 @@ export interface FbxMaterial {
   glow?: number;
   glowColor?: string;
   glowImage?: string;
+  /** those of the pictures that lie by `faceUvs2` */
+  second?: ('normal' | 'roughnessImage' | 'metalnessImage' | 'glowImage')[];
 }
 
 export interface FbxMesh {
@@ -212,11 +214,16 @@ export interface FbxMesh {
   normalsBy: 'vertex' | 'corner';
   /** per face u, v of each corner, v upwards; null: none */
   faceUvs: (number[] | null)[];
+  /** a second set of them */
+  faceUvs2?: (number[] | null)[];
   /** per face red, green, blue (sRGB, 0 … 1) of each corner; null: white. Left out: the mesh has none */
   faceColors?: (number[] | null)[];
   /** per face the number of its material, in the order they are connected to the model */
   faceMaterials: number[];
 }
+
+/** the names of a mesh's sets of texture coordinates, by which its pictures find theirs */
+const UV_SETS = ['UVMap', 'UVMap2']; // i18n-ignore – names in the file
 
 export const createFbx = () => {
   const objects: FbxNode[] = [];
@@ -310,7 +317,7 @@ export const createFbx = () => {
     return { id, lamp: attribute };
   };
 
-  const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceColors, faceMaterials }: FbxMesh) => {
+  const geometry = (title: string, { vertices, faces, normals, normalsBy, faceUvs, faceUvs2, faceColors, faceMaterials }: FbxMesh) => {
     /** the different values of all corners, and which of them each corner has */
     const indexed = (own: (number[] | null)[], none: number[]) => {
       const values: number[] = [];
@@ -330,12 +337,12 @@ export const createFbx = () => {
       );
       return { values, index };
     };
-    const uvs = indexed(faceUvs, [0, 0]);
+    const uvSets = [faceUvs, ...(faceUvs2?.some(Boolean) ? [faceUvs2] : [])].map((own) => indexed(own, [0, 0]));
     const colors = faceColors?.some(Boolean) ? indexed(faceColors, [1, 1, 1]) : null;
-    const layer = (type: string, name: string, mapping: string, reference: string, ...data: FbxNode[]) =>
+    const layer = (type: string, name: string, mapping: string, reference: string, data: FbxNode[], number = 0) =>
       node(
         type,
-        [0],
+        [number],
         [
           node('Version', [101]),
           node('Name', [name]),
@@ -351,20 +358,18 @@ export const createFbx = () => {
       node('PolygonVertexIndex', [
         Int32Array.from(faces.flatMap((face) => face.map((vertex, k) => (k === face.length - 1 ? ~vertex : vertex)))),
       ]),
-      layer(
-        'LayerElementNormal',
-        '',
-        normalsBy === 'vertex' ? 'ByVertice' : 'ByPolygonVertex',
-        'Direct',
+      layer('LayerElementNormal', '', normalsBy === 'vertex' ? 'ByVertice' : 'ByPolygonVertex', 'Direct', [
         node('Normals', [Float64Array.from(normals)]),
-      ),
-      layer(
-        'LayerElementUV',
-        'UVMap',
-        'ByPolygonVertex',
-        'IndexToDirect',
-        node('UV', [Float64Array.from(uvs.values)]),
-        node('UVIndex', [Int32Array.from(uvs.index)]),
+      ]),
+      ...uvSets.map(({ values, index }, number) =>
+        layer(
+          'LayerElementUV',
+          UV_SETS[number],
+          'ByPolygonVertex',
+          'IndexToDirect',
+          [node('UV', [Float64Array.from(values)]), node('UVIndex', [Int32Array.from(index)])],
+          number,
+        ),
       ),
       ...(colors
         ? [
@@ -374,12 +379,14 @@ export const createFbx = () => {
               'ByPolygonVertex',
               'IndexToDirect',
               // with an opacity each
-              node('Colors', [Float64Array.from(colors.values.flatMap((part, k) => (k % 3 === 2 ? [part, 1] : [part])))]),
-              node('ColorIndex', [Int32Array.from(colors.index)]),
+              [
+                node('Colors', [Float64Array.from(colors.values.flatMap((part, k) => (k % 3 === 2 ? [part, 1] : [part])))]),
+                node('ColorIndex', [Int32Array.from(colors.index)]),
+              ],
             ),
           ]
         : []),
-      layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', node('Materials', [Int32Array.from(faceMaterials)])),
+      layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', [node('Materials', [Int32Array.from(faceMaterials)])]),
       node(
         'Layer',
         [0],
@@ -390,6 +397,16 @@ export const createFbx = () => {
           ),
         ],
       ),
+      // each further set lies in a layer of its own
+      ...uvSets
+        .slice(1)
+        .map((_, at) =>
+          node(
+            'Layer',
+            [at + 1],
+            [node('Version', [100]), node('LayerElement', [], [node('Type', ['LayerElementUV']), node('TypedIndex', [at + 1])])],
+          ),
+        ),
     ]);
   };
 
@@ -483,7 +500,7 @@ export const createFbx = () => {
   };
 
   const fileNames = new Set<string>();
-  const texture = (url: string | undefined, title: string, material: bigint, slot: string) => {
+  const texture = (url: string | undefined, title: string, material: bigint, slot: string, uvSet = 0) => {
     const match = /^data:image\/([^;,]+);base64,(.*)$/s.exec(url ?? '');
     if (!match) {
       return;
@@ -505,7 +522,7 @@ export const createFbx = () => {
       node('Type', ['TextureVideoClip']),
       node('Version', [202]),
       node('TextureName', [`${title}\0\x01Texture`]),
-      properties(property('UVSet', 'KString', '', '', 'UVMap'), property('UseMaterial', 'bool', '', '', 1)),
+      properties(property('UVSet', 'KString', '', '', UV_SETS[uvSet]), property('UseMaterial', 'bool', '', '', 1)),
       node('Media', [`${title}\0\x01Video`]),
       node('FileName', [file]),
       node('RelativeFilename', [file]),
@@ -528,7 +545,9 @@ export const createFbx = () => {
     glow = 0,
     glowColor = '#ffffff',
     glowImage,
+    second = [],
   }: FbxMaterial) => {
+    const setOf = (kind: (typeof second)[number]) => (second.includes(kind) ? 1 : 0);
     const partsOf = (tone: string) => [1, 3, 5].map((at) => parseInt(tone.slice(at, at + 2), 16) / 255 || 0);
     const [r, g, b] = image ? [1, 1, 1] : partsOf(color);
     const [glowR, glowG, glowB] = glow > 0 ? partsOf(glowColor) : [0, 0, 0];
@@ -553,15 +572,15 @@ export const createFbx = () => {
     if (picture !== undefined && cutOut) {
       connect(picture, id, 'TransparencyFactor');
     }
-    if (picture !== undefined && glowImage === image) {
+    if (picture !== undefined && glowImage === image && !setOf('glowImage')) {
       connect(picture, id, 'EmissiveColor');
     } else {
-      texture(glowImage, `${name} glow`, id, 'EmissiveColor');
+      texture(glowImage, `${name} glow`, id, 'EmissiveColor', setOf('glowImage'));
     }
-    texture(normal, `${name} normal`, id, 'NormalMap');
+    texture(normal, `${name} normal`, id, 'NormalMap', setOf('normal'));
     // where Blender writes and reads them
-    texture(roughnessImage, `${name} roughness`, id, 'ShininessExponent');
-    texture(metalnessImage, `${name} metalness`, id, 'ReflectionFactor');
+    texture(roughnessImage, `${name} roughness`, id, 'ShininessExponent', setOf('roughnessImage'));
+    texture(metalnessImage, `${name} metalness`, id, 'ReflectionFactor', setOf('metalnessImage'));
     return id;
   };
 

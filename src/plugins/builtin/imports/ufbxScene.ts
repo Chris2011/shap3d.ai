@@ -59,6 +59,7 @@ export interface UfbxExports {
   glue_positions(): number;
   glue_normals(): number;
   glue_uvs(): number;
+  glue_uvs_for(node: number, texture: number, count: number): number;
   glue_colors(): number;
   glue_materials(): number;
   glue_joints(): number;
@@ -73,6 +74,9 @@ export interface UfbxExports {
   glue_material_glow(material: number): number;
   glue_material_texture(material: number, slot: number): number;
   glue_texture_filename(texture: number): number;
+  glue_texture_uv_set(texture: number): number;
+  glue_texture_apart(texture: number): number;
+  glue_texture_matrix(texture: number): number;
   glue_texture_content(texture: number): number;
   glue_texture_content_size(texture: number): number;
 }
@@ -287,6 +291,8 @@ export const readFbx = (
   try {
     // pictures: embedded ones as they are, the others by their file name
     const textures = new Map<number, THREE.Texture>();
+    /** the sets of texture coordinates beside the first: a texture that names each */
+    const uvSets = new Map<string, number>();
     const textureOf = (index: number, colour: boolean) => {
       let texture = textures.get(index);
       if (!texture) {
@@ -297,6 +303,19 @@ export const readFbx = (
           : null;
         texture = load(own ?? name, name, () => own && URL.revokeObjectURL(own));
         texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        if (ufbx.glue_texture_apart(index)) {
+          const set = text(ufbx.glue_texture_uv_set(index));
+          if (!uvSets.has(set)) {
+            uvSets.set(set, index);
+          }
+          texture.channel = [...uvSets.keys()].indexOf(set) + 1;
+        }
+        const placed = ufbx.glue_texture_matrix(index);
+        if (placed) {
+          const m = new Float64Array(ufbx.memory.buffer, placed, 16);
+          texture.matrixAutoUpdate = false;
+          texture.matrix.set(m[0], m[4], m[12], m[1], m[5], m[13], 0, 0, 1);
+        }
         textures.set(index, texture);
       }
       if (colour) {
@@ -441,6 +460,10 @@ export const readFbx = (
       geometry.setAttribute('normal', new THREE.BufferAttribute(pick(normals, 9), 3));
       if (ufbx.glue_mesh_has_uvs(node)) {
         geometry.setAttribute('uv', new THREE.BufferAttribute(pick(uvs, 6), 2));
+        [...uvSets.values()].forEach((texture, number) => {
+          ufbx.glue_uvs_for(node, texture, count);
+          geometry.setAttribute(`uv${number + 1}`, new THREE.BufferAttribute(pick(uvs, 6), 2));
+        });
       }
       let colors: Float32Array | null = null;
       if (ufbx.glue_mesh_has_colors(node)) {

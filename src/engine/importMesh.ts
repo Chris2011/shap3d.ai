@@ -13,7 +13,7 @@ import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
 import { readSun, type ImportedSun } from './importSun';
 import { readLooks, type MaterialLook } from './importLooks';
-import { simplifyToLimit, triangleCount, uvAttribute } from './meshSimplify';
+import { simplifyToLimit, triangleCount, uvAttribute, uvMatrix } from './meshSimplify';
 
 /**
  * Turns a loaded three.js scene (Collada, glTF, OBJ, STL) into our entities: one group per named node, copies as one
@@ -76,7 +76,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
     // compressed textures cannot be drawn, a picture from elsewhere cannot be read back
     return null;
   }
-  map.updateMatrix();
+  const matrix = uvMatrix(map);
   const index = geometry.getIndex();
   const point = new THREE.Vector2();
   const sum = new THREE.Color(0, 0, 0);
@@ -84,7 +84,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   const step = Math.max(1, Math.ceil(count / MAX_SAMPLES));
   let weight = 0;
   for (let i = start; i < start + count; i += step) {
-    point.fromBufferAttribute(uv, index ? index.getX(i) : i).applyMatrix3(map.matrix);
+    point.fromBufferAttribute(uv, index ? index.getX(i) : i).applyMatrix3(matrix);
     const u = point.x - Math.floor(point.x);
     const v = point.y - Math.floor(point.y);
     const x = Math.min(SAMPLE_SIZE - 1, Math.floor(u * SAMPLE_SIZE));
@@ -330,7 +330,7 @@ export const sceneToEntities = async (
     const place = new THREE.Vector2();
     /** where a corner lies in a picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over */
     const placeOn = (map: THREE.Texture, uv: THREE.BufferAttribute, at: number) => {
-      place.fromBufferAttribute(uv, at).applyMatrix3(map.matrix);
+      place.fromBufferAttribute(uv, at).applyMatrix3(uvMatrix(map));
       return [place.x, map.flipY ? place.y : 1 - place.y];
     };
     const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];

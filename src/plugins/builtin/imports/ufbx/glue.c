@@ -273,6 +273,8 @@ static float *joints, *weights;
 static int32_t *materials;
 /** the mesh's point of each corner */
 static uint32_t *points;
+/** and which of the mesh's corners it is */
+static uint32_t *wedges;
 static size_t capacity;
 
 /** triangulates the node's mesh into the arrays below; returns the number of triangles */
@@ -281,7 +283,7 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   const ufbx_mesh *mesh = owner->mesh;
   size_t count = mesh->num_triangles;
   if (count > capacity) {
-    free(positions), free(normals), free(uvs), free(colors), free(materials), free(joints), free(weights), free(points);
+    free(positions), free(normals), free(uvs), free(colors), free(materials), free(joints), free(weights), free(points), free(wedges);
     positions = malloc(count * 9 * sizeof(float));
     normals = malloc(count * 9 * sizeof(float));
     uvs = malloc(count * 6 * sizeof(float));
@@ -290,6 +292,7 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
     joints = malloc(count * 12 * sizeof(float));
     weights = malloc(count * 12 * sizeof(float));
     points = malloc(count * 3 * sizeof(uint32_t));
+    wedges = malloc(count * 3 * sizeof(uint32_t));
     capacity = count;
   }
   const ufbx_skin_deformer *skin = skin_of(mesh);
@@ -319,6 +322,7 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
       colors[at * 3] = (float)color.x, colors[at * 3 + 1] = (float)color.y, colors[at * 3 + 2] = (float)color.z;
       uint32_t vertex = mesh->vertex_indices.data[index];
       points[at] = vertex;
+      wedges[at] = index;
       if (skin) {
         // ufbx has the strongest first
         ufbx_skin_vertex hangs = vertex < skin->vertices.count ? skin->vertices.data[vertex] : (ufbx_skin_vertex){0};
@@ -357,6 +361,24 @@ EXPORT const float *glue_shape_offsets(size_t node, size_t number, size_t count)
 EXPORT const float *glue_positions(void) { return positions; }
 EXPORT const float *glue_normals(void) { return normals; }
 EXPORT const float *glue_uvs(void) { return uvs; }
+/** the set of texture coordinates a picture names, as far as the mesh has it, else its first */
+static const ufbx_vertex_vec2 *uvs_for(const ufbx_mesh *mesh, const ufbx_texture *texture) {
+  for (size_t i = 0; i < mesh->uv_sets.count; i++) {
+    if (!strcmp(mesh->uv_sets.data[i].name.data, texture->uv_set.data)) {
+      return &mesh->uv_sets.data[i].vertex_uv;
+    }
+  }
+  return &mesh->vertex_uv;
+}
+/** glue_uvs for a picture that goes by another set. Right after glue_mesh_triangles of the node, with the number of triangles it gave */
+EXPORT const float *glue_uvs_for(size_t node, size_t texture, size_t count) {
+  const ufbx_vertex_vec2 *set = uvs_for(scene->nodes.data[node]->mesh, scene->textures.data[texture]);
+  for (size_t at = 0; at < count * 3; at++) {
+    ufbx_vec2 uv = ufbx_get_vertex_vec2(set, wedges[at]);
+    uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
+  }
+  return uvs;
+}
 EXPORT const float *glue_colors(void) { return colors; }
 EXPORT const int32_t *glue_materials(void) { return materials; }
 EXPORT const float *glue_joints(void) { return joints; }
@@ -446,6 +468,35 @@ EXPORT int32_t glue_material_texture(size_t material, int slot) {
 EXPORT const char *glue_texture_filename(size_t texture) {
   const ufbx_texture *t = scene->textures.data[texture];
   return t->relative_filename.length ? t->relative_filename.data : t->filename.data;
+}
+EXPORT const char *glue_texture_uv_set(size_t texture) { return scene->textures.data[texture]->uv_set.data; }
+/** whether it goes by other texture coordinates than the first ones in any mesh */
+EXPORT int glue_texture_apart(size_t texture) {
+  for (size_t i = 0; i < scene->meshes.count; i++) {
+    const ufbx_mesh *mesh = scene->meshes.data[i];
+    const ufbx_vertex_vec2 *set = uvs_for(mesh, scene->textures.data[texture]);
+    if (set != &mesh->vertex_uv && set != &mesh->uv_sets.data[0].vertex_uv) {
+      return 1;
+    }
+  }
+  return 0;
+}
+/** from the mesh's texture coordinates to the picture's: a column-major 4 × 4 matrix, NULL when they are the same */
+EXPORT const double *glue_texture_matrix(size_t texture) {
+  const ufbx_texture *t = scene->textures.data[texture];
+  if (!t->has_uv_transform) {
+    return NULL;
+  }
+  // Autodesk's programs mean the number of repeats by "Scaling", Blender writes the size of one
+  int blender = scene->metadata.exporter == UFBX_EXPORTER_BLENDER_BINARY || scene->metadata.exporter == UFBX_EXPORTER_BLENDER_ASCII;
+  const ufbx_matrix *m = blender ? &t->uv_to_texture : &t->texture_to_uv;
+  for (int column = 0; column < 4; column++) {
+    for (int row = 0; row < 3; row++) {
+      matrix[column * 4 + row] = m->cols[column].v[row];
+    }
+    matrix[column * 4 + 3] = column == 3 ? 1.0 : 0.0;
+  }
+  return matrix;
 }
 EXPORT const void *glue_texture_content(size_t texture) { return scene->textures.data[texture]->content.data; }
 EXPORT size_t glue_texture_content_size(size_t texture) { return scene->textures.data[texture]->content.size; }
