@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
 import { SMOOTH_MIN_COS, pictureTint, shownColors, type Entities, type Instance } from '../../core/model';
-import { glowLook, imageTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
+import { glowLook, mapTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 import { MAP_SLOTS } from '../importTexture';
 import type { MaterialMapKind } from '../../core/document';
@@ -32,8 +32,8 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
     const maps = isBaked ? undefined : material?.maps;
     const pictures = Object.fromEntries(
       Object.entries(MAP_SLOTS).flatMap(([kind, slot]) => {
-        const url = maps?.[kind as MaterialMapKind];
-        return url && kind !== 'glow' ? [[slot, imageTexture(url, true)]] : [];
+        const texture = maps && kind !== 'glow' ? mapTexture(material, kind as MaterialMapKind) : undefined;
+        return texture ? [[slot, texture]] : [];
       }),
     );
     const wet = Math.min(1, material?.wet ?? 0);
@@ -73,7 +73,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
   /** the faces of `ents`, one mesh per material; `inherit` colours the unpainted ones */
   const meshesOf = (ents: Entities, inherit?: string) => {
     const meshes: THREE.Mesh[] = [];
-    const byMat = new Map<string, (BakeFace & { colors?: number[] })[]>();
+    const byMat = new Map<string, (BakeFace & { uv2?: number[]; colors?: number[] })[]>();
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
     const polygonsByMat = new Map<string, number[][]>();
@@ -97,6 +97,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
         points: tri.map((i) => pts[i]),
         normal,
         ...(face.uv ? { uv: tri.flatMap((i) => [face.uv![i * 2], face.uv![i * 2 + 1]]) } : {}),
+        ...(face.uv2 ? { uv2: tri.flatMap((i) => [face.uv2![i * 2], face.uv2![i * 2 + 1]]) } : {}),
         ...(tint && { colors: tri.flatMap((i) => tint.slice(i * 3, i * 3 + 3)) }),
       });
       byMat.set(key, faces);
@@ -157,18 +158,15 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
         }
       } else if (tile) {
         material = getMat(name, frontColor, picture?.map);
-        const uvs: number[] = [];
-        for (const face of faces) {
-          if (face.uv) {
-            uvs.push(...face.uv);
-            continue;
-          }
+        const places = faces.map((face) => {
           const { basisU, basisV } = textureAxes(definition, face.normal);
-          for (const point of face.points) {
-            uvs.push(...tileUv(tile, point, basisU, basisV));
-          }
+          return face.uv ?? face.points.flatMap((point) => tileUv(tile, point, basisU, basisV));
+        });
+        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(places.flat(), 2));
+        if (definition?.uv2Maps) {
+          const second = faces.flatMap(({ uv2 }, number) => uv2 ?? places[number]);
+          geometry.setAttribute('uv1', new THREE.Float32BufferAttribute(second, 2));
         }
-        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       }
       meshes.push(new THREE.Mesh(geometry, material ?? getMat(name, name === GRADIENTS ? '#ffffff' : frontColor)));
     }

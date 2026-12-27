@@ -77,6 +77,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **The wet layer and the holes of pictures come in** from glTF and GLB files.
 - **A separate picture for the holes counts**: where a file keeps the see-through parts of a material in a picture of its own (`map_d` in OBJ), they are cut out.
 - **Colours per corner tint a picture** as the glTF format wants it: shading and dirt baked into the points of a glTF or GLB file show over its pictures, in the view, in the render preview and in exported glTF and GLB files. Until now the picture hid them. FBX and OBJ files keep the picture alone, as other programs show them.
+- **Pictures that lie otherwise than the colour picture lie right**: files that spread their ao picture over the whole object, or repeat a fine relief more often than the colour, look as meant. Faces keep a second set of texture coordinates for them, also when they are cut, joined and copied, and glTF, GLB and USDZ files hold it. Until now such a picture lay like the colour picture, with dark spots in the wrong places.
 - **Equal pictures stay one material** when several meshes of a file show different parts of them. Until now there could be one per mesh.
 - **Tinted pictures come in tinted**: a material's colour multiplies its picture as in other viewers. Until now the picture came in without it.
 - **TGA pictures come in**, inside a file or picked together with it.

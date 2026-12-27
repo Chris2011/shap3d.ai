@@ -6,7 +6,7 @@
 
 - **The sun of an FBX file comes in**: a directional light becomes the sun of an empty model, with its motion over time.
 - **Vertex colours of FBX files come in**, and an exported FBX file holds the colours that run within a face.
-- **Exported FBX files hold the normal, roughness and metalness pictures** of their materials, where Blender keeps them. FBX has no place for ao pictures and the wet layer.
+- **Exported FBX files hold the normal, roughness and metalness pictures** of their materials, where Blender keeps them. FBX has no place for ao pictures and the wet layer. Pictures on the second texture coordinates stay out.
 - **Metalness from Blender's and our own FBX files comes in**, its picture too.
 - **Pictures with holes keep them in FBX files** (hair, leaves), written and read. Until now the holes came back black. A separate picture for them is read too.
 - **Glowing materials** come in from FBX files and go into them, with their colour, strength and picture. FBX has no place for a colour over a glow picture.

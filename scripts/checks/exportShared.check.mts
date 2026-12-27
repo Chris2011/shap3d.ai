@@ -183,6 +183,33 @@ try {
     ['ffffff', 1, 'own'],
   ]);
 
+  // an ao picture on the second coordinates, where a face has them; else it lies like the others
+  const shaded = new Model();
+  shaded.materials.push({
+    name: 'Shaded',
+    color: '#ffffff',
+    opacity: 1,
+    image: `${png}w`,
+    maps: { normal: `${png}n`, ao: `${png}a` },
+    uv2Maps: ['ao'],
+  });
+  const uvOf = { uv: [0, 0, 1, 0, 1, 1, 0, 1] };
+  [{ ...uvOf, uv2: [0, 0, 0.5, 0, 0.5, 0.5, 0, 0.5] }, uvOf].forEach((look, x) => {
+    const ring = square(0, 1).map(([px, py]) => shaded.root.addVertex(new THREE.Vector3(px + x * 3, py, 0)));
+    shaded.root.createFaceRaw(ring, [], { material: 'Shaded', ...look });
+  });
+  const reread = Model.fromJSON(JSON.parse(JSON.stringify(shaded.toJSON())));
+  modelToThree({ model: reread } as never).traverse((object) => {
+    const { isMesh, geometry, material } = object as ThreeModule.Mesh<ThreeModule.BufferGeometry, ThreeModule.MeshStandardMaterial>;
+    if (isMesh) {
+      const { uv, uv1 } = geometry.attributes;
+      assert.deepEqual([material.normalMap!.channel, material.aoMap!.channel], [0, 1]);
+      const half = uv1.array.length / 2;
+      assert.equal(Math.max(...Array.from(uv1.array).slice(0, half)), 0.5);
+      assert.deepEqual(Array.from(uv1.array).slice(half), Array.from(uv.array).slice(half));
+    }
+  });
+
   // colours per corner tint a picture laid on by the file: they go along beside white ones, not into OBJ files
   const overPicture = new Model();
   overPicture.materials.push({ name: 'Leaf', color: '#00ff00', opacity: 1, image: `${png}l` });

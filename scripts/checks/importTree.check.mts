@@ -375,6 +375,18 @@ try {
     ['Paint', 'Paint 2'],
   );
 
+  // a picture that lies otherwise than the leading one: by other coordinates, or repeated otherwise
+  const { secondMap } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
+  const veneer = new THREE.Texture();
+  const [shade, relief, same] = [veneer.clone(), veneer.clone(), veneer.clone()];
+  shade.channel = 1;
+  relief.repeat.set(4, 4);
+  const second = (maps: object) => secondMap(new THREE.MeshStandardMaterial({ map: veneer, ...maps }));
+  assert.equal(second({ normalMap: same }), null);
+  assert.equal(second({ normalMap: same, aoMap: shade }), shade);
+  assert.equal(second({ normalMap: relief }), relief);
+  assert.equal(secondMap(new THREE.MeshStandardMaterial({ aoMap: shade })), null, 'it leads itself');
+
   // what glows: in its own colour, another one, brighter than white, in the picture it shows, not at all
   const { importedGlow } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
   const glowOf = (look: ConstructorParameters<typeof THREE.MeshStandardMaterial>[0], kept = {}) =>

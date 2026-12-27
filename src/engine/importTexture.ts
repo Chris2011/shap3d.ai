@@ -242,13 +242,29 @@ export const importedShine = (material: THREE.Material): Pick<MaterialDef, 'roug
   return metalness > 0.01 || roughness < 0.5 ? { roughness: within(roughness), metalness: within(metalness) } : {};
 };
 
+/** how a texture lies on: by which coordinates, moved, turned and repeated how */
+const layOf = (texture: THREE.Texture) => {
+  texture.updateMatrix();
+  return [texture.channel, texture.flipY, ...texture.matrix.elements.map((part) => part.toFixed(5))].join(' ');
+};
+
+/** the first of the further pictures that lies otherwise than the leading one (ao over the whole object, a fine relief) */
+export const secondMap = (material: THREE.Material): THREE.Texture | null => {
+  const leading = leadingMap(material);
+  const others = Object.values(MAP_SLOTS).map((slot) => (material as THREE.MeshStandardMaterial)[slot]);
+  return (leading && others.find((texture) => texture && layOf(texture) !== layOf(leading))) ?? null;
+};
+
 /**
- * The material's normal, roughness, metalness, ao and glow pictures – they lie on like its colour picture. With a roughness or
+ * The material's normal, roughness, metalness, ao and glow pictures – they lie on like its colour picture or by a second
+ * set of coordinates. With a roughness or
  * metalness picture its factor comes along, as three multiplies the two (glTF keeps both in one picture, green and blue).
- * shortcut: a picture with its own texture transform lies like the colour picture, fine for the usual one-transform files.
+ * shortcut: a picture that lies in a third way lies like the colour picture – more sets when such files show up.
  */
-export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps' | 'roughness' | 'metalness'> => {
+export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps' | 'uv2Maps' | 'roughness' | 'metalness'> => {
   const source = material as THREE.MeshStandardMaterial;
+  const second = secondMap(material);
+  const uv2Maps: MaterialMapKind[] = [];
   const maps: NonNullable<MaterialDef['maps']> = {};
   const urls = new Map<THREE.Texture, string | null>();
   for (const [kind, slot] of Object.entries(MAP_SLOTS) as [MaterialMapKind, (typeof MAP_SLOTS)[MaterialMapKind]][]) {
@@ -263,6 +279,9 @@ export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps'
     const url = urls.get(texture);
     if (url) {
       maps[kind] = url;
+      if (second && layOf(texture) === layOf(second)) {
+        uv2Maps.push(kind);
+      }
     }
   }
   if (!Object.keys(maps).length) {
@@ -270,6 +289,7 @@ export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps'
   }
   return {
     maps,
+    ...(uv2Maps.length && { uv2Maps }),
     ...(maps.roughness && { roughness: THREE.MathUtils.clamp(source.roughness, 0, 1) }),
     ...(maps.metalness && { metalness: THREE.MathUtils.clamp(source.metalness, 0, 1) }),
   };

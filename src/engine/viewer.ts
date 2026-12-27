@@ -21,8 +21,8 @@ import { Overlay } from './overlay';
 import {
   defaultTextureSize,
   glowLook,
-  imageTexture,
   isPbrMaterial,
+  mapTexture,
   mapTile,
   releaseImageTextures,
   textureTile,
@@ -928,10 +928,10 @@ export class Viewer {
             ...(wet > 0 ? { clearcoat: Math.min(1, wet), clearcoatRoughness: 0.03 } : {}),
             roughness: setup.pbr?.roughness ?? (maps?.roughness ? 1 : setup.skin ? 0.5 : 0.8),
             metalness: setup.pbr?.metalness ?? (maps?.metalness ? 1 : 0),
-            ...(maps?.normal ? { normalMap: imageTexture(maps.normal, true) } : {}),
-            ...(maps?.roughness ? { roughnessMap: imageTexture(maps.roughness, true) } : {}),
-            ...(maps?.metalness ? { metalnessMap: imageTexture(maps.metalness, true) } : {}),
-            ...(maps?.ao ? { aoMap: imageTexture(maps.ao, true) } : {}),
+            ...(maps?.normal ? { normalMap: mapTexture(setup.pbr, 'normal') } : {}),
+            ...(maps?.roughness ? { roughnessMap: mapTexture(setup.pbr, 'roughness') } : {}),
+            ...(maps?.metalness ? { metalnessMap: mapTexture(setup.pbr, 'metalness') } : {}),
+            ...(maps?.ao ? { aoMap: mapTexture(setup.pbr, 'ao') } : {}),
             ...glowLook(setup.pbr, setup.map),
           }
         : {};
@@ -992,6 +992,8 @@ export class Viewer {
       positions: number[];
       normals: number[];
       uvs: number[];
+      /** the second set, where the material has pictures that lie by it */
+      uvs2: number[];
       frontColors: number[];
       backColors: number[];
       triangles: number[];
@@ -1011,6 +1013,7 @@ export class Viewer {
       positions: [],
       normals: [],
       uvs: [],
+      uvs2: [],
       frontColors: [],
       backColors: [],
       triangles: [],
@@ -1134,7 +1137,11 @@ export class Viewer {
           if (tile && texU && texV) {
             const corner = tri[i + k];
             // the face's own texture coordinates (from a file or a plugin), else laid on flat
-            target.uvs.push(...(face.uv ? [face.uv[corner * 2], face.uv[corner * 2 + 1]] : tileUv(tile, point, texU, texV)));
+            const place = face.uv ? [face.uv[corner * 2], face.uv[corner * 2 + 1]] : tileUv(tile, point, texU, texV);
+            target.uvs.push(...place);
+            if (target.pbr?.uv2Maps) {
+              target.uvs2.push(...(face.uv2 ? [face.uv2[corner * 2], face.uv2[corner * 2 + 1]] : place));
+            }
           }
         }
         target.triangles.push(face.id);
@@ -1156,6 +1163,8 @@ export class Viewer {
       const position = new THREE.Float32BufferAttribute(data.positions, 3);
       const normal = new THREE.Float32BufferAttribute(data.normals, 3);
       const uv = data.uvs.length ? new THREE.Float32BufferAttribute(data.uvs, 2) : null;
+      // more hair strands have the first set only
+      const uv2 = data.uvs2.length === data.uvs.length ? new THREE.Float32BufferAttribute(data.uvs2, 2) : uv;
       const setup: FaceMaterialSetup = {
         map: data.map,
         tinted: data.tinted,
@@ -1172,6 +1181,9 @@ export class Viewer {
         geometry.setAttribute('normal', normal);
         if (uv) {
           geometry.setAttribute('uv', uv);
+          if (data.pbr?.uv2Maps) {
+            geometry.setAttribute('uv1', uv2!);
+          }
         }
         geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         if (thick) {

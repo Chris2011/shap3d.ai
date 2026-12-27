@@ -24,6 +24,7 @@ const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cac
   const key = `${map?.uuid ?? '-'}|${setup?.tinted ?? ''}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || setup?.pbr?.maps?.glow ? setup.pbr.name : ''}`;
   let material = cache.get(key);
   if (!material) {
+    const glow = glowLook(setup?.pbr, map);
     material = new THREE.MeshStandardMaterial({
       // the colours of the faces are vertex colours; a picture brings its own, which they may tint
       vertexColors: !map || !!setup?.tinted,
@@ -33,7 +34,8 @@ const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cac
       transparent: opacity < 1,
       opacity,
       side: source.side,
-      ...glowLook(setup?.pbr, map),
+      // the tracer knows one set of texture coordinates: a glow picture on the second would lie wrong
+      ...(glow.emissiveMap?.channel ? {} : glow),
     });
     cache.set(key, material);
   }

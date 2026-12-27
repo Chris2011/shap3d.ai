@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { cutOutMipmaps } from './cutOutMipmaps';
 import { localized } from '../i18n';
-import type { MaterialDef } from './document';
+import type { MaterialDef, MaterialMapKind } from './document';
 import { planeBasis } from './geometry';
 
 /** Procedural textures (drawn on a canvas, tinted with the material colour). */
@@ -254,7 +254,12 @@ export const makeTexture = (kind: TextureKind, color: string): THREE.CanvasTextu
 // ---- the user's own images (data URLs saved in the model)
 
 /** by data URL, colours and numbers apart – the URL itself is the key: one put together for every face costs seconds */
-const imageCache = { color: new Map<string, THREE.Texture>(), data: new Map<string, THREE.Texture>() };
+const imageCache = {
+  color: new Map<string, THREE.Texture>(),
+  data: new Map<string, THREE.Texture>(),
+  color2: new Map<string, THREE.Texture>(),
+  data2: new Map<string, THREE.Texture>(),
+};
 const imageListeners = new Set<() => void>();
 
 /** called whenever an image texture has finished loading – the viewer draws again */
@@ -294,9 +299,9 @@ const keepHoles = (texture: THREE.Texture, image: HTMLImageElement) => {
 };
 
 /** A texture of an image (data URL), shared by every material showing it. It stays empty until the image has loaded. */
-export const imageTexture = (url: string, isData = false): THREE.Texture => {
-  // normal, roughness … maps are numbers, not colours
-  const images = isData ? imageCache.data : imageCache.color;
+export const imageTexture = (url: string, isData = false, isSecond = false): THREE.Texture => {
+  // normal, roughness … maps are numbers, not colours; one laid on by the second coordinates is a texture of its own
+  const images = isSecond ? (isData ? imageCache.data2 : imageCache.color2) : isData ? imageCache.data : imageCache.color;
   let texture = images.get(url);
   if (texture) {
     return texture;
@@ -308,6 +313,7 @@ export const imageTexture = (url: string, isData = false): THREE.Texture => {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = isData ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  texture.channel = isSecond ? 1 : 0;
   // photos stay JPEG in glTF exports instead of growing into PNGs
   texture.userData.mimeType = url.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
   const loaded = texture;
@@ -340,9 +346,9 @@ export const releaseImageTextures = (used: Set<string>) => {
 /** resolves once every image texture made so far has loaded (or failed) – exporters need the pixels */
 export const imageTexturesReady = () =>
   Promise.all(
-    [...imageCache.color.values(), ...imageCache.data.values()].map((texture) =>
-      (texture.image as HTMLImageElement).decode().catch(() => undefined),
-    ),
+    Object.values(imageCache)
+      .flatMap((images) => [...images.values()])
+      .map((texture) => (texture.image as HTMLImageElement).decode().catch(() => undefined)),
   );
 
 /** How a texture lies on a face: tile size (m), offset (m) and turn. */
@@ -375,17 +381,23 @@ export const isPbrMaterial = (material: Pick<MaterialDef, 'roughness' | 'metalne
     !!material.glow ||
     !!Object.keys(material.maps ?? {}).length);
 
+/** the texture of one of a material's further pictures, if it has it */
+export const mapTexture = (material: Pick<MaterialDef, 'maps' | 'uv2Maps'> | undefined, kind: MaterialMapKind) => {
+  const url = material?.maps?.[kind];
+  return url ? imageTexture(url, kind !== 'glow', !!material?.uv2Maps?.includes(kind)) : undefined;
+};
+
 /** what makes a three.js material glow as `material` says; `map` is the picture it shows, which then glows itself */
 export const glowLook = (
-  material: Pick<MaterialDef, 'color' | 'glow' | 'glowColor' | 'maps'> | undefined,
+  material: Pick<MaterialDef, 'color' | 'glow' | 'glowColor' | 'maps' | 'uv2Maps'> | undefined,
   map?: THREE.Texture | null,
 ): Pick<THREE.MeshStandardMaterialParameters, 'emissive' | 'emissiveMap' | 'emissiveIntensity'> => {
-  const own = material?.maps?.glow;
+  const own = mapTexture(material, 'glow');
   const strength = material?.glow ?? (own ? 1 : 0);
   if (!material || strength <= 0) {
     return {};
   }
-  const picture = own ? imageTexture(own) : material.glowColor ? null : (map ?? null);
+  const picture = own ? own : material.glowColor ? null : (map ?? null);
   return {
     emissive: new THREE.Color(material.glowColor ?? (picture ? '#ffffff' : material.color)),
     emissiveMap: picture,

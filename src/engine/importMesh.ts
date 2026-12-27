@@ -7,7 +7,7 @@ import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
-import { drawableOf, importedGlow, importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
+import { drawableOf, importedGlow, importedImage, importedMaps, importedShine, importedTile, leadingMap, secondMap } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
@@ -101,6 +101,8 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   return weight ? sum.multiplyScalar(1 / weight) : null;
 };
 
+/** a corner no picture lies on */
+const NO_PLACE = [NaN, NaN];
 /** a tint this bright (linear) changes nothing to be seen */
 const ALMOST_WHITE = 0.995;
 
@@ -320,10 +322,17 @@ export const sceneToEntities = async (
     const positions: number[] = [];
     const materials: number[] = [];
     const uvs: number[] = [];
+    /** a second set of them, if any material has pictures that lie otherwise */
+    const uvs2: number[] | null = list.some(({ material }) => [material].flat().some((mat) => mat && secondMap(mat))) ? [] : null;
     /** the corner colours of the triangles that have more than one, by their number */
     const tints = new Map<number, number[]>();
     const tint = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
     const place = new THREE.Vector2();
+    /** where a corner lies in a picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over */
+    const placeOn = (map: THREE.Texture, uv: THREE.BufferAttribute, at: number) => {
+      place.fromBufferAttribute(uv, at).applyMatrix3(map.matrix);
+      return [place.x, map.flipY ? place.y : 1 - place.y];
+    };
     const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     for (const mesh of list) {
       const geometry = mesh.geometry as THREE.BufferGeometry;
@@ -347,9 +356,10 @@ export const sceneToEntities = async (
         if (name && material < 0) {
           material = materialNames.push(name) - 1;
         }
-        // the picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over
         const map = name && pictured.has(name) ? leadingMap(mat!) : null;
         const uv = map && uvAttribute(geometry, map);
+        const map2 = uvs2 && uv ? secondMap(mat!) : null;
+        const uv2 = map2 && uvAttribute(geometry, map2);
         /** the corners' colours over the picture (its material's own colour is in the picture already) */
         const over = tintsPictures && uv && map === mat!.map ? painted : undefined;
         for (let i = group.start; i + 2 < group.start + group.count; i += 3) {
@@ -366,12 +376,9 @@ export const sceneToEntities = async (
             } else if (over) {
               tint[k].fromBufferAttribute(over, index ? index.getX(corner) : corner);
             }
-            if (uv) {
-              place.fromBufferAttribute(uv, index ? index.getX(corner) : corner).applyMatrix3(map.matrix);
-              uvs.push(place.x, map.flipY ? place.y : 1 - place.y);
-            } else {
-              uvs.push(NaN, NaN);
-            }
+            const at = index ? index.getX(corner) : corner;
+            uvs.push(...(uv ? placeOn(map, uv, at) : NO_PLACE));
+            uvs2?.push(...(uv2 ? placeOn(map2, uv2, at) : NO_PLACE));
           }
           if (colors) {
             const own = colorsOfFace(tint);
@@ -397,6 +404,7 @@ export const sceneToEntities = async (
       positions: Float64Array.from(positions),
       materials: Int32Array.from(materials),
       uvs: Float32Array.from(uvs),
+      ...(uvs2 && { uvs2: Float32Array.from(uvs2) }),
       ...(colors && { colors }),
     };
   };

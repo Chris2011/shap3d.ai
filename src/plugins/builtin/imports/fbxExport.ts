@@ -144,6 +144,11 @@ export const fbxOfScene = (
     const key = `${material.uuid} ${looks.length ? JSON.stringify(frames) : ''}`;
     let id = materials.get(key);
     if (id === undefined) {
+      // shortcut: a picture on the second texture coordinates stays out, the file has one set – write two when it is missed
+      const [normalMap, roughnessMap, metalnessMap] = [material.normalMap, material.roughnessMap, material.metalnessMap].map((map) =>
+        map?.channel ? null : map,
+      );
+      const glows = !!material.emissive.getHex() && !material.emissiveMap?.channel;
       id = fbx.material({
         name: looks.length ? `${material.name} ${title}` : material.name,
         color,
@@ -152,13 +157,13 @@ export const fbxOfScene = (
         metalness: material.metalness,
         image: material.map ? pictureOf(material.map) : undefined,
         cutOut: material.alphaTest > 0,
-        normal: material.normalMap ? pictureOf(material.normalMap) : undefined,
+        normal: normalMap ? pictureOf(normalMap) : undefined,
         // three.js reads the roughness from the green, the metalness from the blue of what may be one picture
-        roughnessImage: material.roughnessMap ? pictureOf(material.roughnessMap, 1) : undefined,
-        metalnessImage: material.metalnessMap ? pictureOf(material.metalnessMap, 2) : undefined,
-        glow: material.emissive.getHex() ? material.emissiveIntensity : 0,
+        roughnessImage: roughnessMap ? pictureOf(roughnessMap, 1) : undefined,
+        metalnessImage: metalnessMap ? pictureOf(metalnessMap, 2) : undefined,
+        glow: glows ? material.emissiveIntensity : 0,
         glowColor: `#${material.emissive.getHexString()}`,
-        glowImage: material.emissiveMap ? pictureOf(material.emissiveMap) : undefined,
+        glowImage: glows && material.emissiveMap ? pictureOf(material.emissiveMap) : undefined,
       });
       materials.set(key, id);
       // a picture takes the colour's place
