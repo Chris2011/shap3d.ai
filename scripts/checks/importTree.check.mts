@@ -357,6 +357,24 @@ try {
     ['Unsaid', undefined, undefined],
   ]);
 
+  // two blue ones called like a red one the model has: one new material, on the next import too
+  const repainted = new Model();
+  repainted.materials.push({ name: 'Paint', color: '#ff0000', opacity: 1 });
+  for (let round = 0; round < 2; round++) {
+    const blues = new THREE.Group();
+    for (const x of [0, 3]) {
+      const part = box(`Blue ${x}`, x, 0);
+      part.material = new THREE.MeshStandardMaterial({ name: 'Paint', color: '#0000ff' });
+      blues.add(part);
+    }
+    blues.updateMatrixWorld(true);
+    (await sceneToEntities(blues, repainted, new THREE.Matrix4(), 'blues')).build();
+  }
+  assert.deepEqual(
+    repainted.materials.filter(({ name }) => name.startsWith('Paint')).map(({ name }) => name),
+    ['Paint', 'Paint 2'],
+  );
+
   // what glows: in its own colour, another one, brighter than white, in the picture it shows, not at all
   const { importedGlow } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
   const glowOf = (look: ConstructorParameters<typeof THREE.MeshStandardMaterial>[0], kept = {}) =>

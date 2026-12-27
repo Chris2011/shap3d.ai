@@ -57,12 +57,14 @@ export interface Face {
   uv?: number[];
   /**
    * colours per corner in the same order: red, green and blue after another, linear, 0 … 1 – shown in place of the plain
-   * colour ("#rrggbb") the face has as its material, which is their mean
+   * colour ("#rrggbb") the face has as its material, which is their mean; over a picture laid on by `uv` they tint it
    */
   colors?: number[];
 }
 /** the colours at the corners of a face that shows them: another material hides them */
 export const shownColors = (face: Face) => (face.material?.startsWith('#') ? face.colors : undefined);
+/** the colours that tint a face's picture, if its material has one – a picture laid on anew (without `uv`) is not tinted */
+export const pictureTint = (face: Face) => (face.uv && face.material && !face.material.startsWith('#') ? face.colors : undefined);
 /** Paints a face's front; texture coordinates and corner colours belong to the look they came with and go with it. */
 export const paintFace = (face: Face, material: string | undefined) => {
   if (face.material !== material) {

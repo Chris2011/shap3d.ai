@@ -9,6 +9,8 @@ export interface LoadedScene {
   upY: boolean;
   /** factor from file units to metres; null = unknown (guessed from the size: mm/cm/m) */
   scale: number | null;
+  /** colours per corner multiply a material's picture (as in glTF) – otherwise the picture takes their place */
+  tints?: boolean;
 }
 
 /**

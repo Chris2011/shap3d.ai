@@ -182,6 +182,30 @@ try {
     ['ff0000', 0.5, null],
     ['ffffff', 1, 'own'],
   ]);
+
+  // colours per corner tint a picture laid on by the file: they go along beside white ones, not into OBJ files
+  const overPicture = new Model();
+  overPicture.materials.push({ name: 'Leaf', color: '#00ff00', opacity: 1, image: `${png}l` });
+  const shades = [0.5, 0.5, 0.5, 1, 1, 1, 1, 0, 0];
+  for (const [x, look] of [
+    [0, { uv: [0, 0, 1, 0, 0, 1], colors: shades }],
+    [5, { uv: [0, 0, 1, 0, 0, 1] }],
+    [9, { colors: shades }],
+  ] as const) {
+    const ring = [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+    ].map(([px, py]) => overPicture.root.addVertex(new THREE.Vector3(px + x, py, 0)));
+    overPicture.root.createFaceRaw(ring, [], { material: 'Leaf', ...look } as never);
+  }
+  const pictured = modelToThree({ model: overPicture } as never);
+  const tintedMeshes: ThreeModule.Mesh[] = [];
+  pictured.traverse((object) => (object as ThreeModule.Mesh).isMesh && tintedMeshes.push(object as ThreeModule.Mesh));
+  assert.equal(tintedMeshes.length, 1, 'one mesh, one material');
+  const tones = Array.from(tintedMeshes[0].geometry.attributes.color.array);
+  assert.deepEqual([tones.length, tones.filter((part) => part === 0.5).length, tones.filter((part) => part === 0).length], [27, 3, 2]);
+  assert.ok(!/^v( \S+){6}$/m.test(withColors(new OBJExporter().parse(pictured), pictured)));
 } finally {
   await server.close();
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import { SMOOTH_MIN_COS, shownColors, type Entities, type Instance } from '../../core/model';
+import { SMOOTH_MIN_COS, pictureTint, shownColors, type Entities, type Instance } from '../../core/model';
 import { glowLook, imageTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 import { MAP_SLOTS } from '../importTexture';
@@ -20,7 +20,7 @@ const GRADIENTS = '__gradients';
 
 /**
  * Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures.
- * Faces with colours per corner get them as vertex colours – without `gradients` their plain colour, for formats that know none.
+ * Faces with colours per corner get them as vertex colours, which multiply a picture – without `gradients` their plain colour, for formats that know none.
  */
 export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.Group => {
   const root = new THREE.Group();
@@ -73,11 +73,10 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
   /** the faces of `ents`, one mesh per material; `inherit` colours the unpainted ones */
   const meshesOf = (ents: Entities, inherit?: string) => {
     const meshes: THREE.Mesh[] = [];
-    const byMat = new Map<string, BakeFace[]>();
+    const byMat = new Map<string, (BakeFace & { colors?: number[] })[]>();
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
     const polygonsByMat = new Map<string, number[][]>();
-    const cornerColors: number[] = [];
     const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
     for (const face of ents.faces.values()) {
       if (face.hidden || (face.tag && hidden.has(face.tag))) {
@@ -86,9 +85,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
       const colors = gradients ? shownColors(face) : undefined;
       const key = colors ? GRADIENTS : (face.material ?? inherit ?? '__default');
       const tri = ents.faceTriangles(face);
-      if (colors) {
-        cornerColors.push(...tri.flatMap((i) => colors.slice(i * 3, i * 3 + 3)));
-      }
+      const tint = colors ?? (gradients && editor.model.material(face.material)?.image ? pictureTint(face) : undefined);
       const corners = [...face.outer, ...face.holes.flat()];
       const pts = corners.map((vertex) => ents.positionOf(vertex));
       const normal = ents.faceNormal(face);
@@ -100,6 +97,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
         points: tri.map((i) => pts[i]),
         normal,
         ...(face.uv ? { uv: tri.flatMap((i) => [face.uv![i * 2], face.uv![i * 2 + 1]]) } : {}),
+        ...(tint && { colors: tri.flatMap((i) => tint.slice(i * 3, i * 3 + 3)) }),
       });
       byMat.set(key, faces);
       const normals = normalsByMat.get(key) ?? normalsByMat.set(key, []).get(key)!;
@@ -132,8 +130,9 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
         ),
       );
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normalsByMat.get(materialKey)!, 3));
-      if (materialKey === GRADIENTS) {
-        geometry.setAttribute('color', new THREE.Float32BufferAttribute(cornerColors, 3));
+      if (faces.some(({ colors }) => colors)) {
+        const tints = faces.flatMap(({ colors, points }) => colors ?? new Array<number>(points.length * 3).fill(1));
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
       }
       polygonsOf.set(geometry, polygonsByMat.get(materialKey)!);
       let material: THREE.MeshStandardMaterial | undefined;
@@ -211,14 +210,19 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
   return wrap;
 };
 
-/** an OBJ text with the vertex colours of its scene (`v x y z r g b`) – the exporter writes them for loose points only */
+/**
+ * an OBJ text with the vertex colours of its scene (`v x y z r g b`) – the exporter writes them for loose points only.
+ * Those over a picture stay out: programs disagree whether they tint it or say the same once more.
+ */
 export const withColors = (text: string, scene: THREE.Object3D) => {
   const tints: string[] = [];
   const color = new THREE.Color();
   // the points stand in the text mesh by mesh, as the exporter goes through the scene
   scene.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) {
-      const { position, color: colors } = (object as THREE.Mesh).geometry.attributes;
+      const { geometry, material } = object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+      const { position } = geometry.attributes;
+      const colors = material.map ? undefined : geometry.attributes.color;
       for (let k = 0; k < position.count; k++) {
         const { r, g, b } = colors ? color.fromBufferAttribute(colors, k).convertLinearToSRGB() : color;
         tints.push(colors ? ` ${[r, g, b].map((part) => +part.toFixed(4)).join(' ')}` : '');

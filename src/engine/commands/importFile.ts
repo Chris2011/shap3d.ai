@@ -104,10 +104,10 @@ const readForeign = async (ext: string, file: File, files: ReturnType<typeof com
       return { object: new THREE.Mesh(geometry), upY: false, scale: Math.max(size.x, size.y, size.z) < 1 ? 1 : 0.001 };
     }
     case 'glb':
-      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await buf(), '')), upY: true, scale: 1 };
+      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await buf(), '')), upY: true, scale: 1, tints: true };
     // a .gltf with its .bin and pictures beside it
     case 'gltf':
-      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await txt(), '')), upY: true, scale: 1 };
+      return { object: await gltfScene(await gltfLoader(files.manager).parseAsync(await txt(), '')), upY: true, scale: 1, tints: true };
     // SketchUp files are converted to glTF by the local converter (tools/convertBridge.ts + SketchUp SDK)
     // (tools/skp/skp2glb.py writes Z-up in metres, like SketchUp itself)
     case 'skp':
@@ -199,6 +199,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     object: obj,
     upY,
     scale: fixedScale,
+    tints,
   } = pluginImporter?.loadScene ? await pluginImporter.loadScene(file, companions) : await loadForeign(ext, file, companions);
   // unit guess for formats without reliable units (cm/mm are common in FBX and 3DS)
   let scale = fixedScale ?? 1,
@@ -236,7 +237,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   // the faces are made in a worker – the app stays usable meanwhile
   const statusBefore = editor.ui.status;
   editor.ui.status = t('statusbar.building');
-  const info = await sceneToEntities(obj, editor.model, conv, base).finally(() => {
+  const info = await sceneToEntities(obj, editor.model, conv, base, { tints }).finally(() => {
     editor.ui.status = statusBefore;
   });
   const [motion] = info.motions;

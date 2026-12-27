@@ -9,6 +9,7 @@ import type { Editor } from '../../../engine/editor';
 /** what the viewer keeps on a face mesh about its material */
 interface FaceSetup {
   map?: THREE.Texture;
+  tinted?: boolean;
   pbr?: MaterialDef;
   transparent: boolean;
   opacity: number;
@@ -20,12 +21,12 @@ const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cac
   const roughness = setup?.pbr?.roughness ?? 0.8;
   const metalness = setup?.pbr?.metalness ?? 0;
   const opacity = setup?.opacity ?? 1;
-  const key = `${map?.uuid ?? '-'}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || setup?.pbr?.maps?.glow ? setup.pbr.name : ''}`;
+  const key = `${map?.uuid ?? '-'}|${setup?.tinted ?? ''}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || setup?.pbr?.maps?.glow ? setup.pbr.name : ''}`;
   let material = cache.get(key);
   if (!material) {
     material = new THREE.MeshStandardMaterial({
-      // the colours of the faces are vertex colours; a picture brings its own
-      vertexColors: !map,
+      // the colours of the faces are vertex colours; a picture brings its own, which they may tint
+      vertexColors: !map || !!setup?.tinted,
       map,
       roughness,
       metalness,

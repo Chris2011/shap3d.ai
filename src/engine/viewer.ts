@@ -5,7 +5,16 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
-import { SMOOTH_MIN_COS, Entities, hasInputs, isProcedureInput, shownColors, type Instance, type EntityRef } from '../core/model';
+import {
+  SMOOTH_MIN_COS,
+  Entities,
+  hasInputs,
+  isProcedureInput,
+  pictureTint,
+  shownColors,
+  type Instance,
+  type EntityRef,
+} from '../core/model';
 import type { Model } from '../core/document';
 import { CameraRig } from './camera';
 import { Overlay } from './overlay';
@@ -138,12 +147,13 @@ const makeShadeMaterial = (opts: {
   depthWrite: boolean;
   clippingPlanes: THREE.Plane[];
   map?: THREE.Texture;
+  tinted?: boolean;
   surface?: SurfaceSetup;
 }) => {
   const surface = opts.surface;
   const material = new THREE.ShaderMaterial({
     uniforms: { ...shadeUniforms, ...surface?.uniforms, opacity: { value: opts.opacity }, map: { value: opts.map ?? null } },
-    defines: opts.map ? { USE_SU_MAP: '' } : surface ? { USE_S3D_SURFACE: '' } : {},
+    defines: opts.map ? { USE_SU_MAP: '', ...(opts.tinted && { USE_SU_TINT: '' }) } : surface ? { USE_S3D_SURFACE: '' } : {},
     vertexColors: true,
     side: opts.side,
     transparent: opts.transparent,
@@ -185,6 +195,9 @@ void main(){
   // a picture's see-through parts are cut out – leaves, hair cards, lace
   if (texel.a < 0.5) discard;
   vec3 base = texel.rgb;
+  #ifdef USE_SU_TINT
+  base *= vColor.rgb;
+  #endif
   #elif defined(USE_S3D_SURFACE)
   vec3 base = ${surface?.surfaceCall('vColor.rgb') ?? 'vColor.rgb'};
   #else
@@ -270,6 +283,8 @@ export interface DisplayMaterialLook {
 /** what a face material needs, so an instance can get its own later */
 interface FaceMaterialSetup {
   map?: THREE.Texture;
+  /** the picture is multiplied by the corners' colours */
+  tinted?: boolean;
   surface?: SurfaceSetup;
   /** physically based: its values and pictures */
   pbr?: MaterialDef;
@@ -921,7 +936,7 @@ export class Viewer {
           }
         : {};
       material = new Mat({
-        vertexColors: !setup.map,
+        vertexColors: !setup.map || !!setup.tinted,
         map: setup.map ?? null,
         // a picture's see-through parts are cut out, as in the plain shading
         ...(setup.map ? { alphaTest: 0.5 } : {}),
@@ -952,6 +967,7 @@ export class Viewer {
         depthWrite: !setup.transparent,
         clippingPlanes: this.clipPlanes,
         map: setup.map,
+        tinted: setup.tinted,
         surface: setup.surface,
       });
     }
@@ -986,6 +1002,7 @@ export class Viewer {
       frontMaterials: (string | undefined)[];
       backMaterials: (string | undefined)[];
       map?: THREE.Texture;
+      tinted?: boolean;
       surface?: SurfaceSetup;
       pbr?: MaterialDef;
       skin?: SkinLook;
@@ -1051,6 +1068,8 @@ export class Viewer {
         texV: THREE.Vector3 | null = null,
         tile: TextureTile | undefined;
       const shader = materialShader(mdef);
+      const pictureColors = mdef?.image ? pictureTint(face) : undefined;
+      const variant = (frontLook.opacity < 1 ? ':t' : '') + (pictureColors ? ':c' : '');
       if (mdef && shader) {
         // shader materials: their own mesh too, the shader draws the pattern from the positions
         const key = 'shader:' + mdef.name + (frontLook.opacity < 1 ? ':t' : '');
@@ -1066,12 +1085,13 @@ export class Viewer {
         }
         target = shaderBucket;
       } else if (mdef && (isPbrMaterial(mdef) || this.skinLook(mdef) || (mdef.hair && this.look.studio))) {
-        const key = 'pbr:' + mdef.name + (frontLook.opacity < 1 ? ':t' : '');
+        const key = 'pbr:' + mdef.name + variant;
         let pbrBucket = textured.get(key);
         const colorTile = textureTile(fitted(mdef));
         if (!pbrBucket) {
           pbrBucket = bucket();
           pbrBucket.map = colorTile?.map;
+          pbrBucket.tinted = !!pictureColors;
           pbrBucket.pbr = mdef;
           pbrBucket.skin = this.skinLook(mdef);
           textured.set(key, pbrBucket);
@@ -1082,11 +1102,12 @@ export class Viewer {
         texU = basis.basisU;
         texV = basis.basisV;
       } else if ((tile = textureTile(mdef && fitted(mdef)))) {
-        const key = mdef!.name + (frontLook.opacity < 1 ? ':t' : '');
+        const key = mdef!.name + variant;
         let textureBucket = textured.get(key);
         if (!textureBucket) {
           textureBucket = bucket();
           textureBucket.map = tile.map;
+          textureBucket.tinted = !!pictureColors;
           textured.set(key, textureBucket);
         }
         target = textureBucket;
@@ -1097,7 +1118,7 @@ export class Viewer {
       const color = fadeCol(frontLook.color),
         backColor = fadeCol(backLook.color);
       // a gradient of its own (a file's colours per corner) – seen from behind too, unless the back is painted
-      const gradient = mono ? undefined : shownColors(face);
+      const gradient = mono ? undefined : (shownColors(face) ?? pictureColors);
       const cornerColors = gradient && corners.map((_, corner) => fadeCol(new THREE.Color().fromArray(gradient, corner * 3)));
       for (let i = 0; i < tri.length; i += 3) {
         for (let k = 0; k < 3; k++) {
@@ -1107,7 +1128,7 @@ export class Viewer {
           const shading = cornerNormals?.[tri[i + k]] ?? normal;
           target.normals.push(shading.x, shading.y, shading.z);
           const front = cornerColors?.[tri[i + k]] ?? color;
-          const back = (!face.backMaterial && cornerColors?.[tri[i + k]]) || backColor;
+          const back = ((pictureColors || !face.backMaterial) && cornerColors?.[tri[i + k]]) || backColor;
           target.frontColors.push(front.r, front.g, front.b);
           target.backColors.push(back.r, back.g, back.b);
           if (tile && texU && texV) {
@@ -1137,6 +1158,7 @@ export class Viewer {
       const uv = data.uvs.length ? new THREE.Float32BufferAttribute(data.uvs, 2) : null;
       const setup: FaceMaterialSetup = {
         map: data.map,
+        tinted: data.tinted,
         surface: data.surface,
         pbr: data.pbr,
         skin: data.skin,
@@ -1727,14 +1749,16 @@ export class Viewer {
         const attribute = mesh.geometry.getAttribute('color') as THREE.BufferAttribute;
         const colors = attribute.array as Float32Array;
         colors.set(mesh.userData.baseColors);
-        if (tint) {
+        // a picture keeps its look, tinted or not
+        const { tinted } = mesh.userData.setup as FaceMaterialSetup;
+        if (tint && !tinted) {
           const shown = faded(tint);
           for (let index = 0; index < colors.length; index += 3) {
             colors[index] = shown.r;
             colors[index + 1] = shown.g;
             colors[index + 2] = shown.b;
           }
-        } else if (materialColors.size) {
+        } else if (materialColors.size && !tinted) {
           (mesh.userData.materials as (string | undefined)[]).forEach((name, triangle) => {
             const color = name !== undefined ? materialColors.get(name) : undefined;
             if (color) {

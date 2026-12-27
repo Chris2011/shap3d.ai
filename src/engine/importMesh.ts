@@ -101,6 +101,9 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   return weight ? sum.multiplyScalar(1 / weight) : null;
 };
 
+/** a tint this bright (linear) changes nothing to be seen */
+const ALMOST_WHITE = 0.995;
+
 /** the timeline of the model's animation (the animation plugin's data animation.scene), or the one a new one starts with */
 export const timelineOf = (model: Model) => {
   const stored = model.pluginData?.animation as
@@ -118,7 +121,14 @@ export const timelineOf = (model: Model) => {
   return stored ?? { fps: 24, start: 1, end: 1, cameras: [], shots: [], sun: { tracks: {} }, lights: [], materials: {} };
 };
 
-export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: THREE.Matrix4, baseName: string): Promise<ImportResult> => {
+export const sceneToEntities = async (
+  obj: THREE.Object3D,
+  model: Model,
+  conv: THREE.Matrix4,
+  baseName: string,
+  /** colours per corner tint pictures – otherwise a picture takes their place */
+  { tints: tintsPictures = false } = {},
+): Promise<ImportResult> => {
   obj.updateMatrixWorld(true);
   const isEmpty = !model.root.faces.size && !model.root.instances.size && !Object.keys(timelineOf(model).sun.tracks).length;
   /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
@@ -257,15 +267,17 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0 || !!mask, { tint: baseColor, mask })
       : null;
     const laid = map ? picture : leading && importedTile(leading, geometry, start, count, matrix);
-    let name = (mat.name || `${baseName} Material`).trim();
-    const same = known().find((material) => material.name === name);
-    // one that changes over time is its own, else what has the material already would change with it
-    if (same && (changing.has(mat.uuid) || same.color.toLowerCase() !== color || Math.abs(same.opacity - opacity) > 0.01)) {
-      let i = 2;
-      while (known().some((material) => material.name === `${name} ${i}`)) {
-        i++;
-      }
-      name = `${name} ${i}`;
+    const title = (mat.name || `${baseName} Material`).trim();
+    // the same picture is the same material, whatever part of it each mesh shows; one that changes over time is its own,
+    // else what has the material already would change with it
+    const looksSame = (material: MaterialDef) =>
+      !changing.has(mat.uuid) &&
+      material.image === picture?.image &&
+      (!!picture || material.color.toLowerCase() === color) &&
+      Math.abs(material.opacity - opacity) <= 0.01;
+    let name = title;
+    for (let number = 2; known().some((material) => material.name === name && !looksSame(material)); number++) {
+      name = `${title} ${number}`;
     }
     if (!known().some((material) => material.name === name)) {
       const wet = (mat as THREE.MeshPhysicalMaterial).clearcoat;
@@ -328,7 +340,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       for (const group of groups) {
         const mat = mats[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined;
         // colours per corner (scans, PLY, OBJ with colours): each triangle keeps them, and their mean as a plain colour
-        const colors = mat?.vertexColors && !mat.map ? (geometry.getAttribute('color') as THREE.BufferAttribute | undefined) : undefined;
+        const painted = mat?.vertexColors ? (geometry.getAttribute('color') as THREE.BufferAttribute | undefined) : undefined;
+        const colors = mat?.map ? undefined : painted;
         const name = colors ? undefined : materialFor(mat, geometry, group.start, group.count, matrix);
         let material = name ? materialNames.indexOf(name) : -1;
         if (name && material < 0) {
@@ -337,6 +350,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         // the picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over
         const map = name && pictured.has(name) ? leadingMap(mat!) : null;
         const uv = map && uvAttribute(geometry, map);
+        /** the corners' colours over the picture (its material's own colour is in the picture already) */
+        const over = tintsPictures && uv && map === mat!.map ? painted : undefined;
         for (let i = group.start; i + 2 < group.start + group.count; i += 3) {
           if (triangles >= MAX_TRIANGLES) {
             skipped++;
@@ -348,6 +363,8 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
             positions.push(corners[k].x, corners[k].y, corners[k].z);
             if (colors) {
               tint[k].fromBufferAttribute(colors, index ? index.getX(corner) : corner).multiply(mat!.color ?? WHITE);
+            } else if (over) {
+              tint[k].fromBufferAttribute(over, index ? index.getX(corner) : corner);
             }
             if (uv) {
               place.fromBufferAttribute(uv, index ? index.getX(corner) : corner).applyMatrix3(map.matrix);
@@ -362,6 +379,11 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
               tints.set(materials.length, own.colors);
             }
             material = colorIndex(own.material);
+          } else if (over && tint.some((color) => Math.min(...color.toArray()) < ALMOST_WHITE)) {
+            tints.set(
+              materials.length,
+              tint.flatMap((color) => color.toArray().map((part) => THREE.MathUtils.clamp(part, 0, 1))),
+            );
           }
           materials.push(material);
           triangles++;
