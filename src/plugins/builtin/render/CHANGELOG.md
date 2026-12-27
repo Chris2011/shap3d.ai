@@ -1,6 +1,6 @@
 # Changelog – Render preview
 
-## [Unreleased]
+## [1.1.0] – Shap3D.ai 0.39.0
 
 ### Added
 

@@ -9,6 +9,7 @@ The built-in plugins and the plugin packages ([OpenSCAD](plugins/openscad), [IFC
 
 | Version                     | Date       | In one sentence                                                                                                                                                                            |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [0.39.0](#0390--2026-12-27) | 2026-12-27 | Materials of imported and exported files are complete: gloss, holes, tints, glowing materials and colours that run within a face; the sun of a file comes in                               |
 | [0.38.0](#0380--2026-12-26) | 2026-12-26 | Lights, camera flights and material colours of imported files come in with their motion, and exported files hold all of it, the sun too                                                    |
 | [0.37.1](#0371--unreleased) | –          | Moving parts beside a figure keep their motion on import                                                                                                                                   |
 | [0.37.0](#0370--unreleased) | –          | All animations of an imported file come in                                                                                                                                                 |
@@ -65,7 +66,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
-## [Unreleased]
+## [0.39.0] – 2026-12-27
 
 ### Added
 

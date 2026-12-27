@@ -1,6 +1,6 @@
 # Changelog – Animation plugin
 
-## [Unreleased]
+## [1.11.0] – 2026-12-27 · Shap3D.ai 0.39.0
 
 ### Changed
 
