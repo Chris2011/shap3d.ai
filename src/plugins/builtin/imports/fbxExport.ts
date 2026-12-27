@@ -156,6 +156,9 @@ export const fbxOfScene = (
         // three.js reads the roughness from the green, the metalness from the blue of what may be one picture
         roughnessImage: material.roughnessMap ? pictureOf(material.roughnessMap, 1) : undefined,
         metalnessImage: material.metalnessMap ? pictureOf(material.metalnessMap, 2) : undefined,
+        glow: material.emissive.getHex() ? material.emissiveIntensity : 0,
+        glowColor: `#${material.emissive.getHexString()}`,
+        glowImage: material.emissiveMap ? pictureOf(material.emissiveMap) : undefined,
       });
       materials.set(key, id);
       // a picture takes the colour's place

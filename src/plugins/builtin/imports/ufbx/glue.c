@@ -410,6 +410,14 @@ static const ufbx_material_map *metal_of(const ufbx_material *m) {
   return strcmp(scene->metadata.creator.data, "Shap3D.ai") == 0 ? &m->fbx.reflection_factor : &m->pbr.metalness;
 }
 EXPORT float glue_material_metalness(size_t material) { return (float)metal_of(scene->materials.data[material])->value_real; }
+/** what it shines by itself: colour (r, g, b as the file has them) and how strong – 1 where the file has a colour only */
+EXPORT const float *glue_material_glow(size_t material) {
+  const ufbx_material_pbr_maps *m = &scene->materials.data[material]->pbr;
+  ufbx_vec4 color = m->emission_color.value_vec4;
+  values[0] = (float)color.x, values[1] = (float)color.y, values[2] = (float)color.z;
+  values[3] = m->emission_factor.has_value ? (float)m->emission_factor.value_real : 1.0f;
+  return values;
+}
 
 static const ufbx_material_map *map_of(const ufbx_material *m, int slot) {
   switch (slot) {
@@ -419,10 +427,11 @@ static const ufbx_material_map *map_of(const ufbx_material *m, int slot) {
     case 3: return metal_of(m);
     case 4: return &m->pbr.ambient_occlusion;
     case 5: return holes_of(m);
+    case 6: return &m->pbr.emission_color;
     default: return NULL;
   }
 }
-/** the texture (index of the scene's textures) of a slot: 0 colour, 1 normal, 2 roughness, 3 metalness, 4 ao, 5 opacity – −1 none */
+/** the texture (index of the scene's textures) of a slot: 0 colour, 1 normal, 2 roughness, 3 metalness, 4 ao, 5 opacity, 6 glow – −1 none */
 EXPORT int32_t glue_material_texture(size_t material, int slot) {
   const ufbx_material_map *map = map_of(scene->materials.data[material], slot);
   const ufbx_texture *texture = map ? map->texture : NULL;

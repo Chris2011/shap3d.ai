@@ -70,6 +70,7 @@ export interface UfbxExports {
   glue_material_changes(material: number): number;
   glue_material_roughness(material: number): number;
   glue_material_metalness(material: number): number;
+  glue_material_glow(material: number): number;
   glue_material_texture(material: number, slot: number): number;
   glue_texture_filename(texture: number): number;
   glue_texture_content(texture: number): number;
@@ -95,6 +96,8 @@ export const loadUfbx = () =>
 const SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const;
 /** the slot after those: what the opacity is read from */
 const HOLES = SLOTS.length;
+/** … and the one it glows with */
+const GLOW = HOLES + 1;
 
 /** a picture by its URL (an embedded one's blob) or file name; `done` lets the blob go */
 type PictureLoader = (url: string, name: string, done: () => void) => THREE.Texture;
@@ -327,6 +330,15 @@ export const readFbx = (
           material.alphaMap = textureOf(holes, false);
         }
       }
+      // what it shines by itself: a colour and how strong, or a picture in the colour's place
+      const { color: emissive, opacity: strength } = colorOf(ufbx, ufbx.glue_material_glow(index));
+      const glow = ufbx.glue_material_texture(index, GLOW);
+      if (glow >= 0) {
+        material.emissiveMap = textureOf(glow, true);
+        emissive.set('#ffffff');
+      }
+      material.emissive = emissive;
+      material.emissiveIntensity = strength;
       return material;
     });
     const plain = new THREE.MeshStandardMaterial();

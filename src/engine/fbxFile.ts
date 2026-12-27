@@ -196,6 +196,10 @@ export interface FbxMaterial {
   metalnessImage?: string;
   /** see-through parts of `image` are holes */
   cutOut?: boolean;
+  /** how strong it shines by itself, in which colour ("#rrggbb") or picture – the picture takes the colour's place */
+  glow?: number;
+  glowColor?: string;
+  glowImage?: string;
 }
 
 export interface FbxMesh {
@@ -521,8 +525,13 @@ export const createFbx = () => {
     roughnessImage,
     metalnessImage,
     cutOut,
+    glow = 0,
+    glowColor = '#ffffff',
+    glowImage,
   }: FbxMaterial) => {
-    const [r, g, b] = image ? [1, 1, 1] : [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255 || 0);
+    const partsOf = (tone: string) => [1, 3, 5].map((at) => parseInt(tone.slice(at, at + 2), 16) / 255 || 0);
+    const [r, g, b] = image ? [1, 1, 1] : partsOf(color);
+    const [glowR, glowG, glowB] = glow > 0 ? partsOf(glowColor) : [0, 0, 0];
     const id = object('Material', name, 'Material', '', [
       node('Version', [102]),
       node('ShadingModel', ['phong']),
@@ -532,6 +541,8 @@ export const createFbx = () => {
         property('DiffuseFactor', 'Number', '', 'A', 1),
         property('TransparencyFactor', 'Number', '', 'A', 1 - opacity),
         property('Opacity', 'double', 'Number', '', opacity),
+        property('EmissiveColor', 'Color', '', 'A', glowR, glowG, glowB),
+        property('EmissiveFactor', 'Number', '', 'A', glow),
         property('SpecularColor', 'Color', '', 'A', 0.2, 0.2, 0.2),
         // Blender turns these two back into roughness and metalness
         property('ShininessExponent', 'Number', '', 'A', 100 * (1 - roughness) ** 2),
@@ -541,6 +552,11 @@ export const createFbx = () => {
     const picture = texture(image, name, id, 'DiffuseColor');
     if (picture !== undefined && cutOut) {
       connect(picture, id, 'TransparencyFactor');
+    }
+    if (picture !== undefined && glowImage === image) {
+      connect(picture, id, 'EmissiveColor');
+    } else {
+      texture(glowImage, `${name} glow`, id, 'EmissiveColor');
     }
     texture(normal, `${name} normal`, id, 'NormalMap');
     // where Blender writes and reads them

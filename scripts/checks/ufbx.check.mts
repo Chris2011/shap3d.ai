@@ -572,7 +572,11 @@ const physical = material('Physical', '#ffffff');
 [physical.normalMap, physical.roughnessMap] = [new THREE.Texture(), new THREE.Texture()];
 physical.metalnessMap = physical.roughnessMap;
 physical.metalness = 0.6;
+// it glows in its own picture, which is one in the file too
+physical.emissive.set('#ffffff');
+physical.emissiveIntensity = 2.5;
 [physical.map, physical.alphaTest] = [new THREE.Texture(), 0.5];
+physical.emissiveMap = physical.map;
 const asked: (number | undefined)[] = [];
 const plated = new THREE.Group();
 plated.name = 'Plated';
@@ -593,7 +597,19 @@ assert.equal(platedBack.material.alphaMap, null, 'the holes are the picture’s 
 // a picture of its own for the holes: what was the metalness, under a name of the same length
 const masked = Buffer.from(Buffer.from(platedFile).toString('latin1').replaceAll('ReflectionFactor', 'TransparentColor'), 'latin1');
 assert.ok(readPlated(new Uint8Array(masked)).material.alphaMap, 'a mask');
-assert.deepEqual(asked, [undefined, undefined, 1, 2]);
+assert.deepEqual(asked, [undefined, undefined, 1, 2, undefined]);
+assert.ok(platedBack.material.emissiveMap && platedBack.material.emissiveMap === platedBack.material.map, 'glows as it looks');
+assert.deepEqual([platedBack.material.emissive.getHexString(), platedBack.material.emissiveIntensity], ['ffffff', 2.5]);
+// a plain glow keeps its colour and strength, the rest does not glow
+const ember = material('Ember', '#200000');
+ember.emissive.set('#ff8000');
+ember.emissiveIntensity = 3;
+const embers = new THREE.Group();
+embers.name = 'Plated';
+embers.add(box(1, ember));
+const emberBack = readPlated(fbxOfScene(embers, () => undefined as never)).material;
+assert.deepEqual([emberBack.emissive.getHexString(), emberBack.emissiveIntensity], ['ff8000', 3]);
+assert.equal(house.material[0].emissive.getHex() * house.material[0].emissiveIntensity, 0);
 assert.deepEqual([platedBack.material.alphaTest, platedBack.material.opacity], [0.5, 1], 'holes of the picture');
 const { normalMap, roughnessMap, metalnessMap, metalness } = platedBack.material;
 assert.ok(Math.abs(metalness - 0.6) < 1e-3, `metalness ${metalness}`);

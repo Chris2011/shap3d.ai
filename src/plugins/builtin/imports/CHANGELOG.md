@@ -9,6 +9,7 @@
 - **Exported FBX files hold the normal, roughness and metalness pictures** of their materials, where Blender keeps them. FBX has no place for ao pictures and the wet layer.
 - **Metalness from Blender's and our own FBX files comes in**, its picture too.
 - **Pictures with holes keep them in FBX files** (hair, leaves), written and read. Until now the holes came back black. A separate picture for them is read too.
+- **Glowing materials** come in from FBX files and go into them, with their colour, strength and picture. FBX has no place for a colour over a glow picture.
 - **TGA pictures of FBX files come in.** Until now the material got a neutral tone.
 
 ## [1.14.0] – Shap3D.ai 0.38.0
