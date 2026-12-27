@@ -7,13 +7,15 @@ import type { MaterialDef, MaterialMapKind } from '../core/document';
 /** this many triangles of a mesh are looked at to find how large the picture lies */
 const MAX_SAMPLES = 2000;
 
-export interface ImportedImage {
-  /** data URL, as the model saves material pictures */
-  image: string;
+export interface ImportedTile {
   /** height / width of one tile */
   imageAspect: number;
   /** width of one tile (m) */
   textureSize: number;
+}
+export interface ImportedImage extends ImportedTile {
+  /** data URL, as the model saves material pictures */
+  image: string;
 }
 
 /** the texture's picture as a data URL (at most IMAGE_LIMIT px); null when it cannot be drawn or read back */
@@ -82,6 +84,18 @@ const metresPerUnit = (map: THREE.Texture, geometry: THREE.BufferGeometry, start
   return alongU.length ? { u: median(alongU), v: median(alongV) } : null;
 };
 
+/** the size of a picture's tile from where `geometry` uses it (triangles `start` … `start + count`, placed by `matrix`) */
+export const importedTile = (
+  map: THREE.Texture,
+  geometry: THREE.BufferGeometry,
+  start: number,
+  count: number,
+  matrix: THREE.Matrix4,
+): ImportedTile | null => {
+  const size = metresPerUnit(map, geometry, start, count, matrix);
+  return size && size.u > 1e-6 && size.v > 1e-6 ? { textureSize: size.u, imageAspect: size.v / size.u } : null;
+};
+
 /**
  * The picture of a textured material and its tile size from where `geometry` uses it (triangles `start` … `start + count`,
  * placed by `matrix`). Null when the picture cannot be read – the caller then keeps the mean colour.
@@ -96,15 +110,32 @@ export const importedImage = (
   seeThrough: boolean,
 ): ImportedImage | null => {
   const image = pictureUrl(map, seeThrough);
-  const size = image ? metresPerUnit(map, geometry, start, count, matrix) : null;
-  if (!image || !size || !(size.u > 1e-6) || !(size.v > 1e-6)) {
-    return null;
-  }
-  return { image, textureSize: size.u, imageAspect: size.v / size.u };
+  const tile = image ? importedTile(map, geometry, start, count, matrix) : null;
+  return image && tile ? { image, ...tile } : null;
 };
 
 /** where three.js' materials have the further pictures of ours */
 export const MAP_SLOTS = { normal: 'normalMap', roughness: 'roughnessMap', metalness: 'metalnessMap', ao: 'aoMap' } as const;
+
+/** the picture whose texture coordinates count: the colour's, else the first of the further ones */
+export const leadingMap = (material: THREE.Material): THREE.Texture | null => {
+  const source = material as THREE.MeshStandardMaterial;
+  return source.map ?? Object.values(MAP_SLOTS).reduce<THREE.Texture | null>((found, slot) => found ?? source[slot] ?? null, null);
+};
+
+/**
+ * Roughness and metalness of a material without such pictures, where they say something: metal, or glossy. The rest looks
+ * as it always did; both at 1 is what glTF assumes when the file says nothing.
+ */
+export const importedShine = (material: THREE.Material): Pick<MaterialDef, 'roughness' | 'metalness'> => {
+  const { roughness, metalness } = material as THREE.MeshStandardMaterial;
+  if (roughness === undefined || metalness === undefined || (roughness === 1 && metalness === 1)) {
+    return {};
+  }
+  // files keep them as short floats: 0.1 comes as 0.10000000149
+  const tidy = (value: number) => Math.round(THREE.MathUtils.clamp(value, 0, 1) * 1e4) / 1e4;
+  return metalness > 0.01 || roughness < 0.5 ? { roughness: tidy(roughness), metalness: tidy(metalness) } : {};
+};
 
 /**
  * The material's normal, roughness, metalness and ao pictures – they lie on like its colour picture. With a roughness or

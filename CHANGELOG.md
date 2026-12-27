@@ -74,6 +74,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **glTF, GLB and OBJ files hold these colours** as vertex colours, in one mesh instead of one material per colour. USDZ files get the mean colour of each face.
 - **Exported materials are complete**: the normal, roughness, metalness and ao pictures go into glTF, GLB and USDZ files, the wet layer into glTF and GLB, and pictures with holes (hair, leaves) are cut out there as in the view. Until now a file held the colour picture and plain values only.
 - **The wet layer and the holes of pictures come in** from glTF and GLB files.
+- **Metal and gloss come in without pictures too**: a chrome or varnished material of a file looks like it, and its normal, roughness, metalness and ao pictures come along even when it has no colour picture.
 
 ### Fixed
 

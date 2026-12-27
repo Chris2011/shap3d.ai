@@ -7,7 +7,7 @@ import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
-import { importedImage, importedMaps } from './importTexture';
+import { importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
@@ -236,9 +236,10 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     }
     const baseColor = (mat as THREE.MeshStandardMaterial).color as THREE.Color | undefined;
     const map = (mat as THREE.MeshStandardMaterial).map;
+    const leading = leadingMap(mat);
     const hex = baseColor ? '#' + baseColor.getHexString(THREE.SRGBColorSpace) : '#cccccc';
     // loaders hand out an unnamed white material when the file has none (STL, OBJ without .mtl) – use the default face colour
-    if (!mat.name && hex === '#ffffff' && !map && !mat.transparent && !changing.has(mat.uuid)) {
+    if (!mat.name && hex === '#ffffff' && !leading && !mat.transparent && !changing.has(mat.uuid)) {
       matName.set(mat.uuid, undefined);
       return undefined;
     }
@@ -252,6 +253,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         : hex;
     const opacity = mat.transparent ? THREE.MathUtils.clamp(mat.opacity, 0.05, 1) : 1;
     const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0) : null;
+    const laid = map ? picture : leading && importedTile(leading, geometry, start, count, matrix);
     let name = (mat.name || `${baseName} Material`).trim();
     const same = known().find((material) => material.name === name);
     // one that changes over time is its own, else what has the material already would change with it
@@ -264,10 +266,12 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     }
     if (!known().some((material) => material.name === name)) {
       const wet = (mat as THREE.MeshPhysicalMaterial).clearcoat;
-      // the other pictures need the colour picture's texture coordinates and size
-      newMaterials.push({ name, color, opacity, ...picture, ...(picture && importedMaps(mat)), ...(wet > 0 && { wet }) });
+      // the other pictures lie as the colour picture, which may be missing
+      const maps = laid ? importedMaps(mat) : {};
+      const shine = !map && !maps.maps ? importedShine(mat) : {};
+      newMaterials.push({ name, color, opacity, ...(maps.maps || picture ? laid : {}), ...shine, ...maps, ...(wet > 0 && { wet }) });
     }
-    if (picture) {
+    if (laid) {
       pictured.add(name);
     }
     matName.set(mat.uuid, name);
@@ -320,7 +324,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
           material = materialNames.push(name) - 1;
         }
         // the picture as the file lays it on – ours start at the bottom, so a map that is not flipped turns over
-        const map = name && pictured.has(name) ? (mats[group.materialIndex ?? 0] as THREE.MeshStandardMaterial).map : null;
+        const map = name && pictured.has(name) ? leadingMap(mat!) : null;
         const uv = map && uvAttribute(geometry, map);
         for (let i = group.start; i + 2 < group.start + group.count; i += 3) {
           if (triangles >= MAX_TRIANGLES) {

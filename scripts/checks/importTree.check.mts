@@ -319,6 +319,31 @@ try {
     }
     assert.deepEqual([...got].sort(), [...wanted].sort(), `chair ${number + 1}`);
   });
+
+  // metal and gloss come in as values, plain looks and glTF's "nothing said" (both 1) stay plain
+  const shiny = new THREE.Group();
+  for (const [name, roughness, metalness] of [
+    ['Chrome', 0.1, 1],
+    ['Varnish', 0.2, 0],
+    ['Plaster', 0.9, 0],
+    ['Unsaid', 1, 1],
+  ] as const) {
+    const part = box(name, shiny.children.length * 2, 0);
+    part.material = new THREE.MeshStandardMaterial({ name, color: '#808080', roughness, metalness });
+    shiny.add(part);
+  }
+  shiny.updateMatrixWorld(true);
+  const showroom = new Model();
+  (await sceneToEntities(shiny, showroom, new THREE.Matrix4(), 'shiny')).build();
+  const shine = showroom.materials
+    .filter(({ name }) => ['Chrome', 'Varnish', 'Plaster', 'Unsaid'].includes(name))
+    .map(({ name, roughness, metalness }) => [name, roughness, metalness]);
+  assert.deepEqual(shine, [
+    ['Chrome', 0.1, 1],
+    ['Varnish', 0.2, 0],
+    ['Plaster', undefined, undefined],
+    ['Unsaid', undefined, undefined],
+  ]);
 } finally {
   await server.close();
 }
