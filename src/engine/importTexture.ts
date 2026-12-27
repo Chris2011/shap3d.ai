@@ -53,11 +53,37 @@ const cutBy = (mask: Drawable, canvas: HTMLCanvasElement) => {
   target.putImageData(pixels, 0, 0);
 };
 
+/** the 256 values of a colour channel (sRGB) times `factor`, multiplied in linear light as the shader does */
+export const tintedValues = (factor: number) => {
+  const color = new THREE.Color();
+  return Uint8ClampedArray.from({ length: 256 }, (_, value) => {
+    const { r } = color.setRGB(value / 255, 0, 0, THREE.SRGBColorSpace);
+    return color.setRGB(Math.min(1, r * factor), 0, 0).convertLinearToSRGB().r * 255;
+  });
+};
+
+/** the canvas's picture times the material's colour */
+const tintBy = (tint: THREE.Color, canvas: HTMLCanvasElement) => {
+  const context = canvas.getContext('2d')!;
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  const channels = tint.toArray().map(tintedValues);
+  for (let k = 0; k < pixels.data.length; k += 4) {
+    channels.forEach((values, channel) => (pixels.data[k + channel] = values[pixels.data[k + channel]]));
+  }
+  context.putImageData(pixels, 0, 0);
+};
+
+/** how a material changes its colour picture: `tint` (linear) multiplies it, `mask` cuts it out */
+interface PictureChange {
+  tint?: THREE.Color;
+  mask?: THREE.Texture | null;
+}
+
 /**
- * the texture's picture as a data URL (at most IMAGE_LIMIT px), cut out by `mask`; null when it cannot be drawn or read back.
+ * the texture's picture as a data URL (at most IMAGE_LIMIT px), tinted and cut out; null when it cannot be drawn or read back.
  * shortcut: the mask lies as the picture does, a texture transform of its own is not looked at.
  */
-const pictureUrl = (map: THREE.Texture, seeThrough: boolean, mask?: THREE.Texture | null) => {
+const pictureUrl = (map: THREE.Texture, seeThrough: boolean, { tint, mask }: PictureChange = {}) => {
   const image = drawableOf(map);
   if (!image) {
     return null;
@@ -68,6 +94,9 @@ const pictureUrl = (map: THREE.Texture, seeThrough: boolean, mask?: THREE.Textur
   canvas.height = Math.max(1, Math.round(image.height * scale));
   try {
     canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (tint && tint.getHex() !== 0xffffff) {
+      tintBy(tint, canvas);
+    }
     const shape = mask && drawableOf(mask);
     if (shape) {
       cutBy(shape, canvas);
@@ -150,9 +179,9 @@ export const importedImage = (
   count: number,
   matrix: THREE.Matrix4,
   seeThrough: boolean,
-  mask?: THREE.Texture | null,
+  change?: PictureChange,
 ): ImportedImage | null => {
-  const image = pictureUrl(map, seeThrough, mask);
+  const image = pictureUrl(map, seeThrough, change);
   const tile = image ? importedTile(map, geometry, start, count, matrix) : null;
   return image && tile ? { image, ...tile } : null;
 };

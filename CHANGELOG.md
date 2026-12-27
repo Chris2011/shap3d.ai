@@ -75,8 +75,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Exported materials are complete**: the normal, roughness, metalness and ao pictures go into glTF, GLB and USDZ files, the wet layer into glTF and GLB, and pictures with holes (hair, leaves) are cut out there as in the view. Until now a file held the colour picture and plain values only.
 - **The wet layer and the holes of pictures come in** from glTF and GLB files.
 - **A separate picture for the holes counts**: where a file keeps the see-through parts of a material in a picture of its own (`map_d` in OBJ), they are cut out.
+- **Tinted pictures come in tinted**: a material's colour multiplies its picture as in other viewers. Until now the picture came in without it.
 - **TGA pictures come in**, inside a file or picked together with it.
-- **Metal and gloss come in without pictures too**: a chrome or varnished material of a file looks like it, and its normal, roughness, metalness and ao pictures come along even when it has no colour picture.
+- **Metal and gloss come in without pictures too**: a chrome or varnished material of a file looks like it, with a colour picture or plain, and its normal, roughness, metalness and ao pictures come along even when it has no colour picture.
 
 ### Fixed
 

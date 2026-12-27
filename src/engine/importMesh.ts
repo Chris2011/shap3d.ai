@@ -253,7 +253,9 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         ? '#c8c4bc'
         : hex;
     const opacity = mat.transparent ? THREE.MathUtils.clamp(mat.opacity, 0.05, 1) : 1;
-    const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0 || !!mask, mask) : null;
+    const picture = map
+      ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0 || !!mask, { tint: baseColor, mask })
+      : null;
     const laid = map ? picture : leading && importedTile(leading, geometry, start, count, matrix);
     let name = (mat.name || `${baseName} Material`).trim();
     const same = known().find((material) => material.name === name);
@@ -269,8 +271,15 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
       const wet = (mat as THREE.MeshPhysicalMaterial).clearcoat;
       // the other pictures lie as the colour picture, which may be missing
       const maps = laid ? importedMaps(mat) : {};
-      const shine = !map && !maps.maps ? importedShine(mat) : {};
-      newMaterials.push({ name, color, opacity, ...(maps.maps || picture ? laid : {}), ...shine, ...maps, ...(wet > 0 && { wet }) });
+      newMaterials.push({
+        name,
+        color,
+        opacity,
+        ...(maps.maps || picture ? laid : {}),
+        ...importedShine(mat),
+        ...maps,
+        ...(wet > 0 && { wet }),
+      });
     }
     if (laid) {
       pictured.add(name);

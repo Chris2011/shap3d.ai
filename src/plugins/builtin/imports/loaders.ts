@@ -69,6 +69,16 @@ export const loadScene = async (ext: string, file: File, companions?: File[]): P
   } finally {
     await files.settled();
   }
+  if (ext === 'fbx' || ext === '3ds') {
+    // there a picture takes the colour's place, in three.js the colour would tint it
+    scene.object.traverse((object) => {
+      for (const material of [(object as THREE.Mesh).material ?? []].flat() as THREE.MeshStandardMaterial[]) {
+        if (material.map) {
+          material.color.set('#ffffff');
+        }
+      }
+    });
+  }
   if (ext === 'kmz' || ext.startsWith('usd')) {
     // shortcut: the loaders of KMZ and USD load pictures without the manager – drop this when three.js passes it on
     const pictures: THREE.Texture[] = [];

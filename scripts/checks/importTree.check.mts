@@ -6,6 +6,7 @@ import type * as ThreeModule from 'three';
 import type * as ImportModule from '../../src/engine/importMesh.ts';
 import type * as CamerasModule from '../../src/engine/importCameras.ts';
 import type * as LightsModule from '../../src/engine/importLights.ts';
+import type * as TextureModule from '../../src/engine/importTexture.ts';
 import type * as LooksModule from '../../src/engine/importLooks.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 
@@ -319,6 +320,17 @@ try {
     }
     assert.deepEqual([...got].sort(), [...wanted].sort(), `chair ${number + 1}`);
   });
+
+  // a picture's tint multiplies in linear light: half the light of white is 188, not 128
+  const { tintedValues } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
+  assert.deepEqual(
+    [0, 128, 255].map((value) => tintedValues(0.5)[value]),
+    [0, 92, 188],
+  );
+  assert.deepEqual(
+    [0, 77, 255].map((value) => tintedValues(1)[value]),
+    [0, 77, 255],
+  );
 
   // metal and gloss come in as values, plain looks and glTF's "nothing said" (both 1) stay plain
   const shiny = new THREE.Group();

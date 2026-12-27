@@ -86,6 +86,12 @@ const readForeign = async (ext: string, file: File, files: ReturnType<typeof com
       if (mtlFile) {
         const materials = new MTLLoader(files.manager).parse(await mtlFile.text(), '');
         materials.preload();
+        for (const material of Object.values(materials.materials) as THREE.MeshPhongMaterial[]) {
+          // a grey beside a picture is a left-over of the program (0.588 from 3ds Max, 0.8 from Blender), no tint
+          if (material.map && Math.max(...material.color.toArray()) - Math.min(...material.color.toArray()) < 1e-3) {
+            material.color.set('#ffffff');
+          }
+        }
         loader.setMaterials(materials);
       }
       return { object: loader.parse(text), upY: true, scale: null };
