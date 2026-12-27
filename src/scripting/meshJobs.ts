@@ -24,6 +24,8 @@ export interface TriangleGroup {
   materials: Int32Array;
   /** NaN where a triangle shows no picture */
   uvs: Float32Array;
+  /** a second set, NaN where a triangle has none */
+  uvs2?: Float32Array;
   /** red, green, blue (linear) – NaN where a triangle has one colour */
   colors?: Float32Array;
   /** bones will bend it: triangles in one plane stay apart, or the points inside would be gone */
@@ -65,7 +67,7 @@ const buildFlatMesh = (mesh: FlatMesh, materialNames: string[]) => {
   return packEntities(entities);
 };
 
-const buildTriangles = ({ positions, materials, uvs, colors: tints, bends }: TriangleGroup, materialNames: string[]) => {
+const buildTriangles = ({ positions, materials, uvs, uvs2, colors: tints, bends }: TriangleGroup, materialNames: string[]) => {
   const entities = new Entities();
   // faces keyed by their (unordered) vertex set: the second copy of a double-sided face becomes its back side
   const seen = new Map<string, number>();
@@ -100,9 +102,11 @@ const buildTriangles = ({ positions, materials, uvs, colors: tints, bends }: Tri
       }
       continue;
     }
-    const uv = Number.isNaN(uvs[triangle * 6]) ? undefined : Array.from(uvs.subarray(triangle * 6, triangle * 6 + 6));
-    const colors = tints && !Number.isNaN(tints[triangle * 9]) ? Array.from(tints.subarray(triangle * 9, triangle * 9 + 9)) : undefined;
-    const face = entities.createFaceRaw(ids, [], { material: name, uv, colors });
+    /** the triangle's part of a list with `size` numbers per triangle */
+    const partOf = (list: Float32Array | undefined, size: number) =>
+      list && !Number.isNaN(list[triangle * size]) ? Array.from(list.subarray(triangle * size, (triangle + 1) * size)) : undefined;
+    const own = { uv: partOf(uvs, 6), uv2: partOf(uvs2, 6), colors: partOf(tints, 9) };
+    const face = entities.createFaceRaw(ids, [], { material: name, ...own });
     if (face) {
       seen.set(key, face.id);
     }
@@ -149,7 +153,13 @@ const jobBuffers = (job: MeshJob): ArrayBuffer[] => {
     job.kind === 'meshes'
       ? job.meshes.flatMap((mesh) => [mesh.positions, mesh.faceSizes, mesh.faceIndices, mesh.faceMaterials])
       : job.kind === 'triangles'
-        ? job.groups.flatMap((group) => [group.positions, group.materials, group.uvs, ...(group.colors ? [group.colors] : [])])
+        ? job.groups.flatMap((group) => [
+            group.positions,
+            group.materials,
+            group.uvs,
+            ...(group.uvs2 ? [group.uvs2] : []),
+            ...(group.colors ? [group.colors] : []),
+          ])
         : [job.positions, job.triangles, job.materials, job.backMaterials];
   return [...new Set(arrays.map((array) => array.buffer as ArrayBuffer))];
 };

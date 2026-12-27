@@ -15,7 +15,11 @@ try {
   const { packEntities, unpackInto } = await load<typeof PreparedModule>('/src/scripting/preparedMesh.ts');
 
   /** a wall 2 × 1 m in x and z as two triangles; `place` says where the picture lies */
-  const wall = async (place: (x: number, z: number, triangle: number) => [number, number], tint?: (x: number, z: number) => number[]) => {
+  const wall = async (
+    place: (x: number, z: number, triangle: number) => [number, number],
+    tint?: (x: number, z: number) => number[],
+    second?: (x: number, z: number) => [number, number],
+  ) => {
     const corners = [
       [0, 0],
       [2, 0],
@@ -32,6 +36,7 @@ try {
           positions: Float64Array.from(corners.flatMap(([x, z]) => [x, 0, z])),
           materials: Int32Array.from([0, 0]),
           uvs: Float32Array.from(corners.flatMap(([x, z], corner) => place(x, z, Math.floor(corner / 3)))),
+          ...(second && { uvs2: Float32Array.from(corners.flatMap(([x, z]) => second(x, z))) }),
           ...(tint && { colors: Float32Array.from(corners.flatMap(([x, z]) => tint(x, z))) }),
         },
       ],
@@ -98,6 +103,34 @@ try {
   const depth = whole.positionOf([...whole.faces.values()].find((face) => face.uv && !face.holes.length)!.outer[0]).y;
   assert.ok(Math.abs(Math.abs(depth) - 0.1) < 1e-9);
   assert.equal(inPlace(whole, depth), 1, 'the pushed part takes its picture along');
+
+  // a second set runs along through all of it: joined, cut, copied, turned round, painted over
+  const over = (x: number, z: number): [number, number] => [x * 0.5, 1 - z];
+  const twice = await wall(turned, undefined, over);
+  const secondInPlace = () => {
+    for (const face of twice.faces.values()) {
+      const points = [...face.outer, ...face.holes.flat()].map((vertex) => twice.positionOf(vertex));
+      const wanted = points.flatMap((point) => over(point.x, point.z));
+      assert.equal(face.uv2?.length, wanted.length);
+      assert.ok(
+        face.uv2!.every((value, k) => Math.abs(value - wanted[k]) < 1e-5),
+        'the second set',
+      );
+    }
+    return inPlace(twice);
+  };
+  assert.equal(secondInPlace(), 1);
+  twice.addLoop([at(0.5, 0.25), at(1, 0.25), at(1, 0.75), at(0.5, 0.75)]);
+  assert.equal(secondInPlace(), 2);
+  [...twice.faces.values()].forEach((face) => twice.reverseFace(face));
+  assert.equal(secondInPlace(), 2);
+  const twiceCopy = new Entities();
+  unpackInto(twiceCopy, packEntities(twice));
+  const uv2s = (entities: Wall) => [...entities.faces.values()].map(({ uv2 }) => uv2!.map((value) => value.toFixed(4)));
+  assert.deepEqual(uv2s(twiceCopy), uv2s(twice));
+  const [once] = twice.faces.values();
+  paintFace(once, 'brick');
+  assert.ok(!once.uv2);
 
   // a mesh from a script or a plugin keeps its corners and takes `vt` lines
   // a small triangle of a fine mesh (0.03 × 1.5 mm, as at the pole of a sphere) is kept – a lost one leaves a hole whose rim shows

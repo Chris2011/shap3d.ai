@@ -21,6 +21,8 @@ export interface PreparedMesh {
   backMaterials: Int32Array;
   /** texture coordinates, u and v per corner in the order of `loops`, NaN for faces without – missing when none has any */
   uvs?: Float32Array;
+  /** a second set of them */
+  uvs2?: Float32Array;
   /** the same for colours, red, green and blue per corner */
   colors?: Float32Array;
 }
@@ -36,6 +38,7 @@ export const preparedBuffers = (mesh: PreparedMesh): ArrayBuffer[] =>
     mesh.faceMaterials,
     mesh.backMaterials,
     ...(mesh.uvs ? [mesh.uvs] : []),
+    ...(mesh.uvs2 ? [mesh.uvs2] : []),
     ...(mesh.colors ? [mesh.colors] : []),
   ].map((array) => array.buffer as ArrayBuffer);
 
@@ -57,8 +60,9 @@ export const packEntities = (entities: Entities): PreparedMesh => {
   const loops: number[] = [];
   const uvs: number[] = [];
   let hasUvs = false;
-  /** corners so far, and the colours of the faces that have some, by their first corner */
+  /** corners so far, and the second coordinates and the colours of the faces that have some, by their first corner */
   let corners = 0;
+  const second: [number, number[]][] = [];
   const colored: [number, number[]][] = [];
   const materialNames: string[] = [];
   const materialIndex = new Map<string, number>();
@@ -88,6 +92,9 @@ export const packEntities = (entities: Entities): PreparedMesh => {
       }
     }
     hasUvs ||= !!face.uv;
+    if (face.uv2) {
+      second.push([corners, face.uv2]);
+    }
     if (face.colors) {
       colored.push([corners, face.colors]);
     }
@@ -95,8 +102,13 @@ export const packEntities = (entities: Entities): PreparedMesh => {
     backMaterials[faceNumber] = indexOfMaterial(face.backMaterial);
     faceMaterials[faceNumber++] = indexOfMaterial(face.material);
   }
-  const colors = colored.length ? new Float32Array(corners * 3).fill(NaN) : undefined;
-  colored.forEach(([first, values]) => colors!.set(values, first * 3));
+  const listOf = (parts: [number, number[]][], size: number) => {
+    const list = parts.length ? new Float32Array(corners * size).fill(NaN) : undefined;
+    parts.forEach(([first, values]) => list!.set(values, first * size));
+    return list;
+  };
+  const uvs2 = listOf(second, 2);
+  const colors = listOf(colored, 3);
   return {
     prepared: true,
     positions,
@@ -107,6 +119,7 @@ export const packEntities = (entities: Entities): PreparedMesh => {
     faceMaterials,
     backMaterials,
     ...(hasUvs && { uvs: Float32Array.from(uvs) }),
+    ...(uvs2 && { uvs2 }),
     ...(colors && { colors }),
   };
 };
@@ -143,10 +156,17 @@ export const unpackInto = (entities: Entities, mesh: PreparedMesh): number => {
       corner += size;
     }
     const uv = partOf(mesh.uvs, 2, firstCorner, corner);
+    const uv2 = partOf(mesh.uvs2, 2, firstCorner, corner);
     const colors = partOf(mesh.colors, 3, firstCorner, corner);
     const material = mesh.materialNames[mesh.faceMaterials[faceNumber]];
     const backMaterial = mesh.materialNames[mesh.backMaterials[faceNumber]];
-    const props = { ...(material && { material }), ...(backMaterial && { backMaterial }), ...(uv && { uv }), ...(colors && { colors }) };
+    const props = {
+      ...(material && { material }),
+      ...(backMaterial && { backMaterial }),
+      ...(uv && { uv }),
+      ...(uv2 && { uv2 }),
+      ...(colors && { colors }),
+    };
     if (entities.createFaceRaw(loops[0], loops.slice(1), props)) {
       made++;
     }

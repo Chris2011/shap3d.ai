@@ -30,6 +30,8 @@ export interface MaterialDef {
   metalness?: number;
   /** physically based: pictures (data URLs, saved with the model) laid out like the texture */
   maps?: Partial<Record<MaterialMapKind, string>>;
+  /** those of them that lie by the faces' second texture coordinates (Face.uv2), as a file brought them */
+  uv2Maps?: MaterialMapKind[];
   /** 0 (missing) … 1: light goes into it – skin, wax, leaves – seen on the finer quality levels of the view */
   subsurface?: number;
   /** 0 (missing) … 1: pores, fine creases and changing gloss of skin, seen on the finer quality levels */
@@ -60,6 +62,9 @@ export const copyMaterial = (material: MaterialDef): MaterialDef => {
   }
   if (material.maps) {
     copy.maps = { ...material.maps };
+  }
+  if (material.uv2Maps) {
+    copy.uv2Maps = [...material.uv2Maps];
   }
   if (material.textureOffset) {
     copy.textureOffset = [material.textureOffset[0], material.textureOffset[1]];
@@ -385,6 +390,7 @@ export class Model implements DefinitionRegistry {
         tag: face.tag,
         hidden: face.hidden || undefined,
         uv: face.uv?.map((value) => Math.round(value * 1e5) / 1e5),
+        uv2: face.uv2?.map((value) => Math.round(value * 1e5) / 1e5),
         colors: face.colors?.map((value) => Math.round(value * 1e4) / 1e4),
       })),
       instances: [...entities.instances.values()].map((instance) => ({
@@ -546,6 +552,7 @@ export class Model implements DefinitionRegistry {
             tag: face.tag,
             hidden: face.hidden || undefined,
             uv: Array.isArray(face.uv) && face.uv.every(Number.isFinite) ? face.uv : undefined,
+            uv2: Array.isArray(face.uv2) && face.uv2.every(Number.isFinite) ? face.uv2 : undefined,
             colors: Array.isArray(face.colors) && face.colors.every(Number.isFinite) ? face.colors : undefined,
           },
           seen(face.id),

@@ -1,4 +1,4 @@
-// Texture coordinates and colours a face brought along for its corners (Face.uv, Face.colors): how the picture and the
+// Texture coordinates and colours a face brought along for its corners (Face.uv, Face.uv2, Face.colors): how the picture and the
 // gradient lie in the plane of the face, so that faces can be joined and cut without them moving.
 import * as THREE from 'three';
 import type { V3 } from './geometry';
@@ -7,15 +7,21 @@ import type { V3 } from './geometry';
 export interface CornerValues {
   /** u, v */
   uv?: number[];
+  /** the same for pictures that lie otherwise */
+  uv2?: number[];
   /** red, green, blue – linear, 0 … 1 */
   colors?: number[];
 }
-export const CORNER_SIZES = { uv: 2, colors: 3 } as const;
-export const CORNER_LISTS = ['uv', 'colors'] as const;
+export const CORNER_SIZES = { uv: 2, uv2: 2, colors: 3 } as const;
+export const CORNER_LISTS = ['uv', 'uv2', 'colors'] as const;
+
+/** has the face brought anything along for its corners? */
+export const hasCornerValues = (from: CornerValues) => CORNER_LISTS.some((list) => from[list]);
 
 /** the lists of a face, each changed the same way */
 export const changeCorners = (from: CornerValues, change: (values: number[], size: number) => number[] | undefined): CornerValues => ({
   uv: from.uv && change(from.uv, CORNER_SIZES.uv),
+  uv2: from.uv2 && change(from.uv2, CORNER_SIZES.uv2),
   colors: from.colors && change(from.colors, CORNER_SIZES.colors),
 });
 
