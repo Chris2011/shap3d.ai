@@ -18,10 +18,48 @@ export interface ImportedImage extends ImportedTile {
   image: string;
 }
 
-/** the texture's picture as a data URL (at most IMAGE_LIMIT px); null when it cannot be drawn or read back */
-const pictureUrl = (map: THREE.Texture, seeThrough: boolean) => {
-  const image = map.image as (CanvasImageSource & { width: number; height: number }) | null;
-  if (!image?.width || !image.height) {
+type Drawable = CanvasImageSource & { width: number; height: number };
+
+/** the texture's picture as something a canvas draws – raw bytes (TGA) become a canvas; null without one */
+export const drawableOf = ({ image }: THREE.Texture): Drawable | null => {
+  const source = image as (Drawable & { data?: unknown }) | null;
+  if (!source?.width || !source.height) {
+    return null;
+  }
+  const { data, width, height } = source;
+  if (!(data instanceof Uint8Array) || data.length !== width * height * 4) {
+    return source;
+  }
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [width, height];
+  canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+  return canvas;
+};
+
+/** `mask` as the opacity of what the canvas shows: its own see-through parts, else its brightness (white stays) */
+const cutBy = (mask: Drawable, canvas: HTMLCanvasElement) => {
+  const { width, height } = canvas;
+  const shape = document.createElement('canvas');
+  [shape.width, shape.height] = [width, height];
+  const context = shape.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(mask, 0, 0, width, height);
+  const cut = context.getImageData(0, 0, width, height).data;
+  const at = cut.some((value, k) => k % 4 === 3 && value < 250) ? 3 : 1;
+  const target = canvas.getContext('2d')!;
+  const pixels = target.getImageData(0, 0, width, height);
+  for (let k = 0; k < cut.length; k += 4) {
+    pixels.data[k + 3] = (pixels.data[k + 3] * cut[k + at]) / 255;
+  }
+  target.putImageData(pixels, 0, 0);
+};
+
+/**
+ * the texture's picture as a data URL (at most IMAGE_LIMIT px), cut out by `mask`; null when it cannot be drawn or read back.
+ * shortcut: the mask lies as the picture does, a texture transform of its own is not looked at.
+ */
+const pictureUrl = (map: THREE.Texture, seeThrough: boolean, mask?: THREE.Texture | null) => {
+  const image = drawableOf(map);
+  if (!image) {
     return null;
   }
   const scale = Math.min(1, IMAGE_LIMIT / Math.max(image.width, image.height));
@@ -30,9 +68,13 @@ const pictureUrl = (map: THREE.Texture, seeThrough: boolean) => {
   canvas.height = Math.max(1, Math.round(image.height * scale));
   try {
     canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const shape = mask && drawableOf(mask);
+    if (shape) {
+      cutBy(shape, canvas);
+    }
     return canvas.toDataURL(seeThrough ? 'image/png' : 'image/jpeg', 0.9);
   } catch {
-    // raw data textures cannot be drawn, a picture from elsewhere cannot be read back
+    // compressed textures cannot be drawn, a picture from elsewhere cannot be read back
     return null;
   }
 };
@@ -108,8 +150,9 @@ export const importedImage = (
   count: number,
   matrix: THREE.Matrix4,
   seeThrough: boolean,
+  mask?: THREE.Texture | null,
 ): ImportedImage | null => {
-  const image = pictureUrl(map, seeThrough);
+  const image = pictureUrl(map, seeThrough, mask);
   const tile = image ? importedTile(map, geometry, start, count, matrix) : null;
   return image && tile ? { image, ...tile } : null;
 };

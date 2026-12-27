@@ -7,7 +7,7 @@ import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
-import { importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
+import { drawableOf, importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
@@ -61,7 +61,7 @@ const MAX_SAMPLES = 20_000;
  */
 const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, start: number, count: number) => {
   const uv = uvAttribute(geometry, map);
-  const image = map.image as CanvasImageSource | null;
+  const image = drawableOf(map);
   if (!uv || !image) {
     return null;
   }
@@ -73,7 +73,7 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
     context.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
     pixels = context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data;
   } catch {
-    // raw data textures cannot be drawn, a picture from elsewhere cannot be read back
+    // compressed textures cannot be drawn, a picture from elsewhere cannot be read back
     return null;
   }
   map.updateMatrix();
@@ -236,6 +236,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
     }
     const baseColor = (mat as THREE.MeshStandardMaterial).color as THREE.Color | undefined;
     const map = (mat as THREE.MeshStandardMaterial).map;
+    const mask = (mat as THREE.MeshStandardMaterial).alphaMap;
     const leading = leadingMap(mat);
     const hex = baseColor ? '#' + baseColor.getHexString(THREE.SRGBColorSpace) : '#cccccc';
     // loaders hand out an unnamed white material when the file has none (STL, OBJ without .mtl) – use the default face colour
@@ -252,7 +253,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         ? '#c8c4bc'
         : hex;
     const opacity = mat.transparent ? THREE.MathUtils.clamp(mat.opacity, 0.05, 1) : 1;
-    const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0) : null;
+    const picture = map ? importedImage(map, geometry, start, count, matrix, mat.transparent || mat.alphaTest > 0 || !!mask, mask) : null;
     const laid = map ? picture : leading && importedTile(leading, geometry, start, count, matrix);
     let name = (mat.name || `${baseName} Material`).trim();
     const same = known().find((material) => material.name === name);

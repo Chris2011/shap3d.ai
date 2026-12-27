@@ -1,5 +1,6 @@
 // Files picked or dropped together with a 3D file – its .mtl, .bin and pictures – handed to the loaders by name.
 import * as THREE from 'three';
+import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 
 /** a path's last part, lower case – files point at their pictures by paths of the machine they were made on */
 const fileName = (url: string) => {
@@ -19,6 +20,8 @@ export const companionLoading = (companions: File[] = []) => {
   const urls = new Map(companions.map((file) => [file.name.toLowerCase(), URL.createObjectURL(file)]));
   const manager = new THREE.LoadingManager();
   manager.setURLModifier((url) => urls.get(fileName(url)) ?? url);
+  // browsers do not know TGA pictures
+  manager.addHandler(/\.tga$/i, new TGALoader(manager));
   let loading = false;
   manager.onStart = () => (loading = true);
   const loaded = new Promise<void>((resolve) => {

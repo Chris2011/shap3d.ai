@@ -351,7 +351,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
 };
 
 /** what only comes along with a 3D file */
-const COMPANION_EXTS = ['mtl', 'bin'];
+export const COMPANION_EXTS = ['mtl', 'bin', 'tga'];
 
 /**
  * Several files picked or dropped at once: the 3D file among them is imported, the others (.mtl, .bin, pictures) are
