@@ -581,12 +581,18 @@ const platedFile = fbxOfScene(plated, (_texture, channel) => {
   asked.push(channel);
   return `data:image/png;base64,${PNG}`;
 });
-const platedBack = readFbx(ufbx, platedFile.buffer as ArrayBuffer, new THREE.LoadingManager(), (_url, _name, done) => {
-  done();
-  return new THREE.Texture();
-})
-  .getObjectByName('Plated')!
-  .children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+const readPlated = (file: Uint8Array) =>
+  readFbx(ufbx, file.buffer as ArrayBuffer, new THREE.LoadingManager(), (_url, _name, done) => {
+    done();
+    return new THREE.Texture();
+  })
+    .getObjectByName('Plated')!
+    .children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+const platedBack = readPlated(platedFile);
+assert.equal(platedBack.material.alphaMap, null, 'the holes are the picture’s own');
+// a picture of its own for the holes: what was the metalness, under a name of the same length
+const masked = Buffer.from(Buffer.from(platedFile).toString('latin1').replaceAll('ReflectionFactor', 'TransparentColor'), 'latin1');
+assert.ok(readPlated(new Uint8Array(masked)).material.alphaMap, 'a mask');
 assert.deepEqual(asked, [undefined, undefined, 1, 2]);
 assert.deepEqual([platedBack.material.alphaTest, platedBack.material.opacity], [0.5, 1], 'holes of the picture');
 const { normalMap, roughnessMap, metalnessMap, metalness } = platedBack.material;

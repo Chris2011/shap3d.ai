@@ -317,9 +317,15 @@ export const readFbx = (
           material[slot] = textureOf(texture, slot === 'map');
         }
       });
-      // holes: the picture's own see-through parts
-      if (material.map && ufbx.glue_material_texture(index, HOLES) >= 0) {
+      // holes: the picture's own see-through parts, or a picture of its own (Blender and 3ds Max: white stays)
+      const holes = ufbx.glue_material_texture(index, HOLES);
+      if (material.map && holes >= 0) {
         material.alphaTest = 0.5;
+        const fileOf = (texture: number) => text(ufbx.glue_texture_filename(texture));
+        const shown = ufbx.glue_material_texture(index, 0);
+        if (holes !== shown && fileOf(holes) !== fileOf(shown)) {
+          material.alphaMap = textureOf(holes, false);
+        }
       }
       return material;
     });
