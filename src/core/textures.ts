@@ -367,9 +367,31 @@ export const defaultTextureSize = (material: Pick<MaterialDef, 'texture' | 'imag
 
 /** the material's image or procedural texture with its layout – undefined for plain colours */
 /** is the material physically based? */
-export const isPbrMaterial = (material: Pick<MaterialDef, 'roughness' | 'metalness' | 'maps' | 'wet'> | undefined) =>
+export const isPbrMaterial = (material: Pick<MaterialDef, 'roughness' | 'metalness' | 'maps' | 'wet' | 'glow'> | undefined) =>
   !!material &&
-  (material.roughness !== undefined || material.metalness !== undefined || !!material.wet || !!Object.keys(material.maps ?? {}).length);
+  (material.roughness !== undefined ||
+    material.metalness !== undefined ||
+    !!material.wet ||
+    !!material.glow ||
+    !!Object.keys(material.maps ?? {}).length);
+
+/** what makes a three.js material glow as `material` says; `map` is the picture it shows, which then glows itself */
+export const glowLook = (
+  material: Pick<MaterialDef, 'color' | 'glow' | 'glowColor' | 'maps'> | undefined,
+  map?: THREE.Texture | null,
+): Pick<THREE.MeshStandardMaterialParameters, 'emissive' | 'emissiveMap' | 'emissiveIntensity'> => {
+  const own = material?.maps?.glow;
+  const strength = material?.glow ?? (own ? 1 : 0);
+  if (!material || strength <= 0) {
+    return {};
+  }
+  const picture = own ? imageTexture(own) : material.glowColor ? null : (map ?? null);
+  return {
+    emissive: new THREE.Color(material.glowColor ?? (picture ? '#ffffff' : material.color)),
+    emissiveMap: picture,
+    emissiveIntensity: strength,
+  };
+};
 
 /** how a physically based material's pictures lie on a face, without a colour picture too */
 export const mapTile = (material: TexturedMaterial): Omit<TextureTile, 'map'> => {

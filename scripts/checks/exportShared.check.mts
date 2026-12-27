@@ -147,9 +147,12 @@ try {
   plated.materials.push(
     { name: 'Steel', color: '#808080', opacity: 1, textureSize: 2, metalness: 0.5, maps: { normal: `${png}n`, roughness: `${png}r` } },
     { name: 'Leaf', color: '#00ff00', opacity: 1, wet: 0.4, image: `${png}l` },
-    { name: 'Photo', color: '#ffffff', opacity: 1, image: 'data:image/jpeg;base64,p' },
+    { name: 'Photo', color: '#ffffff', opacity: 1, image: 'data:image/jpeg;base64,p', glow: 2 },
+    { name: 'Lamp', color: '#ffffff', opacity: 1, glow: 3, glowColor: '#ff8000' },
+    { name: 'Ember', color: '#ff0000', opacity: 1, glow: 0.5 },
+    { name: 'Screen', color: '#000000', opacity: 1, maps: { glow: `${png}s` } },
   );
-  plated.materials.slice(-3).forEach(({ name }, x) => {
+  plated.materials.slice(-6).forEach(({ name }, x) => {
     const ring = square(0, 1).map(([px, py]) => plated.root.addVertex(new THREE.Vector3(px + x * 3, py, 0)));
     plated.root.createFaceRaw(ring, [], { material: name });
   });
@@ -163,10 +166,22 @@ try {
   const steel = looks.get('Steel')!;
   assert.ok(steel.material.normalMap && steel.material.roughnessMap && !steel.material.map && !steel.material.metalnessMap);
   assert.deepEqual([steel.material.roughness, steel.material.metalness, steel.material.alphaTest], [1, 0.5, 0]);
+  assert.equal(steel.material.emissive.getHex(), 0, 'no glow');
   assert.equal(Math.max(...steel.geometry.attributes.uv.array), 0.5, 'a tile of 2 m on a side of 1 m');
   const leaf = looks.get('Leaf')!.material;
   assert.deepEqual([leaf.isMeshPhysicalMaterial, leaf.clearcoat, leaf.alphaTest], [true, 0.4, 0.5]);
   assert.equal(looks.get('Photo')!.material.alphaTest, 0, 'a JPEG has no holes');
+  // a glow: as it looks, in a colour of its own, or as a picture says
+  const glows = ['Photo', 'Lamp', 'Ember', 'Screen'].map((name) => {
+    const { emissive, emissiveIntensity, emissiveMap, map } = looks.get(name)!.material;
+    return [emissive.getHexString(), emissiveIntensity, emissiveMap ? (emissiveMap === map ? 'shown' : 'own') : null];
+  });
+  assert.deepEqual(glows, [
+    ['ffffff', 2, 'shown'],
+    ['ff8000', 3, null],
+    ['ff0000', 0.5, null],
+    ['ffffff', 1, 'own'],
+  ]);
 } finally {
   await server.close();
 }

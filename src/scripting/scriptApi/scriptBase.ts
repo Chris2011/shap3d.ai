@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 import type { ScriptLog } from '../scriptTypes';
 import type { MaterialMapKind } from '../../core/document';
 
-const MAP_KINDS: MaterialMapKind[] = ['normal', 'roughness', 'metalness', 'ao'];
+const MAP_KINDS: MaterialMapKind[] = ['normal', 'roughness', 'metalness', 'ao', 'glow'];
 
 /**
  * The base of the `s3d` object: where it builds (a stack of entity containers), units, console output, materials and tags.
@@ -111,8 +111,9 @@ export class ScriptBase {
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
    *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
    *   roughness, metalness, wet (a clear layer that mirrors: eyes, varnish), subsurface (light goes into it), pores (of skin) – 0 … 1 each,
+   *   glow (it shines by itself; 1 as bright as it looks, more for lamps), glowColor ('#rrggbb', null: as it looks),
    *   hair: true for strips with a picture of hairs,
-   *   maps: { normal, roughness, metalness, ao } – pictures as data URLs, laid on like the colour picture; null removes one }.
+   *   maps: { normal, roughness, metalness, ao, glow } – pictures as data URLs, laid on like the colour picture; null removes one }.
    */
   material(
     name: string,
@@ -130,6 +131,8 @@ export class ScriptBase {
           wet?: number;
           subsurface?: number;
           pores?: number;
+          glow?: number;
+          glowColor?: string | null;
           hair?: boolean;
           maps?: Partial<Record<string, string | null>>;
         } = 1,
@@ -169,6 +172,12 @@ export class ScriptBase {
       if (options[key] !== undefined) {
         material[key] = Math.min(1, Math.max(0, Number(options[key]) || 0));
       }
+    }
+    if (options.glow !== undefined) {
+      material.glow = Math.max(0, Number(options.glow) || 0) || undefined;
+    }
+    if (options.glowColor !== undefined) {
+      material.glowColor = options.glowColor ? `#${new THREE.Color(options.glowColor).getHexString()}` : undefined;
     }
     if (options.hair !== undefined) {
       material.hair = !!options.hair || undefined;

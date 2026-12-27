@@ -7,7 +7,7 @@ import { keepShapes, readShapes } from './importShapes';
 import { runMeshJob } from '../scripting/meshJobs';
 import { unpackInto } from '../scripting/preparedMesh';
 import { firstOfCopies } from './importCopies';
-import { drawableOf, importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
+import { drawableOf, importedGlow, importedImage, importedMaps, importedShine, importedTile, leadingMap } from './importTexture';
 import { buildRig, keepHidden, markSkin, readMotions, readMovingParts, readRig, type ImportedMotion } from './importRig';
 import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
@@ -279,6 +279,7 @@ export const sceneToEntities = async (obj: THREE.Object3D, model: Model, conv: T
         ...importedShine(mat),
         ...maps,
         ...(wet > 0 && { wet }),
+        ...importedGlow(mat, { ...picture, ...maps }),
       });
     }
     if (laid) {

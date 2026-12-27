@@ -11,6 +11,7 @@ import { CameraRig } from './camera';
 import { Overlay } from './overlay';
 import {
   defaultTextureSize,
+  glowLook,
   imageTexture,
   isPbrMaterial,
   mapTile,
@@ -916,6 +917,7 @@ export class Viewer {
             ...(maps?.roughness ? { roughnessMap: imageTexture(maps.roughness, true) } : {}),
             ...(maps?.metalness ? { metalnessMap: imageTexture(maps.metalness, true) } : {}),
             ...(maps?.ao ? { aoMap: imageTexture(maps.ao, true) } : {}),
+            ...glowLook(setup.pbr, setup.map),
           }
         : {};
       material = new Mat({
@@ -1056,8 +1058,8 @@ export class Viewer {
         if (!shaderBucket) {
           shaderBucket = bucket();
           shaderBucket.surface = surfaceSetup(shader, fitted(mdef));
-          // its own roughness needs a physically based material; the material's pictures need texture coordinates, which shaders have none of
-          if (shaderHasRoughness(shader)) {
+          // its own roughness and a glow need a physically based material; the material's pictures need texture coordinates, which shaders have none of
+          if (shaderHasRoughness(shader) || mdef.glow) {
             shaderBucket.pbr = { ...mdef, maps: undefined };
           }
           textured.set(key, shaderBucket);

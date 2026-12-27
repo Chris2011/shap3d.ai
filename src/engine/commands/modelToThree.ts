@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
 import { SMOOTH_MIN_COS, shownColors, type Entities, type Instance } from '../../core/model';
-import { imageTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
+import { glowLook, imageTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 import { MAP_SLOTS } from '../importTexture';
 import type { MaterialMapKind } from '../../core/document';
@@ -33,7 +33,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
     const pictures = Object.fromEntries(
       Object.entries(MAP_SLOTS).flatMap(([kind, slot]) => {
         const url = maps?.[kind as MaterialMapKind];
-        return url ? [[slot, imageTexture(url, true)]] : [];
+        return url && kind !== 'glow' ? [[slot, imageTexture(url, true)]] : [];
       }),
     );
     const wet = Math.min(1, material?.wet ?? 0);
@@ -52,6 +52,7 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
       metalness: material?.metalness ?? (maps?.metalness ? 1 : 0),
       ...pictures,
       ...(wet && { clearcoat: wet, clearcoatRoughness: 0.03 }),
+      ...glowLook(material && { ...material, maps }, map),
     });
     made.name = name === GRADIENTS ? 'Vertex colours' : (name ?? 'Standard'); // i18n-ignore – name in the file
     return made;

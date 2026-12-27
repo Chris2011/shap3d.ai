@@ -187,12 +187,46 @@ export const importedImage = (
 };
 
 /** where three.js' materials have the further pictures of ours */
-export const MAP_SLOTS = { normal: 'normalMap', roughness: 'roughnessMap', metalness: 'metalnessMap', ao: 'aoMap' } as const;
+export const MAP_SLOTS = {
+  normal: 'normalMap',
+  roughness: 'roughnessMap',
+  metalness: 'metalnessMap',
+  ao: 'aoMap',
+  glow: 'emissiveMap',
+} as const;
 
 /** the picture whose texture coordinates count: the colour's, else the first of the further ones */
 export const leadingMap = (material: THREE.Material): THREE.Texture | null => {
   const source = material as THREE.MeshStandardMaterial;
   return source.map ?? Object.values(MAP_SLOTS).reduce<THREE.Texture | null>((found, slot) => found ?? source[slot] ?? null, null);
+};
+
+// files keep values as short floats: 0.1 comes as 0.10000000149
+const tidy = (value: number) => Math.round(value * 1e4) / 1e4;
+
+/** it glows just as its colour picture looks – one picture is enough for both then */
+const glowsAsShown = ({ map, color, emissive, emissiveMap }: THREE.MeshStandardMaterial) =>
+  !!map && map.source === emissiveMap?.source && color.getHex() === 0xffffff && emissive.getHex() === 0xffffff;
+
+/** what a material shines by itself; `kept` is what the model has of its pictures – one that is not readable does not glow */
+export const importedGlow = (
+  material: THREE.Material,
+  kept: Pick<MaterialDef, 'image' | 'maps'>,
+): Pick<MaterialDef, 'glow' | 'glowColor'> => {
+  const source = material as THREE.MeshStandardMaterial;
+  const { emissive, emissiveMap, emissiveIntensity = 1, map, color } = source;
+  if (!emissive || (emissiveMap && !kept.maps?.glow && !(kept.image && glowsAsShown(source)))) {
+    return {};
+  }
+  // a colour brighter than white is white and a stronger glow
+  const peak = Math.max(1, ...emissive.toArray());
+  const glow = tidy(emissiveIntensity * peak);
+  const look = emissive.clone().multiplyScalar(1 / peak);
+  if (glow <= 0 || look.getHex() === 0) {
+    return {};
+  }
+  const same = emissiveMap ? look.getHex() === 0xffffff : !map && look.getHex() === color?.getHex();
+  return { glow, ...(!same && { glowColor: `#${look.getHexString()}` }) };
 };
 
 /**
@@ -204,13 +238,12 @@ export const importedShine = (material: THREE.Material): Pick<MaterialDef, 'roug
   if (roughness === undefined || metalness === undefined || (roughness === 1 && metalness === 1)) {
     return {};
   }
-  // files keep them as short floats: 0.1 comes as 0.10000000149
-  const tidy = (value: number) => Math.round(THREE.MathUtils.clamp(value, 0, 1) * 1e4) / 1e4;
-  return metalness > 0.01 || roughness < 0.5 ? { roughness: tidy(roughness), metalness: tidy(metalness) } : {};
+  const within = (value: number) => tidy(THREE.MathUtils.clamp(value, 0, 1));
+  return metalness > 0.01 || roughness < 0.5 ? { roughness: within(roughness), metalness: within(metalness) } : {};
 };
 
 /**
- * The material's normal, roughness, metalness and ao pictures – they lie on like its colour picture. With a roughness or
+ * The material's normal, roughness, metalness, ao and glow pictures – they lie on like its colour picture. With a roughness or
  * metalness picture its factor comes along, as three multiplies the two (glTF keeps both in one picture, green and blue).
  * shortcut: a picture with its own texture transform lies like the colour picture, fine for the usual one-transform files.
  */
@@ -220,7 +253,8 @@ export const importedMaps = (material: THREE.Material): Pick<MaterialDef, 'maps'
   const urls = new Map<THREE.Texture, string | null>();
   for (const [kind, slot] of Object.entries(MAP_SLOTS) as [MaterialMapKind, (typeof MAP_SLOTS)[MaterialMapKind]][]) {
     const texture = source[slot];
-    if (!texture) {
+    // without a colour it does not glow at all
+    if (!texture || (kind === 'glow' && (glowsAsShown(source) || source.emissive.getHex() === 0))) {
       continue;
     }
     if (!urls.has(texture)) {

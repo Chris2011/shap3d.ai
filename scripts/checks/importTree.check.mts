@@ -356,6 +356,21 @@ try {
     ['Plaster', undefined, undefined],
     ['Unsaid', undefined, undefined],
   ]);
+
+  // what glows: in its own colour, another one, brighter than white, in the picture it shows, not at all
+  const { importedGlow } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
+  const glowOf = (look: ConstructorParameters<typeof THREE.MeshStandardMaterial>[0], kept = {}) =>
+    importedGlow(new THREE.MeshStandardMaterial(look), kept);
+  assert.deepEqual(glowOf({ color: '#ff0000', emissive: '#ff0000', emissiveIntensity: 0.5 }), { glow: 0.5 });
+  assert.deepEqual(glowOf({ color: '#ffffff', emissive: '#ff8000' }), { glow: 1, glowColor: '#ff8000' });
+  assert.deepEqual(glowOf({ color: '#000000', emissive: new THREE.Color(4, 0, 0) }), { glow: 4, glowColor: '#ff0000' });
+  assert.deepEqual(glowOf({ color: '#ff0000' }), {});
+  assert.deepEqual(glowOf({ emissive: '#ffffff', emissiveIntensity: 0 }), {});
+  const shownMap = new THREE.Texture();
+  assert.deepEqual(glowOf({ map: shownMap, emissiveMap: shownMap, emissive: '#ffffff' }, { image: 'data:' }), { glow: 1 });
+  assert.deepEqual(glowOf({ map: shownMap, emissive: '#ffffff' }, { image: 'data:' }), { glow: 1, glowColor: '#ffffff' });
+  assert.deepEqual(glowOf({ emissiveMap: shownMap, emissive: '#ffffff' }), {}, 'a picture that is not readable');
+  assert.deepEqual(glowOf({ emissiveMap: shownMap, emissive: '#ffffff' }, { maps: { glow: 'data:' } }), { glow: 1 });
 } finally {
   await server.close();
 }

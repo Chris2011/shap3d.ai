@@ -36,12 +36,16 @@ export interface MaterialDef {
   pores?: number;
   /** 0 (missing) … 1: a clear wet or lacquered layer over it that mirrors the light – eyes, varnish, car paint */
   wet?: number;
+  /** 0 (missing): it shines by itself, this strong – 1 as bright as its colour or picture, more for lamps; it does not light others */
+  glow?: number;
+  /** the colour it glows in ("#rrggbb") – missing: as it looks itself, or as `maps.glow` has it */
+  glowColor?: string;
   /** strips with a picture of hairs, root at its top: they shine like hair and look denser on the finer quality levels */
   hair?: boolean;
   /** kg/m³ – gives solids their mass in Entity Info; missing = unknown */
   density?: number;
 }
-export type MaterialMapKind = 'normal' | 'roughness' | 'metalness' | 'ao';
+export type MaterialMapKind = 'normal' | 'roughness' | 'metalness' | 'ao' | 'glow';
 /** an HDR or EXR picture as light, reflections and sky (saved with the model) */
 export interface ModelEnvironment {
   name: string;
