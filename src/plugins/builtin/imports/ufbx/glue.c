@@ -369,6 +369,10 @@ EXPORT int glue_mesh_has_colors(size_t node) { return scene->nodes.data[node]->m
 EXPORT size_t glue_material_count(void) { return scene->materials.count; }
 EXPORT const char *glue_material_name(size_t material) { return scene->materials.data[material]->name.data; }
 static float values[4];
+/** where a material has a picture for its opacity, if any */
+static const ufbx_material_map *holes_of(const ufbx_material *m) {
+  return m->pbr.opacity.texture ? &m->pbr.opacity : m->fbx.transparency_color.texture ? &m->fbx.transparency_color : &m->fbx.transparency_factor;
+}
 /** colour (r, g, b as the file has them) and opacity */
 static const float *color_of(const ufbx_material *m) {
   ufbx_vec4 color = m->pbr.base_color.value_vec4;
@@ -380,6 +384,10 @@ static const float *color_of(const ufbx_material *m) {
     ufbx_vec4 tint = m->fbx.transparency_color.value_vec4;
     float colour = m->fbx.transparency_color.has_value ? (float)(tint.x + tint.y + tint.z) / 3.0f : 1.0f;
     opacity = 1.0f - (float)m->fbx.transparency_factor.value_real * colour;
+  }
+  // a picture takes the value's place, which some programs leave at see-through
+  if (opacity <= 0.0f && holes_of(m)->texture) {
+    opacity = 1.0f;
   }
   values[3] = opacity < 0.0f ? 0.0f : opacity > 1.0f ? 1.0f : opacity;
   return values;
@@ -410,10 +418,11 @@ static const ufbx_material_map *map_of(const ufbx_material *m, int slot) {
     case 2: return &m->pbr.roughness;
     case 3: return metal_of(m);
     case 4: return &m->pbr.ambient_occlusion;
+    case 5: return holes_of(m);
     default: return NULL;
   }
 }
-/** the texture (index of the scene's textures) of a slot: 0 colour, 1 normal, 2 roughness, 3 metalness, 4 ao – −1 none */
+/** the texture (index of the scene's textures) of a slot: 0 colour, 1 normal, 2 roughness, 3 metalness, 4 ao, 5 opacity – −1 none */
 EXPORT int32_t glue_material_texture(size_t material, int slot) {
   const ufbx_material_map *map = map_of(scene->materials.data[material], slot);
   const ufbx_texture *texture = map ? map->texture : NULL;

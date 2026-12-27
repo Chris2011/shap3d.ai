@@ -151,6 +151,7 @@ export const fbxOfScene = (
         roughness: material.roughness,
         metalness: material.metalness,
         image: material.map ? pictureOf(material.map) : undefined,
+        cutOut: material.alphaTest > 0,
         normal: material.normalMap ? pictureOf(material.normalMap) : undefined,
         // three.js reads the roughness from the green, the metalness from the blue of what may be one picture
         roughnessImage: material.roughnessMap ? pictureOf(material.roughnessMap, 1) : undefined,

@@ -93,6 +93,8 @@ export const loadUfbx = () =>
     .then(ufbxFrom));
 
 const SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const;
+/** the slot after those: what the opacity is read from */
+const HOLES = SLOTS.length;
 
 /** a picture by its URL (an embedded one's blob) or file name; `done` lets the blob go */
 type PictureLoader = (url: string, name: string, done: () => void) => THREE.Texture;
@@ -315,6 +317,10 @@ export const readFbx = (
           material[slot] = textureOf(texture, slot === 'map');
         }
       });
+      // holes: the picture's own see-through parts
+      if (material.map && ufbx.glue_material_texture(index, HOLES) >= 0) {
+        material.alphaTest = 0.5;
+      }
       return material;
     });
     const plain = new THREE.MeshStandardMaterial();

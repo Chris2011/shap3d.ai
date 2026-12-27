@@ -184,10 +184,29 @@ const pictureOf = ({ image, userData }: THREE.Texture, channel?: 1 | 2) => {
   return canvas.toDataURL(userData.mimeType ?? 'image/png');
 };
 
+/** does the picture have see-through parts? looked at small */
+const hasHoles = ({ image }: THREE.Texture) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(image as CanvasImageSource, 0, 0, 128, 128);
+  return context.getImageData(0, 0, 128, 128).data.some((value, k) => k % 4 === 3 && value < 250);
+};
+
 /** the model as binary FBX – the same scene and materials as for glTF, its faces whole, its pictures inside the file, with what bends and moves */
 export const exportFbx = async (editor: Editor) => {
   const scene = modelToThree(editor);
   await imageTexturesReady();
+  // programs draw a material with holes slower and in another order: only where the picture has some
+  const cut = new Set<THREE.MeshStandardMaterial>();
+  scene.traverse((object) => {
+    [(object as THREE.Mesh).material ?? []]
+      .flat()
+      .forEach((material) => material.alphaTest > 0 && cut.add(material as THREE.MeshStandardMaterial));
+  });
+  for (const material of cut) {
+    material.alphaTest = material.map?.image && hasHoles(material.map) ? 0.5 : 0;
+  }
   // inside the turn to y up, which the file writes into its points
   return new Blob([
     fbxOfScene(

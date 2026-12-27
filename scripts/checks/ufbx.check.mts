@@ -572,6 +572,7 @@ const physical = material('Physical', '#ffffff');
 [physical.normalMap, physical.roughnessMap] = [new THREE.Texture(), new THREE.Texture()];
 physical.metalnessMap = physical.roughnessMap;
 physical.metalness = 0.6;
+[physical.map, physical.alphaTest] = [new THREE.Texture(), 0.5];
 const asked: (number | undefined)[] = [];
 const plated = new THREE.Group();
 plated.name = 'Plated';
@@ -586,7 +587,8 @@ const platedBack = readFbx(ufbx, platedFile.buffer as ArrayBuffer, new THREE.Loa
 })
   .getObjectByName('Plated')!
   .children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-assert.deepEqual(asked, [undefined, 1, 2]);
+assert.deepEqual(asked, [undefined, undefined, 1, 2]);
+assert.deepEqual([platedBack.material.alphaTest, platedBack.material.opacity], [0.5, 1], 'holes of the picture');
 const { normalMap, roughnessMap, metalnessMap, metalness } = platedBack.material;
 assert.ok(Math.abs(metalness - 0.6) < 1e-3, `metalness ${metalness}`);
 assert.deepEqual([!!normalMap, !!roughnessMap, !!metalnessMap], [true, true, true], 'pictures');

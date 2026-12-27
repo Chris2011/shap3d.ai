@@ -194,6 +194,8 @@ export interface FbxMaterial {
   /** grey ones, times `roughness` and `metalness` */
   roughnessImage?: string;
   metalnessImage?: string;
+  /** see-through parts of `image` are holes */
+  cutOut?: boolean;
 }
 
 export interface FbxMesh {
@@ -506,6 +508,7 @@ export const createFbx = () => {
     ]);
     connect(video, picture);
     connect(picture, material, slot);
+    return picture;
   };
   const material = ({
     name,
@@ -517,6 +520,7 @@ export const createFbx = () => {
     normal,
     roughnessImage,
     metalnessImage,
+    cutOut,
   }: FbxMaterial) => {
     const [r, g, b] = image ? [1, 1, 1] : [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255 || 0);
     const id = object('Material', name, 'Material', '', [
@@ -534,7 +538,10 @@ export const createFbx = () => {
         property('ReflectionFactor', 'Number', '', 'A', metalness),
       ),
     ]);
-    texture(image, name, id, 'DiffuseColor');
+    const picture = texture(image, name, id, 'DiffuseColor');
+    if (picture !== undefined && cutOut) {
+      connect(picture, id, 'TransparencyFactor');
+    }
     texture(normal, `${name} normal`, id, 'NormalMap');
     // where Blender writes and reads them
     texture(roughnessImage, `${name} roughness`, id, 'ShininessExponent');
