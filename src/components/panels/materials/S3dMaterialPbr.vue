@@ -4,12 +4,22 @@
     <S3dRangeSlider
       class="flex-1"
       min="0"
-      max="1"
+      :max="value.max ?? 1"
       step="0.01"
       :aria-label="t(value.label)"
-      :model-value="shown[value.key] ?? value.standard"
+      :model-value="shown[value.key] ?? standardOf(value)"
       @update:model-value="liveEdit(() => (material[value.key] = $event))"
-    /><span class="w-9 text-end tabular-nums">{{ (shown[value.key] ?? value.standard).toFixed(2) }}</span>
+    /><span class="w-9 text-end tabular-nums">{{ (shown[value.key] ?? standardOf(value)).toFixed(2) }}</span>
+  </S3dFieldRow>
+  <S3dFieldRow v-if="shown.glow || shown.maps?.glow" :label="t('materials.glowColor')" :title="t('materials.glowColorHint')">
+    <S3dColorPicker
+      :aria-label="t('materials.glowColor')"
+      :model-value="shown.glowColor ?? (shown.maps?.glow || shown.image ? '#ffffff' : shown.color)"
+      @update:model-value="liveEdit(() => (material.glowColor = $event))"
+    />
+    <S3dButton v-if="shown.glowColor" small :title="t('materials.glowColorHint')" @click="liveEdit(() => (material.glowColor = undefined))"
+      >×</S3dButton
+    >
   </S3dFieldRow>
   <S3dCheckbox
     v-if="shown.image"
@@ -28,6 +38,7 @@
 
 <script setup lang="ts">
 import S3dButton from '../../ui/S3dButton.vue';
+import S3dColorPicker from '../../ui/S3dColorPicker.vue';
 import S3dCheckbox from '../../ui/S3dCheckbox.vue';
 import S3dFieldRow from '../../ui/S3dFieldRow.vue';
 import S3dRangeSlider from '../../ui/S3dRangeSlider.vue';
@@ -41,10 +52,18 @@ import { t } from '../../../i18n';
 
 /** Physically based values (roughness, metalness, skin) and their picture maps. */
 const props = defineProps<{ material: MaterialDef }>();
-const PBR_VALUES: { key: 'roughness' | 'metalness' | 'wet' | 'subsurface' | 'pores'; label: string; standard: number; hint?: string }[] = [
+interface PbrValue {
+  key: 'roughness' | 'metalness' | 'wet' | 'glow' | 'subsurface' | 'pores';
+  label: string;
+  standard: number;
+  max?: number;
+  hint?: string;
+}
+const PBR_VALUES: PbrValue[] = [
   { key: 'roughness', label: 'materials.roughness', standard: 0.8 },
   { key: 'metalness', label: 'materials.metalness', standard: 0 },
   { key: 'wet', label: 'materials.wet', standard: 0, hint: 'materials.wetHint' },
+  { key: 'glow', label: 'materials.glow', standard: 0, max: 5, hint: 'materials.glowHint' },
   { key: 'subsurface', label: 'materials.subsurface', standard: 0, hint: 'materials.subsurfaceHint' },
   { key: 'pores', label: 'materials.pores', standard: 0, hint: 'materials.poresHint' },
 ];
@@ -53,9 +72,12 @@ const PBR_MAPS = [
   { key: 'roughness', label: 'materials.roughness' },
   { key: 'metalness', label: 'materials.metalness' },
   { key: 'ao', label: 'materials.mapAo' },
+  { key: 'glow', label: 'materials.glow' },
 ] as const;
 const shown = useModel(() => ({ ...props.material }));
 const liveEdit = useLiveEdit();
+/** a value picture without a value counts in full where it makes the material glow */
+const standardOf = (value: PbrValue) => (value.key === 'glow' && shown.value.maps?.glow ? 1 : value.standard);
 const loadMap = async (key: MaterialMapKind) => {
   const file = await pickFile('image/*');
   if (file) {

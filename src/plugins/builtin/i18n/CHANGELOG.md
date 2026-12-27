@@ -8,6 +8,7 @@
 - The description of `s3d.mesh` names texture coordinates and colours that run from point to point in all languages.
 - German, French, Spanish and Arabic texts for the `maps` option of `s3d.material` and its two error messages.
 - German, French, Spanish and Arabic texts for the wet layer of materials (_Materials › Physical_, `wet` in `s3d.material`).
+- German, French, Spanish and Arabic texts for materials that glow (_Materials › Physical_, `glow` and `glowColor` in `s3d.material`).
 - German, French, Spanish and Arabic texts for `s3d.groups`, `g.attributes()` and `g.attribute()`.
 - German, French, Spanish and Arabic texts for the cameras an import makes scenes of.
 - German, French, Spanish and Arabic texts for the skeleton, the animations, the lights and the sun an import brings along.

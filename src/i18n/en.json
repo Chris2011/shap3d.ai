@@ -802,6 +802,10 @@
       "metalness": "Metal",
       "wet": "Wet layer",
       "wetHint": "A clear layer over it that mirrors the light – eyes, varnish, car paint",
+      "glow": "Glow",
+      "glowHint": "It shines by itself: 1 as bright as it looks in full light, more for lamps and screens. It does not light other things",
+      "glowColor": "Glow colour",
+      "glowColorHint": "Without one it glows as it looks",
       "subsurface": "Light goes in",
       "subsurfaceHint": "Skin, wax, leaves: soft reddish edges between light and shadow, thin parts glow – seen from quality “High” on",
       "pores": "Skin pores",
@@ -1476,7 +1480,7 @@
       },
       "material": {
         "title": "Own material",
-        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao }: pictures as data URLs, laid on like the colour picture; null removes one. wet (0 to 1): a clear layer over it that mirrors the light – eyes, varnish, car paint."
+        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao, glow }: pictures as data URLs, laid on like the colour picture; null removes one. wet (0 to 1): a clear layer over it that mirrors the light – eyes, varnish, car paint. glow (0 or more): it shines by itself – 1 as bright as it looks, more for lamps; glowColor = '#rrggbb' gives the glow a colour, null takes it away."
       },
       "materials": {
         "title": "List materials",

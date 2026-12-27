@@ -802,6 +802,10 @@
       "metalness": "Metall",
       "wet": "Nasse Schicht",
       "wetHint": "Eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack",
+      "glow": "Leuchten",
+      "glowHint": "Es leuchtet von selbst: 1 so hell, wie es im vollen Licht aussieht, mehr für Lampen und Bildschirme. Anderes beleuchtet es nicht",
+      "glowColor": "Leuchtfarbe",
+      "glowColorHint": "Ohne eigene Farbe leuchtet es, wie es aussieht",
       "subsurface": "Durchscheinend",
       "subsurfaceHint": "Haut, Wachs, Blätter: weiche, rötliche Kanten zwischen Licht und Schatten, dünne Stellen leuchten – ab Qualität „Hoch“ zu sehen",
       "pores": "Hautporen",
@@ -1476,7 +1480,7 @@
       },
       "material": {
         "title": "Eigenes Material",
-        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg. wet (0 bis 1): eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack."
+        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao, glow }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg. wet (0 bis 1): eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack. glow (ab 0): Es leuchtet von selbst – 1 so hell, wie es aussieht, mehr für Lampen; glowColor = '#rrggbb' gibt dem Leuchten eine Farbe, null nimmt sie weg."
       },
       "materials": {
         "title": "Materialien auflisten",
