@@ -62,9 +62,29 @@ EXPORT int glue_node_blinks(size_t node) {
   }
   return 0;
 }
+static int by_blender(void) {
+  return scene->metadata.exporter == UFBX_EXPORTER_BLENDER_BINARY || scene->metadata.exporter == UFBX_EXPORTER_BLENDER_ASCII;
+}
+/** whether the node is seen at some time: not hidden, by itself or with a node it hangs in, and no coarser level of detail */
+static int is_seen(const ufbx_node *node) {
+  int inherits = 1;
+  for (; node; node = node->parent) {
+    if (inherits && !node->visible && !glue_node_blinks(node->typed_id)) {
+      return 0;
+    }
+    // Blender's objects stay when the one they hang on is hidden, though its files say otherwise
+    inherits = inherits && !by_blender() && ufbx_find_int(&node->props, "Visibility Inheritance", 1);
+    // the levels lie at one place, the finest first
+    const ufbx_node *parent = node->parent;
+    if (parent && parent->attrib_type == UFBX_ELEMENT_LOD_GROUP && parent->children.data[0] != node) {
+      return 0;
+    }
+  }
+  return 1;
+}
 /** a mesh to be seen – at least at some time */
 EXPORT int glue_node_has_mesh(size_t node) {
-  return scene->nodes.data[node]->mesh != NULL && (scene->nodes.data[node]->visible || glue_node_blinks(node));
+  return scene->nodes.data[node]->mesh != NULL && is_seen(scene->nodes.data[node]);
 }
 /** the node it hangs in, −1 for the scene's root */
 EXPORT int32_t glue_node_parent(size_t node) {
@@ -488,8 +508,7 @@ EXPORT const double *glue_texture_matrix(size_t texture) {
     return NULL;
   }
   // Autodesk's programs mean the number of repeats by "Scaling", Blender writes the size of one
-  int blender = scene->metadata.exporter == UFBX_EXPORTER_BLENDER_BINARY || scene->metadata.exporter == UFBX_EXPORTER_BLENDER_ASCII;
-  const ufbx_matrix *m = blender ? &t->uv_to_texture : &t->texture_to_uv;
+  const ufbx_matrix *m = by_blender() ? &t->uv_to_texture : &t->texture_to_uv;
   for (int column = 0; column < 4; column++) {
     for (int row = 0; row < 3; row++) {
       matrix[column * 4 + row] = m->cols[column].v[row];

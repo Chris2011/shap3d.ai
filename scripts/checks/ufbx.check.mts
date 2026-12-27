@@ -712,6 +712,60 @@ const placeOf = (creator: string) => {
 assert.deepEqual(placeOf('FBX SDK/FBX Plugins version 2020.3'), [4.25, 2]);
 assert.deepEqual(placeOf('Blender (stable FBX IO) - 4.2.0'), [(1 - 0.25) / 4, 0.5]);
 
+// what a hidden node hides, and the levels of detail that lie at one place: only the finest comes in
+const parted = (creator: string) => {
+  const model = (id: number, name: string, kind: string, props = '') =>
+    `Model: ${id}, "Model::${name}", "${kind}" { Properties70:  { ${props} } }\n`;
+  const hidden = 'P: "Visibility", "Visibility", "", "A",0';
+  const alone = 'P: "Visibility Inheritance", "Visibility Inheritance", "", "",0';
+  const links = [
+    [2, 0],
+    [3, 2],
+    [4, 2],
+    [5, 0],
+    [6, 5],
+    [7, 5],
+    [8, 7],
+    [9, 0],
+    [10, 5],
+    [1, 3],
+    [1, 4],
+    [1, 6],
+    [1, 8],
+    [1, 9],
+  ];
+  return `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+  FBXVersion: 7400
+  Creator: "${creator}"
+}
+Objects:  {
+  Geometry: 1, "Geometry::Part", "Mesh" {
+    Vertices: *9 { a: 0,0,0,1,0,0,0,1,0 }
+    PolygonVertexIndex: *3 { a: 0,1,-3 }
+  }
+  ${model(2, 'Hidden', 'Null', hidden)}${model(3, 'Below', 'Mesh')}${model(4, 'BelowAlone', 'Mesh', alone)}
+  ${model(5, 'Levels', 'LodGroup')}${model(6, 'Fine', 'Mesh')}${model(7, 'Coarse', 'Null')}${model(8, 'CoarsePart', 'Mesh')}
+  ${model(9, 'Free', 'Mesh')}
+  NodeAttribute: 10, "NodeAttribute::Levels", "LodGroup" { TypeFlags: "LodGroup" }
+}
+Connections:  {
+${links.map(([from, to]) => `  C: "OO",${from},${to}`).join('\n')}
+}
+`;
+};
+const partsShown = (creator: string) => {
+  const names: string[] = [];
+  readFbx(ufbx, new TextEncoder().encode(parted(creator)).slice().buffer, new THREE.LoadingManager()).traverse((node) => {
+    if ((node as THREE.Mesh).isMesh) {
+      names.push(node.parent!.name);
+    }
+  });
+  return names.sort();
+};
+assert.deepEqual(partsShown('FBX SDK/FBX Plugins version 2020.3'), ['BelowAlone', 'Fine', 'Free']);
+assert.deepEqual(partsShown('Blender (stable FBX IO) - 4.2.0'), ['Below', 'BelowAlone', 'Fine', 'Free']);
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

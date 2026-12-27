@@ -9,6 +9,8 @@
 ### Fixed
 
 - **Pictures that repeat in an FBX file repeat here too**, moved and turned as the file says. Until now each lay on once. Blender writes the size of a tile where Autodesk's programs write how often it repeats; both are read as they are meant.
+- **Hidden groups in FBX files hide what lies in them**, as in Maya and 3ds Max. Until now only the group's own mesh was left out.
+- **Levels of detail in FBX files no longer lie on top of each other**: only the finest level of a LOD group comes in.
 
 ## [1.15.0] – Shap3D.ai 0.39.0
 
