@@ -519,6 +519,8 @@
       "simplified#en": "made coarser from {count} triangle | made coarser from {count} triangles",
       "coarser": "",
       "coarser#en": "{count} coarser level of detail left out | {count} coarser levels of detail left out",
+      "collision": "",
+      "collision#en": "{count} collision body left out | {count} collision bodies left out",
       "cameras": "",
       "cameras#en": "{count} camera as a scene | {count} cameras as scenes",
       "lights": "",

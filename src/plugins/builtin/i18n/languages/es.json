@@ -181,6 +181,7 @@
       "skipped": "{count} triángulo por encima del límite omitido | {count} triángulos por encima del límite omitidos",
       "simplified": "simplificado a partir de {count} triángulo | simplificado a partir de {count} triángulos",
       "coarser": "{count} nivel de detalle más basto omitido | {count} niveles de detalle más bastos omitidos",
+      "collision": "{count} cuerpo de colisión omitido | {count} cuerpos de colisión omitidos",
       "cameras": "{count} cámara como escena | {count} cámaras como escenas",
       "lights": "{count} luz | {count} luces",
       "sun": "el sol",

@@ -181,6 +181,7 @@
       "skipped": "{count} Dreieck über dem Limit ausgelassen | {count} Dreiecke über dem Limit ausgelassen",
       "simplified": "vergröbert aus {count} Dreieck | vergröbert aus {count} Dreiecken",
       "coarser": "{count} gröbere Detailstufe weggelassen | {count} gröbere Detailstufen weggelassen",
+      "collision": "{count} Kollisionskörper weggelassen | {count} Kollisionskörper weggelassen",
       "cameras": "{count} Kamera als Szene | {count} Kameras als Szenen",
       "lights": "{count} Licht | {count} Lichter",
       "sun": "die Sonne",
