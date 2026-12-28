@@ -354,6 +354,24 @@ try {
     'Tree_LOD0',
   ]);
 
+  // collision bodies: out where the file holds the mesh they are named after, else they stay
+  const bodiesOf = async (...titles: string[]) => {
+    const level = new THREE.Group();
+    titles.forEach((name, k) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+      mesh.name = name;
+      mesh.position.x = 3 * k;
+      level.add(mesh);
+    });
+    const { collision, build } = await sceneToEntities(level, new Model(), new THREE.Matrix4(), 'level');
+    return [collision, ...[...build().instances.values()].map(({ name }) => name).sort()];
+  };
+  assert.deepEqual(
+    await bodiesOf('Crate_01', 'UCX_Crate_01', 'ubx_crate_01_02', 'UCX_Barrel_01', 'Wall-col', 'Ramp-convcolonly', 'Pit-colonly.001'),
+    [4, 'Crate_01', 'UCX_Barrel_01', 'Wall-col'],
+  );
+  assert.deepEqual(await bodiesOf('UCX_Crate_01', 'Pit-colonly'), [0, 'Pit-colonly', 'UCX_Crate_01']);
+
   // a picture's tint multiplies in linear light: half the light of white is 188, not 128
   const { tintedValues } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
   assert.deepEqual(

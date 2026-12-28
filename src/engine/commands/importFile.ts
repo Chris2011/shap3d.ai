@@ -341,6 +341,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.coarser) {
     counts.push(t('import.coarser', { count: info.coarser }));
   }
+  if (info.collision) {
+    counts.push(t('import.collision', { count: info.collision }));
+  }
   if (info.cameras.length && !toPlace) {
     counts.push(t('import.cameras', { count: info.cameras.length }));
   }
