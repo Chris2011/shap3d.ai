@@ -56,13 +56,13 @@ const geometryNames = () => {
 };
 
 /**
- * For each node the first one it is a copy of – itself when it is the first. `meshesOf` gives the meshes a node owns,
+ * For each node the first one it is a copy of – itself when it is the first. `meshesOf` gives the meshes and lines a node owns,
  * `parentOf` the node above, `valuesOf` what else must be equal. Names may differ: files number their copies.
  */
 export const firstOfCopies = (
   scene: THREE.Object3D,
   nodes: Set<THREE.Object3D>,
-  meshesOf: (node: THREE.Object3D) => THREE.Mesh[],
+  meshesOf: (node: THREE.Object3D) => (THREE.Mesh | THREE.Line)[],
   parentOf: (node: THREE.Object3D) => THREE.Object3D | null,
   valuesOf: (node: THREE.Object3D) => unknown,
 ) => {
@@ -90,12 +90,12 @@ export const firstOfCopies = (
   const kinds = new Map<string, number>();
   const kindOf = new Map<THREE.Object3D, number>();
   for (const node of [...order].reverse()) {
-    const materialsOf = (mesh: THREE.Mesh) => [mesh.material].flat().map((material) => material?.uuid);
+    const materialsOf = (mesh: THREE.Mesh | THREE.Line) => [mesh.material].flat().map((material) => material?.uuid);
     const key = JSON.stringify([
       // a node squashed flat cannot be turned back into its copy
       Math.abs(node.matrixWorld.determinant()) < 1e-15 ? node.uuid : '',
       valuesOf(node),
-      meshesOf(node).map((mesh) => [nameOf(mesh.geometry), materialsOf(mesh), placeIn(node, mesh)]),
+      meshesOf(node).map((mesh) => [mesh.type, nameOf(mesh.geometry), materialsOf(mesh), placeIn(node, mesh)]),
       (children.get(node) ?? []).map((child) => [kindOf.get(child), placeIn(node, child)]),
     ]);
     kindOf.set(node, kinds.get(key) ?? kinds.set(key, kinds.size).get(key)!);

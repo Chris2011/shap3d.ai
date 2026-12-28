@@ -7,6 +7,8 @@ import type * as ImportModule from '../../src/engine/importMesh.ts';
 import type * as CamerasModule from '../../src/engine/importCameras.ts';
 import type * as LightsModule from '../../src/engine/importLights.ts';
 import type * as TextureModule from '../../src/engine/importTexture.ts';
+import type * as LinesModule from '../../src/engine/importLines.ts';
+import type * as ObjModule from 'three/examples/jsm/loaders/OBJLoader.js';
 import type * as LooksModule from '../../src/engine/importLooks.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 
@@ -371,6 +373,50 @@ try {
     [4, 'Crate_01', 'UCX_Barrel_01', 'Wall-col'],
   );
   assert.deepEqual(await bodiesOf('UCX_Crate_01', 'Pit-colonly'), [0, 'Pit-colonly', 'UCX_Crate_01']);
+
+  // lines: one along a face's edge is that edge, the others are edges of their own, in the group they lie in
+  const { OBJLoader } = await load<typeof ObjModule>('three/examples/jsm/loaders/OBJLoader.js');
+  const { joinLines, partLines } = await load<typeof LinesModule>('/src/engine/importLines.ts');
+  const drawing = joinLines(
+    new OBJLoader().parse(
+      partLines(
+        [
+          'o Plate',
+          'v 0 0 0',
+          'v 1 0 0',
+          'v 1 1 0',
+          'l 1 2',
+          'v 0 1 0',
+          'f 1 2 3 4',
+          'l -4/1 -2/1',
+          'o Axis',
+          'v 5 0 0',
+          'v 5 0 3',
+          'v 5 2 3',
+          'l 5 6 \\',
+          '7',
+        ].join('\n'),
+      ),
+    ),
+  );
+  const drawn = await sceneToEntities(drawing, new Model(), new THREE.Matrix4(), 'drawing');
+  const sheets = [...drawn.build().instances.values()].map(({ name, definition: { entities } }) => [
+    name,
+    entities.faces.size,
+    entities.edges.size,
+  ]);
+  assert.deepEqual(sheets, [
+    ['Plate', 1, 5],
+    ['Axis', 0, 2],
+  ]);
+  assert.equal(drawn.lines, 3);
+  // Collada's loader names a node null when the file does not
+  const nameless = group('', {}, box('Lid', 0, 0));
+  Object.assign(nameless, { name: null });
+  assert.equal((await sceneToEntities(nameless, new Model(), new THREE.Matrix4(), 'nameless')).build().faces.size, 6);
+  const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([0, 1, 2].map((k) => new THREE.Vector3(k, k * k, 0))));
+  const ring = await sceneToEntities(new THREE.Group().add(loop), new Model(), new THREE.Matrix4(), 'ring');
+  assert.deepEqual([ring.build().edges.size, ring.lines, ring.linesSkipped], [3, 3, 0]);
 
   // a picture's tint multiplies in linear light: half the light of white is 188, not 128
   const { tintedValues } = await load<typeof TextureModule>('/src/engine/importTexture.ts');

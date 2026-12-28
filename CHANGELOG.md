@@ -68,7 +68,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ## [Unreleased]
 
+### Added
+
+- **Lines of imported files come in** as edges without faces – outlines, axes and drawings in glTF, OBJ and Collada files, in the groups they lie in. A line along the edge of a face is that edge. A file of lines alone opens too.
+
 ### Fixed
+
+- **OBJ files whose objects have lines keep their faces:** they came in without them.
 
 - **Levels of detail no longer lie on top of each other** when a file keeps them under names like `Tree_LOD0`, `Tree_LOD1`: only the finest comes in, and the import message says how many were left out. Levels laid out side by side all stay.
 - **Collision bodies of game files no longer cover the model:** parts named after a mesh of the file as Unreal does (`UCX_Crate_01`, also `UBX_`, `USP_`, `UCP_`), or as Godot does (`Crate-colonly`), stay out, and the import message says how many. A file that holds nothing else still comes in.

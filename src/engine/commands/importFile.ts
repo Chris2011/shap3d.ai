@@ -6,6 +6,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { sceneToEntities, timelineOf } from '../importMesh';
+import { joinLines, partLines } from '../importLines';
 import { shiftKeys } from '../importRig';
 import { readPointers } from '../gltfPointers';
 import { cameraTracks } from '../importCameras';
@@ -94,7 +95,7 @@ const readForeign = async (ext: string, file: File, files: ReturnType<typeof com
         }
         loader.setMaterials(materials);
       }
-      return { object: loader.parse(text), upY: true, scale: null };
+      return { object: joinLines(loader.parse(partLines(text))), upY: true, scale: null };
     }
     case 'stl': {
       // STL has no unit; 3D printing and SketchUp write millimetres – only a part under a millimetre then is in metres
@@ -244,7 +245,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   let toPlace: Definition | undefined;
   editor.commit('undo.import', () => {
     const root = info.build();
-    if (!root.faces.size && !root.instances.size) {
+    if (!root.edges.size && !root.instances.size) {
       throw new Error(t('import.noFaces'));
     }
     // put it on the ground, centred on the origin
@@ -323,6 +324,12 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     editor.select([{ kind: 'instance', id: inst.id }]);
   });
   const counts = [t('import.triangles', { count: info.triangles })];
+  if (info.lines) {
+    counts.push(t('import.lines', { count: info.lines }));
+  }
+  if (info.linesSkipped) {
+    counts.push(t('import.linesSkipped', { count: info.linesSkipped }));
+  }
   if (info.groups) {
     counts.push(t('import.groups', { count: info.groups }));
   }

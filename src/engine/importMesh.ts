@@ -15,6 +15,7 @@ import { readSun, type ImportedSun } from './importSun';
 import { readLooks, type MaterialLook } from './importLooks';
 import { dropCollisionBodies } from './importCollision';
 import { dropCoarserLevels } from './importLevels';
+import { drawLines } from './importLines';
 import { simplifyToLimit, triangleCount, uvAttribute, uvMatrix } from './meshSimplify';
 
 /**
@@ -31,6 +32,9 @@ export interface ImportResult {
   coarser: number;
   /** collision bodies of game files left out */
   collision: number;
+  /** edges made of the file's lines, and those over the limit – known once built */
+  lines: number;
+  linesSkipped: number;
   /** the triangles the file had when it was made coarser to fit the limit – 0 when it was not */
   simplifiedFrom: number;
   /** puts the materials and groups into the model (inside its undo step); returns what holds them */
@@ -139,9 +143,11 @@ export const sceneToEntities = async (
 ): Promise<ImportResult> => {
   obj.updateMatrixWorld(true);
   const isEmpty = !model.root.faces.size && !model.root.instances.size && !Object.keys(timelineOf(model).sun.tracks).length;
-  /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
+  /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside; Collada's gives null for none */
   const titleOf = ({ name, userData }: THREE.Object3D) =>
-    typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
+    typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name))
+      ? userData.name
+      : (name ?? '');
   const collision = dropCollisionBodies(obj, titleOf);
   const coarser = dropCoarserLevels(obj, titleOf);
   const shapes = readShapes(obj, conv);
@@ -154,7 +160,12 @@ export const sceneToEntities = async (
   const moving = rig ? rig.moving : readMovingParts(obj, conv, shapes, timelineOf(model));
   const motions = moving?.motions ?? [];
   const meshes: THREE.Mesh[] = [];
+  const lines: THREE.Line[] = [];
   obj.traverse((object) => {
+    // shortcut: lines beside a figure stay out – its parts are skins and their bones
+    if ((object as THREE.Line).isLine && !rig) {
+      lines.push(object as THREE.Line);
+    }
     if ((object as THREE.Mesh).isMesh) {
       meshes.push(object as THREE.Mesh);
     }
@@ -162,15 +173,20 @@ export const sceneToEntities = async (
 
   // one group per node that owns geometry (SketchUp/Collada: a node per group or component), in the groups of the
   // named nodes above it, as the file nests them
-  const owner = (mesh: THREE.Mesh) =>
+  const owner = (mesh: THREE.Object3D) =>
     (mesh.name && !NUMBERED.test(mesh.name)) || moving?.nodes.has(mesh) ? mesh : mesh.parent && mesh.parent !== obj ? mesh.parent : mesh;
   const owners = new Map<THREE.Object3D, THREE.Mesh[]>();
   for (const mesh of meshes) {
     const object = owner(mesh);
     (owners.get(object) ?? owners.set(object, []).get(object)!).push(mesh);
   }
-  const nodes = new Set<THREE.Object3D>(owners.keys());
-  for (const object of rig ? [] : owners.keys()) {
+  const linesOf = new Map<THREE.Object3D, THREE.Line[]>();
+  for (const line of lines) {
+    const object = owner(line);
+    (linesOf.get(object) ?? linesOf.set(object, []).get(object)!).push(line);
+  }
+  const nodes = new Set<THREE.Object3D>([...owners.keys(), ...linesOf.keys()]);
+  for (const object of rig ? [] : [...nodes]) {
     for (let above = object.parent; above && above !== obj; above = above.parent) {
       if (above.name || moving?.nodes.has(above)) {
         nodes.add(above);
@@ -205,7 +221,13 @@ export const sceneToEntities = async (
       }
     }
     for (const node of nodes) {
-      if (!owners.has(node) && (children.get(node) ?? 0) <= 1 && !ownValues(node).length && !moving?.nodes.has(node)) {
+      if (
+        !owners.has(node) &&
+        !linesOf.has(node) &&
+        (children.get(node) ?? 0) <= 1 &&
+        !ownValues(node).length &&
+        !moving?.nodes.has(node)
+      ) {
         nodes.delete(node);
         dropped = true;
       }
@@ -216,7 +238,7 @@ export const sceneToEntities = async (
     : firstOfCopies(
         obj,
         nodes,
-        (node) => owners.get(node) ?? [],
+        (node) => [...(owners.get(node) ?? []), ...(linesOf.get(node) ?? [])],
         parentOf,
         (node) =>
           // what moves or has shapes is no copy: its data is its own
@@ -425,11 +447,19 @@ export const sceneToEntities = async (
   }
   const prepared = await runMeshJob({ kind: 'triangles', materialNames, groups: collected });
   let groups = 0;
+  let edges = 0;
+  let linesSkipped = 0;
+  const draw = (entities: Entities, list: THREE.Line[]) => {
+    const { drawn: made, left } = drawLines(entities, list, conv);
+    edges += made;
+    linesSkipped += left;
+  };
   const build = () => {
     model.materials.push(...newMaterials);
     const root = new Entities();
     if (!useGroups) {
       unpackInto(root, prepared[0]);
+      draw(root, lines);
       return root;
     }
     // each node's own faces where the scene has them, and the box of all that lies in it
@@ -438,6 +468,7 @@ export const sceneToEntities = async (
     parts.forEach(([node], number) => {
       const entities = new Entities();
       unpackInto(entities, prepared[number]);
+      draw(entities, linesOf.get(node!) ?? []);
       own.set(node!, entities);
     });
     /** what moves the first of some copies to where the copy `node` lies, in the model's coordinates */
@@ -546,6 +577,12 @@ export const sceneToEntities = async (
     triangles,
     get groups() {
       return groups;
+    },
+    get lines() {
+      return edges;
+    },
+    get linesSkipped() {
+      return linesSkipped;
     },
     materials: newMaterials.length,
     skipped,
