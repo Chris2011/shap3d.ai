@@ -66,6 +66,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
+## [Unreleased]
+
+### Fixed
+
+- **Levels of detail no longer lie on top of each other** when a file keeps them under names like `Tree_LOD0`, `Tree_LOD1`: only the finest comes in, and the import message says how many were left out. Levels laid out side by side all stay.
+
 ## [0.39.0] – 2026-12-27
 
 ### Added

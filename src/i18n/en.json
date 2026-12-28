@@ -180,6 +180,7 @@
       "materials": "{count} material | {count} materials",
       "skipped": "{count} triangle over the limit skipped | {count} triangles over the limit skipped",
       "simplified": "made coarser from {count} triangle | made coarser from {count} triangles",
+      "coarser": "{count} coarser level of detail left out | {count} coarser levels of detail left out",
       "cameras": "{count} camera as a scene | {count} cameras as scenes",
       "lights": "{count} light | {count} lights",
       "sun": "the sun",

@@ -338,6 +338,9 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));
   }
+  if (info.coarser) {
+    counts.push(t('import.coarser', { count: info.coarser }));
+  }
   if (info.cameras.length && !toPlace) {
     counts.push(t('import.cameras', { count: info.cameras.length }));
   }

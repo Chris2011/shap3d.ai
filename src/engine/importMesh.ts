@@ -13,6 +13,7 @@ import { readCameras, type ImportedCamera } from './importCameras';
 import { readLights, type ImportedLight } from './importLights';
 import { readSun, type ImportedSun } from './importSun';
 import { readLooks, type MaterialLook } from './importLooks';
+import { dropCoarserLevels } from './importLevels';
 import { simplifyToLimit, triangleCount, uvAttribute, uvMatrix } from './meshSimplify';
 
 /**
@@ -25,6 +26,8 @@ export interface ImportResult {
   groups: number;
   materials: number;
   skipped: number;
+  /** coarser levels of detail left out, as they lie on a finer one */
+  coarser: number;
   /** the triangles the file had when it was made coarser to fit the limit – 0 when it was not */
   simplifiedFrom: number;
   /** puts the materials and groups into the model (inside its undo step); returns what holds them */
@@ -136,6 +139,7 @@ export const sceneToEntities = async (
   /** a node's name as the file has it: glTF's loader takes out its spaces, numbers equal ones and keeps the file's own aside */
   const titleOf = ({ name, userData }: THREE.Object3D) =>
     typeof userData.name === 'string' && name.startsWith(THREE.PropertyBinding.sanitizeNodeName(userData.name)) ? userData.name : name;
+  const coarser = dropCoarserLevels(obj, titleOf);
   const shapes = readShapes(obj, conv);
   const hasShapes = (list: THREE.Mesh[] = []) => list.some(({ uuid }) => shapes.has(uuid));
   // a figure: its meshes lie side by side in one group with the bones, which move them – not in the tree of the file
@@ -541,6 +545,7 @@ export const sceneToEntities = async (
     },
     materials: newMaterials.length,
     skipped,
+    coarser,
     simplifiedFrom,
     build,
     bones: rig?.bones.length ?? 0,

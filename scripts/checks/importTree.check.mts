@@ -321,6 +321,39 @@ try {
     assert.deepEqual([...got].sort(), [...wanted].sort(), `chair ${number + 1}`);
   });
 
+  // levels of detail on each other: the finest stays; side by side, alone or under another name they all do
+  const forest = new THREE.Group();
+  const plant = (name: string, x: number) => {
+    const holder = new THREE.Group();
+    holder.name = name;
+    holder.position.x = x;
+    holder.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)));
+    forest.add(holder);
+    return holder;
+  };
+  const swaying = plant('Tree_LOD1', 0);
+  plant('Tree_LOD0', 0);
+  plant('Tree_LOD2', 0.2);
+  plant('Bush_LOD1', 0);
+  plant('Melod 1', 0);
+  plant('Melod 2', 0);
+  plant('Rock_LOD0', 10);
+  plant('Rock_LOD1', 20);
+  // what is left out may move in the file
+  forest.animations = [
+    new THREE.AnimationClip('sway', 1, [new THREE.VectorKeyframeTrack(`${swaying.uuid}.position`, [0, 1], [0, 0, 0, 1, 0, 0])]),
+  ];
+  const grown = await sceneToEntities(forest, new Model(), new THREE.Matrix4(), 'forest');
+  assert.equal(grown.coarser, 2);
+  assert.deepEqual([...grown.build().instances.values()].map(({ name }) => name).sort(), [
+    'Bush_LOD1',
+    'Melod 1',
+    'Melod 2',
+    'Rock_LOD0',
+    'Rock_LOD1',
+    'Tree_LOD0',
+  ]);
+
   // a picture's tint multiplies in linear light: half the light of white is 188, not 128
   const { tintedValues } = await load<typeof TextureModule>('/src/engine/importTexture.ts');
   assert.deepEqual(
