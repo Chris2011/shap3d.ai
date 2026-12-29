@@ -111,6 +111,25 @@ const meanTextureColor = (map: THREE.Texture, geometry: THREE.BufferGeometry, st
   return weight ? sum.multiplyScalar(1 / weight) : null;
 };
 
+/** corner normals this close to the face's own (cosine) are only the face's */
+const FLAT_COS = 0.999;
+
+/** x, y, z of the normals of one mesh's triangles, if they tell soft edges from hard ones: files without smoothing (STL) shade every face flat */
+const tellsSoft = (normals: number[], positions: number[]) => {
+  const [a, b, c, normal] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < normals.length; i += 9) {
+    a.fromArray(positions, i);
+    b.fromArray(positions, i + 3).sub(a);
+    c.fromArray(positions, i + 6).sub(a);
+    b.cross(c).normalize();
+    // a triangle without area has no normal of its own
+    if (b.lengthSq() > 0.5 && [0, 3, 6].some((corner) => Math.abs(normal.fromArray(normals, i + corner).dot(b)) < FLAT_COS)) {
+      return true;
+    }
+  }
+  return false;
+};
+
 /** a corner no picture lies on */
 const NO_PLACE = [NaN, NaN];
 /** a tint this bright (linear) changes nothing to be seen */
@@ -351,6 +370,9 @@ export const sceneToEntities = async (
   const collect = (list: THREE.Mesh[]) => {
     const positions: number[] = [];
     const materials: number[] = [];
+    /** the normals of the meshes that say which edges are soft, by their first triangle */
+    const shadings: [number, number[]][] = [];
+    const normal = new THREE.Vector3();
     const uvs: number[] = [];
     /** a second set of them, if any material has pictures that lie otherwise */
     const uvs2: number[] | null = list.some(({ material }) => [material].flat().some((mat) => mat && secondMap(mat))) ? [] : null;
@@ -376,6 +398,10 @@ export const sceneToEntities = async (
       const groups = geometry.groups.length ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
       const matrix = conv.clone().multiply(mesh.matrixWorld);
       const flip = matrix.determinant() < 0;
+      const shading = geometry.getAttribute('normal');
+      const normalMatrix = new THREE.Matrix3().getNormalMatrix(matrix);
+      const first = materials.length;
+      const normals: number[] = [];
       for (const group of groups) {
         const mat = mats[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined;
         // colours per corner (scans, PLY, OBJ with colours): each triangle keeps them, and their mean as a plain colour
@@ -407,6 +433,10 @@ export const sceneToEntities = async (
               tint[k].fromBufferAttribute(over, index ? index.getX(corner) : corner);
             }
             const at = index ? index.getX(corner) : corner;
+            if (shading) {
+              normal.fromBufferAttribute(shading, at).applyNormalMatrix(normalMatrix);
+              normals.push(normal.x, normal.y, normal.z);
+            }
             uvs.push(...(uv ? placeOn(map, uv, at) : NO_PLACE));
             uvs2?.push(...(uv2 ? placeOn(map2, uv2, at) : NO_PLACE));
           }
@@ -426,9 +456,14 @@ export const sceneToEntities = async (
           triangles++;
         }
       }
+      if (tellsSoft(normals, positions.slice(first * 9))) {
+        shadings.push([first, normals]);
+      }
     }
     const colors = tints.size ? new Float32Array(materials.length * 9).fill(NaN) : undefined;
     tints.forEach((values, triangle) => colors!.set(values, triangle * 9));
+    const normals = shadings.length ? new Float32Array(materials.length * 9).fill(NaN) : undefined;
+    shadings.forEach(([first, values]) => normals!.set(values, first * 9));
     return {
       bends: !!rig || hasShapes(list),
       positions: Float64Array.from(positions),
@@ -436,6 +471,7 @@ export const sceneToEntities = async (
       uvs: Float32Array.from(uvs),
       ...(uvs2 && { uvs2: Float32Array.from(uvs2) }),
       ...(colors && { colors }),
+      ...(normals && { normals }),
     };
   };
 

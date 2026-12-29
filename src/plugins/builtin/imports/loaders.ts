@@ -117,11 +117,14 @@ const readScene = async (ext: string, file: File, manager: THREE.LoadingManager)
       return { object, upY: true, scale: 1, leftOut: object.userData.leftOut };
     }
     // 3DS (old 3ds Max format): stays in its own Z-up space, units vary
-    case '3ds':
-      return { object: new TDSLoader(manager).parse(await buffer(), ''), upY: false, scale: null };
+    case '3ds': {
+      const object = new TDSLoader(manager).parse(await buffer(), '');
+      // the loader makes up round normals – the import would take them for the file's own and hide edges
+      object.traverse((part) => (part as THREE.Mesh).geometry?.deleteAttribute('normal'));
+      return { object, upY: false, scale: null };
+    }
     case 'ply': {
       const geometry = new PLYLoader().parse(await buffer());
-      geometry.computeVertexNormals();
       return {
         object: new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: geometry.hasAttribute('color') })),
         upY: true,

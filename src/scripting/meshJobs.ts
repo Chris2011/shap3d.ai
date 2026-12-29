@@ -28,6 +28,8 @@ export interface TriangleGroup {
   uvs2?: Float32Array;
   /** red, green, blue (linear) – NaN where a triangle has one colour */
   colors?: Float32Array;
+  /** x, y, z per corner: how the file shades it – NaN where that says nothing of its edges */
+  normals?: Float32Array;
   /** bones will bend it: triangles in one plane stay apart, or the points inside would be gone */
   bends?: boolean;
 }
@@ -67,10 +69,39 @@ const buildFlatMesh = (mesh: FlatMesh, materialNames: string[]) => {
   return packEntities(entities);
 };
 
-const buildTriangles = ({ positions, materials, uvs, uvs2, colors: tints, bends }: TriangleGroup, materialNames: string[]) => {
+/** folds up to this are soft where the file says nothing (°) */
+const SOFT_ANGLE = 25;
+/** sharper folds stay lines, however smooth the file shades them: many shade a whole box round */
+const MAX_SOFT = THREE.MathUtils.degToRad(50);
+/** normals this close are the same (rad) – files round them */
+const SAME_NORMAL = 0.02;
+
+/** the edges a file shades as soft (true) or hard (false), by its normals at the corners of each face; the others are left open */
+const shadedEdges = (entities: Entities, normals: Map<number, Map<number, THREE.Vector3>>) => {
+  const shaded = new Map<number, boolean>();
+  for (const edge of entities.edges.values()) {
+    const faces = entities.facesOfEdge(edge.id);
+    const [one, other] = faces.map((face) => normals.get(face.id));
+    if (faces.length !== 2 || !one || !other) {
+      continue;
+    }
+    const turn = entities.faceNormal(faces[0]).angleTo(entities.faceNormal(faces[1]));
+    const apart = [edge.start, edge.end].map((vertex) => one.get(vertex)!.angleTo(other.get(vertex)!));
+    if (apart.every((angle) => angle > Math.max(SAME_NORMAL, turn / 2))) {
+      shaded.set(edge.id, false);
+    } else if (turn < MAX_SOFT && apart.every((angle) => angle <= SAME_NORMAL)) {
+      shaded.set(edge.id, true);
+    }
+  }
+  return shaded;
+};
+
+const buildTriangles = ({ positions, materials, uvs, uvs2, colors: tints, normals, bends }: TriangleGroup, materialNames: string[]) => {
   const entities = new Entities();
   // faces keyed by their (unordered) vertex set: the second copy of a double-sided face becomes its back side
   const seen = new Map<string, number>();
+  /** the file's normals by face and vertex */
+  const cornerNormals = new Map<number, Map<number, THREE.Vector3>>();
   const cornerA = new THREE.Vector3(),
     cornerB = new THREE.Vector3(),
     cornerC = new THREE.Vector3(),
@@ -109,13 +140,30 @@ const buildTriangles = ({ positions, materials, uvs, uvs2, colors: tints, bends 
     const face = entities.createFaceRaw(ids, [], { material: name, ...own });
     if (face) {
       seen.set(key, face.id);
+      if (normals && !Number.isNaN(normals[triangle * 9])) {
+        cornerNormals.set(
+          face.id,
+          new Map(ids.map((id, corner) => [id, new THREE.Vector3().fromArray(normals, triangle * 9 + corner * 3)])),
+        );
+      }
     }
   }
+  // before triangles are joined: the edges that stay keep their numbers
+  const shaded = shadedEdges(entities, cornerNormals);
   if (!bends) {
     entities.mergeMeshFaces({ pictures: true });
   }
   entities.softenFlatEdges(entities.edges.keys());
-  entities.autoSoften([...entities.edges.keys()], 25);
+  entities.autoSoften(
+    [...entities.edges.keys()].filter((id) => !shaded.has(id)),
+    SOFT_ANGLE,
+  );
+  for (const [id, soft] of shaded) {
+    const edge = entities.edges.get(id);
+    if (edge && soft) {
+      edge.soft = true;
+    }
+  }
   return packEntities(entities);
 };
 
@@ -159,6 +207,7 @@ const jobBuffers = (job: MeshJob): ArrayBuffer[] => {
             group.uvs,
             ...(group.uvs2 ? [group.uvs2] : []),
             ...(group.colors ? [group.colors] : []),
+            ...(group.normals ? [group.normals] : []),
           ])
         : [job.positions, job.triangles, job.materials, job.backMaterials];
   return [...new Set(arrays.map((array) => array.buffer as ArrayBuffer))];
