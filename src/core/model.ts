@@ -373,9 +373,14 @@ export class Entities {
       cellZ = Math.floor(point.z / cell);
     let best: number | undefined,
       bestDistSq = tol * tol;
-    for (let offsetX = -1; offsetX <= 1; offsetX++) {
-      for (let offsetY = -1; offsetY <= 1; offsetY++) {
-        for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
+    // a neighbouring cell only where the tolerance reaches into it: in big meshes nearly all points need just their own
+    const from = (value: number, at: number) => (value - tol < at * cell ? -1 : 0);
+    const to = (value: number, at: number) => (value + tol >= (at + 1) * cell ? 1 : 0);
+    const [toX, toY, toZ] = [to(point.x, cellX), to(point.y, cellY), to(point.z, cellZ)];
+    const [fromY, fromZ] = [from(point.y, cellY), from(point.z, cellZ)];
+    for (let offsetX = from(point.x, cellX); offsetX <= toX; offsetX++) {
+      for (let offsetY = fromY; offsetY <= toY; offsetY++) {
+        for (let offsetZ = fromZ; offsetZ <= toZ; offsetZ++) {
           const bucket = this.vhash.get(this.cellKey(cellX + offsetX, cellY + offsetY, cellZ + offsetZ));
           if (!bucket) {
             continue;
