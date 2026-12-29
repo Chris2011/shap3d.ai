@@ -285,6 +285,59 @@ EXPORT const double *glue_moved_world(size_t node) {
   return matrix;
 }
 
+// ---------- the lines of a node: two ends each, x, y, z
+
+static float *ends;
+static size_t end_count, end_capacity;
+
+static void add_end(ufbx_vec3 point) {
+  if (end_count == end_capacity) {
+    end_capacity = end_capacity ? end_capacity * 2 : 256;
+    ends = realloc(ends, end_capacity * 3 * sizeof(float));
+  }
+  float *end = ends + end_count++ * 3;
+  end[0] = (float)point.x, end[1] = (float)point.y, end[2] = (float)point.z;
+}
+static void add_curve(const ufbx_line_curve *curve) {
+  for (size_t i = 0; i < curve->segments.count; i++) {
+    const uint32_t *points = curve->point_indices.data + curve->segments.data[i].index_begin;
+    for (uint32_t k = 1; k < curve->segments.data[i].num_indices; k++) {
+      add_end(curve->control_points.data[points[k - 1]]);
+      add_end(curve->control_points.data[points[k]]);
+    }
+  }
+}
+/** gathers the node's lines – its curve, or the faces of its mesh with only two corners, as Blender writes loose edges; returns
+ *  how many there are, 0 for a hidden node */
+EXPORT size_t glue_node_lines(size_t node) {
+  const ufbx_node *owner = scene->nodes.data[node];
+  end_count = 0;
+  if (!is_seen(owner)) {
+    return 0;
+  }
+  const ufbx_mesh *mesh = owner->mesh;
+  for (size_t face = 0; mesh && mesh->num_line_faces && face < mesh->num_faces; face++) {
+    if (mesh->faces.data[face].num_indices == 2) {
+      add_end(ufbx_get_vertex_vec3(&mesh->vertex_position, mesh->faces.data[face].index_begin));
+      add_end(ufbx_get_vertex_vec3(&mesh->vertex_position, mesh->faces.data[face].index_begin + 1));
+    }
+  }
+  if (owner->attrib_type == UFBX_ELEMENT_LINE_CURVE) {
+    add_curve(ufbx_as_line_curve(owner->attrib));
+  } else if (owner->attrib_type == UFBX_ELEMENT_NURBS_CURVE) {
+    ufbx_tessellate_curve_opts opts = {0};
+    opts.span_subdivision = 8;
+    // a broken curve gives none
+    ufbx_line_curve *curve = ufbx_tessellate_nurbs_curve(ufbx_as_nurbs_curve(owner->attrib), &opts, NULL);
+    if (curve) {
+      add_curve(curve);
+      ufbx_free_line_curve(curve);
+    }
+  }
+  return end_count / 2;
+}
+EXPORT const float *glue_line_ends(void) { return ends; }
+
 // ---------- the triangles of a node's mesh: 3 corners each, flat arrays
 
 static float *positions, *normals, *uvs, *colors;

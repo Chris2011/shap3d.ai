@@ -766,6 +766,101 @@ const partsShown = (creator: string) => {
 assert.deepEqual(partsShown('FBX SDK/FBX Plugins version 2020.3'), ['BelowAlone', 'Fine', 'Free']);
 assert.deepEqual(partsShown('Blender (stable FBX IO) - 4.2.0'), ['Below', 'BelowAlone', 'Fine', 'Free']);
 
+// lines: a drawn one, a curve (a quarter circle), an edge without a face in a mesh – all in metres where the mesh lies
+const drawing = `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+  FBXVersion: 7400
+}
+GlobalSettings:  {
+  Version: 1000
+  Properties70:  {
+    P: "UnitScaleFactor", "double", "Number", "",1
+  }
+}
+Objects:  {
+  Geometry: 1, "Geometry::Drawn", "Line" {
+    Points: *9 { a: 0,0,0,100,0,0,100,200,0 }
+    PointsIndex: *3 { a: 0,1,-3 }
+  }
+  Geometry: 2, "Geometry::Bent", "NurbsCurve" {
+    NurbsCurveVersion: 100
+    Order: 3
+    Dimension: 3
+    Form: "Open"
+    Rational: 1
+    Points: *12 { a: 100,0,0,1,100,100,0,0.70710678118,0,100,0,1 }
+    KnotVector: *6 { a: 0,0,0,1,1,1 }
+  }
+  Geometry: 3, "Geometry::Edged", "Mesh" {
+    Vertices: *12 { a: 0,0,0,100,0,0,0,100,0,0,0,300 }
+    PolygonVertexIndex: *5 { a: 0,1,-3,0,-4 }
+  }
+  Model: 4, "Model::Drawn", "Line" { }
+  Model: 5, "Model::Bent", "NurbsCurve" { }
+  Model: 6, "Model::Edged", "Mesh" { }
+}
+Connections:  {
+  C: "OO",4,0
+  C: "OO",5,0
+  C: "OO",6,0
+  C: "OO",1,4
+  C: "OO",2,5
+  C: "OO",3,6
+}
+`;
+/** per node with lines the ends of each, in the scene */
+const linesOf = (scene: THREE.Object3D) => {
+  const found: Record<string, number[][]> = {};
+  scene.traverse((object) => {
+    if ((object as THREE.LineSegments).isLineSegments) {
+      const { position } = (object as THREE.LineSegments).geometry.attributes;
+      found[object.parent!.name] = Array.from({ length: position.count }, (_, k) =>
+        new THREE.Vector3()
+          .fromBufferAttribute(position, k)
+          .applyMatrix4(object.matrixWorld)
+          .toArray()
+          .map((part) => +part.toFixed(4) + 0),
+      );
+    }
+  });
+  return found;
+};
+const curves = linesOf(readFbx(ufbx, new TextEncoder().encode(drawing).slice().buffer, new THREE.LoadingManager()));
+assert.deepEqual(curves.Drawn, [
+  [0, 0, 0],
+  [1, 0, 0],
+  [1, 0, 0],
+  [1, 2, 0],
+]);
+assert.deepEqual(curves.Edged, [
+  [0, 0, 0],
+  [0, 0, 3],
+]);
+assert.equal(curves.Bent.length, 16);
+assert.ok(curves.Bent.every(([x, y]) => Math.abs(Math.hypot(x, y) - 1) < 1e-3));
+
+// ours: beside a mesh, and alone (no material then); z up becomes y up
+const edged = new THREE.Group();
+const segment = (...ends: number[]) =>
+  new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ends, 3)));
+const [beside, lonely] = ['Beside', 'Lonely'].map((name) => Object.assign(new THREE.Group(), { name }));
+beside.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), new THREE.MeshStandardMaterial()), segment(0, 0, 0, 0, 0, 2));
+lonely.add(segment(1, 0, 0, 1, 3, 0, 1, 3, 0, 2, 3, 0));
+edged.add(beside, lonely);
+const reread = readFbx(ufbx, fbxOfScene(edged, () => undefined).slice().buffer as ArrayBuffer, new THREE.LoadingManager());
+assert.deepEqual(linesOf(reread), {
+  Beside: [
+    [0, 0, 0],
+    [0, 2, 0],
+  ],
+  Lonely: [
+    [1, 0, 0],
+    [1, 0, -3],
+    [1, 0, -3],
+    [2, 0, -3],
+  ],
+});
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

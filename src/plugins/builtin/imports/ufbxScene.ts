@@ -53,6 +53,8 @@ export interface UfbxExports {
   glue_take_at(take: number, time: number): number;
   glue_moved_world(node: number): number;
   glue_moved_visible(node: number): number;
+  glue_node_lines(node: number): number;
+  glue_line_ends(): number;
   glue_mesh_triangles(node: number): number;
   glue_mesh_has_uvs(node: number): number;
   glue_mesh_has_colors(node: number): number;
@@ -436,6 +438,15 @@ export const readFbx = (
         groups[node].add(light);
         lamps.set(node, light);
       }
+      const meshPlace = () => new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16));
+      const lineCount = ufbx.glue_node_lines(node);
+      if (lineCount) {
+        const ends = new Float32Array(ufbx.memory.buffer, ufbx.glue_line_ends(), lineCount * 6).slice();
+        const lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ends, 3)));
+        lines.matrixAutoUpdate = false;
+        lines.matrix.copy(inside(node, meshPlace()));
+        groups[node].add(lines);
+      }
       if (!ufbx.glue_node_has_mesh(node)) {
         continue;
       }
@@ -528,7 +539,7 @@ export const readFbx = (
         geometry.clearGroups();
       }
       mesh.matrixAutoUpdate = false;
-      mesh.matrix.copy(inside(node, new THREE.Matrix4().fromArray(new Float64Array(ufbx.memory.buffer, ufbx.glue_node_matrix(node), 16))));
+      mesh.matrix.copy(inside(node, meshPlace()));
       if (shapes.length) {
         mesh.morphTargetInfluences = shapes.map((_, number) => ufbx.glue_shape_strength(node, number));
         shaped.set(node, mesh);

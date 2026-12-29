@@ -205,7 +205,7 @@ const hasHoles = ({ image }: THREE.Texture) => {
 
 /** the model as binary FBX – the same scene and materials as for glTF, its faces whole, its pictures inside the file, with what bends and moves */
 export const exportFbx = async (editor: Editor) => {
-  const scene = modelToThree(editor);
+  const scene = modelToThree(editor, { lines: true });
   await imageTexturesReady();
   // programs draw a material with holes slower and in another order: only where the picture has some
   const cut = new Set<THREE.MeshStandardMaterial>();

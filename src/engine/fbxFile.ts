@@ -218,7 +218,7 @@ export interface FbxMesh {
   faceUvs2?: (number[] | null)[];
   /** per face red, green, blue (sRGB, 0 … 1) of each corner; null: white. Left out: the mesh has none */
   faceColors?: (number[] | null)[];
-  /** per face the number of its material, in the order they are connected to the model */
+  /** per face the number of its material, in the order they are connected to the model; empty: the mesh has none */
   faceMaterials: number[];
 }
 
@@ -386,15 +386,20 @@ export const createFbx = () => {
             ),
           ]
         : []),
-      layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', [node('Materials', [Int32Array.from(faceMaterials)])]),
+      ...(faceMaterials.length
+        ? [layer('LayerElementMaterial', '', 'ByPolygon', 'IndexToDirect', [node('Materials', [Int32Array.from(faceMaterials)])])]
+        : []),
       node(
         'Layer',
         [0],
         [
           node('Version', [100]),
-          ...['LayerElementNormal', 'LayerElementUV', ...(colors ? ['LayerElementColor'] : []), 'LayerElementMaterial'].map((type) =>
-            node('LayerElement', [], [node('Type', [type]), node('TypedIndex', [0])]),
-          ),
+          ...[
+            'LayerElementNormal',
+            'LayerElementUV',
+            ...(colors ? ['LayerElementColor'] : []),
+            ...(faceMaterials.length ? ['LayerElementMaterial'] : []),
+          ].map((type) => node('LayerElement', [], [node('Type', [type]), node('TypedIndex', [0])])),
         ],
       ),
       // each further set lies in a layer of its own

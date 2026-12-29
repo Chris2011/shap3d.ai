@@ -76,8 +76,8 @@ export const fbxOfScene = (
     return camera;
   };
   cameras.forEach((state) => cameraOf(state.name, state));
-  /** the group's own meshes – one per material – as one, equal points joined */
-  const geometryOf = (name: string, meshes: THREE.Mesh[]) => {
+  /** the group's own meshes – one per material – and lines as one, equal points joined */
+  const geometryOf = (name: string, meshes: THREE.Mesh[], lines: THREE.LineSegments[]) => {
     const numbers = new Map<string, number>();
     const vertices: number[] = [];
     const normals: number[] = [];
@@ -88,22 +88,26 @@ export const fbxOfScene = (
     const tint = new THREE.Color();
     const hasSecond = meshes.some(({ geometry }) => geometry.attributes.uv1);
     const faceMaterials: number[] = [];
+    /** the number of the point at a corner */
+    const numberAt = (position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, k: number) => {
+      const point = turned(position.getX(k), position.getY(k), position.getZ(k));
+      const key = point.join(' ');
+      let number = numbers.get(key);
+      if (number === undefined) {
+        number = numbers.size;
+        numbers.set(key, number);
+        vertices.push(...point.map((part) => part * CM));
+      }
+      return number;
+    };
     meshes.forEach(({ geometry }, material) => {
       const { position, normal, uv, uv1, color } = geometry.attributes;
       const triangles = () => Array.from({ length: position.count / 3 }, (_, at) => [at * 3, at * 3 + 1, at * 3 + 2]);
       for (const corners of polygonsOf(geometry) ?? triangles()) {
         faces.push(
           corners.map((k) => {
-            const point = turned(position.getX(k), position.getY(k), position.getZ(k));
-            const key = point.join(' ');
-            let number = numbers.get(key);
-            if (number === undefined) {
-              number = numbers.size;
-              numbers.set(key, number);
-              vertices.push(...point.map((part) => part * CM));
-            }
             normals.push(...turned(normal.getX(k), normal.getY(k), normal.getZ(k)));
-            return number;
+            return numberAt(position, k);
           }),
         );
         faceUvs.push(uv ? corners.flatMap((k) => [uv.getX(k), uv.getY(k)]) : null);
@@ -115,6 +119,20 @@ export const fbxOfScene = (
         faceMaterials.push(material);
       }
     });
+    // a line is a face of two corners, as Blender writes and reads loose edges
+    for (const { geometry } of lines) {
+      const { position } = geometry.attributes;
+      for (let k = 0; k < position.count; k += 2) {
+        faces.push([numberAt(position, k), numberAt(position, k + 1)]);
+        normals.push(0, 1, 0, 0, 1, 0);
+        faceUvs.push(null);
+        faceUvs2.push(null);
+        faceColors.push(null);
+        if (meshes.length) {
+          faceMaterials.push(0);
+        }
+      }
+    }
     return {
       id: fbx.geometry(name, { vertices, faces, normals, normalsBy: 'corner', faceUvs, faceUvs2, faceColors, faceMaterials }),
       numbers,
@@ -303,6 +321,8 @@ export const fbxOfScene = (
     looksAround: DisplayLook[][] = [],
   ) => {
     const meshes = group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
+    const lines = group.children.filter((child): child is THREE.LineSegments => (child as THREE.LineSegments).isLineSegments);
+    const drawn = [...meshes, ...lines];
     const instance = instanceOf(group);
     const look = instance && motion?.looks.get(instance);
     const looks = look ? [...looksAround, look] : looksAround;
@@ -316,7 +336,7 @@ export const fbxOfScene = (
     const attributes = group.userData as Record<string, string>;
     const id = ownJoint
       ? fbx.bone(group.name, place, attributes)
-      : fbx.model(group.name, meshes.length ? 'Mesh' : 'Null', place, attributes);
+      : fbx.model(group.name, drawn.length ? 'Mesh' : 'Null', place, attributes);
     fbx.connect(id, parent);
     const node: Written = { group, id, world: around.clone().multiply(local) };
     if (instance) {
@@ -337,7 +357,7 @@ export const fbxOfScene = (
         keyValue(id, 'Visibility', 1, shown, true); // i18n-ignore – name in the file
       }
     }
-    if (meshes.length) {
+    if (drawn.length) {
       // a bone holds no mesh itself: it hangs on it as a node of its own, at the group's origin
       const mesh = ownJoint ? { ...node, world: node.world.clone().multiply(moveBy(joint, -1)) } : node;
       if (ownJoint) {
@@ -347,12 +367,12 @@ export const fbxOfScene = (
       let geometry: bigint;
       if (instance && motion?.skins.has(instance)) {
         // its bones and shapes are its own: no copy shares it
-        const own = geometryOf(group.name, meshes);
+        const own = geometryOf(group.name, meshes, lines);
         geometry = own.id;
         figures.push({ mesh, instance, geometry: own });
       } else {
-        const key = meshes.map((part) => part.geometry.uuid).join();
-        geometry = geometries.get(key) ?? geometryOf(group.name, meshes).id;
+        const key = drawn.map((part) => part.geometry.uuid).join();
+        geometry = geometries.get(key) ?? geometryOf(group.name, meshes, lines).id;
         geometries.set(key, geometry);
       }
       fbx.connect(geometry, mesh.id);
@@ -362,7 +382,7 @@ export const fbxOfScene = (
       }
     }
     for (const child of group.children) {
-      if (!(child as THREE.Mesh).isMesh) {
+      if (!('geometry' in child)) {
         write(child, id, node.world, joint, looks);
       }
     }
