@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GradientEquirectTexture } from 'three-gpu-pathtracer';
 import type { MaterialDef } from '../../../core/document';
-import { glowLook } from '../../../core/textures';
+import { glowLook, mapTexture } from '../../../core/textures';
 import type { Editor } from '../../../engine/editor';
 
 /** what the viewer keeps on a face mesh about its material */
@@ -15,27 +15,47 @@ interface FaceSetup {
   opacity: number;
 }
 
+/** a face's pictures as three.js names them; the tracer knows one set of texture coordinates: the colour picture's, or the second when all lie on it */
+const picturesOf = (map: THREE.Texture | null, pbr: MaterialDef | undefined) => {
+  const { emissiveMap, ...glow } = glowLook(pbr, map);
+  const all = Object.entries({
+    map,
+    normalMap: mapTexture(pbr, 'normal'),
+    roughnessMap: mapTexture(pbr, 'roughness'),
+    metalnessMap: mapTexture(pbr, 'metalness'),
+    emissiveMap,
+  }).filter((entry): entry is [string, THREE.Texture] => !!entry[1]);
+  const channel = all.some(([, picture]) => !picture.channel) ? 0 : 1;
+  const pictures = Object.fromEntries(all.filter(([, picture]) => picture.channel === channel));
+  return {
+    isSecond: all.length > 0 && channel === 1,
+    // shortcut: pictures on the other set stay out, a glow without its picture too – they would lie wrong
+    look: { ...pictures, ...(emissiveMap && !pictures.emissiveMap ? {} : glow) },
+  };
+};
+
+const mapOf = (source: THREE.Material, setup: FaceSetup | undefined) => setup?.map ?? (source as THREE.MeshStandardMaterial).map ?? null;
+
 /** a MeshStandardMaterial per kind of face – the path tracer only knows those */
 const traceMaterial = (source: THREE.Material, setup: FaceSetup | undefined, cache: Map<string, THREE.MeshStandardMaterial>) => {
-  const map = setup?.map ?? (source as THREE.MeshStandardMaterial).map ?? null;
-  const roughness = setup?.pbr?.roughness ?? 0.8;
-  const metalness = setup?.pbr?.metalness ?? 0;
+  const map = mapOf(source, setup);
+  const maps = setup?.pbr?.maps;
+  // the picture times the value, which is 1 where only the picture is given
+  const roughness = setup?.pbr?.roughness ?? (maps?.roughness ? 1 : 0.8);
+  const metalness = setup?.pbr?.metalness ?? (maps?.metalness ? 1 : 0);
   const opacity = setup?.opacity ?? 1;
-  const key = `${map?.uuid ?? '-'}|${setup?.tinted ?? ''}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || setup?.pbr?.maps?.glow ? setup.pbr.name : ''}`;
+  const key = `${map?.uuid ?? '-'}|${setup?.tinted ?? ''}|${roughness}|${metalness}|${opacity}|${source.side}|${setup?.pbr?.glow || Object.keys(maps ?? {}).length ? setup!.pbr!.name : ''}`;
   let material = cache.get(key);
   if (!material) {
-    const glow = glowLook(setup?.pbr, map);
     material = new THREE.MeshStandardMaterial({
       // the colours of the faces are vertex colours; a picture brings its own, which they may tint
       vertexColors: !map || !!setup?.tinted,
-      map,
       roughness,
       metalness,
       transparent: opacity < 1,
       opacity,
       side: source.side,
-      // the tracer knows one set of texture coordinates: a glow picture on the second would lie wrong
-      ...(glow.emissiveMap?.channel ? {} : glow),
+      ...picturesOf(map, setup?.pbr).look,
     });
     cache.set(key, material);
   }
@@ -51,7 +71,13 @@ const BACK_GAP = 1e-4;
  * The backs move a little behind the fronts: in the same place a ray that meets the wrong one of the two first skips
  * both, runs on inside the solid and never sees the light.
  */
-const traceGeometry = (source: THREE.BufferGeometry, isBack: boolean, cache: Map<THREE.BufferGeometry, THREE.BufferGeometry>) => {
+const traceGeometry = (
+  source: THREE.BufferGeometry,
+  isBack: boolean,
+  /** its pictures lie by the second set of texture coordinates */
+  isSecond: boolean,
+  cache: Map<THREE.BufferGeometry, THREE.BufferGeometry>,
+) => {
   let geometry = cache.get(source);
   if (!geometry) {
     geometry = new THREE.BufferGeometry();
@@ -59,6 +85,9 @@ const traceGeometry = (source: THREE.BufferGeometry, isBack: boolean, cache: Map
       if (name !== 'color') {
         geometry.setAttribute(name, attribute);
       }
+    }
+    if (isSecond && source.attributes.uv1) {
+      geometry.setAttribute('uv', source.attributes.uv1);
     }
     if (isBack) {
       const { position, normal } = source.attributes;
@@ -106,9 +135,10 @@ export const buildTraceScene = (editor: Editor, aspect: number) => {
       continue;
     }
     const source = mesh.material as THREE.Material;
+    const setup = mesh.userData.setup as FaceSetup | undefined;
     const copy = new THREE.Mesh(
-      traceGeometry(mesh.geometry, source.side === THREE.BackSide, geometries),
-      traceMaterial(source, mesh.userData.setup as FaceSetup | undefined, materials),
+      traceGeometry(mesh.geometry, source.side === THREE.BackSide, picturesOf(mapOf(source, setup), setup?.pbr).isSecond, geometries),
+      traceMaterial(source, setup, materials),
     );
     copy.matrixAutoUpdate = false;
     copy.matrix.copy(mesh.matrixWorld);

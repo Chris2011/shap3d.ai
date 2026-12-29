@@ -1,5 +1,11 @@
 # Changelog – Render preview
 
+## [Unreleased]
+
+### Added
+
+- **Relief, gloss and metal pictures of materials show in the picture.** Until now only the colour and glow pictures did. Pictures that lie otherwise than the colour picture still stay out; without a colour picture they show.
+
 ## [1.1.0] – Shap3D.ai 0.39.0
 
 ### Added
