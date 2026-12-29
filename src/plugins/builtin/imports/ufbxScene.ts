@@ -5,6 +5,7 @@ import { TGALoader } from 'three/examples/jsm/loaders/TGALoader.js';
 import { matrixParts } from '../../../engine/matrixParts.ts';
 import type { MaterialTracks } from '../../../engine/importLooks.ts';
 import { CANDELA } from '../../../engine/pluginLighting.ts';
+import type { LoadedScene } from '../../fileFormats';
 
 /** what ufbx.wasm exports (see glue.c) */
 export interface UfbxExports {
@@ -18,6 +19,7 @@ export interface UfbxExports {
   glue_node_count(): number;
   glue_node_name(node: number): number;
   glue_node_has_mesh(node: number): number;
+  glue_node_left(node: number): number;
   glue_node_blinks(node: number): number;
   glue_node_parent(node: number): number;
   glue_node_is_root(node: number): number;
@@ -272,7 +274,7 @@ const readTakes = (
   return clips;
 };
 
-/** the scene of an FBX file, y up in metres; pictures load through `manager` (it finds those beside the file) */
+/** the scene of an FBX file, y up in metres, in its `userData.leftOut` what stays out; pictures load through `manager` (it finds those beside the file) */
 export const readFbx = (
   ufbx: UfbxExports,
   data: ArrayBuffer,
@@ -546,6 +548,9 @@ export const readFbx = (
       }
       groups[node].add(mesh);
     }
+    const left = groups.map((_, node) => ufbx.glue_node_left(node));
+    const countOf = (reason: number) => left.filter((own) => own === reason).length;
+    root.userData.leftOut = { hidden: countOf(1), coarser: countOf(2), unread: countOf(3) } satisfies LoadedScene['leftOut'];
     root.animations = readTakes(ufbx, groups, shaped, lamps, cameras, materials, text);
     root.updateMatrixWorld(true);
     return root;

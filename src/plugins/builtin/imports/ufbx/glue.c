@@ -65,22 +65,42 @@ EXPORT int glue_node_blinks(size_t node) {
 static int by_blender(void) {
   return scene->metadata.exporter == UFBX_EXPORTER_BLENDER_BINARY || scene->metadata.exporter == UFBX_EXPORTER_BLENDER_ASCII;
 }
-/** whether the node is seen at some time: not hidden, by itself or with a node it hangs in, and no coarser level of detail */
-static int is_seen(const ufbx_node *node) {
+/** a coarser level of detail: the levels lie at one place, the finest first */
+static int is_coarser(const ufbx_node *node) {
+  const ufbx_node *parent = node->parent;
+  return parent && parent->attrib_type == UFBX_ELEMENT_LOD_GROUP && parent->children.data[0] != node;
+}
+enum { SEEN, HIDDEN, COARSER, UNREAD };
+/** whether the node is seen at some time, or why not: hidden, by itself or with a node it hangs in, or in a coarser level of detail */
+static int seen_as(const ufbx_node *node) {
   int inherits = 1;
   for (; node; node = node->parent) {
     if (inherits && !node->visible && !glue_node_blinks(node->typed_id)) {
-      return 0;
+      return HIDDEN;
     }
     // Blender's objects stay when the one they hang on is hidden, though its files say otherwise
     inherits = inherits && !by_blender() && ufbx_find_int(&node->props, "Visibility Inheritance", 1);
-    // the levels lie at one place, the finest first
-    const ufbx_node *parent = node->parent;
-    if (parent && parent->attrib_type == UFBX_ELEMENT_LOD_GROUP && parent->children.data[0] != node) {
-      return 0;
+    if (is_coarser(node)) {
+      return COARSER;
     }
   }
-  return 1;
+  return SEEN;
+}
+static int is_seen(const ufbx_node *node) { return seen_as(node) == SEEN; }
+/** what the import leaves out with this node: 0 nothing, 1 something hidden, 2 a coarser level of detail (counted once, whatever
+ *  lies in it), 3 a trimmed NURBS surface, whose shape ufbx does not read */
+EXPORT int glue_node_left(size_t node) {
+  const ufbx_node *owner = scene->nodes.data[node];
+  if (is_coarser(owner)) {
+    return is_seen(owner->parent) ? COARSER : SEEN;
+  }
+  ufbx_element_type type = owner->attrib_type;
+  int trimmed = type == UFBX_ELEMENT_NURBS_TRIM_SURFACE;
+  if (!owner->mesh && !trimmed && type != UFBX_ELEMENT_NURBS_SURFACE && type != UFBX_ELEMENT_NURBS_CURVE && type != UFBX_ELEMENT_LINE_CURVE) {
+    return SEEN;
+  }
+  int seen = seen_as(owner);
+  return seen == HIDDEN ? HIDDEN : seen == SEEN && trimmed ? UNREAD : SEEN;
 }
 /** the meshes made of NURBS surfaces, by their node */
 static ufbx_mesh **surfaces;

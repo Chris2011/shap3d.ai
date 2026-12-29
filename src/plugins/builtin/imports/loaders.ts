@@ -112,8 +112,10 @@ const readScene = async (ext: string, file: File, manager: THREE.LoadingManager)
     case 'kmz':
       return { object: new KMZLoader().parse(await buffer()).scene, upY: true, scale: 1 };
     // FBX (3ds Max, Blender, Maya) read by ufbx: it turns every file to Y-up in metres, whatever axes and unit it has
-    case 'fbx':
-      return { object: readFbx(await loadUfbx(), await buffer(), manager), upY: true, scale: 1 };
+    case 'fbx': {
+      const object = readFbx(await loadUfbx(), await buffer(), manager);
+      return { object, upY: true, scale: 1, leftOut: object.userData.leftOut };
+    }
     // 3DS (old 3ds Max format): stays in its own Z-up space, units vary
     case '3ds':
       return { object: new TDSLoader(manager).parse(await buffer(), ''), upY: false, scale: null };

@@ -201,6 +201,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     upY,
     scale: fixedScale,
     tints,
+    leftOut,
   } = pluginImporter?.loadScene ? await pluginImporter.loadScene(file, companions) : await loadForeign(ext, file, companions);
   // unit guess for formats without reliable units (cm/mm are common in FBX and 3DS)
   let scale = fixedScale ?? 1,
@@ -345,8 +346,15 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));
   }
-  if (info.coarser) {
-    counts.push(t('import.coarser', { count: info.coarser }));
+  const coarser = info.coarser + (leftOut?.coarser ?? 0);
+  if (coarser) {
+    counts.push(t('import.coarser', { count: coarser }));
+  }
+  if (leftOut?.hidden) {
+    counts.push(t('import.hidden', { count: leftOut.hidden }));
+  }
+  if (leftOut?.unread) {
+    counts.push(t('import.unread', { count: leftOut.unread }));
   }
   if (info.collision) {
     counts.push(t('import.collision', { count: info.collision }));

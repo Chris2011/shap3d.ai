@@ -11,6 +11,8 @@ export interface LoadedScene {
   scale: number | null;
   /** colours per corner multiply a material's picture (as in glTF) – otherwise the picture takes their place */
   tints?: boolean;
+  /** what the reader left out, for the message: hidden parts, coarser levels of detail, surfaces it cannot read */
+  leftOut?: { hidden: number; coarser: number; unread: number };
 }
 
 /**

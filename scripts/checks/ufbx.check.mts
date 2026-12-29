@@ -756,15 +756,22 @@ ${links.map(([from, to]) => `  C: "OO",${from},${to}`).join('\n')}
 };
 const partsShown = (creator: string) => {
   const names: string[] = [];
-  readFbx(ufbx, new TextEncoder().encode(parted(creator)).slice().buffer, new THREE.LoadingManager()).traverse((node) => {
+  const scene = readFbx(ufbx, new TextEncoder().encode(parted(creator)).slice().buffer, new THREE.LoadingManager());
+  scene.traverse((node) => {
     if ((node as THREE.Mesh).isMesh) {
       names.push(node.parent!.name);
     }
   });
-  return names.sort();
+  return [scene.userData.leftOut, ...names.sort()];
 };
-assert.deepEqual(partsShown('FBX SDK/FBX Plugins version 2020.3'), ['BelowAlone', 'Fine', 'Free']);
-assert.deepEqual(partsShown('Blender (stable FBX IO) - 4.2.0'), ['Below', 'BelowAlone', 'Fine', 'Free']);
+assert.deepEqual(partsShown('FBX SDK/FBX Plugins version 2020.3'), [{ hidden: 1, coarser: 1, unread: 0 }, 'BelowAlone', 'Fine', 'Free']);
+assert.deepEqual(partsShown('Blender (stable FBX IO) - 4.2.0'), [
+  { hidden: 0, coarser: 1, unread: 0 },
+  'Below',
+  'BelowAlone',
+  'Fine',
+  'Free',
+]);
 
 // lines: a drawn one, a curve (a quarter circle), an edge without a face in a mesh – all in metres where the mesh lies
 const drawing = `; FBX 7.4.0 project file
@@ -798,6 +805,8 @@ Objects:  {
   Model: 4, "Model::Drawn", "Line" { }
   Model: 5, "Model::Bent", "NurbsCurve" { }
   Model: 6, "Model::Edged", "Mesh" { }
+  Geometry: 7, "Geometry::Cut", "TrimNurbsSurface" { }
+  Model: 8, "Model::Cut", "TrimNurbsSurface" { }
 }
 Connections:  {
   C: "OO",4,0
@@ -806,6 +815,8 @@ Connections:  {
   C: "OO",1,4
   C: "OO",2,5
   C: "OO",3,6
+  C: "OO",8,0
+  C: "OO",7,8
 }
 `;
 /** per node with lines the ends of each, in the scene */
@@ -825,7 +836,9 @@ const linesOf = (scene: THREE.Object3D) => {
   });
   return found;
 };
-const curves = linesOf(readFbx(ufbx, new TextEncoder().encode(drawing).slice().buffer, new THREE.LoadingManager()));
+const drawnScene = readFbx(ufbx, new TextEncoder().encode(drawing).slice().buffer, new THREE.LoadingManager());
+assert.deepEqual(drawnScene.userData.leftOut, { hidden: 0, coarser: 0, unread: 1 });
+const curves = linesOf(drawnScene);
 assert.deepEqual(curves.Drawn, [
   [0, 0, 0],
   [1, 0, 0],
