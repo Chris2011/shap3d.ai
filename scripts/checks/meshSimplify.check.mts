@@ -52,4 +52,41 @@ await simplifyToLimit([box12, fine], 2000);
 assert.equal(triangles(box12), 12);
 assert.ok(triangles(fine) + 12 <= 2000);
 
+// several materials in one mesh, one with a picture and one on a few triangles: each keeps its place and share, without gaps between them
+const coat = [
+  new THREE.MeshStandardMaterial(),
+  new THREE.MeshStandardMaterial({ map: new THREE.Texture() }),
+  new THREE.MeshStandardMaterial(),
+];
+const mixed = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), coat);
+const whole = mixed.geometry.index!.count;
+mixed.geometry.addGroup(0, 60_000, 0);
+mixed.geometry.addGroup(60_000, whole - 60_300, 1);
+mixed.geometry.addGroup(whole - 300, 300, 2);
+await simplifyToLimit([mixed], 6000);
+const { groups } = mixed.geometry;
+assert.ok(triangles(mixed) <= 6000 && triangles(mixed) > 2000, `${triangles(mixed)} triangles of three materials`);
+assert.deepEqual(
+  groups.map(({ materialIndex }) => materialIndex),
+  [0, 1, 2],
+);
+assert.equal(groups[2].count, 300, 'the few triangles stay');
+assert.equal(
+  groups.reduce((sum, { count }) => sum + count, 0),
+  mixed.geometry.index!.count,
+);
+const sides = new Map<string, number>();
+const spot = (corner: number) => {
+  const [position, vertex] = [mixed.geometry.getAttribute('position'), mixed.geometry.index!.getX(corner)];
+  return [position.getX(vertex), position.getY(vertex), position.getZ(vertex)].map((value) => Math.round(value * 1e5) + 0).join();
+};
+for (let corner = 0; corner < mixed.geometry.index!.count; corner += 3) {
+  const keys = [0, 1, 2].map((k) => spot(corner + k));
+  for (let k = 0; k < 3; k++) {
+    const edge = [keys[k], keys[(k + 1) % 3]].sort().join('|');
+    sides.set(edge, (sides.get(edge) ?? 0) + 1);
+  }
+}
+assert.equal([...sides.values()].filter((count) => count !== 2).length, 0, 'no gap where materials meet');
+
 console.log('mesh simplify ok');

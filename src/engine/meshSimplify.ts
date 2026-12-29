@@ -74,13 +74,13 @@ const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute) => {
 };
 
 /** one mesh simplified in a worker – on the main thread where workers cannot start */
-const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number) =>
+const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number, flags = SIMPLIFY_FLAGS) =>
   new Promise<Uint32Array>((resolve, reject) => {
     let worker: Worker;
     try {
       worker = new Worker(new URL('./meshSimplifyWorker.ts', import.meta.url), { type: 'module' });
     } catch {
-      resolve(MeshoptSimplifier.simplify(indices, points, 3, target, 0.05, SIMPLIFY_FLAGS)[0]);
+      resolve(MeshoptSimplifier.simplify(indices, points, 3, target, 0.05, flags)[0]);
       return;
     }
     worker.onmessage = (event: MessageEvent<Uint32Array>) => {
@@ -92,48 +92,100 @@ const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number
       reject(new Error(event.message));
     };
     // the points stay here: the new geometry uses them
-    worker.postMessage({ points, indices, target, flags: SIMPLIFY_FLAGS }, [indices.buffer]);
+    worker.postMessage({ points, indices, target, flags }, [indices.buffer]);
   });
 
+/** the triangles of one material in a mesh */
+interface Part {
+  start: number;
+  count: number;
+  materialIndex: number;
+  map: THREE.Texture | null;
+}
+
+const partsOf = (mesh: THREE.Mesh): Part[] => {
+  const materials = [mesh.material].flat() as (THREE.MeshStandardMaterial | undefined)[];
+  const all = triangleCount(mesh.geometry) * 3;
+  const groups = mesh.geometry.groups.length ? mesh.geometry.groups : [{ start: 0, count: all }];
+  return groups.map(({ start, count, materialIndex = 0 }) => ({
+    start,
+    count: Math.min(count, all - start),
+    materialIndex,
+    map: materials[materialIndex]?.map ?? null,
+  }));
+};
+
+/** one of several parts of a mesh, made coarser with only the points it uses: all of them for each part would take long */
+const simplifyPart = async (points: Float32Array, indices: Uint32Array, target: number, flags: string[]) => {
+  const numbers = new Map<number, number>();
+  const own = indices.map((vertex) => numbers.get(vertex) ?? (numbers.set(vertex, numbers.size), numbers.size - 1));
+  const used = [...numbers.keys()];
+  const places = new Float32Array(used.length * 3);
+  used.forEach((vertex, number) => places.set(points.subarray(vertex * 3, vertex * 3 + 3), number * 3));
+  return (await simplifyMesh(places, own, target, flags)).map((number) => used[number]);
+};
+
 /**
- * Makes the meshes (but small ones) coarser by the same share until all of them together have at most `limit` triangles. Meshes with
- * several materials in one geometry are left as they are. Returns the triangles there were (0: nothing was done).
+ * Makes the meshes (but small ones) coarser by the same share until all of them together have at most `limit` triangles,
+ * the parts of each material on their own. Returns the triangles there were (0: nothing was done).
  */
 export const simplifyToLimit = async (meshes: THREE.Mesh[], limit: number) => {
-  const total = meshes.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
+  const parts = new Map(meshes.map((mesh) => [mesh, partsOf(mesh)]));
+  const counts = [...parts.values()].flat().map(({ count }) => count / 3);
+  const total = counts.reduce((sum, count) => sum + count, 0);
   if (total <= limit) {
     return 0;
   }
   await MeshoptSimplifier.ready;
-  // a box has nothing to spare: small meshes stay whole as long as they leave room for the others
-  const small = meshes.filter((mesh) => triangleCount(mesh.geometry) <= SMALL_MESH);
-  const smallTotal = small.reduce((sum, mesh) => sum + triangleCount(mesh.geometry), 0);
+  // a box has nothing to spare: small parts stay whole as long as they leave room for the others
+  const smallTotal = counts.reduce((sum, count) => sum + (count <= SMALL_MESH ? count : 0), 0);
   const kept = smallTotal <= limit / 2 ? smallTotal : 0;
+  const stays = ({ count }: Part) => kept > 0 && count / 3 <= SMALL_MESH;
   // a little below the limit: the simplifier may stop a bit above its target
   const share = ((limit - kept) * 0.9) / (total - kept);
-  for (const mesh of kept ? meshes.filter(({ geometry }) => triangleCount(geometry) > SMALL_MESH) : meshes) {
-    const geometry = mesh.geometry;
-    // shortcut: a geometry with several materials keeps its detail – simplify each group on its own when such files show up
-    if (geometry.groups.length > 1) {
+  for (const [mesh, own] of parts) {
+    if (own.every(stays)) {
       continue;
     }
-    const map = (mesh.material as THREE.MeshStandardMaterial).map;
-    const { points, indices } = weld(geometry, (map && uvAttribute(geometry, map)) || undefined);
-    const target = Math.max(3, Math.floor((indices.length / 3) * share) * 3);
-    let simplified = await simplifyMesh(points, indices, target);
-    if (map && simplified.length > target * 1.1) {
-      // too many seams to get there: better a picture torn at them than a part of the model missing
-      simplified = await simplifyMesh(points, weld(geometry).indices, target);
-    }
+    const geometry = mesh.geometry;
+    const welded = new Map<THREE.BufferAttribute | undefined, ReturnType<typeof weld>>();
+    const weldBy = (uv?: THREE.BufferAttribute) => welded.get(uv) ?? welded.set(uv, weld(geometry, uv)).get(uv)!;
     const coarse = new THREE.BufferGeometry();
-    coarse.setAttribute('position', new THREE.BufferAttribute(points, 3));
+    const made: Uint32Array[] = [];
+    let start = 0;
+    for (const part of own) {
+      const { points, indices } = weldBy((part.map && uvAttribute(geometry, part.map)) || undefined);
+      const cut = (all: Uint32Array) => all.slice(part.start, part.start + part.count);
+      let simplified: Uint32Array = cut(indices);
+      if (!stays(part)) {
+        const target = Math.max(3, Math.floor((part.count / 3) * share) * 3);
+        if (own.length > 1) {
+          // where two materials meet both sides keep their points, or gaps would open between them
+          simplified = await simplifyPart(points, simplified, target, [...SIMPLIFY_FLAGS, 'LockBorder']);
+        } else {
+          simplified = await simplifyMesh(points, simplified, target);
+        }
+        if ((part.map || own.length > 1) && simplified.length > target * 1.1) {
+          // too many seams to get there: better a picture torn at them, or a gap, than a part of the model missing
+          simplified = await simplifyPart(points, cut(weldBy().indices), target, SIMPLIFY_FLAGS);
+        }
+      }
+      made.push(simplified);
+      if (geometry.groups.length) {
+        coarse.addGroup(start, simplified.length, part.materialIndex);
+      }
+      start += simplified.length;
+    }
+    coarse.setAttribute('position', new THREE.BufferAttribute([...welded.values()][0].points, 3));
     for (const [name, attribute] of Object.entries(geometry.attributes)) {
       // the corners keep their numbers, so pictures and vertex colours stay as they were
       if (name.startsWith('uv') || name === 'color') {
         coarse.setAttribute(name, attribute);
       }
     }
-    coarse.setIndex(new THREE.BufferAttribute(simplified, 1));
+    const index = new Uint32Array(start);
+    made.reduce((at, indices) => (index.set(indices, at), at + indices.length), 0);
+    coarse.setIndex(new THREE.BufferAttribute(index, 1));
     mesh.geometry = coarse;
   }
   return total;
