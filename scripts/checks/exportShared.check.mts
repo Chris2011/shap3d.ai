@@ -12,7 +12,7 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
 const load = <T,>(path: string) => server.ssrLoadModule(path) as Promise<T>;
 try {
   const THREE = await load<typeof ThreeModule>('three');
-  const { modelToThree, polygonsOf, withColors } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
+  const { modelToThree, nameByGroup, polygonsOf, withColors } = await load<typeof ExportModule>('/src/engine/commands/modelToThree.ts');
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 
   const model = new Model();
@@ -38,6 +38,24 @@ try {
   assert.notEqual(first.material, red.material, 'a painted copy keeps its paint');
   const places = meshes.map((mesh) => new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld).x);
   assert.deepEqual(places, [0, 2, 4], 'each in its place');
+
+  // edges without faces: lines beside the meshes when asked for, hidden ones stay out; OBJ names objects after the groups
+  const [low, high, far] = [0, 1, 2].map((z) => definition.entities.addVertex(new THREE.Vector3(0, 0, z)));
+  definition.entities.createEdgeRaw(low, high);
+  definition.entities.createEdgeRaw(high, far, { hidden: true });
+  const linesIn = (scene: ThreeModule.Object3D) => {
+    const found: ThreeModule.LineSegments[] = [];
+    scene.traverse((object) => (object as ThreeModule.LineSegments).isLineSegments && found.push(object as ThreeModule.LineSegments));
+    return found.map(({ geometry, parent }) => [parent!.name, ...geometry.attributes.position.array]);
+  };
+  assert.deepEqual(linesIn(modelToThree({ model } as never)), []);
+  const withLines = modelToThree({ model } as never, { lines: true });
+  assert.deepEqual(
+    linesIn(withLines),
+    Array.from({ length: 3 }, () => ['Tile', 0, 0, 0, 0, 0, 1]),
+  );
+  const written = new OBJExporter().parse(nameByGroup(withLines)).split('\n');
+  assert.deepEqual(written.filter((line) => /^[ol] /.test(line)).slice(0, 5), ['o Tile', 'o Tile', 'l 7 8', 'o Tile#2', 'o Tile#2']);
 
   // an L of six corners stays one face, its corners in order; a square with a hole is triangles
   const plan = new Model();

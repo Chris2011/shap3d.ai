@@ -71,6 +71,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **Lines of imported files come in** as edges without faces – outlines, axes and drawings in glTF, OBJ and Collada files, in the groups they lie in. A line along the edge of a face is that edge. A file of lines alone opens too.
+- **Edges without faces go into GLB, glTF and OBJ files** as lines; they were left out. The objects of an OBJ file are named after their groups.
 
 ### Fixed
 

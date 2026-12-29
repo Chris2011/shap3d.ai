@@ -7,7 +7,7 @@ import type { Editor } from '../editor';
 import { imageTexturesReady } from '../../core/textures';
 import { t } from '../../i18n';
 import { rememberProject } from '../projects';
-import { instanceOf, modelToThree, withColors } from './modelToThree';
+import { instanceOf, modelToThree, nameByGroup, withColors } from './modelToThree';
 import { addFigures } from '../exportFigure';
 import { pointerWriter } from '../gltfPointers';
 import { sampleMotion } from '../exportMotion';
@@ -52,12 +52,12 @@ export const exportFile = async (editor: Editor, kind: ExportKind): Promise<Expo
     const image = await fetch(editor.viewer.snapshot()).then((response) => response.blob());
     return { name: `${name}.png`, mimeType: 'image/png', data: image };
   }
-  const scene = modelToThree(editor);
+  const scene = modelToThree(editor, { lines: true });
   if (kind === 'stl') {
     return { name: `${name}.stl`, mimeType: 'model/stl', data: new STLExporter().parse(scene, { binary: false }) as string };
   }
   if (kind === 'obj') {
-    return { name: `${name}.obj`, mimeType: 'text/plain', data: withColors(new OBJExporter().parse(scene), scene) };
+    return { name: `${name}.obj`, mimeType: 'text/plain', data: withColors(new OBJExporter().parse(nameByGroup(scene)), scene) };
   }
   await imageTexturesReady();
   const motion = sampleMotion(editor);

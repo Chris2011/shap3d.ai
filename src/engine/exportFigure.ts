@@ -18,6 +18,8 @@ const AHEAD = new THREE.Vector3(0, 0, -1);
 const STILL = 1e-6;
 
 const moveBy = ([x, y, z]: Vec3, sign: 1 | -1) => new THREE.Matrix4().makeTranslation(x * sign, y * sign, z * sign);
+/** a mesh or lines, no group */
+const isDrawn = (object: THREE.Object3D) => 'geometry' in object;
 const meshesIn = (group: THREE.Object3D) => group.children.filter((child): child is THREE.Mesh => (child as THREE.Mesh).isMesh);
 
 /** the corners of a mesh by the ids of the instance's vertices they lie at */
@@ -159,13 +161,13 @@ export const addFigures = (
         const siblings = group.parent!.children;
         siblings[siblings.indexOf(group)] = node;
         node.parent = group.parent;
-        const meshes = meshesIn(group);
-        node.add(...group.children.filter((child) => !(child as THREE.Mesh).isMesh));
-        if (meshes.length) {
+        const drawn = group.children.filter(isDrawn);
+        node.add(...group.children.filter((child) => !isDrawn(child)));
+        if (drawn.length) {
           holder = new THREE.Group();
           holder.name = group.name;
           holder.position.set(-joint[0], -joint[1], -joint[2]);
-          holder.add(...meshes);
+          holder.add(...drawn);
         }
       }
       group.updateMatrix();
@@ -189,13 +191,13 @@ export const addFigures = (
       if (motion.skins.has(instance)) {
         figures.push({ instance, holder });
       }
-      [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint, ownJoint && hidden));
+      [...node.children].forEach((child) => isDrawn(child) || walk(child, joint, ownJoint && hidden));
       if (holder !== group) {
         node.add(holder);
       }
       return;
     }
-    [...node.children].forEach((child) => (child as THREE.Mesh).isMesh || walk(child, joint));
+    [...node.children].forEach((child) => isDrawn(child) || walk(child, joint));
   };
   /** the materials that change over time: a copy of each, one more for groups with looks of their own */
   const changing = new Map<string, THREE.MeshStandardMaterial>();
@@ -226,7 +228,7 @@ export const addFigures = (
       }
       mesh.material = own;
     }
-    group.children.forEach((child) => (child as THREE.Mesh).isMesh || keyLooks(child, looks));
+    group.children.forEach((child) => isDrawn(child) || keyLooks(child, looks));
   };
   keyLooks(scene, []);
   walk(scene, ORIGIN);

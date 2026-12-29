@@ -21,8 +21,9 @@ const GRADIENTS = '__gradients';
 /**
  * Build a plain three.js scene of the model (for exporters). Textures come along with texture coordinates, shader materials baked into pictures.
  * Faces with colours per corner get them as vertex colours, which multiply a picture – without `gradients` their plain colour, for formats that know none.
+ * With `lines` the edges without faces come along as line segments.
  */
-export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.Group => {
+export const modelToThree = (editor: Editor, { gradients = true, lines = false } = {}): THREE.Group => {
   const root = new THREE.Group();
   root.name = editor.model.name;
   const mats = new Map<string, THREE.MeshStandardMaterial>();
@@ -66,13 +67,14 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
     }
     return cached;
   };
+  const lineMaterial = new THREE.MeshBasicMaterial({ name: 'Lines', color: '#000000' }); // i18n-ignore – name in the file
   // a definition placed many times is baked once
   const baked = new Map<Entities, Map<string, { material: THREE.MeshStandardMaterial; uvs: number[] } | null>>();
   const hidden = editor.model.hiddenTags();
   const frontColor = editor.model.settings.style.frontColor;
   /** the faces of `ents`, one mesh per material; `inherit` colours the unpainted ones */
   const meshesOf = (ents: Entities, inherit?: string) => {
-    const meshes: THREE.Mesh[] = [];
+    const meshes: (THREE.Mesh | THREE.LineSegments)[] = [];
     const byMat = new Map<string, (BakeFace & { uv2?: number[]; colors?: number[] })[]>();
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
@@ -170,10 +172,19 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
       }
       meshes.push(new THREE.Mesh(geometry, material ?? getMat(name, name === GRADIENTS ? '#ffffff' : frontColor)));
     }
+    const loose = lines
+      ? [...ents.edges.values()].filter(
+          (edge) => !edge.hidden && !edge.soft && !(edge.tag && hidden.has(edge.tag)) && !ents.facesOfEdge(edge.id).length,
+        )
+      : [];
+    if (loose.length) {
+      const ends = loose.flatMap(({ start, end }) => [ents.positionOf(start), ents.positionOf(end)]);
+      meshes.push(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends), lineMaterial));
+    }
     return meshes;
   };
   // a definition placed many times is built once per inherited material: its copies share the geometry, exporters write it once
-  const built = new Map<Entities, Map<string | undefined, THREE.Mesh[]>>();
+  const built = new Map<Entities, Map<string | undefined, ReturnType<typeof meshesOf>>>();
   const build = (ents: Entities, parent: THREE.Object3D, inherit?: string) => {
     const perMaterial = built.get(ents) ?? built.set(ents, new Map()).get(ents)!;
     const meshes = perMaterial.get(inherit) ?? perMaterial.set(inherit, meshesOf(ents, inherit)).get(inherit)!;
@@ -208,6 +219,20 @@ export const modelToThree = (editor: Editor, { gradients = true } = {}): THREE.G
   return wrap;
 };
 
+/** names what is drawn after the group it lies in, a number behind equal names – OBJ knows no groups, only named objects */
+export const nameByGroup = (scene: THREE.Object3D) => {
+  const taken = new Map<string, number>();
+  scene.traverse((group) => {
+    const drawn = group.children.filter((child) => 'geometry' in child);
+    if (group.name && drawn.length) {
+      const number = (taken.get(group.name) ?? 0) + 1;
+      taken.set(group.name, number);
+      drawn.forEach((child) => (child.name = number > 1 ? `${group.name}#${number}` : group.name));
+    }
+  });
+  return scene;
+};
+
 /**
  * an OBJ text with the vertex colours of its scene (`v x y z r g b`) – the exporter writes them for loose points only.
  * Those over a picture stay out: programs disagree whether they tint it or say the same once more.
@@ -217,7 +242,7 @@ export const withColors = (text: string, scene: THREE.Object3D) => {
   const color = new THREE.Color();
   // the points stand in the text mesh by mesh, as the exporter goes through the scene
   scene.traverse((object) => {
-    if ((object as THREE.Mesh).isMesh) {
+    if ((object as THREE.Mesh).isMesh || (object as THREE.Line).isLine) {
       const { geometry, material } = object as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
       const { position } = geometry.attributes;
       const colors = material.map ? undefined : geometry.attributes.color;
