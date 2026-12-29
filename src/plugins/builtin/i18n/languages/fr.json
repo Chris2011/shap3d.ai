@@ -182,6 +182,8 @@
       "simplified": "simplifié à partir de {count} triangle | simplifié à partir de {count} triangles",
       "coarser": "{count} niveau de détail plus grossier ignoré | {count} niveaux de détail plus grossiers ignorés",
       "collision": "{count} volume de collision ignoré | {count} volumes de collision ignorés",
+      "hidden": "{count} élément masqué ignoré | {count} éléments masqués ignorés",
+      "unread": "{count} surface découpée illisible | {count} surfaces découpées illisibles",
       "lines": "{count} ligne | {count} lignes",
       "linesSkipped": "{count} ligne au-delà de la limite ignorée | {count} lignes au-delà de la limite ignorées",
       "cameras": "{count} caméra en scène | {count} caméras en scènes",
