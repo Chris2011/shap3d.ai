@@ -861,6 +861,55 @@ assert.deepEqual(linesOf(reread), {
   ],
 });
 
+// a NURBS surface: a quarter of a cylinder of radius 1 m, 2 m high, in its material
+const barrel = `; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+  FBXVersion: 7400
+}
+Objects:  {
+  Geometry: 1, "Geometry::Barrel", "NurbsSurface" {
+    Type: "NurbsSurface"
+    NurbsSurfaceOrder: 3,2
+    Dimensions: 3,2
+    Step: 6,1
+    Form: "Open","Open"
+    FlipNormals: 0
+    Points: *24 { a: 100,0,0,1,100,0,100,0.70710678118,0,0,100,1,100,200,0,1,100,200,100,0.70710678118,0,200,100,1 }
+    KnotVectorU: *6 { a: 0,0,0,1,1,1 }
+    KnotVectorV: *4 { a: 0,0,1,1 }
+  }
+  Model: 2, "Model::Barrel", "NurbsSurface" { }
+  Material: 3, "Material::Wood", "" { }
+}
+Connections:  {
+  C: "OO",2,0
+  C: "OO",1,2
+  C: "OO",3,2
+}
+`;
+for (const flip of [0, 1]) {
+  const found: THREE.Mesh<THREE.BufferGeometry, THREE.Material>[] = [];
+  readFbx(
+    ufbx,
+    new TextEncoder().encode(barrel.replace('FlipNormals: 0', `FlipNormals: ${flip}`)).slice().buffer,
+    new THREE.LoadingManager(),
+  ).traverse((object) => (object as THREE.Mesh).isMesh && found.push(object as (typeof found)[0]));
+  assert.deepEqual(
+    found.map((mesh) => [mesh.parent!.name, mesh.material.name]),
+    [['Barrel', 'Wood']],
+  );
+  const { position, normal } = found[0].geometry.attributes;
+  assert.equal(position.count, 6 * 2 * 3, 'as many steps as the file says');
+  for (let k = 0; k < position.count; k++) {
+    const point = new THREE.Vector3().fromBufferAttribute(position, k).applyMatrix4(found[0].matrixWorld);
+    assert.ok(Math.abs(Math.hypot(point.x, point.z) - 1) < 1e-3 && (Math.abs(point.y) < 1e-6 || Math.abs(point.y - 2) < 1e-6));
+  }
+  // the corners run round as the normals say
+  const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, k));
+  const round = b.sub(a).cross(c.sub(a)).normalize();
+  assert.ok(round.dot(new THREE.Vector3().fromBufferAttribute(normal, 0)) > 0.9);
+}
+
 // a broken file says why
 assert.throws(() => readFbx(ufbx, new Uint8Array([1, 2, 3, 4]).buffer, new THREE.LoadingManager()), /./);
 console.log('ufbx: ok');

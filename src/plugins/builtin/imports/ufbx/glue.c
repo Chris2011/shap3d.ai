@@ -14,12 +14,22 @@ static ufbx_error error;
 EXPORT void *glue_alloc(size_t size) { return malloc(size); }
 EXPORT void glue_free(void *pointer) { free(pointer); }
 
-/** reads the file; 0 when it is no FBX ufbx can read (glue_error says why) */
-EXPORT int glue_load(const void *data, size_t size) {
+static void free_surfaces(void);
+EXPORT void glue_close(void) {
+  if (moved) {
+    ufbx_free_scene(moved);
+    moved = NULL;
+  }
   if (scene) {
+    free_surfaces();
     ufbx_free_scene(scene);
     scene = NULL;
   }
+}
+
+/** reads the file; 0 when it is no FBX ufbx can read (glue_error says why) */
+EXPORT int glue_load(const void *data, size_t size) {
+  glue_close();
   ufbx_load_opts opts = {0};
   // y up in metres, as three.js has it – the import turns it to z up
   opts.target_axes = ufbx_axes_right_handed_y_up;
@@ -35,16 +45,6 @@ EXPORT int glue_load(const void *data, size_t size) {
   return scene != NULL;
 }
 EXPORT const char *glue_error(void) { return error.info_length ? error.info : error.description.data; }
-EXPORT void glue_close(void) {
-  if (moved) {
-    ufbx_free_scene(moved);
-    moved = NULL;
-  }
-  if (scene) {
-    ufbx_free_scene(scene);
-    scene = NULL;
-  }
-}
 
 // ---------- nodes: the ones with a mesh
 
@@ -82,9 +82,39 @@ static int is_seen(const ufbx_node *node) {
   }
   return 1;
 }
+/** the meshes made of NURBS surfaces, by their node */
+static ufbx_mesh **surfaces;
+static size_t steps(uint32_t wanted) { return wanted < 1 ? 1 : wanted > 16 ? 16 : wanted; }
+static void free_surfaces(void) {
+  for (size_t i = 0; surfaces && i < scene->nodes.count; i++) {
+    if (surfaces[i]) {
+      ufbx_free_mesh(surfaces[i]);
+    }
+  }
+  free(surfaces);
+  surfaces = NULL;
+}
+/** the node's mesh, or its NURBS surface as one, as finely as the file wants it; NULL: it has none (a trimmed surface too) */
+static const ufbx_mesh *mesh_of(size_t node) {
+  const ufbx_node *owner = scene->nodes.data[node];
+  if (owner->mesh || owner->attrib_type != UFBX_ELEMENT_NURBS_SURFACE) {
+    return owner->mesh;
+  }
+  if (!surfaces) {
+    surfaces = calloc(scene->nodes.count, sizeof(ufbx_mesh *));
+  }
+  if (!surfaces[node]) {
+    const ufbx_nurbs_surface *surface = ufbx_as_nurbs_surface(owner->attrib);
+    ufbx_tessellate_surface_opts opts = {0};
+    opts.span_subdivision_u = steps(surface->span_subdivision_u);
+    opts.span_subdivision_v = steps(surface->span_subdivision_v);
+    surfaces[node] = ufbx_tessellate_nurbs_surface(surface, &opts, NULL);
+  }
+  return surfaces[node];
+}
 /** a mesh to be seen – at least at some time */
 EXPORT int glue_node_has_mesh(size_t node) {
-  return scene->nodes.data[node]->mesh != NULL && is_seen(scene->nodes.data[node]);
+  return is_seen(scene->nodes.data[node]) && mesh_of(node) != NULL;
 }
 /** the node it hangs in, −1 for the scene's root */
 EXPORT int32_t glue_node_parent(size_t node) {
@@ -187,16 +217,16 @@ static const ufbx_skin_deformer *skin_of(const ufbx_mesh *mesh) {
 EXPORT int glue_node_is_bone(size_t node) { return scene->nodes.data[node]->bone != NULL; }
 /** how many bones move the node's mesh, 0: none */
 EXPORT size_t glue_skin_bone_count(size_t node) {
-  const ufbx_skin_deformer *skin = skin_of(scene->nodes.data[node]->mesh);
+  const ufbx_skin_deformer *skin = skin_of(mesh_of(node));
   return skin ? skin->clusters.count : 0;
 }
 /** the node of one of them */
 EXPORT int32_t glue_skin_bone(size_t node, size_t number) {
-  return (int32_t)skin_of(scene->nodes.data[node]->mesh)->clusters.data[number]->bone_node->typed_id;
+  return (int32_t)skin_of(mesh_of(node))->clusters.data[number]->bone_node->typed_id;
 }
 /** from the mesh's points to the bone's own coordinates: a column-major 4 × 4 matrix */
 EXPORT const double *glue_skin_bone_matrix(size_t node, size_t number) {
-  const ufbx_matrix *m = &skin_of(scene->nodes.data[node]->mesh)->clusters.data[number]->geometry_to_bone;
+  const ufbx_matrix *m = &skin_of(mesh_of(node))->clusters.data[number]->geometry_to_bone;
   for (int column = 0; column < 4; column++) {
     for (int row = 0; row < 3; row++) {
       matrix[column * 4 + row] = m->cols[column].v[row];
@@ -210,7 +240,7 @@ EXPORT const double *glue_skin_bone_matrix(size_t node, size_t number) {
 // in-between shapes has several
 
 static const ufbx_blend_keyframe *shape_of(const ufbx_scene *from, size_t node, size_t number, const ufbx_blend_channel **channel) {
-  const ufbx_mesh *mesh = from->nodes.data[node]->mesh;
+  const ufbx_mesh *mesh = from == scene ? mesh_of(node) : from->nodes.data[node]->mesh;
   for (size_t i = 0; i < mesh->blend_deformers.count; i++) {
     const ufbx_blend_channel_list *channels = &mesh->blend_deformers.data[i]->channels;
     for (size_t k = 0; k < channels->count; k++) {
@@ -353,7 +383,7 @@ static size_t capacity;
 /** triangulates the node's mesh into the arrays below; returns the number of triangles */
 EXPORT size_t glue_mesh_triangles(size_t node) {
   const ufbx_node *owner = scene->nodes.data[node];
-  const ufbx_mesh *mesh = owner->mesh;
+  const ufbx_mesh *mesh = mesh_of(node);
   size_t count = mesh->num_triangles;
   if (count > capacity) {
     free(positions), free(normals), free(uvs), free(colors), free(materials), free(joints), free(weights), free(points), free(wedges);
@@ -370,12 +400,15 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
   }
   const ufbx_skin_deformer *skin = skin_of(mesh);
   uint32_t *corners = malloc(mesh->max_face_triangles * 3 * sizeof(uint32_t));
+  // ufbx turns only the normals of a surface that faces the other way, not its corners
+  const ufbx_nurbs_surface *surface = owner->mesh ? NULL : ufbx_as_nurbs_surface(owner->attrib);
+  int turned = surface && surface->flip_normals;
   size_t triangle = 0;
   for (size_t face = 0; face < mesh->num_faces; face++) {
     uint32_t made = ufbx_triangulate_face(corners, mesh->max_face_triangles * 3, mesh, mesh->faces.data[face]);
     // the material as the node has it (a material may differ per placement), as an index of the scene's materials
     int32_t material = -1;
-    if (mesh->face_material.count) {
+    if (mesh->face_material.data) { // ufbx leaves its count 0 for surfaces
       uint32_t slot = mesh->face_material.data[face];
       const ufbx_material *used = slot < owner->materials.count   ? owner->materials.data[slot]
                                   : slot < mesh->materials.count ? mesh->materials.data[slot]
@@ -383,7 +416,7 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
       material = used ? (int32_t)used->typed_id : -1;
     }
     for (uint32_t k = 0; k < made * 3 && triangle < count; k++) {
-      uint32_t index = corners[k];
+      uint32_t index = corners[turned ? k - k % 3 + 2 - k % 3 : k];
       size_t at = triangle * 3 + k % 3;
       ufbx_vec3 position = ufbx_get_vertex_vec3(&mesh->vertex_position, index);
       positions[at * 3] = (float)position.x, positions[at * 3 + 1] = (float)position.y, positions[at * 3 + 2] = (float)position.z;
@@ -421,7 +454,7 @@ EXPORT size_t glue_mesh_triangles(size_t node) {
 /** how far a shape moves each corner, in the normals' array: read the normals first. Right after glue_mesh_triangles of the
  *  node, with the number of triangles it gave */
 EXPORT const float *glue_shape_offsets(size_t node, size_t number, size_t count) {
-  size_t most = scene->nodes.data[node]->mesh->num_vertices;
+  size_t most = mesh_of(node)->num_vertices;
   ufbx_vec3 *offsets = calloc(most, sizeof(ufbx_vec3));
   ufbx_add_blend_shape_vertex_offsets(shape_of(scene, node, number, NULL)->shape, offsets, most, 1.0f);
   for (size_t at = 0; at < count * 3; at++) {
@@ -445,7 +478,7 @@ static const ufbx_vertex_vec2 *uvs_for(const ufbx_mesh *mesh, const ufbx_texture
 }
 /** glue_uvs for a picture that goes by another set. Right after glue_mesh_triangles of the node, with the number of triangles it gave */
 EXPORT const float *glue_uvs_for(size_t node, size_t texture, size_t count) {
-  const ufbx_vertex_vec2 *set = uvs_for(scene->nodes.data[node]->mesh, scene->textures.data[texture]);
+  const ufbx_vertex_vec2 *set = uvs_for(mesh_of(node), scene->textures.data[texture]);
   for (size_t at = 0; at < count * 3; at++) {
     ufbx_vec2 uv = ufbx_get_vertex_vec2(set, wedges[at]);
     uvs[at * 2] = (float)uv.x, uvs[at * 2 + 1] = (float)uv.y;
@@ -456,8 +489,8 @@ EXPORT const float *glue_colors(void) { return colors; }
 EXPORT const int32_t *glue_materials(void) { return materials; }
 EXPORT const float *glue_joints(void) { return joints; }
 EXPORT const float *glue_weights(void) { return weights; }
-EXPORT int glue_mesh_has_uvs(size_t node) { return scene->nodes.data[node]->mesh->vertex_uv.exists; }
-EXPORT int glue_mesh_has_colors(size_t node) { return scene->nodes.data[node]->mesh->vertex_color.exists; }
+EXPORT int glue_mesh_has_uvs(size_t node) { return mesh_of(node)->vertex_uv.exists; }
+EXPORT int glue_mesh_has_colors(size_t node) { return mesh_of(node)->vertex_color.exists; }
 
 // ---------- materials
 
