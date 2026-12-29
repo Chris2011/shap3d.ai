@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Entities, MESH_POINT_TOLERANCE } from '../core/model';
+import { Entities, MESH_POINT_TOLERANCE, SMOOTH_MIN_COS } from '../core/model';
 import { fromTriMesh, loopSubdivide, simplify, type TriMesh } from '../core/meshops';
 import { buildMesh } from './mesh';
 import { packEntities, preparedBuffers, type PreparedMesh } from './preparedMesh';
@@ -72,7 +72,7 @@ const buildFlatMesh = (mesh: FlatMesh, materialNames: string[]) => {
 /** folds up to this are soft where the file says nothing (°) */
 const SOFT_ANGLE = 25;
 /** sharper folds stay lines, however smooth the file shades them: many shade a whole box round */
-const MAX_SOFT = THREE.MathUtils.degToRad(50);
+const MAX_SOFT = Math.acos(SMOOTH_MIN_COS);
 /** normals this close are the same (rad) – files round them */
 const SAME_NORMAL = 0.02;
 

@@ -175,8 +175,8 @@ export class Definition {
 
 const ekey = (vertexA: number, vertexB: number) => (vertexA < vertexB ? `${vertexA}_${vertexB}` : `${vertexB}_${vertexA}`);
 const PLANE_TOL = 1e-5;
-/** soft edges up to this angle (30°) join faces into one round surface; sharper soft edges only hide their line */
-export const SMOOTH_MIN_COS = Math.cos(Math.PI / 6);
+/** soft edges up to this angle (50°, so a tube of eight sides is round) join faces into one round surface; sharper soft edges only hide their line */
+export const SMOOTH_MIN_COS = Math.cos((50 * Math.PI) / 180);
 /**
  * Points of a finished mesh are meant to be where they are: only the same point twice is one. With the tolerance of
  * drawing (0.1 mm), small parts lose points that lie closer, and triangles fold over.

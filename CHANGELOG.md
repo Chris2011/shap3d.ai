@@ -74,6 +74,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Edges without faces go into GLB, glTF and OBJ files** as lines; they were left out. The objects of an OBJ file are named after their groups.
 - **Soft and hard edges come in as the file shades them**: a gentle bevel keeps its lines, a coarse cylinder loses those of its facets. Folds over 50° stay lines. Until now every fold under 25° became soft, and still does where a file shades all faces flat or says nothing (STL).
 
+### Changed
+
+- **Coarse curves look round**: soft edges up to 50° (was 30°) are shaded smoothly, so a tube of eight sides shows no flat strips any more, in the view and in exported files. A click takes such a curve as one surface.
+
 ### Fixed
 
 - **OBJ files whose objects have lines keep their faces:** they came in without them.
