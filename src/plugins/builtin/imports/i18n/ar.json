@@ -36,7 +36,8 @@
         "fbx": "FBX (Unity, Unreal, Maya, Blender)",
         "usdz": "USDZ (Apple AR, Pixar USD)",
         "svg": "العرض بصيغة SVG",
-        "dxf": "DXF (CAD، الخطوط بالمليمتر)",
+        "dxf": "DXF (CAD، بالمليمتر)",
+        "faces": "مع الأوجه (ثلاثي الأبعاد)",
         "size": "العرض",
         "current": "مثل العرض ثلاثي الأبعاد",
         "thick": "حدود أكثر سماكة"

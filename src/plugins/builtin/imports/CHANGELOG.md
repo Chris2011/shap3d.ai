@@ -5,6 +5,7 @@
 ### Added
 
 - **Faces and meshes of DXF drawings come in** (`3DFACE`, polyface and grid meshes), each mesh a group on its layer's tag. Until now loose faces were left out and meshes came as tangled lines.
+- **DXF export with faces**: _With faces (3D)_ writes the model's faces with their colours and layers, for CAD programs that show 3D. Lines alone stay the default, as laser cutters need them.
 - **Texts of DXF drawings come in** as flat letters, each text a group: single and multi-line ones and the attributes of blocks, with their place, height, direction and colour.
 - **Colours of DXF drawings come in**: faces in their own colour or their layer's, the tags in the colour of their layers. Layers that are off or frozen come in as hidden tags, and invisible parts, as in dynamic blocks, stay out.
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.

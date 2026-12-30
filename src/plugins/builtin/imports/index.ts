@@ -93,9 +93,15 @@ const importsPlugin: S3dPlugin = {
       label: 'imports.export.dxf',
       fileName: (editor) => `${editor.model.name || 'model'}.dxf`, // i18n-ignore – file name
       mimeType: 'image/vnd.dxf',
-      export: async (editor) => {
-        const { dxfText, modelSegments } = await import('./dxfExport');
-        return dxfText(modelSegments(editor.model.root, editor.model.hiddenTags()));
+      // lines alone are what laser cutters and plans need
+      options: [{ id: 'faces', label: 'imports.export.faces', value: false }],
+      export: async ({ model }, { faces }) => {
+        const { dxfText, modelSegments, modelTriangles } = await import('./dxfExport');
+        const hidden = model.hiddenTags();
+        return dxfText(
+          modelSegments(model.root, hidden, !!faces),
+          faces ? modelTriangles(model.root, hidden, (material) => model.material(material)?.color) : [],
+        );
       },
     });
     // DXF: lines become edges, not faces of a mesh – imported by the plugin itself

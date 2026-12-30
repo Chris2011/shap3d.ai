@@ -36,7 +36,8 @@
         "fbx": "FBX (Unity, Unreal, Maya, Blender)",
         "usdz": "USDZ (Apple AR, Pixar USD)",
         "svg": "Vista como SVG",
-        "dxf": "DXF (CAD, las líneas en milímetros)",
+        "dxf": "DXF (CAD, en milímetros)",
+        "faces": "Con caras (3D)",
         "size": "Anchura",
         "current": "Como la vista 3D",
         "thick": "Contornos más gruesos"

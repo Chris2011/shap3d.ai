@@ -1,7 +1,7 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
 import { bulgePoints, decodeDxf, mtextLines, paletteColor, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
-import { dxfText, layerName } from '../../src/plugins/builtin/imports/dxfExport.ts';
+import { dxfText, layerName, paletteIndex } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
 const dxf = (pairs: (string | number)[][]) => pairs.flat().join('\n') + '\n';
@@ -582,5 +582,32 @@ assert.ok(decodeDxf(old('ANSI_1252', 0x54, 0xfc, 0x72)).endsWith('Tür'));
 assert.ok(decodeDxf(old('ANSI_1251', 0xc4, 0xee, 0xec)).endsWith('Дом'));
 assert.ok(decodeDxf(old('dos850', 0xfc)).endsWith('ü'), 'an unknown one');
 assert.ok(decodeDxf(old('ANSI_1252', ...new TextEncoder().encode('Tür'))).endsWith('Tür'));
+
+// faces written and read back: place, layer, the nearest colour of the palette
+const back = parseDxf(
+  dxfText(
+    [{ start: [0, 0, 0], end: [5, 0, 0], layer: '0' }],
+    [
+      {
+        corners: [
+          [0, 0, 0],
+          [10, 0, 0],
+          [0, 10, 2.5],
+        ],
+        hidden: [false, true, false],
+        layer: 'Roof',
+        color: '#fe0201',
+      },
+    ],
+  ),
+);
+assert.equal(back.segments.length, 1);
+assert.deepEqual(back.meshes[0].corners.slice(0, 3), [
+  [0, 0, 0],
+  [10, 0, 0],
+  [0, 10, 2.5],
+]);
+assert.deepEqual([back.meshes[0].layer, back.meshes[0].colors[0]], ['Roof', '#ff0000']);
+assert.deepEqual(['#ffffff', '#000000', '#808080', '#a50000', '#7f4040'].map(paletteIndex), [255, 250, 8, 12, 15]);
 
 console.log('dxf ok');
