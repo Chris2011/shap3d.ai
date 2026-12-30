@@ -503,4 +503,25 @@ assert.deepEqual(Object.fromEntries(tinted.layers), {
 });
 assert.deepEqual([tinted.segments.length, tinted.skipped], [0, {}]);
 
+// a layout's frame (67) stays out beside a model, and is the drawing where there is nothing else
+const line = (x: number, ...more: number[][]) => [[0, 'LINE'], [8, '0'], ...more, [11, x]];
+const frame = [...line(420, [67, 1]), [0, 'POLYLINE'], [8, '0'], [67, 1], ...vertex(0, 0, 0, 0), ...vertex(5, 0, 0, 0), [0, 'SEQEND']];
+const readSheet = (...body: (string | number)[][]) => {
+  const { segments, skipped } = parseDxf(dxf([...section('ENTITIES', body), [0, 'EOF']]));
+  return [segments.map(({ end }) => end[0]), skipped];
+};
+assert.deepEqual(readSheet(...line(1), ...frame, ...line(2, [67, 0])), [[1, 2], { PAPERSPACE: 2 }]);
+const stamp = parseDxf(
+  dxf([
+    ...section('BLOCKS', [[0, 'BLOCK'], [2, 'Stamp'], ...line(3, [67, 1]), [0, 'ENDBLK']]),
+    ...section('ENTITIES', [
+      [0, 'INSERT'],
+      [2, 'Stamp'],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+assert.equal(stamp.blocks.Stamp.segments.length, 1, 'a block drawn on the sheet, placed in the model');
+assert.deepEqual(readSheet(...frame, [0, 'TEXT']), [[420, 5], { TEXT: 1 }]);
+
 console.log('dxf ok');

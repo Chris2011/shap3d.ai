@@ -270,6 +270,8 @@ export const parseDxf = (text: string): DxfDrawing => {
   const blocks: Record<string, DxfBlock> = {};
   const layers = new Map<string, DxfLayer>();
   const skipped: Record<string, number> = {};
+  /** whether to read what lies on the sheet around the model (frame, title block) instead of the model */
+  let isSheet = false;
   /** where entities go: the drawing, or the block being read */
   let target: DxfBlock | null = null;
   let unit: number | null = null;
@@ -377,8 +379,13 @@ export const parseDxf = (text: string): DxfDrawing => {
         return points;
       };
       const layer = body.find(([code]) => code === 8)?.[1] ?? '0';
-      if (number(60) === 1) {
-        // there, but not to be seen – as the other shapes of a dynamic block
+      // a polyline's points go with it, whether they say so or not; what blocks hold goes where they are placed
+      const isElsewhere = target === top && type !== 'VERTEX' && type !== 'SEQEND' && (number(67) === 1) !== isSheet;
+      if (isElsewhere && !isSheet) {
+        skipped.PAPERSPACE = (skipped.PAPERSPACE ?? 0) + 1;
+      }
+      // 60: there, but not to be seen – as the other shapes of a dynamic block
+      if (isElsewhere || number(60) === 1) {
         if (type === 'POLYLINE') {
           finishPolyline();
         }
@@ -563,6 +570,12 @@ export const parseDxf = (text: string): DxfDrawing => {
   target = top;
   loose = new Map();
   readSection('ENTITIES');
+  if (!top.segments.length && !top.meshes.length && !top.inserts.length) {
+    // everything drawn on the sheet: then that is the drawing
+    delete skipped.PAPERSPACE;
+    isSheet = true;
+    readSection('ENTITIES');
+  }
   // empty blocks (a layout's *Paper_Space, an empty definition) are no components
   for (const [name, block] of Object.entries(blocks)) {
     if (!block.segments.length && !block.meshes.length && !block.inserts.length) {

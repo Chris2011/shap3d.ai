@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- **The frame and title block of a DXF layout no longer lie over the model**: what is drawn on the sheet stays out, and the message counts it (`PAPERSPACE`). A drawing that is all on the sheet comes in as before.
 - **Mirrored arcs, polylines and blocks of DXF drawings lie where they belong**, as do those drawn in an upright plane. Until now mirrored ones landed on the other side of the drawing.
 - **Pictures that repeat in an FBX file repeat here too**, moved and turned as the file says. Until now each lay on once. Blender writes the size of a tile where Autodesk's programs write how often it repeats; both are read as they are meant.
 - **Hidden groups in FBX files hide what lies in them**, as in Maya and 3ds Max. Until now only the group's own mesh was left out.
