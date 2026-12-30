@@ -22,6 +22,7 @@ import {
   addContextMenuEntry,
   addMode,
   addPluginWindow,
+  addStatusBarItem,
   addTopBarButton,
   addWorkspace,
   modeState,
@@ -536,6 +537,7 @@ export const createPluginContext = (
       addContextMenuEntry: (entry) => track(addContextMenuEntry(entry)),
       addWindow: (component) => track(addPluginWindow(component)),
       addTopBarButton: (button) => track(addTopBarButton(button)),
+      addStatusBarItem: (item) => track(addStatusBarItem(item)),
     },
 
     workspaces: {

@@ -30,6 +30,16 @@ export interface TopBarButton {
 
 export const TOP_BAR_BUTTONS = shallowReactive<TopBarButton[]>([]);
 
+/** Work a plugin does in the background, shown in the status bar, e.g. a download. */
+export interface StatusBarItem {
+  /** what is going on, translated – empty hides the item */
+  text: () => string;
+  /** how far it is, 0 … 1: a small bar next to the text */
+  share?: () => number;
+}
+
+export const STATUS_BAR_ITEMS = shallowReactive<StatusBarItem[]>([]);
+
 /** Floating windows contributed by plugins – rendered once in App.vue, the component decides when it is visible. */
 export const PLUGIN_WINDOWS = shallowReactive<Component[]>([]);
 
@@ -136,4 +146,5 @@ export const addMode = (editor: Editor, mode: Mode) => {
 
 export const addContextMenuEntry = (entry: ContextMenuEntry) => addTo(CONTEXT_MENU_ENTRIES, entry);
 export const addTopBarButton = (button: TopBarButton) => addTo(TOP_BAR_BUTTONS, button);
+export const addStatusBarItem = (item: StatusBarItem) => addTo(STATUS_BAR_ITEMS, item);
 export const addPluginWindow = (component: Component) => addTo(PLUGIN_WINDOWS, markRaw(component) as Component);

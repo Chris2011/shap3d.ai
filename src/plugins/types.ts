@@ -13,7 +13,7 @@ import type { PluginAtmosphere, PluginLight, PluginSun } from '../engine/pluginL
 import type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
 import type { MotionSource } from '../engine/exportMotion';
 import type { ApiCategory } from '../scripting/catalog';
-import type { ContextMenuEntry, TopBarButton } from './uiExtensions';
+import type { ContextMenuEntry, StatusBarItem, TopBarButton } from './uiExtensions';
 import type { ViewRequest, ViewLines } from '../engine/viewRender';
 import type { LoadedScene } from './fileFormats';
 import type { CodeFormat } from '../scripting/codeExport';
@@ -394,6 +394,8 @@ export interface PluginContext {
     addWindow: (component: Component) => Disposer;
     /** a button in the top bar next to the model name */
     addTopBarButton: (button: TopBarButton) => Disposer;
+    /** background work in the status bar (e.g. a download), there while its text is not empty */
+    addStatusBarItem: (item: StatusBarItem) => Disposer;
   };
   /**
    * Workspaces of their own next to the 3D model (e.g. sheets for plans): a switch in the top bar changes

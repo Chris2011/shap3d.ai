@@ -50,6 +50,13 @@
     <div v-show="!workspaceState.active" class="min-w-0 flex-1 truncate ps-1.5 text-[0.83125rem] text-ink" :title="editor.ui.status">
       {{ editor.ui.status }}
     </div>
+    <!-- what plugins do in the background -->
+    <template v-for="(item, index) in STATUS_BAR_ITEMS" :key="index">
+      <div v-if="item.text()" class="ms-auto flex items-center gap-1.5 whitespace-nowrap px-2 text-ink-2">
+        {{ item.text() }}
+        <S3dProgressBar v-if="item.share" class="w-16" :value="item.share()" :aria-label="item.text()" />
+      </div>
+    </template>
     <div v-if="selInfo && !workspaceState.active" class="whitespace-nowrap px-3 text-ink-2">{{ selInfo }}</div>
     <div v-show="!workspaceState.active" class="flex items-center gap-1 ps-2.5 text-[0.83125rem]">
       <label class="whitespace-nowrap text-ink">{{ localize(editor.ui.vcbLabel) || t('statusbar.measurements') }}</label>
@@ -73,12 +80,13 @@
 import S3dSegmentedControl from './ui/S3dSegmentedControl.vue';
 import { ref, shallowRef, computed, watch, nextTick } from 'vue';
 import S3dIconButton from './ui/S3dIconButton.vue';
+import S3dProgressBar from './ui/S3dProgressBar.vue';
 import S3dRangeSlider from './ui/S3dRangeSlider.vue';
 import { nav, wheelAction, ACTION_LABEL, type NavAction } from '../engine/navigation';
 import { useTemplateRef } from 'vue';
 import { usePopover } from '../composables/usePopover';
 import { useEditor } from './keys';
-import { workspaceState } from '../plugins/uiExtensions';
+import { STATUS_BAR_ITEMS, workspaceState } from '../plugins/uiExtensions';
 import { snapping } from '../engine/inference';
 import { runCommand } from '../engine/commands';
 import { useSelection } from '../composables/useModel';
