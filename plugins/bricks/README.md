@@ -40,7 +40,7 @@ The panel's section _Finished models_ offers:
 
 - **Own models** (house, car, tree, lighthouse, bridge, rocket): built from the plugin's bricks, no network needed.
 - **Whole sets online**: 38 models from LDraw's collection by theme, up to about 4200 parts, every part in its real place. They are fan-made models of sets that were once sold, stated with author and licence. Only models whose file names a licence are listed, and none of a licensed film, car or game brand.
-- **Your own file**: _Open model file…_ reads any `.ldr` or `.mpd`. The [LDraw model repository](https://library.ldraw.org/omr) has many more; download one there and open it here.
+- **Your own file**: _Open model file…_ reads any `.ldr` or `.mpd`; so do the app's import and dropping the file on the window, which place it at once. The [LDraw model repository](https://library.ldraw.org/omr) has many more; download one there and open it here.
 
 A model follows the pointer and is placed by a click like a brick. It moves, turns and is deleted as one piece, and the parts list counts its bricks one by one. Each brick has one colour, so a part made of two colours (a printed tile, say) shows only its main colour. A large set takes a while to load: all its parts are fetched and made in workers, with _Cancel_ on the way.
 
