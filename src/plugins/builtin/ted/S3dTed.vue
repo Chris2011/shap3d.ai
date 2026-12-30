@@ -13,6 +13,9 @@
         <S3dCloseButton size="sm" class="shrink-0" :title="t('ted.close')" @click="tedState.open = false" />
       </header>
 
+      <!-- clicked before his voice is there: he says it aloud as soon as it is -->
+      <p v-if="voiceState.kind === 'loading'" class="m-0 rounded bg-panel-2 p-2 text-ink-2" role="status">{{ t('ted.voiceSoon') }}</p>
+
       <!-- the message that just came up -->
       <div v-if="lastError" class="flex flex-col gap-1 rounded border border-danger/40 bg-danger/8 p-2" role="status">
         <span class="font-semibold">{{ t('ted.justNow') }}</span>
@@ -147,7 +150,7 @@
         @update:model-value="setVoice"
       >
         {{ t('ted.voice') }}
-        <span v-if="tedState.voice && voiceNote" class="text-ink-2" role="status"> – {{ voiceNote }}</span>
+        <span v-if="voiceState.kind === 'failed'" class="text-ink-2" role="status"> – {{ t('ted.voiceFailed') }}</span>
       </S3dCheckbox>
     </section>
 
@@ -439,15 +442,6 @@ const message = (isAnswer: boolean) => {
   return coach.value ? [coach.value.desc, ...coach.value.steps].join(' ') : t('ted.hello');
 };
 
-/** how far his voice has come, until it is there */
-const voiceNote = computed(() => {
-  const { kind, share } = voiceState.value;
-  if (kind === 'failed') {
-    return t('ted.voiceFailed');
-  }
-  return kind === 'loading' ? t('ted.voiceLoading', { percent: Math.floor(share * 100) }) : '';
-});
-
 /** he says it when his bubble opens, when a question has been typed and when it shows something new */
 const says = ref('');
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
@@ -464,7 +458,8 @@ const talk = (text: string) => {
     if (greeted) {
       return;
     }
-    greeted = true;
+    // aloud it counts once it is heard (below): his voice may still be loading
+    greeted = !(tedState.voice && canSpeak);
   }
   if (tedState.voice && canSpeak) {
     void readAloud(text, language.value.split('-')[0]);
@@ -496,6 +491,9 @@ watch(
     }
   },
 );
+watch(spoken, (now) => {
+  greeted ||= !!now && t('ted.hello').startsWith(now.text);
+});
 onBeforeUnmount(quiet);
 
 /** the dot on his figure: a message to explain, a tip, news, a tool new to him – in that order; he nods when it comes */

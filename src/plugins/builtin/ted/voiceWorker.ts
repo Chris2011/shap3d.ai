@@ -14,7 +14,11 @@ export type VoiceAnswer =
   | { failed: string };
 
 const answer = (message: VoiceAnswer, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
-const model = loadVoiceModel(ort, (share) => answer({ share }));
+const model = loadVoiceModel(ort, (share) => answer({ share })).then(async (voice) => {
+  // the graphics card prepares its programs at the first sentence, which takes seconds: said to nobody
+  await voice.speak('Hello.', 'en');
+  return voice;
+});
 model.then(
   () => answer({ ready: true }),
   (error) => answer({ failed: String(error) }),

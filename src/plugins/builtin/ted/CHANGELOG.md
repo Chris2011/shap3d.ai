@@ -6,7 +6,7 @@
 
 - **Ted moves his lips to what he says**: the text in his bubble is read letter by letter into mouth shapes – lips closed at m, b and p, pursed at u, the lower lip at the teeth at f and v –, in every language of the app. Without his voice he only begins long texts.
 - **Teeth and a tongue**: his lips part where they touch, instead of a dark spot laid over them. So he also smiles with his teeth when the model is saved, and yawns wide.
-- **Ted reads aloud**, if you like (_Read aloud_ in his bubble, off at first): in the language of the app, with a voice that is made on your computer – no text leaves it. The voice (Supertonic 3 by Supertone, 398 MB, OpenRAIL-M licence) is loaded from Hugging Face when you first switch it on and kept by the browser; it needs WebGPU. His lips follow the sound and shut in the pauses. He greets once, not every time his bubble opens.
+- **Ted reads aloud**, if you like (_Read aloud_ in his bubble, off at first): in the language of the app, with a voice that is made on your computer – no text leaves it. The voice (Supertonic 3 by Supertone, 398 MB, OpenRAIL-M licence) is loaded from Hugging Face when you first switch it on and kept by the browser; it needs WebGPU. Once switched on, it gets ready in a worker each time the app starts, shown in the status bar; clicked before that, Ted says he is ready in a moment and speaks as soon as he can. His lips follow the sound and shut in the pauses. He greets once, not every time his bubble opens.
 
 ### Changed
 

@@ -53,20 +53,30 @@ let turn = 0;
 const waiting = new Map<number, (samples: Float32Array<ArrayBuffer> | null, rate: number) => void>();
 let asked = 0;
 
-const wake = () => {
-  if (worker) {
+/** the voice goes and gives its memory back; sentences still waited for stay silent */
+const dismiss = (kind: 'off' | 'failed') => {
+  voiceState.value = { kind, share: 0 };
+  worker?.terminate();
+  worker = null;
+  waiting.forEach((done) => done(null, 0));
+  waiting.clear();
+};
+export const stopVoice = () => {
+  hush();
+  dismiss('off');
+};
+
+/** starts the worker that loads the model – ahead of time, so he can speak when he is clicked */
+export const wake = () => {
+  if (worker || !canSpeak) {
     return;
   }
   voiceState.value = { kind: 'loading', share: 0 };
   worker = new Worker(new URL('./voiceWorker.ts', import.meta.url), { type: 'module' });
   const fail = (reason: string) => {
     console.warn('Ted: no voice', reason); // i18n-ignore – developer message
-    voiceState.value = { kind: 'failed', share: 0 };
-    worker?.terminate();
     // switched on again, he tries again
-    worker = null;
-    waiting.forEach((done) => done(null, 0));
-    waiting.clear();
+    dismiss('failed');
   };
   worker.onmessage = ({ data }: MessageEvent<VoiceAnswer>) => {
     if ('share' in data) {

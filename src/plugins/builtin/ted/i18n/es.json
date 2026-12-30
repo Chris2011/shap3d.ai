@@ -123,7 +123,8 @@
       "voice": "Leer en voz alta",
       "voiceHint": "Ted lee sus textos en voz alta. La voz (Supertonic 3 de Supertone, {size} MB) se descarga una vez de Hugging Face y luego habla en este ordenador.",
       "noVoice": "La voz de Ted necesita WebGPU – este navegador no lo tiene.",
-      "voiceLoading": "cargando … {percent} %",
+      "voiceStatus": "Cargando la voz de Ted …",
+      "voiceSoon": "Ted estará listo para hablar contigo en un momento …",
       "voiceFailed": "no cargada – desactívala y vuelve a activarla",
       "lessons": {
         "title": "Ejercicios",

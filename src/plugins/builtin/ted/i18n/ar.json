@@ -123,7 +123,8 @@
       "voice": "القراءة بصوت عالٍ",
       "voiceHint": "يقرأ Ted نصوصه بصوت عالٍ. يُحمَّل الصوت (Supertonic 3 من Supertone، ‏{size} ميغابايت) مرة واحدة من Hugging Face ثم يتكلم على هذا الحاسوب.",
       "noVoice": "يحتاج صوت Ted إلى WebGPU – وهذا المتصفح لا يدعمه.",
-      "voiceLoading": "جارٍ التحميل … {percent} %",
+      "voiceStatus": "جارٍ تحميل صوت Ted …",
+      "voiceSoon": "سيكون Ted جاهزًا للتحدث معك بعد لحظات …",
       "voiceFailed": "لم يُحمَّل – أوقفه ثم شغّله من جديد",
       "lessons": {
         "title": "تمارين",

@@ -1,7 +1,10 @@
+import { watch } from 'vue';
 import type { S3dPlugin } from '../../types';
+import { t } from '../../../i18n';
 import S3dTed from './S3dTed.vue';
 import { bringTedBack, checkLesson, checkNews, isTedAway, loadTed, noticeEvent, setTedShown, showNews, tedState } from './state';
 import { checkModel } from './modelCheck';
+import { stopVoice, voiceState, wake } from './voice';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -29,6 +32,20 @@ const tedPlugin: S3dPlugin = {
   activate(context) {
     loadTed(context);
     context.ui.addWindow(S3dTed);
+    // his voice loads while the app starts, so it is there when he is clicked – only if he shall read aloud
+    const stopWatching = watch(
+      () => tedState.voice && !isTedAway(),
+      (needed) => (needed ? wake() : stopVoice()),
+      { immediate: true },
+    );
+    context.onDispose(() => {
+      stopWatching();
+      stopVoice();
+    });
+    context.ui.addStatusBarItem({
+      text: () => (voiceState.value.kind === 'loading' ? t('ted.voiceStatus') : ''),
+      share: () => voiceState.value.share,
+    });
     // what he notices for his tips: steps taken and undone, and the tools taken
     const editor = context.editor;
     const onHistory = (kind: 'step' | 'undo' | 'redo', label: string) => {

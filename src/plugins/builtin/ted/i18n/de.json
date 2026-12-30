@@ -123,7 +123,8 @@
       "voice": "Vorlesen",
       "voiceHint": "Ted liest seine Texte vor. Die Stimme (Supertonic 3 von Supertone, {size} MB) wird einmal von Hugging Face geladen und spricht dann auf diesem Computer.",
       "noVoice": "Teds Stimme braucht WebGPU – dieser Browser hat es nicht.",
-      "voiceLoading": "lädt … {percent} %",
+      "voiceStatus": "Teds Stimme lädt …",
+      "voiceSoon": "Ted ist gleich bereit, mit dir zu sprechen …",
       "voiceFailed": "nicht geladen – aus- und wieder einschalten",
       "lessons": {
         "title": "Lernaufgaben",

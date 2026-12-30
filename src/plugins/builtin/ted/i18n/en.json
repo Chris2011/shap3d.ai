@@ -123,7 +123,8 @@
       "voice": "Read aloud",
       "voiceHint": "Ted reads his texts aloud. The voice (Supertonic 3 by Supertone, {size} MB) is loaded from Hugging Face once and then speaks on this computer.",
       "noVoice": "Ted’s voice needs WebGPU – this browser does not have it.",
-      "voiceLoading": "loading … {percent} %",
+      "voiceStatus": "Loading Ted’s voice …",
+      "voiceSoon": "Ted will be ready to talk to you in a moment …",
       "voiceFailed": "not loaded – switch it off and on again",
       "lessons": {
         "title": "Lessons",
