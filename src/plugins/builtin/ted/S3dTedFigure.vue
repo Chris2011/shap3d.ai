@@ -14,12 +14,14 @@
 <script setup lang="ts">
 import * as THREE from 'three';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { mouthAt, secondsOf, soundsOf, type Sound } from './speech';
 import { loadTedModel } from './tedModel';
+import { setMouth, type MouthShape } from './tedMouth';
 
 /**
  * Ted in 3D: his model in a small view of its own, facing you. His body stays still; his head moves on two neck joints:
- * he blinks and now and then looks calmly aside; he moves his mouth, a brow and his head a little while he talks
- * (`talking`), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
+ * he blinks and now and then looks calmly aside; he says a text with his lips, a brow and his head moving a little
+ * (`says`, no sound), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
  * his head tilted when he does not know (`puzzled`), lifts his brows and nods, smiling, when the model is saved
  * (`happy`), yawns (`yawn`) and wears a wool hat in winter (`hat`).
  * With reduced motion he stands still. Drawn at most 30 times a second; `use3d` off shows the drawing (the slot) and
@@ -34,7 +36,8 @@ const props = withDefaults(
     happy?: boolean;
     yawn?: boolean;
     hat?: boolean;
-    talking?: boolean;
+    /** what he says right now – empty: nothing */
+    says?: string;
     width?: number;
     height?: number;
     framing?: 'full' | 'bust';
@@ -47,7 +50,7 @@ const props = withDefaults(
     happy: false,
     yawn: false,
     hat: false,
-    talking: false,
+    says: '',
     width: 180,
     height: 190,
     framing: 'full',
@@ -79,7 +82,8 @@ const frame3d = (model: THREE.Object3D, hat: THREE.Object3D) => {
   const bottom = props.framing === 'full' ? box.min.y + 0.15 : box.max.y - 0.62,
     top = Math.max(box.max.y, props.hat ? new THREE.Box3().setFromObject(hat).max.y : -Infinity) + 0.02;
   const middle = new THREE.Vector3((box.min.x + box.max.x) / 2, (bottom + top) / 2, 0);
-  const across = (box.max.x - box.min.x) / 2 + 0.02;
+  // in his bubble his face counts, the shoulders may run out of the picture
+  const across = props.framing === 'full' ? (box.max.x - box.min.x) / 2 + 0.02 : 0;
   const half = THREE.MathUtils.degToRad(camera.fov / 2);
   const distance = Math.max((top - bottom) / 2 / Math.tan(half), across / (Math.tan(half) * camera.aspect));
   camera.position.set(middle.x, middle.y, distance + box.max.z);
@@ -94,6 +98,8 @@ scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x50555e, 0.6));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** when each gesture started (seconds), -1 when it is not running */
 const since = { alert: -1, shake: -1, puzzled: -1, happy: -1, yawn: -1 };
+/** the text under way and when it began */
+const speech: { sounds: Sound[]; start: number } = { sounds: [], start: 0 };
 let nextBlink = 2;
 
 /** 0 → 1 → 0 over `length` seconds from `start`; -1 when not running */
@@ -109,7 +115,7 @@ const turnHead = (neck: THREE.Bone, head: THREE.Bone, x: number, y: number, z: n
 };
 
 const pose = (seconds: number) => {
-  const { neck, head, jaw, brows, lids, mouth } = parts!;
+  const { model, neck, head, jaw, brows, lids, tongue } = parts!;
   // at rest he faces you and only now and then looks calmly aside; the body stays still
   const look = Math.sin(seconds * 0.35) * Math.max(0, Math.sin(seconds * 0.13)) ** 2;
   let x = Math.sin(seconds * 0.4) * 0.02,
@@ -133,40 +139,32 @@ const pose = (seconds: number) => {
     z -= puzzled * 0.22;
     x -= puzzled * 0.06;
   }
-  // the mouth: how far it opens (0 … 1) and how wide; the jaw drops the chin, the opening shows between the lips
-  let open = 0,
-    wide = 1,
+  let mouth: MouthShape = {},
     eyesShut = false;
-  // talking: the mouth opens and closes in syllables, a raised brow now and then, the head moving along
-  if (props.talking) {
-    open = Math.abs(Math.sin(seconds * 9)) * (0.6 + 0.4 * Math.sin(seconds * 3.7));
-    wide = 1 - open * 0.25;
+  // talking: the lips follow the text, a raised brow now and then, the head moving along
+  if (seconds - speech.start < secondsOf(speech.sounds)) {
+    mouth = mouthAt(speech.sounds, seconds - speech.start);
     brows.position.y += Math.max(0, Math.sin(seconds * 2.3)) ** 3 * 0.005;
     x += Math.sin(seconds * 2.2) * 0.025;
     y += Math.sin(seconds * 1.3) * 0.04;
   }
-  // saved: brows up, two small nods and a broad, open smile
+  // saved: brows up, two small nods and a broad smile that shows his teeth
   const happy = pulse(since.happy, seconds, 1.2);
   if (happy >= 0) {
     brows.position.y += happy * 0.006;
     x += Math.abs(Math.sin(((seconds - since.happy) / 1.2) * Math.PI * 2)) * 0.12;
-    open = Math.max(open, happy * 0.35);
-    wide = 1.25;
+    mouth = { ...mouth, open: Math.max(mouth.open ?? 0, happy * 0.12), wide: happy, bare: happy * 0.8, press: 0 };
   }
   // a yawn: the head goes back, the eyes close, the mouth opens wide and round
   const yawn = pulse(since.yawn, seconds, 3);
   if (yawn >= 0) {
     const deep = Math.min(1, yawn * 1.4);
-    open = Math.max(open, deep * 2.2);
-    wide = 1 - deep * 0.3;
+    mouth = { open: deep * 1.7, round: deep * 0.45, bare: deep * 0.4 };
     x -= deep * 0.18;
     brows.position.y += deep * 0.004;
     eyesShut = deep > 0.6;
   }
-  jaw.rotation.x = Math.min(open, 1.5) * 0.05;
-  mouth.visible = open > 0.08;
-  mouth.scale.y = 0.004 + open * 0.022;
-  mouth.scale.x = 0.07 * wide;
+  setMouth(model, jaw, tongue, mouth);
   turnHead(neck, head, x, y, z);
 
   // a blink every 1.5–4.5 seconds, about 0.12 s long
@@ -206,6 +204,15 @@ for (const gesture of ['alert', 'shake', 'puzzled', 'happy', 'yawn'] as const) {
     },
   );
 }
+
+watch(
+  () => props.says,
+  (text) => {
+    speech.sounds = soundsOf(text);
+    speech.start = performance.now() / 1000;
+  },
+  { immediate: true },
+);
 
 onMounted(async () => {
   if (!props.use3d) {

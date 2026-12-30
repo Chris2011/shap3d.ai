@@ -12,13 +12,13 @@
         <S3dTedFigure
           v-if="tedState.figure3d"
           class="-my-1 -ms-1 shrink-0 rounded bg-panel-2"
-          :talking="talking"
+          :says="says"
           :puzzled="puzzled"
           :happy="happy"
           :yawn="yawning"
           :hat="winter"
-          :width="112"
-          :height="96"
+          :width="136"
+          :height="136"
           framing="bust"
         />
         <!-- his name, pause and close in one line at the top right -->
@@ -169,7 +169,7 @@
       <S3dTedFigure
         :key="String(tedState.figure3d)"
         :use3d="tedState.figure3d"
-        :talking="talking"
+        :says="says"
         :puzzled="puzzled"
         :happy="happy"
         :yawn="yawning"
@@ -275,6 +275,7 @@ import { LESSONS } from './lessons';
 import type { VersionNews } from './news';
 import { checkModel, type Finding } from './modelCheck';
 import { TIPS } from './tips';
+import { secondsOf, soundsOf } from './speech';
 import S3dTedFigure from './S3dTedFigure.vue';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
@@ -417,19 +418,43 @@ watch(idle, (asleep) => {
 });
 onBeforeUnmount(() => clearInterval(yawnTimer));
 
-/** he talks for a moment when his bubble opens, when a question has been typed and when it shows something new */
-const talking = ref(false);
+/** the text at the top of his bubble, or the answer to a question just typed */
+const message = (isAnswer: boolean) => {
+  if (isAnswer && asked.value.trim()) {
+    return answers.value[0]?.text ?? t('ted.unknown');
+  }
+  if (lastError.value) {
+    return t(`ted.error.${lastError.value.id}`);
+  }
+  if (tedState.findings) {
+    return tedState.findings.length ? tedState.findings.map(({ key, params }) => t(key, params)).join('. ') : t('ted.check.clean');
+  }
+  if (tedState.news) {
+    return tedState.news.flatMap(({ items }) => items.map(({ title }) => title)).join('. ');
+  }
+  if (tedState.tip) {
+    return t(`ted.tip.${tedState.tip}`);
+  }
+  if (lesson.value) {
+    const { id, steps } = lesson.value;
+    return progress.value.finished ? t('ted.lessons.finished') : t(`ted.lesson.${id}.${steps[progress.value.current].id}`);
+  }
+  return coach.value?.desc ?? t('ted.hello');
+};
+
+/** he says it when his bubble opens, when a question has been typed and when it shows something new */
+const says = ref('');
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
-const talk = () => {
-  talking.value = true;
+const talk = (text: string) => {
+  says.value = text;
   clearTimeout(talkTimer);
-  talkTimer = setTimeout(() => (talking.value = false), 1800);
+  talkTimer = setTimeout(() => (says.value = ''), secondsOf(soundsOf(text)) * 1000);
 };
 watch(
   () => [tedState.open, asked.value, tedState.findings, tedState.tip, tedState.news, tedState.lessonDone.filter(Boolean).length] as const,
-  ([open]) => {
+  ([open, latest], [, before]) => {
     if (open) {
-      talk();
+      talk(message(latest !== before));
     }
   },
 );

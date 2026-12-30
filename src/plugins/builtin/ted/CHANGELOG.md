@@ -2,7 +2,14 @@
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Ted moves his lips to what he says**: the text in his bubble is read letter by letter into mouth shapes – lips closed at m, b and p, pursed at u, the lower lip at the teeth at f and v –, in every language of the app. Still without sound, and long texts he only begins.
+- **Teeth and a tongue**: his lips part where they touch, instead of a dark spot laid over them. So he also smiles with his teeth when the model is saved, and yawns wide.
+
+### Changed
+
+- His picture in the bubble is bigger and closer to his face.
 
 ## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0
 

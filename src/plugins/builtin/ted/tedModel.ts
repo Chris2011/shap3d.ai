@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 // the model: Ted from the front, head to belt (8,600 triangles, its picture embedded)
+import { addMouthShapes, isLowerLip, jawShare, mouthInside } from './tedMouth';
 import TED_MODEL_URL from './ted.fbx?url';
 
 /**
- * Ted's model is one mesh with its face painted on – no eyes, mouth or arms of their own. So it gets a skeleton:
+ * Ted's model is one mesh with its face painted on – no eyes or arms of their own. So it gets a skeleton:
  * - the body, which stays still;
  * - two joints in the neck – one low, above the collar, and the head's own below the chin – so the neck bends softly
  *   and the whole head stays rigid;
- * - a jaw, so the mouth opens, and brows that can rise;
- * and two eyelids in skin colour over the painted eyes, which close to blink, and the inside of the mouth – the mesh is
- * closed between the lips, so a dark opening lies over them and grows as the jaw opens.
+ * - a jaw, so the mouth opens (the mouth itself: tedMouth.ts), and brows that can rise;
+ * and two eyelids in skin colour over the painted eyes, which close to blink.
  *
  * Measured in the frame where his face looks along +z (the file has him looking along +x): eyes, brows, lips and chin by
  * casting rays at the rendered face.
@@ -23,12 +23,8 @@ const HEAD = new THREE.Vector3(0.012, -0.03, 0.02);
 const NECK_FROM = -0.09;
 const NECK_MIDDLE = -0.05;
 const NECK_TO = -0.018;
-/**
- * the jaw hinges far back below the ears, so it swings the chin down; it carries the face below the mouth line (between
- * the lips: upper 0.069, lower 0.051)
- */
+/** the jaw hinges far back below the ears, so it swings the chin down; it carries the face below the lips' parting */
 const JAW = new THREE.Vector3(0.012, 0.1, -0.05);
-const MOUTH_LINE = 0.061;
 /** the front of the face – the jaw and the brows only move what lies this far forward */
 const FACE_FRONT = [0.1, 0.15] as const;
 /** the brows: the forehead just above the eyes */
@@ -39,9 +35,6 @@ const BROWS_TO = 0.25;
 const EYES = [new THREE.Vector3(-0.049, 0.191, 0.21), new THREE.Vector3(0.07, 0.191, 0.211)];
 const EYE_SIZE = { width: 0.04, height: 0.022 };
 const LID_COLOUR = '#a8785e';
-/** the middle of the mouth (on the surface between the lips) and how wide it opens */
-const MOUTH = new THREE.Vector3(0.012, 0.048, 0.236);
-const MOUTH_WIDTH = 0.07;
 /** the picture is drawn this big at most – the file has 4096 px, far more than a figure in a corner needs */
 const TEXTURE_SIZE = 1024;
 
@@ -101,6 +94,13 @@ const rig = (source: THREE.Mesh) => {
   const geometry = source.geometry.clone().applyMatrix4(source.matrixWorld);
   geometry.rotateY(-Math.PI / 2);
   const position = geometry.getAttribute('position');
+  /** whether the triangle of a corner goes with the lower lip – where the lips meet, both have a corner */
+  const lower = (vertex: number) => {
+    const first = vertex - (vertex % 3);
+    const middle = (axis: 0 | 1) => [0, 1, 2].reduce((sum, k) => sum + position.getComponent(first + k, axis) / 3, 0);
+    return isLowerLip(middle(0), middle(1));
+  };
+  const faceShare = new Float32Array(position.count);
   const skinIndex = new Uint16Array(position.count * 4);
   const skinWeight = new Float32Array(position.count * 4);
   for (let vertex = 0; vertex < position.count; vertex++) {
@@ -110,7 +110,8 @@ const rig = (source: THREE.Mesh) => {
     const neck = THREE.MathUtils.smoothstep(y, NECK_FROM, NECK_MIDDLE);
     const head = THREE.MathUtils.smoothstep(y, NECK_MIDDLE, NECK_TO);
     const faceFront = THREE.MathUtils.smoothstep(front, ...FACE_FRONT);
-    const jaw = head * (1 - THREE.MathUtils.smoothstep(y, MOUTH_LINE - 0.005, MOUTH_LINE + 0.003)) * faceFront;
+    const jaw = head * faceFront * jawShare(position.getX(vertex), y, lower(vertex));
+    faceShare[vertex] = head * faceFront;
     const brows =
       head *
       faceFront *
@@ -122,6 +123,7 @@ const rig = (source: THREE.Mesh) => {
   }
   geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
+  addMouthShapes(geometry, (vertex) => faceShare[vertex], lower);
 
   const bone = (name: string, at: THREE.Vector3, parent?: THREE.Bone) => {
     const made = new THREE.Bone();
@@ -152,16 +154,11 @@ const rig = (source: THREE.Mesh) => {
     lid.visible = false;
     head.add(lid);
   });
-  // the inside of the mouth: open as far as `scale.y` says (0: shut, hidden)
-  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#2a1414' }));
-  mouth.name = 'mouth';
-  mouth.scale.set(MOUTH_WIDTH, 0.001, 1);
-  mouth.position
-    .copy(MOUTH)
-    .sub(HEAD)
-    .add(new THREE.Vector3(0, 0, 0.004));
-  mouth.visible = false;
-  head.add(mouth);
+  const inside = mouthInside();
+  inside.head.forEach((piece) => piece.position.sub(HEAD));
+  inside.jaw.forEach((piece) => piece.position.sub(JAW));
+  head.add(...inside.head);
+  jaw.add(...inside.jaw);
   head.add(woolHat());
   // lit like the rest of the app's figures (the file brings a Phong material)
   const map = ((Array.isArray(source.material) ? source.material[0] : source.material) as THREE.MeshPhongMaterial).map;
@@ -197,7 +194,7 @@ export const loadTedModel = async () => {
     jaw: part<THREE.Bone>('jaw'),
     brows: part<THREE.Bone>('brows'),
     lids: [part<THREE.Mesh>('lid0'), part<THREE.Mesh>('lid1')],
-    mouth: part<THREE.Mesh>('mouth'),
+    tongue: part<THREE.Mesh>('tongue'),
     hat: part<THREE.Group>('hat'),
   };
 };
