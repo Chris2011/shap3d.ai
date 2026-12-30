@@ -9,7 +9,7 @@
         "3mf": "3MF (impression 3D)",
         "amf": "AMF (impression 3D)",
         "svg": "SVG (logos, lettrages, gabarits laser)",
-        "dxf": "DXF (dessins CAO : lignes, polylignes, cercles, arcs, blocs)"
+        "dxf": "DXF (dessins CAO : lignes, polylignes, cercles, arcs, faces, blocs)"
       },
       "errors": {
         "collada": "Le fichier Collada n’a pas pu être lu.",
@@ -26,7 +26,7 @@
         "noFaces": "aucune face",
         "svgEmpty": "Le fichier SVG ne contient aucune forme fermée.",
         "dxfUnreadable": "Le fichier DXF {name} n’a pas pu être lu (seul le DXF ASCII est pris en charge).",
-        "dxfEmpty": "Le fichier DXF ne contient ni lignes, ni polylignes, ni cercles, ni arcs."
+        "dxfEmpty": "Le fichier DXF ne contient ni lignes, ni polylignes, ni cercles, ni arcs, ni faces."
       },
       "plugin": {
         "name": "Formats d’import",
@@ -43,6 +43,7 @@
       },
       "dxfDone": "{name} : {count} arêtes, {layers} calques en balises.",
       "dxfNoUnit": "Le dessin n’indique pas d’unité – lu en millimètres.",
+      "dxfFaces": "{count} faces.",
       "dxfBlocks": "{count} blocs en composants.",
       "undo": {
         "dxf": "Importer un DXF"

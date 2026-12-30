@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Faces and meshes of DXF drawings come in** (`3DFACE`, polyface and grid meshes), each mesh a group on its layer's tag. Until now loose faces were left out and meshes came as tangled lines.
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
 - **Rows and columns of a DXF block come in whole**, not only the first copy.
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.

@@ -365,4 +365,84 @@ assert.deepEqual(
 );
 assert.deepEqual([rounded(mirrored.inserts[6].at), mirrored.inserts[6].up, mirrored.inserts.length], [[8, 1, 0], [0, 0, -1], 7]);
 
+// faces: a triangle and a quad loose on one layer, a polyface mesh, a grid closed around, a smoothed one, a broken face
+const vertex = (x: number, y: number, z: number, flags: number) => [
+  [0, 'VERTEX'],
+  [10, x],
+  [20, y],
+  [30, z],
+  [70, flags],
+];
+const faceOf = (...corners: number[]) => [[0, 'VERTEX'], [10, 0], [20, 0], [70, 128], ...corners.map((corner, k) => [71 + k, corner])];
+const looseFace = (...corners: number[][]) => [
+  [0, '3DFACE'],
+  [8, 'Skin'],
+  ...corners.flatMap(([x, y, z], k) => [
+    [10 + k, x],
+    [20 + k, y],
+    [30 + k, z],
+  ]),
+];
+const solid = parseDxf(
+  dxf([
+    ...section('ENTITIES', [
+      ...looseFace([0, 0, 0], [1, 0, 0], [0, 1, 0]),
+      ...looseFace([0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 2]),
+      ...looseFace([0, 0, 0], [NaN, 0, 0], [0, 1, 0]),
+      [0, 'POLYLINE'],
+      [8, 'Body'],
+      [70, 64],
+      ...[
+        [0, 0, 0],
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ].flatMap(([x, y, z]) => vertex(x, y, z, 192)),
+      ...faceOf(1, 3, 2),
+      ...faceOf(1, -2, 4),
+      ...faceOf(1, 2, 9),
+      [0, 'SEQEND'],
+      [0, 'POLYLINE'],
+      [8, 'Tube'],
+      [70, 16 + 32],
+      [71, 2],
+      [72, 3],
+      ...[0, 1].flatMap((z) => [...vertex(0, 0, z, 64), ...vertex(1, 0, z, 64), ...vertex(0, 1, z, 64)]),
+      [0, 'SEQEND'],
+      [0, 'POLYLINE'],
+      [8, 'Smooth'],
+      [70, 16 + 4],
+      [71, 9],
+      [72, 9],
+      [73, 2],
+      [74, 2],
+      [75, 6],
+      ...vertex(50, 50, 50, 64 + 16),
+      ...[0, 1].flatMap((x) => [...vertex(x, 0, 0, 64 + 8), ...vertex(x, 1, 0, 64 + 8)]),
+      [0, 'SEQEND'],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+assert.deepEqual(
+  solid.meshes.map(({ layer, corners }) => [layer, corners.length / 3]),
+  [
+    ['Skin', 3],
+    ['Body', 2],
+    ['Tube', 6],
+    ['Smooth', 2],
+  ],
+);
+assert.deepEqual(solid.meshes[0].corners.slice(6), [
+  [0, 0, 1],
+  [1, 1, 1],
+  [0, 1, 2],
+]);
+assert.deepEqual(solid.meshes[1].corners.slice(3), [
+  [0, 0, 0],
+  [1, 0, 0],
+  [0, 0, 1],
+]);
+assert.deepEqual([solid.segments.length, solid.skipped], [0, {}]);
+
 console.log('dxf ok');

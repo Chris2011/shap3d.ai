@@ -1,7 +1,7 @@
-// Reading an ASCII DXF drawing into straight segments: lines, polylines (with arcs from their bulges), circles, arcs,
-// ellipses and splines, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
+// Reading an ASCII DXF drawing into straight segments and triangles: lines, polylines (with arcs from their bulges), circles, arcs,
+// ellipses and splines, faces and meshes, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
 // text only – checked in scripts/checks/dxf.check.mts.
-// shortcut: text and hatches are counted as left out – read them when drawings need them.
+// shortcut: text, hatches and solids (3DSOLID, in a closed format) are counted as left out – read them when drawings need them.
 
 export type Point3 = [number, number, number];
 
@@ -22,15 +22,24 @@ export interface DxfInsert {
   layer: string;
 }
 
-/** a block's lines and inserts, measured from its base point */
+/** faces that belong together: one mesh of the drawing, or the loose faces of a layer */
+export interface DxfMesh {
+  layer: string;
+  /** three corners per triangle */
+  corners: Point3[];
+}
+
+/** a block's lines, meshes and inserts, measured from its base point */
 export interface DxfBlock {
   base: Point3;
   segments: DxfSegment[];
+  meshes: DxfMesh[];
   inserts: DxfInsert[];
 }
 
 export interface DxfDrawing {
   segments: DxfSegment[];
+  meshes: DxfMesh[];
   inserts: DxfInsert[];
   /** the blocks by name – only those with something in them */
   blocks: Record<string, DxfBlock>;
@@ -57,6 +66,8 @@ const UNITS: Record<number, number> = {
 
 /** more copies than this in one INSERT's rows and columns come from a broken file */
 const MAX_COPIES = 10_000;
+/** the same for the points of one grid – the format itself allows 256 × 256, smoothed ones a little more */
+const MAX_GRID = 1_000_000;
 
 const cross = ([ax, ay, az]: Point3, [bx, by, bz]: Point3): Point3 => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
 const normalized = (way: Point3) => way.map((part) => part / Math.hypot(...way)) as Point3;
@@ -180,6 +191,18 @@ export const splinePoints = (degree: number, knots: number[], corners: Point3[],
   return points.length > 1 && points.flat().every(Number.isFinite) ? points : null;
 };
 
+/** the faces of a POLYLINE that is a grid of `rows` × `columns` points, closed in one direction or both, as numbers of its points */
+const gridFaces = (rows: number, columns: number, closedRows: boolean, closedColumns: boolean) => {
+  const faces: number[][] = [];
+  for (let row = 0; row < rows - (closedRows ? 0 : 1); row++) {
+    for (let column = 0; column < columns - (closedColumns ? 0 : 1); column++) {
+      const [below, beside] = [(row + 1) % rows, (column + 1) % columns];
+      faces.push([row * columns + column, below * columns + column, below * columns + beside, row * columns + beside]);
+    }
+  }
+  return faces;
+};
+
 /** a smooth curve through some points, for splines that give only these */
 const throughPoints = (points: Point3[]) => {
   const last = points.length - 1;
@@ -206,7 +229,7 @@ const pairsOf = (text: string): [number, string][] => {
 
 export const parseDxf = (text: string): DxfDrawing => {
   const pairs = pairsOf(text);
-  const top: DxfBlock = { base: [0, 0, 0], segments: [], inserts: [] };
+  const top: DxfBlock = { base: [0, 0, 0], segments: [], meshes: [], inserts: [] };
   const blocks: Record<string, DxfBlock> = {};
   const skipped: Record<string, number> = {};
   /** where entities go: the drawing, or the block being read */
@@ -229,10 +252,34 @@ export const parseDxf = (text: string): DxfDrawing => {
     }
   };
 
+  /** faces into `mesh`, as triangles */
+  const addFaces = (mesh: DxfMesh, faces: (Point3 | undefined)[][]) => {
+    for (const face of faces) {
+      const corners = face.filter((corner) => corner?.every(Number.isFinite)) as Point3[];
+      if (corners.length === face.length) {
+        for (let index = 2; index < corners.length; index++) {
+          mesh.corners.push(corners[0], corners[index - 1], corners[index]);
+        }
+      }
+    }
+  };
+  /** the loose faces (3DFACE) of each layer, in the drawing or the block being read */
+  let loose = new Map<string, DxfMesh>();
+
   /** an old-style POLYLINE being collected from its VERTEX entities */
-  let polyline: { layer: string; up?: Point3; closed: boolean; points: Point3[]; bulges: number[] } | null = null;
+  let polyline: { layer: string; up?: Point3; closed: boolean; points: Point3[]; bulges: number[]; faces?: number[][] } | null = null;
   const finishPolyline = () => {
-    if (polyline) {
+    if (polyline?.faces) {
+      const { layer, points, faces } = polyline;
+      const mesh: DxfMesh = { layer, corners: [] };
+      addFaces(
+        mesh,
+        faces.map((face) => face.map((corner) => points[corner])),
+      );
+      if (mesh.corners.length) {
+        target?.meshes.push(mesh);
+      }
+    } else if (polyline) {
       const { points, bulges, closed, layer, up } = polyline;
       const corners = closed ? [...points, points[0]] : points;
       line(
@@ -361,21 +408,54 @@ export const parseDxf = (text: string): DxfDrawing => {
           finishPolyline();
           break;
         }
-        case 'POLYLINE':
+        case 'POLYLINE': {
           finishPolyline();
+          const flags = number(70);
+          /** a grid that is smoothed also holds the points that shape it, before those that lie on it */
+          const [rows, columns] = number(75) ? [number(73), number(74)] : [number(71), number(72)];
           // one in space (8) has its points in the drawing's axes
-          polyline = { layer, up: number(70) & 8 ? undefined : up, closed: (number(70) & 1) === 1, points: [], bulges: [] };
+          polyline = { layer, up: flags & 8 ? undefined : up, closed: (flags & 1) === 1, points: [], bulges: [] };
+          if (flags & 64) {
+            // its faces follow the points
+            polyline.faces = [];
+          } else if (flags & 16) {
+            polyline.faces = rows * columns <= MAX_GRID ? gridFaces(rows, columns, (flags & 1) === 1, (flags & 32) === 32) : [];
+          }
           break;
-        case 'VERTEX':
+        }
+        case 'VERTEX': {
+          const flags = number(70);
+          if (flags & 16) {
+            // shapes a smoothed line or grid, but does not lie on it
+            break;
+          }
+          if ((flags & 192) === 128) {
+            // a face of the mesh: numbers of its points from 1, negative where the edge is hidden
+            const corners = [71, 72, 73, 74].map((code) => Math.abs(number(code))).filter(Boolean);
+            polyline?.faces?.push(corners.map((corner) => corner - 1));
+            break;
+          }
           polyline?.points.push([number(10), number(20), number(30)]);
           polyline?.bulges.push(number(42));
           break;
+        }
+        case '3DFACE': {
+          const corners = [10, 11, 12, 13].flatMap((code) => pointsAt(code).slice(0, 1));
+          let mesh = loose.get(layer);
+          if (!mesh) {
+            loose.set(layer, (mesh = { layer, corners: [] }));
+            target?.meshes.push(mesh);
+          }
+          addFaces(mesh, [corners]);
+          break;
+        }
         case 'SEQEND':
           finishPolyline();
           break;
         case 'BLOCK': {
           const name = body.find(([code]) => code === 2)?.[1] ?? '';
-          target = blocks[name] = { base: [number(10), number(20), number(30)], segments: [], inserts: [] };
+          target = blocks[name] = { base: [number(10), number(20), number(30)], segments: [], meshes: [], inserts: [] };
+          loose = new Map();
           break;
         }
         case 'ENDBLK':
@@ -411,10 +491,11 @@ export const parseDxf = (text: string): DxfDrawing => {
   };
   readSection('BLOCKS');
   target = top;
+  loose = new Map();
   readSection('ENTITIES');
   // empty blocks (a layout's *Paper_Space, an empty definition) are no components
   for (const [name, block] of Object.entries(blocks)) {
-    if (!block.segments.length && !block.inserts.length) {
+    if (!block.segments.length && !block.meshes.length && !block.inserts.length) {
       delete blocks[name];
     }
   }
@@ -423,5 +504,12 @@ export const parseDxf = (text: string): DxfDrawing => {
   if (missing) {
     skipped.INSERT = missing;
   }
-  return { segments: top.segments, inserts: top.inserts.filter((insert) => blocks[insert.block]), blocks, unit, skipped };
+  return {
+    segments: top.segments,
+    meshes: top.meshes,
+    inserts: top.inserts.filter((insert) => blocks[insert.block]),
+    blocks,
+    unit,
+    skipped,
+  };
 };

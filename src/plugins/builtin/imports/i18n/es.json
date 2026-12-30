@@ -9,7 +9,7 @@
         "3mf": "3MF (impresión 3D)",
         "amf": "AMF (impresión 3D)",
         "svg": "SVG (logotipos, rótulos, plantillas láser)",
-        "dxf": "DXF (dibujos CAD: líneas, polilíneas, círculos, arcos, bloques)"
+        "dxf": "DXF (dibujos CAD: líneas, polilíneas, círculos, arcos, caras, bloques)"
       },
       "errors": {
         "collada": "No se pudo leer el archivo Collada.",
@@ -26,7 +26,7 @@
         "noFaces": "sin caras",
         "svgEmpty": "El archivo SVG no contiene formas cerradas.",
         "dxfUnreadable": "No se pudo leer el archivo DXF {name} (solo se admite DXF ASCII).",
-        "dxfEmpty": "El archivo DXF no tiene líneas, polilíneas, círculos ni arcos."
+        "dxfEmpty": "El archivo DXF no tiene líneas, polilíneas, círculos, arcos ni caras."
       },
       "plugin": {
         "name": "Formatos de importación",
@@ -43,6 +43,7 @@
       },
       "dxfDone": "{name}: {count} aristas, {layers} capas como etiquetas.",
       "dxfNoUnit": "El dibujo no indica unidad – leído en milímetros.",
+      "dxfFaces": "{count} caras.",
       "dxfBlocks": "{count} bloques como componentes.",
       "undo": {
         "dxf": "Importar DXF"

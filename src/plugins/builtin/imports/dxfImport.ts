@@ -1,14 +1,18 @@
-// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag – one undo step. Closed
+// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag, each mesh a group in it – one undo step. Closed
 // flat outlines become faces (ready to push/pull), as when drawing them. Each block becomes a component, placed where the
 // drawing inserts it – change one door and every door changes.
 import * as THREE from 'three';
 import type { Editor } from '../../../engine/editor';
 import type { Definition, Entities } from '../../../core/model';
 import { t } from '../../../i18n';
-import { parseDxf, planeAxes, type DxfBlock, type DxfInsert, type Point3 } from './dxfParse';
+import { runMeshJob } from '../../../scripting/meshJobs';
+import { unpackInto, type PreparedMesh } from '../../../scripting/preparedMesh';
+import { parseDxf, planeAxes, type DxfBlock, type DxfInsert, type DxfMesh, type Point3 } from './dxfParse';
 
 /** above this many segments edges are not joined into faces – finding faces among that many takes long */
 const FACE_LIMIT = 5000;
+/** above this many triangles the app gets slow */
+const TRIANGLE_LIMIT = 200_000;
 /** blocks inside blocks inside … – deeper than this is a loop in the file */
 const MAX_NESTING = 20;
 
@@ -28,7 +32,7 @@ export const importDxf = async (file: File, editor: Editor) => {
   } catch {
     throw new Error(t('imports.errors.dxfUnreadable', { name: file.name }));
   }
-  if (!drawing.segments.length && !drawing.inserts.length) {
+  if (!drawing.segments.length && !drawing.meshes.length && !drawing.inserts.length) {
     throw new Error(t('imports.errors.dxfEmpty'));
   }
   // a drawing without a unit is taken as millimetres, as most CAD drawings are
@@ -61,17 +65,48 @@ export const importDxf = async (file: File, editor: Editor) => {
         .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (insert.rotation * Math.PI) / 180)),
       new THREE.Vector3(...insert.scale),
     );
+  const meshes = [drawing, ...Object.values(drawing.blocks)].flatMap((block) => block.meshes);
+  const triangles = meshes.reduce((sum, { corners }) => sum + corners.length / 3, 0);
+  if (triangles > TRIANGLE_LIMIT) {
+    throw new Error(t('mesh.tooMany', { count: triangles }));
+  }
+  /** the meshes' faces, each measured from its lowest corner (metres) */
+  const built = new Map<DxfMesh, { mesh: PreparedMesh; origin: THREE.Vector3 }>();
+  if (meshes.length) {
+    const origins = meshes.map(({ corners }) => new THREE.Box3().setFromPoints(corners.map(point)).min);
+    const prepared = await runMeshJob({
+      kind: 'triangles',
+      materialNames: [],
+      groups: meshes.map(({ corners }, k) => ({
+        positions: Float64Array.from(corners.flatMap((corner) => point(corner).sub(origins[k]).toArray())),
+        materials: new Int32Array(corners.length / 3).fill(-1),
+        uvs: new Float32Array(corners.length * 2).fill(NaN),
+      })),
+    });
+    meshes.forEach((mesh, k) => built.set(mesh, { mesh: prepared[k], origin: origins[k] }));
+  }
+  let faceCount = 0;
   /** the blocks made into components, by name */
   const components = new Map<string, Definition>();
   editor.commit('imports.undo.dxf', () => {
     const model = editor.model;
     /** lines and inserts into `entities`, measured from `base` (a block's base point) */
-    const fill = (entities: Entities, block: Pick<DxfBlock, 'segments' | 'inserts'>, base: number[], depth: number) => {
+    const fill = (entities: Entities, block: Omit<DxfBlock, 'base'>, base: number[], depth: number) => {
       for (const { start, end, layer } of block.segments) {
         const edges = entities.addLine(point(start).sub(point(base)), point(end).sub(point(base)), { detectFaces });
         const tag = tagOf(layer);
         if (tag) {
           edges.forEach((edge) => (edge.tag = tag));
+        }
+      }
+      for (const mesh of block.meshes) {
+        const { mesh: faces, origin } = built.get(mesh)!;
+        if (faces.faceCount) {
+          const title = mesh.layer === '0' ? 'Mesh' : mesh.layer; // i18n-ignore – fallback name
+          const group = model.newDefinition(model.uniqueDefName(title), false);
+          faceCount += unpackInto(group.entities, faces);
+          const at = origin.clone().sub(point(base));
+          entities.addInstance(group, new THREE.Matrix4().makeTranslation(at), title).tag = tagOf(mesh.layer);
         }
       }
       for (const insert of block.inserts) {
@@ -112,6 +147,7 @@ export const importDxf = async (file: File, editor: Editor) => {
   const skipped = Object.entries(drawing.skipped).map(([type, count]) => `${count} × ${type}`);
   editor.toast(
     t('imports.dxfDone', { name: file.name, count: segmentCount, layers: layers.size }) +
+      (faceCount ? ` ${t('imports.dxfFaces', { count: faceCount })}` : '') +
       (components.size ? ` ${t('imports.dxfBlocks', { count: components.size })}` : '') +
       (drawing.unit ? '' : ` ${t('imports.dxfNoUnit')}`) +
       (skipped.length ? ` ${t('imports.errors.skipped', { list: skipped.slice(0, 4).join(', ') })}` : ''),
