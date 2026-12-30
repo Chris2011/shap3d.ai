@@ -276,4 +276,93 @@ assert.ok(Math.abs(Math.min(...of('Half').map(({ end }) => end[0]))) < 1e-9, 'bu
 assert.equal(of('Below').length, 24);
 assert.ok(of('Below')[0].end[1] < 0, 'the other way round');
 
+// mirrored entities are drawn in a plane seen from below: x runs the other way. A block in 3 columns and 2 rows, turned
+// by 90°, and a mirrored one
+const mirrored = parseDxf(
+  dxf([
+    ...section('BLOCKS', [
+      [0, 'BLOCK'],
+      [2, 'Post'],
+      [0, 'LINE'],
+      [11, 1],
+      [0, 'ENDBLK'],
+    ]),
+    ...section('ENTITIES', [
+      [0, 'ARC'],
+      [8, 'Arc'],
+      [10, -10],
+      [20, 0],
+      [40, 1],
+      [50, 0],
+      [51, 90],
+      [230, -1],
+      [0, 'LWPOLYLINE'],
+      [8, 'Poly'],
+      [10, -5],
+      [20, 1],
+      [10, -7],
+      [20, 1],
+      [230, -1],
+      [0, 'CIRCLE'],
+      [8, 'Upright'],
+      [10, 2],
+      [20, 3],
+      [30, 4],
+      [40, 1],
+      [210, 1],
+      [220, 0],
+      [230, 0],
+      [0, 'POLYLINE'],
+      [8, 'Space'],
+      [70, 8],
+      [230, -1],
+      [0, 'VERTEX'],
+      [10, 1],
+      [0, 'VERTEX'],
+      [10, 2],
+      [0, 'SEQEND'],
+      [0, 'INSERT'],
+      [2, 'Post'],
+      [10, 100],
+      [41, 5],
+      [50, 90],
+      [70, 3],
+      [71, 2],
+      [44, 10],
+      [45, 20],
+      [0, 'INSERT'],
+      [2, 'Post'],
+      [10, -8],
+      [20, 1],
+      [230, -1],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+const rounded = (point: number[]) => point.map((part) => Math.round(part * 1e9) / 1e9 + 0);
+const drawn = (layer: string) => mirrored.segments.filter((segment) => segment.layer === layer);
+assert.deepEqual([drawn('Arc')[0].start, drawn('Arc').at(-1)!.end].map(rounded), [
+  [9, 0, 0],
+  [10, 1, 0],
+]);
+assert.deepEqual([drawn('Poly')[0].start, drawn('Poly')[0].end].map(rounded), [
+  [5, 1, 0],
+  [7, 1, 0],
+]);
+// facing +x: the plane's x is the drawing's y, its y the drawing's z
+assert.ok(drawn('Upright').every(({ start: [x, y, z] }) => Math.abs(x - 4) < 1e-9 && Math.abs(Math.hypot(y - 2, z - 3) - 1) < 1e-9));
+assert.deepEqual(drawn('Space')[0].end, [2, 0, 0], 'a polyline in space stays where it is');
+assert.deepEqual(
+  mirrored.inserts.slice(0, 6).map(({ at }) => rounded(at)),
+  [
+    [100, 0, 0],
+    [100, 10, 0],
+    [100, 20, 0],
+    [80, 0, 0],
+    [80, 10, 0],
+    [80, 20, 0],
+  ],
+);
+assert.deepEqual([rounded(mirrored.inserts[6].at), mirrored.inserts[6].up, mirrored.inserts.length], [[8, 1, 0], [0, 0, -1], 7]);
+
 console.log('dxf ok');

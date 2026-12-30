@@ -1,9 +1,7 @@
 // Reading an ASCII DXF drawing into straight segments: lines, polylines (with arcs from their bulges), circles, arcs,
-// ellipses and splines, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain text only – checked in
-// scripts/checks/dxf.check.mts.
-// shortcut: text and hatches are counted as left out, an INSERT's rows and columns (70/71) give only
-// its first copy, and an entity's own extrusion direction (codes 210–230) is ignored, so arcs drawn in a turned plane
-// come in flat – read them when drawings need them.
+// ellipses and splines, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
+// text only – checked in scripts/checks/dxf.check.mts.
+// shortcut: text and hatches are counted as left out – read them when drawings need them.
 
 export type Point3 = [number, number, number];
 
@@ -13,12 +11,14 @@ export interface DxfSegment {
   layer: string;
 }
 
-/** a block placed in the drawing (or in another block): at `at`, scaled, then turned about z (degrees) */
+/** a block placed in the drawing (or in another block): scaled, turned about z (degrees), then put into its plane at `at` */
 export interface DxfInsert {
   block: string;
   at: Point3;
   scale: Point3;
   rotation: number;
+  /** what its plane faces, where that is not up: (0, 0, −1) for a mirrored one */
+  up?: Point3;
   layer: string;
 }
 
@@ -53,6 +53,28 @@ const UNITS: Record<number, number> = {
   9: 0.0254e-3,
   10: 0.9144,
   14: 0.1,
+};
+
+/** more copies than this in one INSERT's rows and columns come from a broken file */
+const MAX_COPIES = 10_000;
+
+const cross = ([ax, ay, az]: Point3, [bx, by, bz]: Point3): Point3 => [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+const normalized = (way: Point3) => way.map((part) => part / Math.hypot(...way)) as Point3;
+
+/** the x, y and z axis of the plane that faces `up`, by DXF's own rule ("arbitrary axis algorithm") */
+export const planeAxes = (up: Point3): [Point3, Point3, Point3] => {
+  const z = normalized(up);
+  const x = normalized(cross(Math.abs(z[0]) < 1 / 64 && Math.abs(z[1]) < 1 / 64 ? [0, 1, 0] : [0, 0, 1], z));
+  return [x, cross(z, x), z];
+};
+
+/** a point given in the plane that faces `up`, in the drawing's own axes */
+const fromPlane = (point: Point3, up?: Point3): Point3 => {
+  if (!up) {
+    return point;
+  }
+  const axes = planeAxes(up);
+  return [0, 1, 2].map((part) => axes.reduce((sum, axis, k) => sum + axis[part] * point[k], 0)) as Point3;
 };
 
 /** segments for a full circle – as the app draws circles */
@@ -197,7 +219,8 @@ export const parseDxf = (text: string): DxfDrawing => {
     unit = UNITS[Number(pairs[units + 1][1])] ?? null;
   }
 
-  const line = (points: Point3[], layer: string) => {
+  const line = (flat: Point3[], layer: string, up?: Point3) => {
+    const points = flat.map((point) => fromPlane(point, up));
     for (let index = 0; index + 1 < points.length; index++) {
       const [start, end] = [points[index], points[index + 1]];
       if (Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) > 1e-9) {
@@ -207,14 +230,15 @@ export const parseDxf = (text: string): DxfDrawing => {
   };
 
   /** an old-style POLYLINE being collected from its VERTEX entities */
-  let polyline: { layer: string; closed: boolean; points: Point3[]; bulges: number[] } | null = null;
+  let polyline: { layer: string; up?: Point3; closed: boolean; points: Point3[]; bulges: number[] } | null = null;
   const finishPolyline = () => {
     if (polyline) {
-      const { points, bulges, closed, layer } = polyline;
+      const { points, bulges, closed, layer, up } = polyline;
       const corners = closed ? [...points, points[0]] : points;
       line(
         corners.slice(0, -1).flatMap((point, at) => bulgePoints(point, corners[at + 1], bulges[at] ?? 0).slice(at ? 1 : 0)),
         layer,
+        up,
       );
     }
     polyline = null;
@@ -258,6 +282,10 @@ export const parseDxf = (text: string): DxfDrawing => {
         return points;
       };
       const layer = body.find(([code]) => code === 8)?.[1] ?? '0';
+      const facing: Point3 = [number(210), number(220), number(230, 1)];
+      const isTurned = facing.every(Number.isFinite) && facing.some(Boolean) && (facing[0] !== 0 || facing[1] !== 0 || facing[2] < 0);
+      /** what the plane of a flat entity faces, where that is not up */
+      const up = isTurned ? facing : undefined;
       switch (type) {
         case 'LINE':
           line(
@@ -269,7 +297,7 @@ export const parseDxf = (text: string): DxfDrawing => {
           );
           break;
         case 'CIRCLE':
-          line(arcPoints([number(10), number(20), number(30)], number(40), 0, 2 * Math.PI), layer);
+          line(arcPoints([number(10), number(20), number(30)], number(40), 0, 2 * Math.PI), layer, up);
           break;
         case 'ARC': {
           const [from, to] = [(number(50) * Math.PI) / 180, (number(51) * Math.PI) / 180];
@@ -277,7 +305,7 @@ export const parseDxf = (text: string): DxfDrawing => {
           if (sweep <= 0) {
             sweep += 2 * Math.PI;
           }
-          line(arcPoints([number(10), number(20), number(30)], number(40), from, sweep), layer);
+          line(arcPoints([number(10), number(20), number(30)], number(40), from, sweep), layer, up);
           break;
         }
         case 'ELLIPSE': {
@@ -329,13 +357,14 @@ export const parseDxf = (text: string): DxfDrawing => {
               bulges[bulges.length - 1] = Number(value);
             }
           }
-          polyline = { layer, closed: (number(70) & 1) === 1, points, bulges };
+          polyline = { layer, up, closed: (number(70) & 1) === 1, points, bulges };
           finishPolyline();
           break;
         }
         case 'POLYLINE':
           finishPolyline();
-          polyline = { layer, closed: (number(70) & 1) === 1, points: [], bulges: [] };
+          // one in space (8) has its points in the drawing's axes
+          polyline = { layer, up: number(70) & 8 ? undefined : up, closed: (number(70) & 1) === 1, points: [], bulges: [] };
           break;
         case 'VERTEX':
           polyline?.points.push([number(10), number(20), number(30)]);
@@ -353,15 +382,25 @@ export const parseDxf = (text: string): DxfDrawing => {
           finishPolyline();
           target = null;
           break;
-        case 'INSERT':
-          target?.inserts.push({
-            block: body.find(([code]) => code === 2)?.[1] ?? '',
-            at: [number(10), number(20), number(30)],
-            scale: [number(41, 1), number(42, 1), number(43, 1)],
-            rotation: number(50),
-            layer,
-          });
+        case 'INSERT': {
+          const rotation = number(50);
+          const [cos, sin] = [Math.cos((rotation * Math.PI) / 180), Math.sin((rotation * Math.PI) / 180)];
+          const [columns, rows] = [Math.max(1, number(70, 1)), Math.max(1, number(71, 1))];
+          const copies = columns * rows <= MAX_COPIES ? columns * rows : 1;
+          for (let copy = 0; copy < copies; copy++) {
+            // rows and columns turn with the block, but do not grow with it
+            const [across, along] = [(copy % columns) * number(44), Math.floor(copy / columns) * number(45)];
+            target?.inserts.push({
+              block: body.find(([code]) => code === 2)?.[1] ?? '',
+              at: fromPlane([number(10) + across * cos - along * sin, number(20) + across * sin + along * cos, number(30)], up),
+              scale: [number(41, 1), number(42, 1), number(43, 1)],
+              rotation,
+              ...(up && { up }),
+              layer,
+            });
+          }
           break;
+        }
         default:
           if (target) {
             skipped[type] = (skipped[type] ?? 0) + 1;

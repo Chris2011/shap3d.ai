@@ -5,6 +5,7 @@
 ### Added
 
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
+- **Rows and columns of a DXF block come in whole**, not only the first copy.
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.
 - **NURBS surfaces of FBX files come in** as faces, as finely as the file says, with their material. Trimmed ones still stay out.
 - **The import message says what an FBX file holds and the import leaves out**: hidden parts, coarser levels of detail, trimmed surfaces – also when nothing else is in the file.
@@ -12,6 +13,7 @@
 
 ### Fixed
 
+- **Mirrored arcs, polylines and blocks of DXF drawings lie where they belong**, as do those drawn in an upright plane. Until now mirrored ones landed on the other side of the drawing.
 - **Pictures that repeat in an FBX file repeat here too**, moved and turned as the file says. Until now each lay on once. Blender writes the size of a tile where Autodesk's programs write how often it repeats; both are read as they are meant.
 - **Hidden groups in FBX files hide what lies in them**, as in Maya and 3ds Max. Until now only the group's own mesh was left out.
 - **Levels of detail in FBX files no longer lie on top of each other**: only the finest level of a LOD group comes in.

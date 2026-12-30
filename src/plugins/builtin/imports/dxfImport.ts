@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { Editor } from '../../../engine/editor';
 import type { Definition, Entities } from '../../../core/model';
 import { t } from '../../../i18n';
-import { parseDxf, type DxfBlock, type DxfInsert } from './dxfParse';
+import { parseDxf, planeAxes, type DxfBlock, type DxfInsert, type Point3 } from './dxfParse';
 
 /** above this many segments edges are not joined into faces – finding faces among that many takes long */
 const FACE_LIMIT = 5000;
@@ -48,11 +48,17 @@ export const importDxf = async (file: File, editor: Editor) => {
     layers.add(layer);
     return layer;
   };
-  /** where an insert puts its block: moved to its point, turned about z and scaled */
+  const axesOf = (up: Point3 = [0, 0, 1]) => {
+    const [x, y, z] = planeAxes(up).map((axis) => new THREE.Vector3(...axis));
+    return [x, y, z] as const;
+  };
+  /** where an insert puts its block: scaled, turned about z, put into its plane and moved to its point */
   const placement = (insert: DxfInsert, base: number[]) =>
     new THREE.Matrix4().compose(
       point(insert.at).sub(point(base)),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (insert.rotation * Math.PI) / 180),
+      new THREE.Quaternion()
+        .setFromRotationMatrix(new THREE.Matrix4().makeBasis(...axesOf(insert.up)))
+        .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (insert.rotation * Math.PI) / 180)),
       new THREE.Vector3(...insert.scale),
     );
   /** the blocks made into components, by name */
