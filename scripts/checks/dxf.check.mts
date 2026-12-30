@@ -1,7 +1,18 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
-import { bulgePoints, decodeDxf, mtextLines, paletteColor, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
-import { dxfText, layerName, paletteIndex } from '../../src/plugins/builtin/imports/dxfExport.ts';
+import {
+  bulgePoints,
+  decodeDxf,
+  mtextLines,
+  paletteColor,
+  parseDxf,
+  planeAxes,
+  splinePoints,
+} from '../../src/plugins/builtin/imports/dxfParse.ts';
+import * as THREE from 'three';
+import { createServer } from 'vite';
+import type * as ModelModule from '../../src/core/model.ts';
+import { dxfText, insertPlace, layerName, modelBlocks, paletteIndex } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
 const dxf = (pairs: (string | number)[][]) => pairs.flat().join('\n') + '\n';
@@ -167,10 +178,12 @@ assert.equal(withBlocks.segments.length, 0);
 
 // writing: what is written reads back the same, in mm; layer names CAD programs refuse are made safe
 const written = parseDxf(
-  dxfText([
-    { start: [0, 0, 0], end: [1000, 0, 0], layer: 'Walls' },
-    { start: [0, 0, 0], end: [0, 0, 2500.5], layer: '0' },
-  ]),
+  dxfText({
+    segments: [
+      { start: [0, 0, 0], end: [1000, 0, 0], layer: 'Walls' },
+      { start: [0, 0, 0], end: [0, 0, 2500.5], layer: '0' },
+    ],
+  }),
 );
 assert.equal(written.unit, 0.001);
 assert.deepEqual(written.segments, [
@@ -585,9 +598,9 @@ assert.ok(decodeDxf(old('ANSI_1252', ...new TextEncoder().encode('Tür'))).endsW
 
 // faces written and read back: place, layer, the nearest colour of the palette
 const back = parseDxf(
-  dxfText(
-    [{ start: [0, 0, 0], end: [5, 0, 0], layer: '0' }],
-    [
+  dxfText({
+    segments: [{ start: [0, 0, 0], end: [5, 0, 0], layer: '0' }],
+    triangles: [
       {
         corners: [
           [0, 0, 0],
@@ -599,7 +612,7 @@ const back = parseDxf(
         color: '#fe0201',
       },
     ],
-  ),
+  }),
 );
 assert.equal(back.segments.length, 1);
 assert.deepEqual(back.meshes[0].corners.slice(0, 3), [
@@ -609,5 +622,60 @@ assert.deepEqual(back.meshes[0].corners.slice(0, 3), [
 ]);
 assert.deepEqual([back.meshes[0].layer, back.meshes[0].colors[0]], ['Roof', '#ff0000']);
 assert.deepEqual(['#ffffff', '#000000', '#808080', '#a50000', '#7f4040'].map(paletteIndex), [255, 250, 8, 12, 15]);
+
+// groups and components are blocks: one for all copies, one more for another paint, placed as they were
+const server = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: 'error', appType: 'custom' });
+const { Definition, Entities } = (await server.ssrLoadModule('/src/core/model.ts')) as typeof ModelModule;
+await server.close();
+const corner = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const leaf = new Definition('Leaf', true);
+const outline = [corner(0, 0, 0), corner(1, 0, 0), corner(0, 1, 0)];
+outline.forEach((from, k) => leaf.entities.addLine(from, outline[(k + 1) % 3]));
+const tree = new Definition('Group 1', false);
+tree.entities.addLine(corner(0, 0, 0), corner(0, 0, 2));
+const spun = new THREE.Matrix4().compose(
+  corner(1, 2, 3),
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(0.4, -1.1, 2.3)),
+  corner(2, 1, 0.5),
+);
+const flipped = new THREE.Matrix4().makeScale(-1, 1, 1).multiply(spun);
+tree.entities.addInstance(leaf, spun);
+tree.entities.addInstance(leaf, flipped).tag = 'Green';
+const forest = new Entities();
+forest.addInstance(tree, new THREE.Matrix4().makeTranslation(5, 0, 0), 'Oak');
+forest.addInstance(leaf, spun).material = '#ff0000';
+forest.addInstance(new Definition('Empty', true), new THREE.Matrix4());
+const slanted = new THREE.Matrix4().makeShear(0.5, 0, 0, 0, 0, 0);
+forest.addInstance(leaf, slanted);
+const parts = modelBlocks(forest, new Set(), (material) => material);
+const planted = parseDxf(dxfText(parts.drawing, parts.blocks));
+assert.deepEqual(Object.keys(planted.blocks), ['Leaf', 'Oak', 'Leaf 2', 'Leaf 3']);
+assert.deepEqual(
+  planted.inserts.map(({ block, at }) => [block, at.map(Math.round)]),
+  [
+    ['Oak', [5000, 0, 0]],
+    ['Leaf 2', [1000, 2000, 3000]],
+    ['Leaf 3', [0, 0, 0]],
+  ],
+);
+assert.deepEqual(planted.blocks['Leaf 2'].meshes[0].colors, ['#ff0000']);
+assert.equal(planted.blocks.Oak.segments.length, 1);
+assert.deepEqual(
+  planted.blocks.Oak.inserts.map(({ layer }) => layer),
+  ['0', 'Green'],
+);
+assert.equal(insertPlace(slanted), null);
+// an insert read back puts a point where the matrix does
+[spun, flipped].forEach((matrix, k) => {
+  const { at, up = [0, 0, 1], rotation, scale } = planted.blocks.Oak.inserts[k];
+  const [across, along, away] = planeAxes(up).map((axis) => new THREE.Vector3(...axis));
+  const placed = new THREE.Matrix4()
+    .makeTranslation(...at)
+    .multiply(new THREE.Matrix4().makeBasis(across, along, away))
+    .multiply(new THREE.Matrix4().makeRotationZ((rotation * Math.PI) / 180))
+    .multiply(new THREE.Matrix4().makeScale(...scale));
+  const wanted = corner(0.3, 0.7, -0.2).applyMatrix4(matrix).multiplyScalar(1000);
+  assert.ok(corner(300, 700, -200).applyMatrix4(placed).distanceTo(wanted) < 1e-4);
+});
 
 console.log('dxf ok');

@@ -604,6 +604,10 @@ export const parseDxf = (text: string): DxfDrawing => {
         }
         case '3DFACE': {
           const corners = [10, 11, 12, 13].flatMap((code) => pointsAt(code).slice(0, 1));
+          // a triangle says its last corner twice
+          if (corners[3]?.every((part, axis) => part === corners[2][axis])) {
+            corners.pop();
+          }
           let mesh = loose.get(layer);
           if (!mesh) {
             loose.set(layer, (mesh = { layer, corners: [], colors: [] }));

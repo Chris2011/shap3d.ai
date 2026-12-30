@@ -96,12 +96,13 @@ const importsPlugin: S3dPlugin = {
       // lines alone are what laser cutters and plans need
       options: [{ id: 'faces', label: 'imports.export.faces', value: false }],
       export: async ({ model }, { faces }) => {
-        const { dxfText, modelSegments, modelTriangles } = await import('./dxfExport');
+        const { dxfText, modelBlocks, modelSegments } = await import('./dxfExport');
         const hidden = model.hiddenTags();
-        return dxfText(
-          modelSegments(model.root, hidden, !!faces),
-          faces ? modelTriangles(model.root, hidden, (material) => model.material(material)?.color) : [],
-        );
+        if (!faces) {
+          return dxfText({ segments: modelSegments(model.root, hidden) });
+        }
+        const { drawing, blocks } = modelBlocks(model.root, hidden, (material) => model.material(material)?.color);
+        return dxfText(drawing, blocks);
       },
     });
     // DXF: lines become edges, not faces of a mesh – imported by the plugin itself

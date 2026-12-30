@@ -82,10 +82,20 @@ export const importDxf = async (file: File, editor: Editor) => {
   if (triangles > TRIANGLE_LIMIT) {
     throw new Error(t('mesh.tooMany', { count: triangles }));
   }
-  /** the meshes' faces, each measured from its lowest corner (metres) */
+  /** blocks that are one mesh and no more, by it: its faces lie in the component itself, not in a group in there */
+  const plain = new Map<DxfMesh, DxfBlock>();
+  for (const block of Object.values(drawing.blocks)) {
+    if (block.meshes.length === 1 && block.meshes[0].layer === '0' && !block.segments.length && !block.texts.length) {
+      plain.set(block.meshes[0], block);
+    }
+  }
+  /** the meshes' faces, each measured from its lowest corner, plain ones from the block's base (metres) */
   const built = new Map<DxfMesh, { mesh: PreparedMesh; origin: THREE.Vector3 }>();
   if (meshes.length) {
-    const origins = meshes.map(({ corners }) => new THREE.Box3().setFromPoints(corners.map(point)).min);
+    const origins = meshes.map((mesh) => {
+      const block = plain.get(mesh);
+      return block ? point(block.base) : new THREE.Box3().setFromPoints(mesh.corners.map(point)).min;
+    });
     const colors = [...new Set(meshes.flatMap((mesh) => mesh.colors))].filter((color) => color !== null);
     const prepared = await runMeshJob({
       kind: 'triangles',
@@ -142,11 +152,15 @@ export const importDxf = async (file: File, editor: Editor) => {
         const { mesh: faces, origin } = built.get(mesh)!;
         if (faces.faceCount) {
           const title = mesh.layer === '0' ? 'Mesh' : mesh.layer; // i18n-ignore – fallback name
-          const group = model.newDefinition(model.uniqueDefName(title), false);
-          faceCount += unpackInto(group.entities, faces);
+          const group = plain.has(mesh) ? null : model.newDefinition(model.uniqueDefName(title), false);
+          const inside = group?.entities ?? entities;
+          faceCount += unpackInto(inside, faces);
           // CAD programs do not care which way a face looks: its colour is on both sides
-          for (const face of group.entities.faces.values()) {
+          for (const face of inside.faces.values()) {
             face.backMaterial ??= face.material;
+          }
+          if (!group) {
+            continue;
           }
           const at = origin.clone().sub(point(base));
           entities.addInstance(group, new THREE.Matrix4().makeTranslation(at), title).tag = tagOf(mesh.layer);
