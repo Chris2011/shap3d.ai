@@ -1,6 +1,6 @@
 import type { MouthShape } from './tedMouth';
 
-/** Ted's lip sync: a text read letter by letter into the shapes his mouth takes, one after another. No sound. */
+/** Ted's lip sync: a text read letter by letter into the shapes his mouth takes, one after another. His voice: voice.ts. */
 
 const SHAPES = {
   rest: {},
@@ -41,11 +41,11 @@ const MOST_SOUNDS = 90;
 const SOUNDS_PER_SECOND = 13;
 
 /** the sounds of a text: words run into each other, only punctuation closes the mouth; he starts and ends at rest */
-export const soundsOf = (text: string): Sound[] => {
+export const soundsOf = (text: string, most = MOST_SOUNDS): Sound[] => {
   const sounds: Sound[] = ['rest'];
   // ä, ö and ü sound like a, o and u to the lips
   let rest = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-  while (rest && sounds.length < MOST_SOUNDS) {
+  while (rest && sounds.length < most) {
     const [match, sound] = SOUNDS.map(([pattern, name]) => [pattern.exec(rest)?.[0], name] as const).find(([found]) => found) ?? [];
     if (sound && sound !== sounds[sounds.length - 1]) {
       sounds.push(sound);

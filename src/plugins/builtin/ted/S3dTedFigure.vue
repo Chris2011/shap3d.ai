@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mouthAt, secondsOf, soundsOf, type Sound } from './speech';
+import { FRAMES_PER_SECOND, type Spoken } from './voice';
 import { loadTedModel } from './tedModel';
 import type { hatSwing } from './tedHat';
 import { setMouth, type MouthShape } from './tedMouth';
@@ -22,7 +23,7 @@ import { setMouth, type MouthShape } from './tedMouth';
 /**
  * Ted in 3D: his model in a small view of its own, facing you. His body stays still; his head moves on two neck joints:
  * he blinks and now and then looks calmly aside; he says a text with his lips, a brow and his head moving a little
- * (`says`, no sound), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
+ * (`says`, or `spoken` along with his voice), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
  * his head tilted when he does not know (`puzzled`), lifts his brows and nods, smiling, when the model is saved
  * (`happy`), yawns (`yawn`) and wears a bobble hat in winter (`hat`).
  * With reduced motion he stands still. Drawn at most 30 times a second; `use3d` off shows the drawing (the slot) and
@@ -39,6 +40,8 @@ const props = withDefaults(
     hat?: boolean;
     /** what he says right now – empty: nothing */
     says?: string;
+    /** the sentence he reads aloud, with its loudness – it goes before `says` */
+    spoken?: Spoken | null;
     width?: number;
     height?: number;
   }>(),
@@ -51,6 +54,7 @@ const props = withDefaults(
     yawn: false,
     hat: false,
     says: '',
+    spoken: null,
     width: 180,
     height: 190,
   },
@@ -142,8 +146,15 @@ const pose = (seconds: number) => {
   let mouth: MouthShape = {},
     eyesShut = false;
   // talking: the lips follow the text, a raised brow now and then, the head moving along
-  if (seconds - speech.start < secondsOf(speech.sounds)) {
-    mouth = mouthAt(speech.sounds, seconds - speech.start);
+  const heard = props.spoken ? Math.max(0, Math.floor((seconds - props.spoken.start) * FRAMES_PER_SECOND)) : -1;
+  if (heard >= 0 || seconds - speech.start < secondsOf(speech.sounds)) {
+    if (props.spoken) {
+      // as far in the text as in the sound, and open as wide as it is loud
+      mouth = mouthAt(speech.sounds, (props.spoken.said[heard] ?? 1) * secondsOf(speech.sounds));
+      mouth.open = (mouth.open ?? 0) * (0.35 + 0.8 * (props.spoken.loud[heard] ?? 0));
+    } else {
+      mouth = mouthAt(speech.sounds, seconds - speech.start);
+    }
     brows.position.y += Math.max(0, Math.sin(seconds * 2.3)) ** 3 * 0.005;
     x += Math.sin(seconds * 2.2) * 0.025;
     y += Math.sin(seconds * 1.3) * 0.04;
@@ -206,13 +217,10 @@ for (const gesture of ['alert', 'shake', 'puzzled', 'happy', 'yawn'] as const) {
 }
 
 watch(
-  () => props.says,
-  (text) => {
-    const now = performance.now() / 1000;
-    // read aloud, a word follows the one before without closed lips in between
-    const goesOn = now - speech.start < secondsOf(speech.sounds);
-    speech.sounds = soundsOf(text).slice(goesOn ? 1 : 0);
-    speech.start = now;
+  () => [props.says, props.spoken] as const,
+  ([text, spoken]) => {
+    speech.sounds = spoken ? soundsOf(spoken.text, Infinity) : soundsOf(text);
+    speech.start = performance.now() / 1000;
   },
   { immediate: true },
 );
