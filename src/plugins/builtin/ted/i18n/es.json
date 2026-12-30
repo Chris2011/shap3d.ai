@@ -7,16 +7,12 @@
       "name": "Ted M.",
       "plugin": {
         "name": "Ted M.",
-        "description": "Un acompañante en la esquina de la vista 3D: explica la herramienta en uso, responde preguntas sobre el manejo y pasa al asistente de IA. Solo habla si se hace clic en él."
+        "description": "Un acompañante en la esquina de la vista 3D: explica la herramienta en uso y responde preguntas sobre el manejo. Solo habla si se hace clic en él."
       },
       "hello": "Hola, soy Ted. Pregúntame cómo se hace algo – o elige una herramienta y te la explico.",
       "ask": "Pregunta a Ted …",
       "unknown": "No lo sé. Quizá el asistente de IA.",
-      "askAi": "Preguntar al asistente de IA",
       "useTool": "Usar esta herramienta",
-      "pause": "Pausa",
-      "pauseHint": "Ted se ausenta hasta mañana – Vista › Preguntar a Ted lo trae de vuelta.",
-      "close": "Cerrar",
       "figureHint": "Ted M. – haz clic para ayuda",
       "newTool": "Algo nuevo que explicar",
       "command": {
@@ -24,7 +20,9 @@
         "whatsNew": "¿Qué hay de nuevo? (Ted)",
         "checkModel": "Revisar el modelo (Ted)",
         "show": "Mostrar a Ted",
-        "lessons": "Ejercicios (Ted)"
+        "lessons": "Ejercicios (Ted)",
+        "pause": "Dar un descanso a Ted hasta mañana",
+        "figure3d": "Ted como figura 3D"
       },
       "faq": {
         "move": {
@@ -108,7 +106,6 @@
         "fixes": "Errores corregidos: {count}"
       },
       "check": {
-        "run": "Revisar el modelo",
         "title": "Revisión del modelo",
         "clean": "Todo limpio: cada sólido está cerrado, no hay líneas sueltas ni componentes sin usar.",
         "notClosed": "«{name}» no está del todo cerrado: {open} aristas sin cara en un lado. La impresión 3D o las herramientas de sólidos necesitan que esté cerrado.",
@@ -118,8 +115,6 @@
         "show": "Muéstramelo",
         "purge": "Quitarlos"
       },
-      "figure3d": "Figura 3D",
-      "figure3dHint": "Ted como figura 3D animada: necesita más potencia gráfica que el dibujo",
       "lessons": {
         "title": "Ejercicios",
         "pick": "Elige un pequeño proyecto. Empieza en una pestaña nueva y vacía, y marco cada paso en cuanto el modelo lo muestra.",

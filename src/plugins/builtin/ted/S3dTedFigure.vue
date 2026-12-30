@@ -23,9 +23,9 @@ import { setMouth, type MouthShape } from './tedMouth';
  * he blinks and now and then looks calmly aside; he says a text with his lips, a brow and his head moving a little
  * (`says`, no sound), nods when he has something new (`alert`), shakes his head at a problem (`shake`) and raises his brows with
  * his head tilted when he does not know (`puzzled`), lifts his brows and nods, smiling, when the model is saved
- * (`happy`), yawns (`yawn`) and wears a wool hat in winter (`hat`).
+ * (`happy`), yawns (`yawn`) and wears a bobble hat in winter (`hat`).
  * With reduced motion he stands still. Drawn at most 30 times a second; `use3d` off shows the drawing (the slot) and
- * takes no graphics at all. `framing`: all of him (the corner) or down to the chest (his bubble).
+ * takes no graphics at all.
  */
 const props = withDefaults(
   defineProps<{
@@ -40,7 +40,6 @@ const props = withDefaults(
     says?: string;
     width?: number;
     height?: number;
-    framing?: 'full' | 'bust';
   }>(),
   {
     use3d: true,
@@ -53,7 +52,6 @@ const props = withDefaults(
     says: '',
     width: 180,
     height: 190,
-    framing: 'full',
   },
 );
 
@@ -79,11 +77,10 @@ const frame3d = (model: THREE.Object3D, hat: THREE.Object3D) => {
   head.remove(hat);
   const box = new THREE.Box3().setFromObject(model);
   head.add(hat);
-  const bottom = props.framing === 'full' ? box.min.y + 0.15 : box.max.y - 0.62,
+  const bottom = box.min.y + 0.15,
     top = Math.max(box.max.y, props.hat ? new THREE.Box3().setFromObject(hat).max.y : -Infinity) + 0.02;
   const middle = new THREE.Vector3((box.min.x + box.max.x) / 2, (bottom + top) / 2, 0);
-  // in his bubble his face counts, the shoulders may run out of the picture
-  const across = props.framing === 'full' ? (box.max.x - box.min.x) / 2 + 0.02 : 0;
+  const across = (box.max.x - box.min.x) / 2 + 0.02;
   const half = THREE.MathUtils.degToRad(camera.fov / 2);
   const distance = Math.max((top - bottom) / 2 / Math.tan(half), across / (Math.tan(half) * camera.aspect));
   camera.position.set(middle.x, middle.y, distance + box.max.z);

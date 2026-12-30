@@ -7,28 +7,6 @@
       :aria-label="t('ted.name')"
       @keydown.esc="tedState.open = false"
     >
-      <header class="flex items-start gap-2">
-        <!-- Ted bigger: head and shoulders -->
-        <S3dTedFigure
-          v-if="tedState.figure3d"
-          class="-my-1 -ms-1 shrink-0 rounded bg-panel-2"
-          :says="says"
-          :puzzled="puzzled"
-          :happy="happy"
-          :yawn="yawning"
-          :hat="winter"
-          :width="136"
-          :height="136"
-          framing="bust"
-        />
-        <!-- his name, pause and close in one line at the top right -->
-        <div class="flex min-w-0 flex-1 items-center gap-1.5">
-          <span class="flex-1 truncate font-bold whitespace-nowrap text-navy">{{ t('ted.name') }}</span>
-          <S3dButton small class="shrink-0" :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
-          <S3dCloseButton size="sm" class="shrink-0" :title="t('ted.close')" @click="tedState.open = false" />
-        </div>
-      </header>
-
       <!-- the message that just came up -->
       <div v-if="lastError" class="flex flex-col gap-1 rounded border border-danger/40 bg-danger/8 p-2" role="status">
         <span class="font-semibold">{{ t('ted.justNow') }}</span>
@@ -145,17 +123,6 @@
         </li>
       </ul>
       <p v-else-if="question.trim()" class="m-0 text-ink-2">{{ t('ted.unknown') }}</p>
-      <div class="flex flex-wrap gap-2">
-        <S3dButton @click="runCheck">{{ t('ted.check.run') }}</S3dButton>
-        <S3dButton v-if="!lesson" :aria-pressed="tedState.lessonList" @click="tedState.lessonList = !tedState.lessonList">
-          {{ t('ted.lessons.title') }}
-        </S3dButton>
-        <S3dButton v-if="aiThere" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
-      </div>
-      <!-- the 3D figure costs graphics power; the drawing costs nothing -->
-      <S3dCheckbox :model-value="tedState.figure3d" :title="t('ted.figure3dHint')" @update:model-value="setFigure3d">
-        {{ t('ted.figure3d') }}
-      </S3dCheckbox>
     </section>
 
     <button
@@ -259,18 +226,7 @@ import { hasMessage, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import {
-  dismissTip,
-  endLesson,
-  isTedAway,
-  markExplained,
-  markTipGiven,
-  newsSeen,
-  pauseTed,
-  setFigure3d,
-  startLesson,
-  tedState,
-} from './state';
+import { dismissTip, endLesson, isTedAway, markExplained, markTipGiven, newsSeen, startLesson, tedState } from './state';
 import { LESSONS } from './lessons';
 import type { VersionNews } from './news';
 import { checkModel, type Finding } from './modelCheck';
@@ -361,6 +317,8 @@ watch(
   (open) => {
     if (open && lastError.value) {
       errorSeen.value = true;
+    } else if (!open) {
+      tedState.lessonList = false;
     }
   },
 );
@@ -392,7 +350,7 @@ const progress = computed(() => {
 /** a question he has no answer to (once typing has paused): brows up, head tilted */
 const puzzled = computed(() => !!asked.value.trim() && !searchHelp(asked.value, entries.value).length);
 
-/** his moods: glad when the model is saved, yawning after a long pause, a wool hat in winter */
+/** his moods: glad when the model is saved, yawning after a long pause, a bobble hat in winter */
 const happy = ref(false);
 const yawning = ref(false);
 const winter = [11, 0, 1].includes(new Date().getMonth());
@@ -495,13 +453,6 @@ const act = (finding: Finding) => {
   if (finding.action!.kind === 'purge') {
     runCheck();
   }
-};
-
-const AI_PANEL = 'ai.chat';
-const aiThere = computed(() => PANEL_INFO.some((panel) => panel.id === AI_PANEL));
-const askAi = () => {
-  showPanel(AI_PANEL);
-  tedState.open = false;
 };
 </script>
 

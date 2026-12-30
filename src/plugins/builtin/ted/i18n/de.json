@@ -7,16 +7,12 @@
       "name": "Ted M.",
       "plugin": {
         "name": "Ted M.",
-        "description": "Ein Begleiter in der Ecke der 3D-Ansicht: erklärt das Werkzeug in der Hand, beantwortet Fragen zur Bedienung und übergibt an den KI-Assistenten. Spricht nur, wenn man ihn anklickt."
+        "description": "Ein Begleiter in der Ecke der 3D-Ansicht: erklärt das Werkzeug in der Hand und beantwortet Fragen zur Bedienung. Spricht nur, wenn man ihn anklickt."
       },
       "hello": "Hi, ich bin Ted. Frag mich, wie etwas geht – oder nimm ein Werkzeug, dann erkläre ich es.",
       "ask": "Frag Ted …",
       "unknown": "Das weiß ich nicht. Der KI-Assistent vielleicht.",
-      "askAi": "KI-Assistent fragen",
       "useTool": "Dieses Werkzeug nehmen",
-      "pause": "Pause",
-      "pauseHint": "Ted bleibt bis morgen weg – Ansicht › Ted fragen holt ihn zurück.",
-      "close": "Schließen",
       "figureHint": "Ted M. – klicken für Hilfe",
       "newTool": "Etwas Neues zu erklären",
       "command": {
@@ -24,7 +20,9 @@
         "whatsNew": "Was ist neu? (Ted)",
         "checkModel": "Modell prüfen (Ted)",
         "show": "Ted anzeigen",
-        "lessons": "Lernaufgaben (Ted)"
+        "lessons": "Lernaufgaben (Ted)",
+        "pause": "Ted Pause geben bis morgen",
+        "figure3d": "Ted als 3D-Figur"
       },
       "faq": {
         "move": {
@@ -108,7 +106,6 @@
         "fixes": "Behobene Fehler: {count}"
       },
       "check": {
-        "run": "Modell prüfen",
         "title": "Modell-Check",
         "clean": "Alles sauber: Jeder Körper ist geschlossen, keine losen Linien, keine unbenutzten Komponenten.",
         "notClosed": "„{name}“ ist nicht ganz geschlossen – {open} Kanten ohne Fläche auf einer Seite. Für den 3D-Druck oder die Volumenkörper-Werkzeuge muss er geschlossen sein.",
@@ -118,8 +115,6 @@
         "show": "Zeig’s mir",
         "purge": "Entfernen"
       },
-      "figure3d": "3D-Figur",
-      "figure3dHint": "Ted als bewegte 3D-Figur – braucht mehr Grafikleistung als die Zeichnung",
       "lessons": {
         "title": "Lernaufgaben",
         "pick": "Such dir ein kleines Projekt aus. Es startet in einem neuen, leeren Tab, und ich hake jeden Schritt ab, sobald das Modell ihn zeigt.",

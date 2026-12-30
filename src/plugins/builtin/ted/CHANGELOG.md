@@ -9,7 +9,7 @@
 
 ### Changed
 
-- His picture in the bubble is bigger and closer to his face.
+- **His bubble holds only his text and the question field**: he stands below it already. _Give Ted a break_ and _Ted as a 3D figure_ are in the _View_ menu and the palette now, like the model check and the lessons; the bubble closes with a click on him or Esc.
 - **His winter hat looks real**: red felt with folds and a fur cuff, bent over at the top, its tip hanging down at the side with a fur bobble.
 
 ## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0

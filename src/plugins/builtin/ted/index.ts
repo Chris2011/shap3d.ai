@@ -1,6 +1,18 @@
 import type { S3dPlugin } from '../../types';
 import S3dTed from './S3dTed.vue';
-import { bringTedBack, checkLesson, checkNews, isTedAway, loadTed, noticeEvent, setTedShown, showNews, tedState } from './state';
+import {
+  bringTedBack,
+  checkLesson,
+  checkNews,
+  isTedAway,
+  loadTed,
+  noticeEvent,
+  pauseTed,
+  setFigure3d,
+  setTedShown,
+  showNews,
+  tedState,
+} from './state';
 import { checkModel } from './modelCheck';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
@@ -10,7 +22,7 @@ import arabic from './i18n/ar.json';
 
 /**
  * Built-in plugin: Ted M., a companion in the corner of the 3D view. He explains the tool in hand, answers questions
- * about using the app from what he knows (and hands over to the AI assistant), and never pops up on his own – a small
+ * about using the app from what he knows, and never pops up on his own – a small
  * dot on his figure at most. "Ted, take a break" sends him away until tomorrow; switching the plugin off for good.
  */
 /** its icon: in the plugin manager, on its tiles */
@@ -59,6 +71,21 @@ const tedPlugin: S3dPlugin = {
       keywords: 'ted show hide companion avatar einblenden ausblenden',
       checked: () => !isTedAway(),
       run: () => (isTedAway() ? bringTedBack() : setTedShown(false)),
+    });
+    context.commands.register({
+      id: 'pause',
+      label: 'ted.command.pause',
+      group: 'view',
+      keywords: 'ted pause break away tomorrow morgen',
+      run: pauseTed,
+    });
+    context.commands.register({
+      id: 'figure3d',
+      label: 'ted.command.figure3d',
+      group: 'view',
+      keywords: 'ted 3d figure drawing avatar figur zeichnung',
+      checked: () => tedState.figure3d,
+      run: () => setFigure3d(!tedState.figure3d),
     });
     context.commands.register({
       id: 'whatsNew',
