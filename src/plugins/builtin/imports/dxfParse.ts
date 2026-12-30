@@ -1,7 +1,7 @@
-// Reading an ASCII DXF drawing into straight segments: lines, polylines (with arcs from their bulges), circles and arcs,
-// each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain text only – checked in
+// Reading an ASCII DXF drawing into straight segments: lines, polylines (with arcs from their bulges), circles, arcs,
+// ellipses and splines, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain text only – checked in
 // scripts/checks/dxf.check.mts.
-// shortcut: splines, ellipses, text and hatches are counted as left out, an INSERT's rows and columns (70/71) give only
+// shortcut: text and hatches are counted as left out, an INSERT's rows and columns (70/71) give only
 // its first copy, and an entity's own extrusion direction (codes 210–230) is ignored, so arcs drawn in a turned plane
 // come in flat – read them when drawings need them.
 
@@ -87,6 +87,87 @@ export const bulgePoints = (start: Point3, end: Point3, bulge: number): Point3[]
   return points;
 };
 
+/** more cannot be a drawing's curve, only a broken file */
+const MAX_DEGREE = 20;
+
+/**
+ * Points along a B-spline of any degree, with weights a NURBS curve: more where it bends more, as many as an arc of the
+ * same turn has. null when the numbers do not make a curve.
+ */
+export const splinePoints = (degree: number, knots: number[], corners: Point3[], weights: number[] = []): Point3[] | null => {
+  const isWhole =
+    Number.isInteger(degree) &&
+    degree >= 1 &&
+    degree <= MAX_DEGREE &&
+    corners.length > degree &&
+    knots.length === corners.length + degree + 1 &&
+    knots.every((knot, at) => Number.isFinite(knot) && (!at || knot >= knots[at - 1])) &&
+    [...corners.flat(), ...weights].every(Number.isFinite);
+  if (!isWhole) {
+    return null;
+  }
+  // x, y and z times the weight, and the weight: de Boor's algorithm on them gives rational curves too
+  const weighted = corners.map((corner, at) => {
+    const weight = weights.length === corners.length ? weights[at] : 1;
+    return [...corner.map((part) => part * weight), weight];
+  });
+  /** the curve at `t`, which lies between the knots `span` and `span` + 1 */
+  const at = (t: number, span: number): Point3 => {
+    const near = weighted.slice(span - degree, span + 1);
+    for (let round = 1; round <= degree; round++) {
+      for (let k = degree; k >= round; k--) {
+        const low = knots[k + span - degree];
+        const share = (t - low) / (knots[k + 1 + span - round] - low);
+        near[k] = near[k].map((part, axis) => near[k - 1][axis] * (1 - share) + part * share);
+      }
+    }
+    const [x, y, z, weight] = near[degree];
+    return [x / weight, y / weight, z / weight];
+  };
+  const points: Point3[] = [];
+  for (let span = degree; span < corners.length; span++) {
+    const [from, to] = [knots[span], knots[span + 1]];
+    if (to <= from) {
+      continue;
+    }
+    const along = (count: number) => Array.from({ length: count + 1 }, (_, index) => at(from + ((to - from) * index) / count, span));
+    let turn = 0;
+    let before: number[] | null = null;
+    const fine = degree === 1 ? [] : along(CIRCLE_SEGMENTS);
+    for (let index = 1; index < fine.length; index++) {
+      const step = fine[index].map((part, axis) => part - fine[index - 1][axis]);
+      const length = Math.hypot(...step);
+      if (length > 0) {
+        const way = step.map((part) => part / length);
+        turn += before
+          ? Math.acos(
+              Math.max(
+                -1,
+                Math.min(
+                  1,
+                  way.reduce((sum, part, axis) => sum + part * before![axis], 0),
+                ),
+              ),
+            )
+          : 0;
+        before = way;
+      }
+    }
+    points.push(...along(Math.max(1, Math.ceil((CIRCLE_SEGMENTS * turn) / (2 * Math.PI) - 1e-6))).slice(points.length ? 1 : 0));
+  }
+  return points.length > 1 && points.flat().every(Number.isFinite) ? points : null;
+};
+
+/** a smooth curve through some points, for splines that give only these */
+const throughPoints = (points: Point3[]) => {
+  const last = points.length - 1;
+  const handle = (at: number, way: number) =>
+    points[at].map((part, axis) => part + (way * (points[Math.min(last, at + 1)][axis] - points[Math.max(0, at - 1)][axis])) / 6) as Point3;
+  const corners = points.flatMap((point, at) => [...(at ? [handle(at, -1)] : []), point, ...(at < last ? [handle(at, 1)] : [])]);
+  const knots = [0, ...points.flatMap((_, at) => [at, at, at]), last];
+  return splinePoints(3, knots, corners);
+};
+
 /** the file as [code, value] pairs */
 const pairsOf = (text: string): [number, string][] => {
   const lines = text.split(/\r?\n/);
@@ -163,6 +244,19 @@ export const parseDxf = (text: string): DxfDrawing => {
         const found = body.find(([c]) => c === code);
         return found ? Number(found[1]) : fallback;
       };
+      const numbers = (code: number) => body.filter(([c]) => c === code).map(([, value]) => Number(value));
+      /** the points whose x has `code`; y and z follow with codes 10 and 20 higher */
+      const pointsAt = (code: number) => {
+        const points: Point3[] = [];
+        for (const [c, value] of body) {
+          if (c === code) {
+            points.push([Number(value), 0, 0]);
+          } else if (points.length && (c === code + 10 || c === code + 20)) {
+            points[points.length - 1][c === code + 10 ? 1 : 2] = Number(value);
+          }
+        }
+        return points;
+      };
       const layer = body.find(([code]) => code === 8)?.[1] ?? '0';
       switch (type) {
         case 'LINE':
@@ -184,6 +278,40 @@ export const parseDxf = (text: string): DxfDrawing => {
             sweep += 2 * Math.PI;
           }
           line(arcPoints([number(10), number(20), number(30)], number(40), from, sweep), layer);
+          break;
+        }
+        case 'ELLIPSE': {
+          // the long half axis from the centre, the short one square to it about the drawing's upward direction
+          const centre: Point3 = [number(10), number(20), number(30)];
+          const [mx, my, mz] = [number(11), number(21), number(31)];
+          const [ux, uy, uz] = [number(210), number(220), number(230, 1)];
+          const short = [uy * mz - uz * my, uz * mx - ux * mz, ux * my - uy * mx].map((part) => part * number(40, 1));
+          const from = number(41);
+          let sweep = number(42, 2 * Math.PI) - from;
+          if (sweep <= 0) {
+            sweep += 2 * Math.PI;
+          }
+          line(
+            arcPoints([0, 0, 0], 1, from, sweep).map(
+              ([cos, sin]) => centre.map((part, axis) => part + [mx, my, mz][axis] * cos + short[axis] * sin) as Point3,
+            ),
+            layer,
+          );
+          break;
+        }
+        case 'SPLINE': {
+          const corners = pointsAt(10);
+          const through = pointsAt(11);
+          const points = corners.length
+            ? splinePoints(number(71, 3), numbers(40), corners, numbers(41))
+            : through.length > 1
+              ? throughPoints(through)
+              : null;
+          if (points) {
+            line(points, layer);
+          } else if (target) {
+            skipped[type] = (skipped[type] ?? 0) + 1;
+          }
           break;
         }
         case 'LWPOLYLINE': {

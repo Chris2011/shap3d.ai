@@ -1,6 +1,6 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
-import { bulgePoints, parseDxf } from '../../src/plugins/builtin/imports/dxfParse.ts';
+import { bulgePoints, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
 import { dxfText, layerName } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
@@ -180,5 +180,100 @@ assert.deepEqual(written.segments, [
 assert.equal(layerName('a/b:c'), 'a_b_c');
 assert.equal(layerName('Untagged'), '0');
 assert.equal(layerName(undefined), '0');
+
+// splines: a quarter circle as a NURBS curve lies on the circle, with as many segments as an arc
+const quarter = splinePoints(
+  2,
+  [0, 0, 0, 1, 1, 1],
+  [
+    [1, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+  ],
+  [1, Math.SQRT1_2, 1],
+)!;
+assert.equal(quarter.length, 7);
+assert.ok(quarter.every(([x, y]) => Math.abs(Math.hypot(x, y) - 1) < 1e-9));
+// a straight one is one line; numbers that make no curve are none
+const straight: [number, number, number][] = [0, 1, 2, 3].map((x) => [x, x, 0]);
+assert.deepEqual(splinePoints(3, [0, 0, 0, 0, 1, 1, 1, 1], straight), [
+  [0, 0, 0],
+  [3, 3, 0],
+]);
+assert.equal(splinePoints(3, [0, 0, 0, 1, 1, 1], straight), null, 'too few knots');
+assert.equal(splinePoints(3, [0, 0, 0, 0, 1, 1, NaN, 1], straight), null);
+assert.equal(splinePoints(1e9, [], straight), null);
+const curved = parseDxf(
+  dxf([
+    ...section('ENTITIES', [
+      // uneven inner knots: compared with Bézier pieces below
+      [0, 'SPLINE'],
+      [8, 'Curve'],
+      [71, 3],
+      ...[0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3].map((knot) => [40, knot]),
+      ...[0, 1, 2, 3, 4, 5, 6].flatMap((x) => [
+        [10, x],
+        [20, [0, 2, 2, 0, -2, -2, 0][x]],
+        [30, 0],
+      ]),
+      [0, 'SPLINE'],
+      [8, 'Through'],
+      [71, 3],
+      ...[0, 1, 2].flatMap((x) => [
+        [11, x],
+        [21, x % 2],
+        [31, 5],
+      ]),
+      [0, 'SPLINE'],
+      [8, 'Broken'],
+      [71, 3],
+      [10, 0],
+      [20, 0],
+      // half an ellipse, 4 long and 2 wide, turned by 90°; and a whole one seen from below
+      [0, 'ELLIPSE'],
+      [8, 'Half'],
+      [10, 1],
+      [20, 1],
+      [11, 0],
+      [21, 2],
+      [40, 0.5],
+      [41, 0],
+      [42, Math.PI],
+      [0, 'ELLIPSE'],
+      [8, 'Below'],
+      [11, 2],
+      [21, 0],
+      [230, -1],
+      [40, 0.5],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+assert.deepEqual(curved.skipped, { SPLINE: 1 });
+const of = (layer: string) => curved.segments.filter((segment) => segment.layer === layer);
+const ends = (layer: string) =>
+  [of(layer)[0].start, of(layer).at(-1)!.end].map((point) => point.map((part) => Math.round(part * 1e9) / 1e9 + 0));
+assert.deepEqual(ends('Curve'), [
+  [0, 0, 0],
+  [6, 0, 0],
+]);
+assert.ok(
+  of('Curve').some(({ end }) => Math.hypot(end[0] - 3, end[1]) < 1e-9),
+  'runs through the knot in the middle',
+);
+assert.ok(Math.abs(Math.max(...of('Curve').map(({ end }) => end[1])) - 1.5) < 0.05, 'as high as its first Bézier piece');
+assert.deepEqual(ends('Through'), [
+  [0, 0, 5],
+  [2, 0, 5],
+]);
+assert.ok(of('Through').some(({ end }) => Math.hypot(end[0] - 1, end[1] - 1, end[2] - 5) < 1e-9));
+assert.equal(of('Half').length, 12);
+assert.deepEqual(ends('Half'), [
+  [1, 3, 0],
+  [1, -1, 0],
+]);
+assert.ok(Math.abs(Math.min(...of('Half').map(({ end }) => end[0]))) < 1e-9, 'bulges to the left of its long axis');
+assert.equal(of('Below').length, 24);
+assert.ok(of('Below')[0].end[1] < 0, 'the other way round');
 
 console.log('dxf ok');

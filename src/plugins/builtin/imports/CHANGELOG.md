@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.
 - **NURBS surfaces of FBX files come in** as faces, as finely as the file says, with their material. Trimmed ones still stay out.
 - **The import message says what an FBX file holds and the import leaves out**: hidden parts, coarser levels of detail, trimmed surfaces – also when nothing else is in the file.
