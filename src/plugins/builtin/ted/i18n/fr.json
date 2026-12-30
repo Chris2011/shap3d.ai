@@ -7,12 +7,16 @@
       "name": "Ted M.",
       "plugin": {
         "name": "Ted M.",
-        "description": "Un compagnon dans le coin de la vue 3D : explique l’outil en main et répond aux questions sur l’utilisation. Ne parle que si on clique dessus."
+        "description": "Un compagnon dans le coin de la vue 3D : explique l’outil en main, répond aux questions sur l’utilisation et passe la main à l’assistant IA. Ne parle que si on clique dessus."
       },
       "hello": "Salut, je suis Ted. Demande-moi comment faire quelque chose – ou prends un outil et je l’explique.",
       "ask": "Demander à Ted …",
       "unknown": "Je ne sais pas. L’assistant IA peut-être.",
+      "askAi": "Demander à l’assistant IA",
       "useTool": "Prendre cet outil",
+      "pause": "Pause",
+      "pauseHint": "Ted reste absent jusqu’à demain – Affichage › Demander à Ted le fait revenir.",
+      "close": "Fermer",
       "figureHint": "Ted M. – cliquer pour de l’aide",
       "newTool": "Quelque chose de nouveau à expliquer",
       "command": {
@@ -20,9 +24,7 @@
         "whatsNew": "Quoi de neuf ? (Ted)",
         "checkModel": "Vérifier le modèle (Ted)",
         "show": "Afficher Ted",
-        "lessons": "Exercices (Ted)",
-        "pause": "Accorder une pause à Ted jusqu’à demain",
-        "figure3d": "Ted en figure 3D"
+        "lessons": "Exercices (Ted)"
       },
       "faq": {
         "move": {
@@ -106,6 +108,7 @@
         "fixes": "Corrections : {count}"
       },
       "check": {
+        "run": "Vérifier le modèle",
         "title": "Vérification du modèle",
         "clean": "Tout est propre : chaque solide est fermé, aucune ligne isolée, aucun composant inutilisé.",
         "notClosed": "« {name} » n’est pas tout à fait fermé – {open} arêtes sans face d’un côté. L’impression 3D ou les outils de solides demandent qu’il soit fermé.",
@@ -115,6 +118,13 @@
         "show": "Montre-moi",
         "purge": "Les supprimer"
       },
+      "figure3d": "Personnage 3D",
+      "figure3dHint": "Ted en personnage 3D animé – demande plus de puissance graphique que le dessin",
+      "voice": "Lire à voix haute",
+      "voiceHint": "Ted lit ses textes à voix haute. La voix (Supertonic 3 de Supertone, {size} Mo) est chargée une fois depuis Hugging Face, puis parle sur cet ordinateur.",
+      "noVoice": "La voix de Ted a besoin de WebGPU – ce navigateur ne l’a pas.",
+      "voiceLoading": "chargement … {percent} %",
+      "voiceFailed": "non chargée – désactivez puis réactivez",
       "lessons": {
         "title": "Exercices",
         "pick": "Choisis un petit projet. Il démarre dans un nouvel onglet vide, et je coche chaque étape dès que le modèle la montre.",

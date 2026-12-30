@@ -24,6 +24,8 @@ export const tedState = reactive({
   findings: null as Finding[] | null,
   /** Ted as a 3D figure (WebGL, drawn 30 times a second) or as a drawing that needs nothing */
   figure3d: true,
+  /** he reads his texts aloud – off until switched on */
+  voice: false,
   /** switched off in View › Show Ted – away until switched on again */
   hidden: false,
   /** the lesson under way (its id) and which of its steps the model shows done */
@@ -47,6 +49,7 @@ export const loadTed = (context: PluginContext) => {
   tedState.explained = (storage.get('explained', []) as string[]).filter((id) => typeof id === 'string');
   tedState.tipsGiven = (storage.get('tipsGiven', []) as string[]).filter((id) => typeof id === 'string');
   tedState.figure3d = storage.get<boolean>('figure3d', true);
+  tedState.voice = storage.get<boolean>('voice', false);
   tedState.hidden = storage.get<boolean>('hidden', false);
   tedState.lessonsFinished = (storage.get('lessonsFinished', []) as string[]).filter((id) => typeof id === 'string');
 };
@@ -55,6 +58,12 @@ export const loadTed = (context: PluginContext) => {
 export const setFigure3d = (on: boolean) => {
   tedState.figure3d = on;
   storage?.set('figure3d', on);
+};
+
+/** reading aloud on or off – kept for next time */
+export const setVoice = (on: boolean) => {
+  tedState.voice = on;
+  storage?.set('voice', on);
 };
 
 /** the CHANGELOG, loaded only when there is news – it is too big to always come along */

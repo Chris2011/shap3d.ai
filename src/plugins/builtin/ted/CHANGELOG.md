@@ -4,13 +4,14 @@
 
 ### Added
 
-- **Ted moves his lips to what he says**: the text in his bubble is read letter by letter into mouth shapes – lips closed at m, b and p, pursed at u, the lower lip at the teeth at f and v –, in every language of the app. Still without sound, and long texts he only begins.
+- **Ted moves his lips to what he says**: the text in his bubble is read letter by letter into mouth shapes – lips closed at m, b and p, pursed at u, the lower lip at the teeth at f and v –, in every language of the app. Without his voice he only begins long texts.
 - **Teeth and a tongue**: his lips part where they touch, instead of a dark spot laid over them. So he also smiles with his teeth when the model is saved, and yawns wide.
+- **Ted reads aloud**, if you like (_Read aloud_ in his bubble, off at first): in the language of the app, with a voice that is made on your computer – no text leaves it. The voice (Supertonic 3 by Supertone, 398 MB, OpenRAIL-M licence) is loaded from Hugging Face when you first switch it on and kept by the browser; it needs WebGPU. His lips follow the sound and shut in the pauses. He greets once, not every time his bubble opens.
 
 ### Changed
 
-- **His bubble holds only his text and the question field**: he stands below it already. _Give Ted a break_ and _Ted as a 3D figure_ are in the _View_ menu and the palette now, like the model check and the lessons; the bubble closes with a click on him or Esc.
-- **His winter hat looks real**: red felt with folds and a fur cuff, bent over at the top, its tip hanging down at the side with a fur bobble.
+- **Ted no longer appears twice**: the picture of him in his bubble is gone, he stands right below it.
+- **His winter hat looks real**: red felt with folds and a fur cuff, bent over at the top, its tip hanging down at the side with a fur bobble. The tip has weight: it swings when he nods, shakes or turns his head.
 
 ## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0
 

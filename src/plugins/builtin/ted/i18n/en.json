@@ -7,12 +7,16 @@
       "name": "Ted M.",
       "plugin": {
         "name": "Ted M.",
-        "description": "A companion in the corner of the 3D view: explains the tool in hand and answers questions about using the app. Speaks only when clicked."
+        "description": "A companion in the corner of the 3D view: explains the tool in hand, answers questions about using the app and hands over to the AI assistant. Speaks only when clicked."
       },
       "hello": "Hi, I am Ted. Ask me how something works – or pick a tool and I explain it.",
       "ask": "Ask Ted …",
       "unknown": "I don’t know that one. The AI assistant might.",
+      "askAi": "Ask the AI assistant",
       "useTool": "Take this tool",
+      "pause": "Take a break",
+      "pauseHint": "Ted stays away until tomorrow – View › Ask Ted brings him back.",
+      "close": "Close",
       "figureHint": "Ted M. – click for help",
       "newTool": "Something new to explain",
       "command": {
@@ -20,9 +24,7 @@
         "whatsNew": "What's new? (Ted)",
         "checkModel": "Check the model (Ted)",
         "show": "Show Ted",
-        "lessons": "Lessons (Ted)",
-        "pause": "Give Ted a break until tomorrow",
-        "figure3d": "Ted as a 3D figure"
+        "lessons": "Lessons (Ted)"
       },
       "faq": {
         "move": {
@@ -106,6 +108,7 @@
         "fixes": "Fixes: {count}"
       },
       "check": {
+        "run": "Check the model",
         "title": "Model check",
         "clean": "All clean: every body is closed, no loose lines, no unused components.",
         "notClosed": "“{name}” is not quite closed – {open} edges without a face on one side. A 3D print or Solid Tools need it closed.",
@@ -115,6 +118,13 @@
         "show": "Show me",
         "purge": "Remove them"
       },
+      "figure3d": "3D figure",
+      "figure3dHint": "Ted as a moving 3D figure – needs more graphics power than the drawing",
+      "voice": "Read aloud",
+      "voiceHint": "Ted reads his texts aloud. The voice (Supertonic 3 by Supertone, {size} MB) is loaded from Hugging Face once and then speaks on this computer.",
+      "noVoice": "Ted’s voice needs WebGPU – this browser does not have it.",
+      "voiceLoading": "loading … {percent} %",
+      "voiceFailed": "not loaded – switch it off and on again",
       "lessons": {
         "title": "Lessons",
         "pick": "Pick a small project. It starts in a new, empty tab, and I tick off each step as soon as the model shows it.",

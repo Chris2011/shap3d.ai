@@ -7,6 +7,12 @@
       :aria-label="t('ted.name')"
       @keydown.esc="tedState.open = false"
     >
+      <header class="flex items-center gap-1.5">
+        <span class="flex-1 truncate font-bold whitespace-nowrap text-navy">{{ t('ted.name') }}</span>
+        <S3dButton small class="shrink-0" :title="t('ted.pauseHint')" @click="pauseTed">{{ t('ted.pause') }}</S3dButton>
+        <S3dCloseButton size="sm" class="shrink-0" :title="t('ted.close')" @click="tedState.open = false" />
+      </header>
+
       <!-- the message that just came up -->
       <div v-if="lastError" class="flex flex-col gap-1 rounded border border-danger/40 bg-danger/8 p-2" role="status">
         <span class="font-semibold">{{ t('ted.justNow') }}</span>
@@ -123,6 +129,26 @@
         </li>
       </ul>
       <p v-else-if="question.trim()" class="m-0 text-ink-2">{{ t('ted.unknown') }}</p>
+      <div class="flex flex-wrap gap-2">
+        <S3dButton @click="runCheck">{{ t('ted.check.run') }}</S3dButton>
+        <S3dButton v-if="!lesson" :aria-pressed="tedState.lessonList" @click="tedState.lessonList = !tedState.lessonList">
+          {{ t('ted.lessons.title') }}
+        </S3dButton>
+        <S3dButton v-if="aiThere" @click="askAi">{{ t('ted.askAi') }}</S3dButton>
+      </div>
+      <!-- the 3D figure costs graphics power; the drawing costs nothing -->
+      <S3dCheckbox :model-value="tedState.figure3d" :title="t('ted.figure3dHint')" @update:model-value="setFigure3d">
+        {{ t('ted.figure3d') }}
+      </S3dCheckbox>
+      <S3dCheckbox
+        :model-value="tedState.voice && canSpeak"
+        :disabled="!canSpeak"
+        :title="t(canSpeak ? 'ted.voiceHint' : 'ted.noVoice', { size: VOICE_MEGABYTES })"
+        @update:model-value="setVoice"
+      >
+        {{ t('ted.voice') }}
+        <span v-if="tedState.voice && voiceNote" class="text-ink-2" role="status"> – {{ voiceNote }}</span>
+      </S3dCheckbox>
     </section>
 
     <button
@@ -137,6 +163,7 @@
         :key="String(tedState.figure3d)"
         :use3d="tedState.figure3d"
         :says="says"
+        :spoken="spoken"
         :puzzled="puzzled"
         :happy="happy"
         :yawn="yawning"
@@ -222,16 +249,30 @@ import S3dCloseButton from '../../../components/ui/S3dCloseButton.vue';
 import S3dTextInput from '../../../components/ui/S3dTextInput.vue';
 import { PANEL_INFO, showPanel } from '../../../components/panelState';
 import { TOOL_INFO } from '../../../engine/setup';
-import { hasMessage, t } from '../../../i18n';
+import { hasMessage, language, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
 import { ERROR_IDS, matchError } from './errors';
 import { FAQ_IDS } from './faq';
-import { dismissTip, endLesson, isTedAway, markExplained, markTipGiven, newsSeen, startLesson, tedState } from './state';
+import {
+  dismissTip,
+  endLesson,
+  isTedAway,
+  markExplained,
+  markTipGiven,
+  newsSeen,
+  pauseTed,
+  setFigure3d,
+  setVoice,
+  startLesson,
+  tedState,
+} from './state';
 import { LESSONS } from './lessons';
 import type { VersionNews } from './news';
 import { checkModel, type Finding } from './modelCheck';
 import { TIPS } from './tips';
 import { secondsOf, soundsOf } from './speech';
+import { canSpeak, hush, readAloud, spoken, voiceState } from './voice';
+import { VOICE_MEGABYTES } from './voiceModel';
 import S3dTedFigure from './S3dTedFigure.vue';
 
 /** Ted M.: a figure in the corner of the 3D view. He only speaks when clicked – a small dot at most, never a pop-up. */
@@ -317,8 +358,6 @@ watch(
   (open) => {
     if (open && lastError.value) {
       errorSeen.value = true;
-    } else if (!open) {
-      tedState.lessonList = false;
     }
   },
 );
@@ -397,25 +436,67 @@ const message = (isAnswer: boolean) => {
     const { id, steps } = lesson.value;
     return progress.value.finished ? t('ted.lessons.finished') : t(`ted.lesson.${id}.${steps[progress.value.current].id}`);
   }
-  return coach.value?.desc ?? t('ted.hello');
+  return coach.value ? [coach.value.desc, ...coach.value.steps].join(' ') : t('ted.hello');
 };
+
+/** how far his voice has come, until it is there */
+const voiceNote = computed(() => {
+  const { kind, share } = voiceState.value;
+  if (kind === 'failed') {
+    return t('ted.voiceFailed');
+  }
+  return kind === 'loading' ? t('ted.voiceLoading', { percent: Math.floor(share * 100) }) : '';
+});
 
 /** he says it when his bubble opens, when a question has been typed and when it shows something new */
 const says = ref('');
 let talkTimer: ReturnType<typeof setTimeout> | undefined;
-const talk = (text: string) => {
-  says.value = text;
+/** he greets once; opened again, his bubble shows the greeting without a word */
+let greeted = false;
+const quiet = () => {
   clearTimeout(talkTimer);
+  hush();
+  says.value = '';
+};
+const talk = (text: string) => {
+  quiet();
+  if (text === t('ted.hello')) {
+    if (greeted) {
+      return;
+    }
+    greeted = true;
+  }
+  if (tedState.voice && canSpeak) {
+    void readAloud(text, language.value.split('-')[0]);
+    return;
+  }
+  says.value = text;
   talkTimer = setTimeout(() => (says.value = ''), secondsOf(soundsOf(text)) * 1000);
 };
 watch(
-  () => [tedState.open, asked.value, tedState.findings, tedState.tip, tedState.news, tedState.lessonDone.filter(Boolean).length] as const,
-  ([open, latest], [, before]) => {
-    if (open) {
+  () =>
+    [
+      tedState.open,
+      asked.value,
+      tedState.voice,
+      tedState.findings,
+      tedState.tip,
+      tedState.news,
+      tedState.lessonDone.filter(Boolean).length,
+      coach.value?.name,
+    ] as const,
+  ([open, latest, voice], [, before, hadVoice]) => {
+    // switched on: heard at once
+    greeted &&= !voice || hadVoice;
+    // the question taken out again is no reason to speak
+    if (open && (latest.trim() || latest === before)) {
       talk(message(latest !== before));
+    } else {
+      quiet();
     }
   },
 );
+onBeforeUnmount(quiet);
 
 /** the dot on his figure: a message to explain, a tip, news, a tool new to him – in that order; he nods when it comes */
 const dot = computed(() => {
@@ -453,6 +534,13 @@ const act = (finding: Finding) => {
   if (finding.action!.kind === 'purge') {
     runCheck();
   }
+};
+
+const AI_PANEL = 'ai.chat';
+const aiThere = computed(() => PANEL_INFO.some((panel) => panel.id === AI_PANEL));
+const askAi = () => {
+  showPanel(AI_PANEL);
+  tedState.open = false;
 };
 </script>
 
