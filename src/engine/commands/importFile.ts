@@ -243,11 +243,18 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
     editor.ui.status = statusBefore;
   });
   const [motion] = info.motions;
+  /** what the file holds and stays out */
+  const missing = Object.entries({
+    'import.coarser': info.coarser + (leftOut?.coarser ?? 0),
+    'import.hidden': leftOut?.hidden ?? 0,
+    'import.unread': leftOut?.unread ?? 0,
+    'import.collision': info.collision,
+  }).flatMap(([key, count]) => (count ? [t(key, { count })] : []));
   let toPlace: Definition | undefined;
   editor.commit('undo.import', () => {
     const root = info.build();
     if (!root.edges.size && !root.instances.size) {
-      throw new Error(t('import.noFaces'));
+      throw new Error(t('import.noFaces') + (missing.length ? ` (${missing.join(', ')})` : ''));
     }
     // put it on the ground, centred on the origin
     const box = root.bounds();
@@ -346,19 +353,7 @@ const importFileUnchecked = async (editor: Editor, file: File, { onCreated, plac
   if (info.simplifiedFrom) {
     counts.push(t('import.simplified', { count: info.simplifiedFrom }));
   }
-  const coarser = info.coarser + (leftOut?.coarser ?? 0);
-  if (coarser) {
-    counts.push(t('import.coarser', { count: coarser }));
-  }
-  if (leftOut?.hidden) {
-    counts.push(t('import.hidden', { count: leftOut.hidden }));
-  }
-  if (leftOut?.unread) {
-    counts.push(t('import.unread', { count: leftOut.unread }));
-  }
-  if (info.collision) {
-    counts.push(t('import.collision', { count: info.collision }));
-  }
+  counts.push(...missing);
   if (info.cameras.length && !toPlace) {
     counts.push(t('import.cameras', { count: info.cameras.length }));
   }

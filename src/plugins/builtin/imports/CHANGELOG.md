@@ -6,7 +6,7 @@
 
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.
 - **NURBS surfaces of FBX files come in** as faces, as finely as the file says, with their material. Trimmed ones still stay out.
-- **The import message says what an FBX file holds and the import leaves out**: hidden parts, coarser levels of detail, trimmed surfaces.
+- **The import message says what an FBX file holds and the import leaves out**: hidden parts, coarser levels of detail, trimmed surfaces – also when nothing else is in the file.
 - **FBX files hold a second set of texture coordinates**, read and written: a relief, gloss, metal or glow picture that lies otherwise than the colour picture does so in the file too. Until now such pictures stayed out of exported files and lay wrong in imported ones.
 
 ### Fixed
