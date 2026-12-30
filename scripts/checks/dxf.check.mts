@@ -1,6 +1,6 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
-import { bulgePoints, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
+import { bulgePoints, paletteColor, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
 import { dxfText, layerName } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
@@ -444,5 +444,63 @@ assert.deepEqual(solid.meshes[1].corners.slice(3), [
   [0, 0, 1],
 ]);
 assert.deepEqual([solid.segments.length, solid.skipped], [0, {}]);
+
+// colours: AutoCAD's palette, a layer's, a face's own; hidden layers; invisible parts stay out
+assert.deepEqual([1, 7, 10, 11, 12, 30, 130, 175, 249, 251, 0, 256].map(paletteColor), [
+  '#ff0000',
+  null,
+  '#ff0000',
+  '#ff8080',
+  '#a50000',
+  '#ff8000',
+  '#00ffff',
+  '#40407f',
+  '#261318',
+  '#5b5b5b',
+  null,
+  null,
+]);
+const tone = (...own: number[][]) => [...looseFace([0, 0, 0], [1, 0, 0], [0, 1, 0]), ...own];
+const layerOf = (name: string, flags: number, color: number) => [
+  [0, 'LAYER'],
+  [2, name],
+  [70, flags],
+  [62, color],
+];
+const tinted = parseDxf(
+  dxf([
+    ...section('TABLES', [
+      [0, 'TABLE'],
+      [2, 'LAYER'],
+      ...layerOf('SKIN', 0, 5),
+      ...layerOf('Off', 0, -3),
+      ...layerOf('Frozen', 1, 7),
+      [0, 'ENDTAB'],
+    ]),
+    ...section('ENTITIES', [
+      ...tone(),
+      ...tone([62, 1]),
+      ...tone([62, 1], [420, 0x123456]),
+      ...tone([62, 0]),
+      ...tone([60, 1]),
+      [0, 'POLYLINE'],
+      [60, 1],
+      ...vertex(0, 0, 0, 0),
+      ...vertex(1, 0, 0, 0),
+      [0, 'SEQEND'],
+    ]),
+    [0, 'EOF'],
+  ]),
+);
+assert.deepEqual(
+  tinted.meshes.map(({ colors }) => colors),
+  [['#0000ff', '#ff0000', '#123456', null]],
+);
+assert.deepEqual(Object.fromEntries(tinted.layers), {
+  skin: { color: '#0000ff', isHidden: false },
+  off: { color: '#00ff00', isHidden: true },
+  frozen: { color: null, isHidden: true },
+});
+assert.deepEqual([tinted.segments.length, tinted.skipped], [0, {}]);
 
 console.log('dxf ok');

@@ -16,7 +16,7 @@ const TRIANGLE_LIMIT = 200_000;
 /** blocks inside blocks inside … – deeper than this is a loop in the file */
 const MAX_NESTING = 20;
 
-/** a colour for a new tag, from its name – the same layer gets the same colour each time */
+/** a colour for a new tag whose layer has none, from its name – the same layer gets the same colour each time */
 const tagColour = (name: string) => {
   let hash = 0;
   for (const character of name) {
@@ -44,9 +44,9 @@ export const importDxf = async (file: File, editor: Editor) => {
   );
   const detectFaces = segmentCount <= FACE_LIMIT;
   const layers = new Set<string>();
-  /** layer "0" is every drawing's default – no tag for it */
+  /** layer "0" is every drawing's default – no tag for it, unless it is hidden */
   const tagOf = (layer: string) => {
-    if (layer === '0') {
+    if (layer === '0' && !drawing.layers.get(layer)?.isHidden) {
       return undefined;
     }
     layers.add(layer);
@@ -74,12 +74,13 @@ export const importDxf = async (file: File, editor: Editor) => {
   const built = new Map<DxfMesh, { mesh: PreparedMesh; origin: THREE.Vector3 }>();
   if (meshes.length) {
     const origins = meshes.map(({ corners }) => new THREE.Box3().setFromPoints(corners.map(point)).min);
+    const colors = [...new Set(meshes.flatMap((mesh) => mesh.colors))].filter((color) => color !== null);
     const prepared = await runMeshJob({
       kind: 'triangles',
-      materialNames: [],
-      groups: meshes.map(({ corners }, k) => ({
+      materialNames: colors,
+      groups: meshes.map(({ corners, colors: own }, k) => ({
         positions: Float64Array.from(corners.flatMap((corner) => point(corner).sub(origins[k]).toArray())),
-        materials: new Int32Array(corners.length / 3).fill(-1),
+        materials: Int32Array.from(own, (color) => (color === null ? -1 : colors.indexOf(color))),
         uvs: new Float32Array(corners.length * 2).fill(NaN),
       })),
     });
@@ -105,6 +106,10 @@ export const importDxf = async (file: File, editor: Editor) => {
           const title = mesh.layer === '0' ? 'Mesh' : mesh.layer; // i18n-ignore – fallback name
           const group = model.newDefinition(model.uniqueDefName(title), false);
           faceCount += unpackInto(group.entities, faces);
+          // CAD programs do not care which way a face looks: its colour is on both sides
+          for (const face of group.entities.faces.values()) {
+            face.backMaterial ??= face.material;
+          }
           const at = origin.clone().sub(point(base));
           entities.addInstance(group, new THREE.Matrix4().makeTranslation(at), title).tag = tagOf(mesh.layer);
         }
@@ -137,7 +142,8 @@ export const importDxf = async (file: File, editor: Editor) => {
     fill(definition.entities, drawing, [0, 0, 0], 0);
     for (const layer of layers) {
       if (!model.tags.some((tag) => tag.name === layer)) {
-        model.tags.push({ name: layer, visible: true, color: tagColour(layer) });
+        const { color = null, isHidden = false } = drawing.layers.get(layer.toLowerCase()) ?? {};
+        model.tags.push({ name: layer, visible: !isHidden, color: color ?? tagColour(layer) });
       }
     }
     const instance = editor.entities.addInstance(definition, new THREE.Matrix4(), name);

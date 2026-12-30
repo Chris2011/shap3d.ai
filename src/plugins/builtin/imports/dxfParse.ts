@@ -27,6 +27,14 @@ export interface DxfMesh {
   layer: string;
   /** three corners per triangle */
   corners: Point3[];
+  /** #rrggbb per triangle – null where the drawing leaves it black or white, as the background asks */
+  colors: (string | null)[];
+}
+
+export interface DxfLayer {
+  color: string | null;
+  /** switched off or frozen */
+  isHidden: boolean;
 }
 
 /** a block's lines, meshes and inserts, measured from its base point */
@@ -43,6 +51,8 @@ export interface DxfDrawing {
   inserts: DxfInsert[];
   /** the blocks by name – only those with something in them */
   blocks: Record<string, DxfBlock>;
+  /** by name in lower case – the drawing's own names may differ in that */
+  layers: Map<string, DxfLayer>;
   /** metres per drawing unit – null when the file does not say */
   unit: number | null;
   /** entity types that were left out, with how many of each */
@@ -86,6 +96,33 @@ const fromPlane = (point: Point3, up?: Point3): Point3 => {
   }
   const axes = planeAxes(up);
   return [0, 1, 2].map((part) => axes.reduce((sum, axis, k) => sum + axis[part] * point[k], 0)) as Point3;
+};
+
+const hex = (parts: number[]) => `#${parts.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
+
+/** a colour of AutoCAD's numbered palette (1 … 255) – null for 7, which is black or white, and for no colour */
+export const paletteColor = (index: number): string | null => {
+  const plain = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', null, '#808080', '#c0c0c0'];
+  if (index >= 1 && index <= 9) {
+    return plain[index - 1];
+  }
+  if (index >= 250 && index <= 255) {
+    const grey = [51, 91, 132, 173, 214, 255][index - 250];
+    return hex([grey, grey, grey]);
+  }
+  if (!(index >= 10 && index < 250)) {
+    return null;
+  }
+  // 24 hues, each in 5 shades from bright to dark, every other one half as strong
+  const hue = Math.floor(index / 10 - 1) / 4;
+  const bright = [255, 165, 127, 76, 38][Math.floor((index % 10) / 2)];
+  const strength = index % 2 ? 0.5 : 1;
+  return hex(
+    [5, 3, 1].map((shift) => {
+      const turned = (shift + hue) % 6;
+      return bright * (1 - strength * Math.max(0, Math.min(turned, 4 - turned, 1)));
+    }),
+  );
 };
 
 /** segments for a full circle – as the app draws circles */
@@ -231,9 +268,10 @@ export const parseDxf = (text: string): DxfDrawing => {
   const pairs = pairsOf(text);
   const top: DxfBlock = { base: [0, 0, 0], segments: [], meshes: [], inserts: [] };
   const blocks: Record<string, DxfBlock> = {};
+  const layers = new Map<string, DxfLayer>();
   const skipped: Record<string, number> = {};
   /** where entities go: the drawing, or the block being read */
-  let target: DxfBlock | null = top;
+  let target: DxfBlock | null = null;
   let unit: number | null = null;
 
   // $INSUNITS in the header
@@ -252,13 +290,14 @@ export const parseDxf = (text: string): DxfDrawing => {
     }
   };
 
-  /** faces into `mesh`, as triangles */
-  const addFaces = (mesh: DxfMesh, faces: (Point3 | undefined)[][]) => {
+  /** faces of one colour into `mesh`, as triangles */
+  const addFaces = (mesh: DxfMesh, faces: (Point3 | undefined)[][], color: string | null) => {
     for (const face of faces) {
       const corners = face.filter((corner) => corner?.every(Number.isFinite)) as Point3[];
       if (corners.length === face.length) {
         for (let index = 2; index < corners.length; index++) {
           mesh.corners.push(corners[0], corners[index - 1], corners[index]);
+          mesh.colors.push(color);
         }
       }
     }
@@ -267,14 +306,23 @@ export const parseDxf = (text: string): DxfDrawing => {
   let loose = new Map<string, DxfMesh>();
 
   /** an old-style POLYLINE being collected from its VERTEX entities */
-  let polyline: { layer: string; up?: Point3; closed: boolean; points: Point3[]; bulges: number[]; faces?: number[][] } | null = null;
+  let polyline: {
+    layer: string;
+    color: string | null;
+    up?: Point3;
+    closed: boolean;
+    points: Point3[];
+    bulges: number[];
+    faces?: number[][];
+  } | null = null;
   const finishPolyline = () => {
     if (polyline?.faces) {
-      const { layer, points, faces } = polyline;
-      const mesh: DxfMesh = { layer, corners: [] };
+      const { layer, points, faces, color } = polyline;
+      const mesh: DxfMesh = { layer, corners: [], colors: [] };
       addFaces(
         mesh,
         faces.map((face) => face.map((corner) => points[corner])),
+        color,
       );
       if (mesh.corners.length) {
         target?.meshes.push(mesh);
@@ -329,11 +377,32 @@ export const parseDxf = (text: string): DxfDrawing => {
         return points;
       };
       const layer = body.find(([code]) => code === 8)?.[1] ?? '0';
+      if (number(60) === 1) {
+        // there, but not to be seen – as the other shapes of a dynamic block
+        if (type === 'POLYLINE') {
+          finishPolyline();
+        }
+        continue;
+      }
+      /** its own colour: any (420), one of the palette (62) or its layer's; 0 is that of the block around it */
+      const colorOf = () => {
+        const [mixed, numbered] = [number(420, -1), number(62, 256)];
+        if (mixed >= 0) {
+          return hex([(mixed >> 16) & 255, (mixed >> 8) & 255, mixed & 255]);
+        }
+        return numbered === 256 ? (layers.get(layer.toLowerCase())?.color ?? null) : paletteColor(Math.abs(numbered));
+      };
       const facing: Point3 = [number(210), number(220), number(230, 1)];
       const isTurned = facing.every(Number.isFinite) && facing.some(Boolean) && (facing[0] !== 0 || facing[1] !== 0 || facing[2] < 0);
       /** what the plane of a flat entity faces, where that is not up */
       const up = isTurned ? facing : undefined;
       switch (type) {
+        case 'LAYER':
+          layers.set((body.find(([code]) => code === 2)?.[1] ?? '').toLowerCase(), {
+            color: colorOf(),
+            isHidden: number(62) < 0 || (number(70) & 1) === 1,
+          });
+          break;
         case 'LINE':
           line(
             [
@@ -404,7 +473,7 @@ export const parseDxf = (text: string): DxfDrawing => {
               bulges[bulges.length - 1] = Number(value);
             }
           }
-          polyline = { layer, up, closed: (number(70) & 1) === 1, points, bulges };
+          polyline = { layer, color: null, up, closed: (number(70) & 1) === 1, points, bulges };
           finishPolyline();
           break;
         }
@@ -414,7 +483,7 @@ export const parseDxf = (text: string): DxfDrawing => {
           /** a grid that is smoothed also holds the points that shape it, before those that lie on it */
           const [rows, columns] = number(75) ? [number(73), number(74)] : [number(71), number(72)];
           // one in space (8) has its points in the drawing's axes
-          polyline = { layer, up: flags & 8 ? undefined : up, closed: (flags & 1) === 1, points: [], bulges: [] };
+          polyline = { layer, color: colorOf(), up: flags & 8 ? undefined : up, closed: (flags & 1) === 1, points: [], bulges: [] };
           if (flags & 64) {
             // its faces follow the points
             polyline.faces = [];
@@ -443,10 +512,10 @@ export const parseDxf = (text: string): DxfDrawing => {
           const corners = [10, 11, 12, 13].flatMap((code) => pointsAt(code).slice(0, 1));
           let mesh = loose.get(layer);
           if (!mesh) {
-            loose.set(layer, (mesh = { layer, corners: [] }));
+            loose.set(layer, (mesh = { layer, corners: [], colors: [] }));
             target?.meshes.push(mesh);
           }
-          addFaces(mesh, [corners]);
+          addFaces(mesh, [corners], colorOf());
           break;
         }
         case 'SEQEND':
@@ -489,6 +558,7 @@ export const parseDxf = (text: string): DxfDrawing => {
     }
     finishPolyline();
   };
+  readSection('TABLES');
   readSection('BLOCKS');
   target = top;
   loose = new Map();
@@ -509,6 +579,7 @@ export const parseDxf = (text: string): DxfDrawing => {
     meshes: top.meshes,
     inserts: top.inserts.filter((insert) => blocks[insert.block]),
     blocks,
+    layers,
     unit,
     skipped,
   };
