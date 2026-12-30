@@ -1,7 +1,7 @@
 // Reading an ASCII DXF drawing into straight segments and triangles: lines, polylines (with arcs from their bulges), circles, arcs,
-// ellipses and splines, faces and meshes, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
+// ellipses and splines, faces, meshes and texts, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
 // text only – checked in scripts/checks/dxf.check.mts.
-// shortcut: text, hatches and solids (3DSOLID, in a closed format) are counted as left out – read them when drawings need them.
+// shortcut: hatches and solids (3DSOLID, in a closed format) are counted as left out – read them when drawings need them.
 
 export type Point3 = [number, number, number];
 
@@ -31,23 +31,42 @@ export interface DxfMesh {
   colors: (string | null)[];
 }
 
+/** lines of text in a plane: placed like a block (see DxfInsert), `across` 0 … 1 from their left to their right end */
+export interface DxfText {
+  lines: string[];
+  /** of a capital letter */
+  height: number;
+  across: number;
+  /** how high the first line stands above `at`, and how far down each further one follows */
+  first: number;
+  pitch: number;
+  at: Point3;
+  scale: Point3;
+  rotation: number;
+  up?: Point3;
+  layer: string;
+  color: string | null;
+}
+
 export interface DxfLayer {
   color: string | null;
   /** switched off or frozen */
   isHidden: boolean;
 }
 
-/** a block's lines, meshes and inserts, measured from its base point */
+/** a block's lines, meshes, texts and inserts, measured from its base point */
 export interface DxfBlock {
   base: Point3;
   segments: DxfSegment[];
   meshes: DxfMesh[];
+  texts: DxfText[];
   inserts: DxfInsert[];
 }
 
 export interface DxfDrawing {
   segments: DxfSegment[];
   meshes: DxfMesh[];
+  texts: DxfText[];
   inserts: DxfInsert[];
   /** the blocks by name – only those with something in them */
   blocks: Record<string, DxfBlock>;
@@ -250,6 +269,64 @@ const throughPoints = (points: Point3[]) => {
   return splinePoints(3, knots, corners);
 };
 
+/** the file's text: UTF-8 since AutoCAD 2007, before in the code page the file names */
+export const decodeDxf = (bytes: ArrayBuffer): string => {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    const page = /\$DWGCODEPAGE\s+3\s+ANSI_(\d+)/i.exec(new TextDecoder('latin1').decode(bytes.slice(0, 20_000)))?.[1] ?? '1252';
+    const asian: Record<string, string> = { 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5' };
+    try {
+      return new TextDecoder(asian[page] ?? `windows-${page}`).decode(bytes);
+    } catch {
+      return new TextDecoder('windows-1252').decode(bytes);
+    }
+  }
+};
+
+/** signs that CAD programs write in codes: %%c for a diameter, \U+00B2 for ² */
+const withSigns = (text: string) =>
+  text
+    .replace(/\\U\+([0-9a-f]{4})/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
+    .replace(/%%(\d{3}|[a-z%])/gi, (_, code: string) =>
+      /\d/.test(code) ? String.fromCharCode(Number(code)) : ({ d: '°', c: 'Ø', p: '±', '%': '%' }[code.toLowerCase()] ?? ''),
+    );
+
+/** the lines of an MTEXT without what it says of fonts, colours and sizes: {\fArial|b1;Room}\P12 m² */
+export const mtextLines = (text: string): string[] =>
+  text
+    .replace(
+      /\\U\+[0-9A-Fa-f]{4}|\\S([^;]*);|\\[fFHWQTACcp][^;\\]*;|\\([PNX])|\\([\\{}~])|\\[LlOoKk]|\^([IJ])|[{}]/g,
+      (all, stacked?: string, isBreak?: string, sign?: string, control?: string) => {
+        if (all.startsWith('\\U')) {
+          return all;
+        }
+        if (stacked !== undefined) {
+          return stacked.replace(/[#^]/, '/');
+        }
+        return isBreak || control === 'J' ? '\n' : control || sign === '~' ? ' ' : (sign ?? '');
+      },
+    )
+    .split('\n')
+    .map((line) => withSigns(line).trimEnd());
+
+/** a letter is about this wide, in heights of a capital – to break lines where the drawing does */
+const LETTER_WIDTH = 0.75;
+/** breaks lines between words so that they stay within `most` letters */
+const wrapped = (lines: string[], most: number) =>
+  lines.flatMap((line) => {
+    const made = [''];
+    for (const word of line.split(' ')) {
+      const last = made[made.length - 1];
+      if (last && last.length + 1 + word.length > most) {
+        made.push(word);
+      } else {
+        made[made.length - 1] = last ? `${last} ${word}` : word;
+      }
+    }
+    return made;
+  });
+
 /** the file as [code, value] pairs */
 const pairsOf = (text: string): [number, string][] => {
   const lines = text.split(/\r?\n/);
@@ -259,14 +336,17 @@ const pairsOf = (text: string): [number, string][] => {
     if (!Number.isInteger(code)) {
       throw new Error('not a DXF drawing'); // i18n-ignore – the caller shows its own message
     }
-    pairs.push([code, lines[index + 1].trim()]);
+    // a long text comes in pieces (3, then 1): the space at the end of one belongs to it
+    pairs.push([code, code === 1 || code === 3 ? lines[index + 1] : lines[index + 1].trim()]);
   }
   return pairs;
 };
 
 export const parseDxf = (text: string): DxfDrawing => {
   const pairs = pairsOf(text);
-  const top: DxfBlock = { base: [0, 0, 0], segments: [], meshes: [], inserts: [] };
+  const top: DxfBlock = { base: [0, 0, 0], segments: [], meshes: [], texts: [], inserts: [] };
+  const isEmpty = ({ segments, meshes, texts, inserts }: DxfBlock) =>
+    !segments.length && !meshes.length && !texts.length && !inserts.length;
   const blocks: Record<string, DxfBlock> = {};
   const layers = new Map<string, DxfLayer>();
   const skipped: Record<string, number> = {};
@@ -339,6 +419,13 @@ export const parseDxf = (text: string): DxfDrawing => {
       );
     }
     polyline = null;
+  };
+  /** `share`: 0 = the top of the text lies at its point, 0.5 its middle, 1 its last line, null its first */
+  const addText = (words: Omit<DxfText, 'first'>, share: number | null) => {
+    const { lines, height, pitch } = words;
+    if (height > 0 && lines.some((row) => row.trim()) && [...words.at, words.rotation, height].every(Number.isFinite)) {
+      target?.texts.push({ ...words, first: share === null ? 0 : share * (height + (lines.length - 1) * pitch) - height });
+    }
   };
   /** the entities of a section, each starting with a 0 pair – in BLOCKS, between BLOCK and ENDBLK */
   const readSection = (name: string) => {
@@ -525,12 +612,70 @@ export const parseDxf = (text: string): DxfDrawing => {
           addFaces(mesh, [corners], colorOf());
           break;
         }
+        case 'TEXT':
+        case 'ATTRIB': {
+          const [sideways, upwards] = [number(72), number(73)];
+          // stretched between two points (3, 5) it begins at the first, as one without a side to lie on
+          const isPlain = (!sideways && !upwards) || sideways === 3 || sideways === 5;
+          const at: Point3 = isPlain ? [number(10), number(20), number(30)] : [number(11), number(21), number(31)];
+          if (type === 'TEXT' || !(number(70) & 1)) {
+            addText(
+              {
+                lines: [withSigns(body.find(([code]) => code === 1)?.[1] ?? '')],
+                height: number(40),
+                across: isPlain ? 0 : sideways === 2 ? 1 : sideways ? 0.5 : 0,
+                pitch: 0,
+                at: fromPlane(at, up),
+                scale: [number(41, 1) || 1, 1, 1],
+                rotation: number(50),
+                ...(up && { up }),
+                layer,
+                color: colorOf(),
+              },
+              isPlain ? null : sideways === 4 || upwards === 2 ? 0.5 : upwards === 3 ? 0 : 1,
+            );
+          }
+          break;
+        }
+        case 'MTEXT': {
+          const height = number(40);
+          const [attached, width] = [number(71, 1) - 1, number(41)];
+          const lines = mtextLines(
+            body
+              .filter(([code]) => code === 3 || code === 1)
+              .map(([, value]) => value)
+              .join(''),
+          );
+          // which way it reads: an angle, or a direction in the drawing's axes
+          const way = pointsAt(11)[0];
+          const [x, y] = planeAxes(up ?? [0, 0, 1]).map((axis) => (way ? axis.reduce((sum, part, k) => sum + part * way[k], 0) : 0));
+          addText(
+            {
+              lines: width > 0 && height > 0 ? wrapped(lines, width / (LETTER_WIDTH * height)) : lines,
+              height,
+              across: (attached % 3) / 2,
+              // five thirds of the height from line to line, times the drawing's own factor
+              pitch: ((number(44, 1) || 1) * height * 5) / 3,
+              at: [number(10), number(20), number(30)],
+              scale: [1, 1, 1],
+              rotation: way ? (Math.atan2(y, x) * 180) / Math.PI : number(50),
+              ...(up && { up }),
+              layer,
+              color: colorOf(),
+            },
+            Math.floor(attached / 3) / 2,
+          );
+          break;
+        }
+        case 'ATTDEF':
+          // what a block asks for: the answers (ATTRIB) stand beside each insert
+          break;
         case 'SEQEND':
           finishPolyline();
           break;
         case 'BLOCK': {
           const name = body.find(([code]) => code === 2)?.[1] ?? '';
-          target = blocks[name] = { base: [number(10), number(20), number(30)], segments: [], meshes: [], inserts: [] };
+          target = blocks[name] = { base: [number(10), number(20), number(30)], segments: [], meshes: [], texts: [], inserts: [] };
           loose = new Map();
           break;
         }
@@ -570,7 +715,7 @@ export const parseDxf = (text: string): DxfDrawing => {
   target = top;
   loose = new Map();
   readSection('ENTITIES');
-  if (!top.segments.length && !top.meshes.length && !top.inserts.length) {
+  if (isEmpty(top)) {
     // everything drawn on the sheet: then that is the drawing
     delete skipped.PAPERSPACE;
     isSheet = true;
@@ -578,7 +723,7 @@ export const parseDxf = (text: string): DxfDrawing => {
   }
   // empty blocks (a layout's *Paper_Space, an empty definition) are no components
   for (const [name, block] of Object.entries(blocks)) {
-    if (!block.segments.length && !block.meshes.length && !block.inserts.length) {
+    if (isEmpty(block)) {
       delete blocks[name];
     }
   }
@@ -590,6 +735,7 @@ export const parseDxf = (text: string): DxfDrawing => {
   return {
     segments: top.segments,
     meshes: top.meshes,
+    texts: top.texts,
     inserts: top.inserts.filter((insert) => blocks[insert.block]),
     blocks,
     layers,

@@ -11,6 +11,8 @@ export interface TextOptions {
   font?: string;
   filled?: boolean;
   upright?: boolean;
+  /** where the first line begins, in the plane of the text */
+  at?: { x: number; y: number };
 }
 
 const dedupe = (points: THREE.Vector2[]): THREE.Vector2[] => {
@@ -37,7 +39,9 @@ export const buildText = (entities: Entities, text: string, options: TextOptions
     loadFont(fontId).catch(() => {});
     throw new Error(t('text3d.errors.stillLoading', { id: fontId }));
   }
-  const map = (point: THREE.Vector2) => (options.upright ? new THREE.Vector3(point.x, 0, point.y) : new THREE.Vector3(point.x, point.y, 0));
+  const { x, y } = options.at ?? { x: 0, y: 0 };
+  const map = (point: THREE.Vector2) =>
+    options.upright ? new THREE.Vector3(point.x + x, 0, point.y + y) : new THREE.Vector3(point.x + x, point.y + y, 0);
   const faces: number[] = [];
   for (const shape of font.shapes(text, options.size)) {
     const extracted = shape.extractPoints(6);

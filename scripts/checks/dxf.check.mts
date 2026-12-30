@@ -1,6 +1,6 @@
 // Self-check of the DXF import's reader – run with: node scripts/checks/dxf.check.mts
 import assert from 'node:assert/strict';
-import { bulgePoints, paletteColor, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
+import { bulgePoints, decodeDxf, mtextLines, paletteColor, parseDxf, splinePoints } from '../../src/plugins/builtin/imports/dxfParse.ts';
 import { dxfText, layerName } from '../../src/plugins/builtin/imports/dxfExport.ts';
 
 /** a DXF file from [code, value] pairs */
@@ -65,7 +65,7 @@ const drawing = parseDxf(
       [0, 'INSERT'],
       [8, '0'],
       [2, 'Door'],
-      [0, 'TEXT'],
+      [0, 'HATCH'],
       [8, '0'],
     ]),
     [0, 'EOF'],
@@ -73,7 +73,7 @@ const drawing = parseDxf(
 );
 
 assert.equal(drawing.unit, 0.001, 'millimetres');
-assert.deepEqual(drawing.skipped, { INSERT: 1, TEXT: 1 });
+assert.deepEqual(drawing.skipped, { INSERT: 1, HATCH: 1 });
 const byLayer = (layer: string) => drawing.segments.filter((segment) => segment.layer === layer);
 assert.deepEqual(byLayer('Walls'), [{ start: [0, 0, 0], end: [1000, 0, 0], layer: 'Walls' }]);
 
@@ -522,6 +522,65 @@ const stamp = parseDxf(
   ]),
 );
 assert.equal(stamp.blocks.Stamp.segments.length, 1, 'a block drawn on the sheet, placed in the model');
-assert.deepEqual(readSheet(...frame, [0, 'TEXT']), [[420, 5], { TEXT: 1 }]);
+assert.deepEqual(readSheet(...frame, [0, 'HATCH']), [[420, 5], { HATCH: 1 }]);
+
+// texts: codes for signs, formats left out, where they stand
+assert.deepEqual(mtextLines('{\\fArial|b1|i0;Bad} \\H2.5x;12\\U+00B2\\P\\C1;a\\\\b \\{x\\}\\~\\S1/2; %%c20'), [
+  'Bad 12²',
+  'a\\b {x} 1/2 Ø20',
+]);
+const texts = parseDxf(
+  dxf([
+    ...section('ENTITIES', [
+      [0, 'TEXT'],
+      [1, '%%p0.5%%d %%uK%%u'],
+      [10, 1],
+      [20, 2],
+      [40, 3],
+      [50, 90],
+      [0, 'TEXT'],
+      [1, 'middle'],
+      [10, 9],
+      [11, 5],
+      [21, 6],
+      [40, 2],
+      [72, 1],
+      [73, 2],
+      [230, -1],
+      [0, 'ATTRIB'],
+      [1, 'secret'],
+      [40, 1],
+      [70, 1],
+      [0, 'ATTDEF'],
+      [1, 'ask'],
+      [40, 1],
+      [0, 'MTEXT'],
+      [10, 7],
+      [40, 3],
+      [41, 25],
+      [71, 9],
+      [3, 'one two '],
+      [1, 'three four'],
+      [11, 0],
+      [21, 1],
+    ]),
+    [0, 'EOF'],
+  ]),
+).texts;
+assert.deepEqual(
+  texts.map(({ lines, at, across, first, rotation }) => [lines, rounded(at), across, first, Math.round(rotation)]),
+  [
+    [['±0.5° K'], [1, 2, 0], 0, 0, 90],
+    [['middle'], [-5, 6, 0], 0.5, -1, 0],
+    [['one two', 'three four'], [7, 0, 0], 1, 5, 90],
+  ],
+);
+// older files name their code page
+const old = (page: string, ...bytes: number[]) =>
+  Uint8Array.from([...new TextEncoder().encode(`9\r\n$DWGCODEPAGE\r\n  3\r\n${page}\r\n`), ...bytes]).buffer;
+assert.ok(decodeDxf(old('ANSI_1252', 0x54, 0xfc, 0x72)).endsWith('Tür'));
+assert.ok(decodeDxf(old('ANSI_1251', 0xc4, 0xee, 0xec)).endsWith('Дом'));
+assert.ok(decodeDxf(old('dos850', 0xfc)).endsWith('ü'), 'an unknown one');
+assert.ok(decodeDxf(old('ANSI_1252', ...new TextEncoder().encode('Tür'))).endsWith('Tür'));
 
 console.log('dxf ok');

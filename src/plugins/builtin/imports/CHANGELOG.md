@@ -5,6 +5,7 @@
 ### Added
 
 - **Faces and meshes of DXF drawings come in** (`3DFACE`, polyface and grid meshes), each mesh a group on its layer's tag. Until now loose faces were left out and meshes came as tangled lines.
+- **Texts of DXF drawings come in** as flat letters, each text a group: single and multi-line ones and the attributes of blocks, with their place, height, direction and colour.
 - **Colours of DXF drawings come in**: faces in their own colour or their layer's, the tags in the colour of their layers. Layers that are off or frozen come in as hidden tags, and invisible parts, as in dynamic blocks, stay out.
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
 - **Rows and columns of a DXF block come in whole**, not only the first copy.
@@ -15,6 +16,7 @@
 
 ### Fixed
 
+- **Umlauts and other signs of older DXF drawings** (before AutoCAD 2007) are read right, in layer names too.
 - **The frame and title block of a DXF layout no longer lie over the model**: what is drawn on the sheet stays out, and the message counts it (`PAPERSPACE`). A drawing that is all on the sheet comes in as before.
 - **Mirrored arcs, polylines and blocks of DXF drawings lie where they belong**, as do those drawn in an upright plane. Until now mirrored ones landed on the other side of the drawing.
 - **Pictures that repeat in an FBX file repeat here too**, moved and turned as the file says. Until now each lay on once. Blender writes the size of a tile where Autodesk's programs write how often it repeats; both are read as they are meant.

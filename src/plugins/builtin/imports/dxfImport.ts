@@ -1,4 +1,4 @@
-// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag, each mesh a group in it – one undo step. Closed
+// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag, each mesh and each text a group in it – one undo step. Closed
 // flat outlines become faces (ready to push/pull), as when drawing them. Each block becomes a component, placed where the
 // drawing inserts it – change one door and every door changes.
 import * as THREE from 'three';
@@ -7,12 +7,24 @@ import type { Definition, Entities } from '../../../core/model';
 import { t } from '../../../i18n';
 import { runMeshJob } from '../../../scripting/meshJobs';
 import { unpackInto, type PreparedMesh } from '../../../scripting/preparedMesh';
-import { parseDxf, planeAxes, type DxfBlock, type DxfInsert, type DxfMesh, type Point3 } from './dxfParse';
+import { loadFont } from '../text3d/fonts';
+import { buildText } from '../text3d/text';
+import { decodeDxf, parseDxf, planeAxes, type DxfBlock, type DxfInsert, type DxfMesh, type DxfText, type Point3 } from './dxfParse';
 
 /** above this many segments edges are not joined into faces – finding faces among that many takes long */
 const FACE_LIMIT = 5000;
 /** above this many triangles the app gets slow */
 const TRIANGLE_LIMIT = 200_000;
+/** letters of all texts together – each is a face with its curves */
+const LETTER_LIMIT = 5000;
+/** has the signs of drawings too: ², Ø, °, ± */
+const FONT = 'roboto';
+/** the size a font has for capitals of height 1 */
+const CAPITAL = 1 / 0.711;
+/** texts lie this far above their plane, in heights of a capital: in a floor's own face they would flicker */
+const TEXT_LIFT = 0.02;
+/** for texts that are black or white, as the background asks: seen on both */
+const TEXT_COLOR = '#808080';
 /** blocks inside blocks inside … – deeper than this is a loop in the file */
 const MAX_NESTING = 20;
 
@@ -28,11 +40,11 @@ const tagColour = (name: string) => {
 export const importDxf = async (file: File, editor: Editor) => {
   let drawing;
   try {
-    drawing = parseDxf(await file.text());
+    drawing = parseDxf(decodeDxf(await file.arrayBuffer()));
   } catch {
     throw new Error(t('imports.errors.dxfUnreadable', { name: file.name }));
   }
-  if (!drawing.segments.length && !drawing.meshes.length && !drawing.inserts.length) {
+  if (![drawing.segments, drawing.meshes, drawing.texts, drawing.inserts].some((list) => list.length)) {
     throw new Error(t('imports.errors.dxfEmpty'));
   }
   // a drawing without a unit is taken as millimetres, as most CAD drawings are
@@ -57,7 +69,7 @@ export const importDxf = async (file: File, editor: Editor) => {
     return [x, y, z] as const;
   };
   /** where an insert puts its block: scaled, turned about z, put into its plane and moved to its point */
-  const placement = (insert: DxfInsert, base: number[]) =>
+  const placement = (insert: Pick<DxfInsert, 'at' | 'up' | 'rotation' | 'scale'>, base: number[]) =>
     new THREE.Matrix4().compose(
       point(insert.at).sub(point(base)),
       new THREE.Quaternion()
@@ -86,6 +98,32 @@ export const importDxf = async (file: File, editor: Editor) => {
     });
     meshes.forEach((mesh, k) => built.set(mesh, { mesh: prepared[k], origin: origins[k] }));
   }
+  /** the texts that come in */
+  const written = new Set<DxfText>();
+  let letters = 0;
+  for (const text of [drawing, ...Object.values(drawing.blocks)].flatMap((block) => block.texts)) {
+    letters += text.lines.join('').length;
+    if (letters > LETTER_LIMIT) {
+      drawing.skipped.TEXT = (drawing.skipped.TEXT ?? 0) + 1;
+    } else {
+      written.add(text);
+    }
+  }
+  const font = written.size ? await loadFont(FONT) : null;
+  /** a text as flat faces, its point at the origin */
+  const writeText = (entities: Entities, { lines, height, across, first, pitch, color }: DxfText) => {
+    const size = height * scale * CAPITAL;
+    lines.forEach((line, row) => {
+      const ends = across ? font!.shapes(line, size).flatMap((shape) => shape.getPoints(2).map(({ x }) => x)) : [];
+      const width = ends.reduce((most, x) => Math.max(most, x), 0);
+      buildText(entities, line, { size, depth: 0, font: FONT, at: { x: -across * width, y: (first - row * pitch) * scale } });
+    });
+    for (const face of entities.faces.values()) {
+      face.material = face.backMaterial = color ?? TEXT_COLOR;
+    }
+    // small letters would vanish under their outlines
+    entities.edges.forEach((edge) => (edge.soft = true));
+  };
   let faceCount = 0;
   /** the blocks made into components, by name */
   const components = new Map<string, Definition>();
@@ -113,6 +151,13 @@ export const importDxf = async (file: File, editor: Editor) => {
           const at = origin.clone().sub(point(base));
           entities.addInstance(group, new THREE.Matrix4().makeTranslation(at), title).tag = tagOf(mesh.layer);
         }
+      }
+      for (const text of block.texts.filter((one) => written.has(one))) {
+        const title = text.lines.join(' ').trim().slice(0, 40);
+        const group = model.newDefinition(model.uniqueDefName(title), false);
+        writeText(group.entities, text);
+        const lifted = placement(text, base).multiply(new THREE.Matrix4().makeTranslation(0, 0, text.height * scale * TEXT_LIFT));
+        entities.addInstance(group, lifted, title).tag = tagOf(text.layer);
       }
       for (const insert of block.inserts) {
         const component = componentOf(insert.block, depth + 1);
