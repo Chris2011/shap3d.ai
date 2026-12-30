@@ -225,8 +225,47 @@ export const answerOf = async (job: MeshJob): Promise<{ answer: MeshJobAnswer; t
   }
 };
 
-/** Runs a job in a worker of its own, which goes away afterwards. Without workers it happens here. */
+/** fewer triangles than these per worker cost more to start it than they save */
+const WORTH_WORKER = 10_000;
+/** each worker needs memory for its share of the model */
+const MAX_WORKERS = 4;
+
+/** the numbers of the groups for up to `most` workers: the biggest first, each to the one with the least to do */
+export const shareGroups = (sizes: number[], most: number) => {
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  const count = Math.max(1, Math.min(most, sizes.length, Math.floor(total / WORTH_WORKER)));
+  const shares = Array.from({ length: count }, () => ({ load: 0, groups: [] as number[] }));
+  for (const [group, size] of [...sizes.entries()].sort((left, right) => right[1] - left[1])) {
+    const least = shares.reduce((best, share) => (share.load < best.load ? share : best));
+    least.load += size;
+    least.groups.push(group);
+  }
+  return shares.map(({ groups }) => groups);
+};
+
+/** Runs a job in workers, the groups of a big import side by side in several; they go away afterwards. */
 export const runMeshJob = async (job: MeshJob): Promise<PreparedMesh[]> => {
+  if (job.kind !== 'triangles') {
+    return runInWorker(job);
+  }
+  // one core stays free for the app
+  const most = Math.min(MAX_WORKERS, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1);
+  const shares = shareGroups(
+    job.groups.map(({ materials }) => materials.length),
+    most,
+  );
+  const meshes: PreparedMesh[] = [];
+  await Promise.all(
+    shares.map(async (share) => {
+      const made = await runInWorker({ ...job, groups: share.map((group) => job.groups[group]) });
+      share.forEach((group, at) => (meshes[group] = made[at]));
+    }),
+  );
+  return meshes;
+};
+
+/** Runs a job in a worker of its own. Without workers it happens here. */
+const runInWorker = async (job: MeshJob): Promise<PreparedMesh[]> => {
   let worker: Worker;
   try {
     worker = new Worker(new URL('./meshWorker.ts', import.meta.url), { type: 'module' });

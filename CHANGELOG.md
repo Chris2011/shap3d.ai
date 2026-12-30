@@ -77,7 +77,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Changed
 
 - **Coarse curves look round**: soft edges up to 50° (was 30°) are shaded smoothly, so a tube of eight sides shows no flat strips any more, in the view and in exported files. A click takes such a curve as one surface.
-- **Big files come in faster**: about twice as fast with 200,000 triangles, three times for small, fine parts such as 3D prints.
+- **Big files come in faster**: about twice as fast with 200,000 triangles, three times for small, fine parts such as 3D prints. Files of many parts use several processor cores at once.
 
 ### Fixed
 
