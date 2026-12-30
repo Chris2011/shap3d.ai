@@ -372,6 +372,12 @@ try {
     await bodiesOf('Crate_01', 'UCX_Crate_01', 'ubx_crate_01_02', 'UCX_Barrel_01', 'Wall-col', 'Ramp-convcolonly', 'Pit-colonly.001'),
     [4, 'Crate_01', 'UCX_Barrel_01', 'Wall-col'],
   );
+  assert.deepEqual(await bodiesOf('SM_Crate_LOD0', 'UCX_SM_Crate', 'UCX_SM_Crate_LOD0_01', 'UCX_SM_Crate_02', 'UCX_SM_Barrel'), [
+    3,
+    'SM_Crate_LOD0',
+    'UCX_SM_Barrel',
+  ]);
+  assert.deepEqual(await bodiesOf('LOD0', 'UCX_LOD1'), [0, 'LOD0', 'UCX_LOD1'], 'a level without a name of its own');
   assert.deepEqual(await bodiesOf('UCX_Crate_01', 'Pit-colonly'), [0, 'Pit-colonly', 'UCX_Crate_01']);
 
   // lines: one along a face's edge is that edge, the others are edges of their own, in the group they lie in

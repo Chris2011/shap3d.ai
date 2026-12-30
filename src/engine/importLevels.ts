@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 /** what they are levels of, and which one: 0 is the finest */
-const LEVEL = /^(?:(.*)[\s_.-])?LOD[\s_-]*(\d+)$/i;
+export const LEVEL = /^(?:(.*)[\s_.-])?LOD[\s_-]*(\d+)$/i;
 
 /** takes the coarser levels out of the scene where they lie on a finer one; returns how many. Its matrices must be up to date. */
 export const dropCoarserLevels = (scene: THREE.Object3D, titleOf: (node: THREE.Object3D) => string) => {
