@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mouthAt, secondsOf, soundsOf, type Sound } from './speech';
 import { loadTedModel } from './tedModel';
+import type { hatSwing } from './tedHat';
 import { setMouth, type MouthShape } from './tedMouth';
 
 /**
@@ -63,6 +64,8 @@ let environment: THREE.Texture | null = null;
 let frame = 0;
 let stopped = false;
 let lastDrawn = 0;
+/** moves the tip of his hat, when he wears it */
+let swing: ReturnType<typeof hatSwing> | null = null;
 let parts: Awaited<ReturnType<typeof loadTedModel>> | null = null;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, props.width / props.height, 0.05, 10);
@@ -178,7 +181,6 @@ const draw = (time: number) => {
   if (stopped || !renderer) {
     return;
   }
-  parts!.hat.visible = props.hat;
   if (!still) {
     frame = requestAnimationFrame(draw);
     // 30 frames a second are plenty for a figure in a corner
@@ -188,6 +190,7 @@ const draw = (time: number) => {
     lastDrawn = time;
     pose(time / 1000);
   }
+  swing?.(time / 1000);
   renderer.render(scene, camera);
 };
 
@@ -205,8 +208,11 @@ for (const gesture of ['alert', 'shake', 'puzzled', 'happy', 'yawn'] as const) {
 watch(
   () => props.says,
   (text) => {
-    speech.sounds = soundsOf(text);
-    speech.start = performance.now() / 1000;
+    const now = performance.now() / 1000;
+    // read aloud, a word follows the one before without closed lips in between
+    const goesOn = now - speech.start < secondsOf(speech.sounds);
+    speech.sounds = soundsOf(text).slice(goesOn ? 1 : 0);
+    speech.start = now;
   },
   { immediate: true },
 );
@@ -235,6 +241,7 @@ onMounted(async () => {
     scene.add(parts.model);
     parts.brows.userData.restY = parts.brows.position.y;
     frame3d(parts.model, parts.hat);
+    swing = props.hat ? parts.wearHat() : null;
   } catch (error) {
     console.warn('Ted: model not loaded', error); // i18n-ignore – developer message
     return;

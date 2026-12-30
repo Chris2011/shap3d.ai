@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 // the model: Ted from the front, head to belt (8,600 triangles, its picture embedded)
-import { drawHatOverHair, winterHat } from './tedHat';
+import { hatSwing, tuckHair, winterHat } from './tedHat';
 import { addMouthShapes, isLowerLip, jawShare, mouthInside } from './tedMouth';
 import TED_MODEL_URL from './ted.fbx?url';
 
@@ -60,7 +60,7 @@ const smaller = (texture: THREE.Texture | null) => {
 };
 
 /** where his winter hat sits: its cuff just above the brows – measured from the mesh */
-const HAT_RIM = new THREE.Vector3(0.0, 0.29, 0.035);
+const HAT_RIM = new THREE.Vector3(0.006, 0.292, 0.028);
 
 const rig = (source: THREE.Mesh) => {
   source.updateWorldMatrix(true, false);
@@ -162,7 +162,6 @@ export const loadTedModel = async () => {
   loading.catch(() => (loading = null));
   const model = cloneSkinned(await loading) as THREE.SkinnedMesh;
   const part = <T extends THREE.Object3D>(name: string) => model.getObjectByName(name) as T;
-  drawHatOverHair(part('hat'));
   return {
     model,
     neck: part<THREE.Bone>('neck'),
@@ -172,5 +171,11 @@ export const loadTedModel = async () => {
     lids: [part<THREE.Mesh>('lid0'), part<THREE.Mesh>('lid1')],
     tongue: part<THREE.Mesh>('tongue'),
     hat: part<THREE.Group>('hat'),
+    /** puts the hat on: his hair goes flat below it, and its tip swings from now on */
+    wearHat: () => {
+      tuckHair(model.geometry, HAT_RIM);
+      part('hat').visible = true;
+      return hatSwing(part('hat'));
+    },
   };
 };
