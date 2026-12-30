@@ -13,6 +13,7 @@ import { coveredFaces, fitProxy, parseMhclo, parseObjMesh, type Mhclo, type ObjM
 import { hairChains, type HairJoint } from './hairRig';
 import { growHair, headOf, hairMaterial, keepHair, type Hair } from './hair';
 import { shapeMuscles } from './muscles';
+import { makeMouth, mouthRefs, placeMouth } from './mouth';
 import { jointsOf } from './rig';
 import SLIDERS from './sliders.json';
 import { garmentOf, garmentReady, prepareGarment, prepareTopology, proxies, topologyOf, wearable } from './wear';
@@ -269,9 +270,25 @@ const fittedRefs = (mhclo: Mhclo) => (index: number) => {
 // i18n-ignore-start – material names
 const SEE_THROUGH = { name: 'Skin, see-through', color: '#e8c4ab', opacity: 0.2 };
 const MUSCLE = { name: 'Muscle', color: '#a5342c', opacity: 1 };
+// wet like the eyes (core 0.30.0)
+const TEETH = { name: 'Teeth', color: '#ece3d0', opacity: 1, roughness: 0.35, wet: 0.5 };
+const MOUTH = { name: 'Tongue and gums', color: '#b4585a', opacity: 1, roughness: 0.5, wet: 0.5 };
 // i18n-ignore-end
 
 const hairName = ({ colour }: Hair) => `${t('humans.hair.name')} ${colour}`;
+
+/** teeth, gums and tongue on the unshaped body, made once */
+let mouth: ReturnType<typeof makeMouth> | null = null;
+const mouthNow = ({ helpers, map }: BodyData) => {
+  if (!mouth) {
+    const slots = new Map(Array.from(map.helpers, (old, k) => [old, k]));
+    mouth = makeMouth((index) => {
+      const from = slots.get(index)! * 3;
+      return [helpers.positions[from], helpers.positions[from + 1], helpers.positions[from + 2]];
+    });
+  }
+  return mouth;
+};
 
 /** the muscles of the last shaped body – binding the skin asks for the same ones again right after the build */
 let lastMuscles: { key: string; made: ReturnType<typeof shapeMuscles> } | null = null;
@@ -376,6 +393,26 @@ export const bodyPieces = (
     smooth: 60,
     refs: fittedRefs(eyes.mhclo),
   });
+  // teeth and tongue – unless it wears some from the library
+  const { teeth, gums, tongue } = mouthNow(dataNow());
+  const worn = new Set(clothes.map((id) => libraryState().stored.find((entry) => entry.id === id)?.kind));
+  for (const [kind, mesh, material] of [
+    ['teeth', teeth, TEETH],
+    ['teeth', gums, MOUTH],
+    ['tongue', tongue, MOUTH],
+  ] as const) {
+    if (!worn.has(kind)) {
+      pieces.push({
+        vertices: placeMouth(mesh, positionOf),
+        faces: mesh.faces,
+        faceUvs: mesh.faces.map(() => null),
+        material: material.name,
+        smooth: 60,
+        quiet: true,
+        refs: mouthRefs(mesh),
+      });
+    }
+  }
   // what it wears, fitted the same way, the lower layers first
   for (const garment of garments) {
     pieces.push({
@@ -447,13 +484,12 @@ const buildBody = (
     rigNow();
   }
   const context = pluginContext();
-  if (muscles) {
-    for (const material of [SEE_THROUGH, MUSCLE]) {
-      if (!api.editor.model.material(material.name)) {
-        api.editor.model.materials.push({ ...material });
-      }
+  for (const material of [TEETH, MOUTH, ...(muscles ? [SEE_THROUGH, MUSCLE] : [])]) {
+    if (!api.editor.model.material(material.name)) {
+      api.editor.model.materials.push({ ...material });
     }
-  } else {
+  }
+  if (!muscles) {
     materialOf(api, skinName(look, colour), colour);
   }
   materialOf(api, eyeName(look), '#ffffff');

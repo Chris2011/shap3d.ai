@@ -85,6 +85,7 @@ Anything from the library with an `.mhclo` – clothes, shoes, hair, eyebrows, e
 ![Three faces of different origins close up in the finest quality](docs/humans-skin.png)
 
 - **Eyes**: MakeHuman's eyes, fitted into the head and following every slider; brown, blue, green, grey, hazel, amber or dark brown, or eyes from the library.
+- **Teeth, gums and tongue**: 32 teeth and a tongue in the mouth of every human. They follow every slider, the jaw and the tongue's bones, so they show in smiles, in lip sync and in the .glb and .fbx. Teeth or a tongue from the library take their place.
 - **Make-up**: pictures from the library laid over the skin, each with its strength.
 
 ## Library
@@ -132,5 +133,5 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/humans/dist`.
 
 ## Next steps
 
-The anatomy's meshes, the other muscles with their forces, a tongue and the visemes – see
+The anatomy's meshes and the other muscles with their forces – see
 the plan in the repository.
