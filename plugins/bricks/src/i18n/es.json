@@ -144,6 +144,7 @@
         "onlineTitle": "Sets completos de la colección LDraw (en línea)",
         "pieces": "{count} piezas",
         "openFile": "Abrir archivo de modelo…",
+        "fileType": "LDraw (modelos de ladrillos)",
         "fileHint": "Muchos más sets como archivos .mpd o .ldr:",
         "collection": "Colección de modelos LDraw",
         "loading": "Cargando {title} ({files} archivos) …",

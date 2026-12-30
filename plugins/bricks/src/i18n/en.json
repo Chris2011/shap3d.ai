@@ -144,6 +144,7 @@
         "onlineTitle": "Whole sets from the LDraw collection (online)",
         "pieces": "{count} parts",
         "openFile": "Open model file…",
+        "fileType": "LDraw (brick models)",
         "fileHint": "Many more sets as .mpd or .ldr files:",
         "collection": "LDraw model repository",
         "loading": "Loading {title} ({files} files) …",

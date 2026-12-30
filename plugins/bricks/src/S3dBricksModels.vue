@@ -51,8 +51,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { MODEL_THEMES, ONLINE_MODELS, type OnlineModel } from './ldrawModels';
-import { loadModel, openModelFile, OWN_PREFIX, ownModelSpec, type ModelProgress } from './models';
-import { OnlineError } from './online';
+import { loadModel, modelProblem, openModelFile, OWN_PREFIX, ownModelSpec, type ModelProgress } from './models';
 import { OWN_MODEL_NAMES, type OwnModelName } from './ownModels';
 import { modelSpec, type ModelSpec } from './parts';
 import { previewSvg } from './preview';
@@ -102,8 +101,7 @@ const run = async (title: string, job: (signal: AbortSignal) => Promise<ModelSpe
     emit('loaded', spec.id);
   } catch (error) {
     if ((error as Error).name !== 'AbortError') {
-      const code = error instanceof OnlineError ? error.code : (error as Error).message === 'tooLarge' ? 'tooLarge' : 'network';
-      problem.value = t(`bricks.errors.${code}`);
+      problem.value = modelProblem(error);
     }
   } finally {
     loading.value = '';

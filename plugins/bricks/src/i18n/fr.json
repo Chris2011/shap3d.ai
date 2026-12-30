@@ -144,6 +144,7 @@
         "onlineTitle": "Ensembles complets de la collection LDraw (en ligne)",
         "pieces": "{count} pièces",
         "openFile": "Ouvrir un fichier de modèle…",
+        "fileType": "LDraw (modèles en briques)",
         "fileHint": "Beaucoup d'autres ensembles en fichiers .mpd ou .ldr :",
         "collection": "Collection de modèles LDraw",
         "loading": "Chargement de {title} ({files} fichiers) …",

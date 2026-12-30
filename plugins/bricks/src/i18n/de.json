@@ -144,6 +144,7 @@
         "onlineTitle": "Ganze Bausätze aus der LDraw-Sammlung (online)",
         "pieces": "{count} Teile",
         "openFile": "Modelldatei öffnen…",
+        "fileType": "LDraw (Klemmbaustein-Modelle)",
         "fileHint": "Viele weitere Bausätze als .mpd- oder .ldr-Dateien:",
         "collection": "LDraw-Modellsammlung",
         "loading": "{title} wird geladen ({files} Dateien) …",

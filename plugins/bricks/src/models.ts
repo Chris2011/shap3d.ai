@@ -1,8 +1,8 @@
 import type { Transform } from './ldraw';
-import { runLdrawWorker } from './online';
+import { OnlineError, runLdrawWorker } from './online';
 import { OWN_MODELS, ownPlacementAt, type OwnModelName } from './ownModels';
 import { addLoadedPart, addModelSpec, LDRAW_PREFIX, modelSpec, partMesh, prepareParts, type ModelPlacement, type ModelSpec } from './parts';
-import { pluginContext, THREE } from './runtime';
+import { pluginContext, t, THREE } from './runtime';
 import { PITCH } from './shapes';
 
 /**
@@ -143,6 +143,14 @@ export const loadModel = async (
   });
   addModelSpec(spec);
   return spec;
+};
+
+/** why a model did not load, for the user */
+export const modelProblem = (error: unknown) => {
+  const { message } = error as Error;
+  return t(
+    `bricks.errors.${error instanceof OnlineError ? error.code : ['tooLarge', 'noGeometry'].includes(message) ? message : 'network'}`,
+  );
 };
 
 /** a model file the user chose, from a stranger as far as this code knows */

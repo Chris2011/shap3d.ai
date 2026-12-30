@@ -144,6 +144,7 @@
         "onlineTitle": "مجموعات كاملة من مجموعة LDraw (عبر الإنترنت)",
         "pieces": "{count} قطعة",
         "openFile": "فتح ملف نموذج…",
+        "fileType": "LDraw (نماذج المكعبات)",
         "fileHint": "مجموعات أخرى كثيرة كملفات .mpd أو .ldr:",
         "collection": "مجموعة نماذج LDraw",
         "loading": "جارٍ تحميل {title} ({files} ملفات) …",

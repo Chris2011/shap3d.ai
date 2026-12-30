@@ -1,5 +1,11 @@
 # Changelog – Brick designer plugin
 
+## [Unreleased]
+
+### Added
+
+- **`.mpd` and `.ldr` files open like any other 3D file**: with _File › Import_ or dropped on the window, placed on the ground beside what is there. Until now only the panel's _Open model file…_ took them.
+
 ## [1.0.0] – 2026-11-06 · Shap3D.ai (unreleased)
 
 ### Added

@@ -8,6 +8,7 @@
 // Bricks are components of the model, their colour is the instance's material – the app's tools work on them.
 import type { S3dPlugin } from '../../../src/plugins/types';
 import { frameBricks } from './bricks';
+import { importModelFile } from './importModel';
 import { brickCsv } from './list';
 import { MESSAGES, t, useRuntime } from './runtime';
 import S3dBricks from './S3dBricks.vue';
@@ -72,6 +73,7 @@ const plugin: S3dPlugin = {
 
     useScripting(context);
 
+    context.files.registerImporter({ extensions: ['mpd', 'ldr'], label: 'bricks.models.fileType', import: importModelFile });
     context.files.registerExporter({
       id: 'list',
       label: 'bricks.list.export',
