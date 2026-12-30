@@ -22,7 +22,10 @@ Third-party content bundled with this product (under its own license):
 
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): three.js, three-bvh-csg, three-mesh-bvh, Vue, Tailwind CSS, fzstd –
-all MIT licensed – and manifold-3d (Apache-2.0).
+onnxruntime-web – all MIT licensed – and manifold-3d (Apache-2.0).
+
+The steps that turn text into Ted's voice (src/plugins/builtin/ted/voiceModel.ts)
+follow Supertonic's example for browsers, Copyright (c) 2025 Supertone Inc., MIT.
 
 Not bundled: the SketchUp SDK (downloaded by each user from Trimble under
 Trimble's terms) and any AI models (each under its own license).
