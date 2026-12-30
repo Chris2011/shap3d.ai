@@ -224,11 +224,11 @@
           <ellipse v-if="yawning" cx="28" cy="29" rx="2.2" ry="2.6" fill="#5a2a22" />
           <path v-else-if="happy" d="M23.4 27.6 Q28 33 32.6 27.6 Z" fill="#5a2a22" />
           <path v-else d="M24.2 28 Q28 31 31.8 28" stroke="#8a4b37" stroke-width="1.2" fill="none" stroke-linecap="round" />
-          <!-- a wool hat in winter -->
+          <!-- a hat in winter, its tip hanging down with the bobble -->
           <g v-if="winter">
-            <path d="M17 17 Q17 4 28 3.6 Q39 4 39 17 Z" fill="#b3263a" />
+            <path d="M17 17 Q18 5 29 2.6 Q40 1.4 44.5 13 L42.6 13.6 Q40 7.6 36.4 8.4 Q38.6 12 39 17 Z" fill="#b0141f" />
             <rect x="16" y="14.5" width="24" height="4" rx="2" fill="#f2efe9" />
-            <circle cx="28" cy="3.4" r="2.4" fill="#f2efe9" />
+            <circle cx="43.8" cy="14.6" r="2.6" fill="#f2efe9" />
           </g>
           <!-- a roll of plans under his arm -->
           <g transform="rotate(-24 41 50)">

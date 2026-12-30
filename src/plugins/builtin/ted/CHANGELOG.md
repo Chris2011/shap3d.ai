@@ -10,6 +10,7 @@
 ### Changed
 
 - His picture in the bubble is bigger and closer to his face.
+- **His winter hat looks real**: red felt with folds and a fur cuff, bent over at the top, its tip hanging down at the side with a fur bobble.
 
 ## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0
 

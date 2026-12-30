@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 // the model: Ted from the front, head to belt (8,600 triangles, its picture embedded)
+import { drawHatOverHair, winterHat } from './tedHat';
 import { addMouthShapes, isLowerLip, jawShare, mouthInside } from './tedMouth';
 import TED_MODEL_URL from './ted.fbx?url';
 
@@ -58,36 +59,8 @@ const smaller = (texture: THREE.Texture | null) => {
   texture.needsUpdate = true;
 };
 
-/**
- * the wool hat over his hair: its rim just above the brows (y 0.29), its cap reaching past the quiff in front (to z 0.28)
- * and the hair's top (0.5) – measured from the mesh
- */
-const HAT = { rim: new THREE.Vector3(0.0, 0.29, 0.035), size: new THREE.Vector3(0.212, 0.24, 0.25) };
-const HAT_COLOURS = { wool: '#b3263a', cuff: '#f2efe9' };
-
-/** a wool hat for winter, hung from the head: a cap, a turned-up cuff and a bobble – hidden until asked for */
-const woolHat = () => {
-  const hat = new THREE.Group();
-  hat.name = 'hat';
-  // single strands of hair reach through any cap: it is drawn after him and over him – it is round, so it cannot cover
-  // itself, and nothing of him lies above the rim
-  const wool = new THREE.MeshStandardMaterial({ color: HAT_COLOURS.wool, roughness: 1, depthTest: false });
-  const cuff = new THREE.MeshStandardMaterial({ color: HAT_COLOURS.cuff, roughness: 1 });
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), wool);
-  cap.scale.copy(HAT.size);
-  cap.renderOrder = 1;
-  // the torus lies in x/y; turned flat, its y becomes the depth
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 10, 48), cuff);
-  rim.rotation.x = Math.PI / 2;
-  rim.scale.set(HAT.size.x + 0.008, HAT.size.z + 0.008, 0.3);
-  const bobble = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), cuff);
-  bobble.position.y = HAT.size.y + 0.04;
-  rim.renderOrder = bobble.renderOrder = 2;
-  hat.add(cap, rim, bobble);
-  hat.position.copy(HAT.rim).sub(HEAD);
-  hat.visible = false;
-  return hat;
-};
+/** where his winter hat sits: its cuff just above the brows – measured from the mesh */
+const HAT_RIM = new THREE.Vector3(0.0, 0.29, 0.035);
 
 const rig = (source: THREE.Mesh) => {
   source.updateWorldMatrix(true, false);
@@ -159,7 +132,9 @@ const rig = (source: THREE.Mesh) => {
   inside.jaw.forEach((piece) => piece.position.sub(JAW));
   head.add(...inside.head);
   jaw.add(...inside.jaw);
-  head.add(woolHat());
+  const hat = winterHat();
+  hat.position.copy(HAT_RIM).sub(HEAD);
+  head.add(hat);
   // lit like the rest of the app's figures (the file brings a Phong material)
   const map = ((Array.isArray(source.material) ? source.material[0] : source.material) as THREE.MeshPhongMaterial).map;
   smaller(map);
@@ -187,6 +162,7 @@ export const loadTedModel = async () => {
   loading.catch(() => (loading = null));
   const model = cloneSkinned(await loading) as THREE.SkinnedMesh;
   const part = <T extends THREE.Object3D>(name: string) => model.getObjectByName(name) as T;
+  drawHatOverHair(part('hat'));
   return {
     model,
     neck: part<THREE.Bone>('neck'),
