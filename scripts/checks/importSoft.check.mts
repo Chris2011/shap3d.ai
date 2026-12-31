@@ -14,7 +14,7 @@ try {
   const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
   const { Entities, SMOOTH_MIN_COS, smoothKnown } = await load<typeof ModelModule>('/src/core/model.ts');
   /** two squares that meet along the y axis and fold by `degrees`; the normals: each face's own, one for both at the fold, or none */
-  const fold = async (degrees: number, normals: 'flat' | 'round' | 'hard' | 'none', turned = false) => {
+  const fold = async (degrees: number, normals: 'flat' | 'round' | 'hard' | 'zero' | 'none', turned = false) => {
     const angle = THREE.MathUtils.degToRad(degrees);
     const [x, z] = [Math.cos(angle), -Math.sin(angle)];
     const positions = [
@@ -26,6 +26,9 @@ try {
       const own = corner < 6 ? [0, 0, 1] : [Math.sin(angle), 0, Math.cos(angle)];
       const atFold = Math.abs(positions[corner * 3]) < 1e-9;
       // hard: round away from the fold only, as beside a crease of a curved shape
+      if (normals === 'zero') {
+        return [0, 0, 0];
+      }
       return normals === 'round' && atFold ? middle : normals === 'hard' && !atFold ? [0, 0.1, 0.995] : own;
     }).flat();
     const geometry = new THREE.BufferGeometry();
@@ -48,7 +51,7 @@ try {
     return !!shared[0].soft;
   };
 
-  for (const says of ['none', 'flat'] as const) {
+  for (const says of ['none', 'flat', 'zero'] as const) {
     assert.equal(await fold(15, says), true, `${says}: a gentle fold is soft`);
     assert.equal(await fold(40, says), false, `${says}: a sharp one is not`);
   }

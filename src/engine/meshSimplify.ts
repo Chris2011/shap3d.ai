@@ -24,15 +24,20 @@ const SIMPLIFY_FLAGS = ['Regularize'];
 /** up to this many triangles a mesh is small */
 const SMALL_MESH = 200;
 
+/** normals this far apart (of 1) are two: finer ones are a file's rounding */
+const NORMAL_STEP = 0.02;
+/** with more corners than this for each point nearly every edge is hard (each face shaded flat): none could go then */
+const MOST_HARD = 1.3;
+
 export const triangleCount = (geometry: THREE.BufferGeometry) => (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
 
 /**
  * A geometry's corners as plain floats (quantised files keep them as normalised integers) and its triangles with
  * corners at the same place made one. Seams keep the simplifier from collapsing across them: with `uv` only corners
- * at the same place of the picture become one, so the picture stays whole; without, all do, and the triangles use the
- * first corner of each place.
+ * at the same place of the picture become one, so the picture stays whole, with `normal` only those shaded alike, so
+ * hard edges do; without, all do, and the triangles use the first corner of each place.
  */
-const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute) => {
+const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute, normal?: THREE.BufferAttribute) => {
   const position = geometry.getAttribute('position');
   const points = new Float32Array(position.count * 3);
   for (let vertex = 0; vertex < position.count; vertex++) {
@@ -48,21 +53,35 @@ const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute) => {
     points.map((value) => Math.round(value / step) * step),
     3,
   );
+  /** only corners with the same values stay one */
+  const splitBy = (values: Float32Array) => {
+    const same = MeshoptSimplifier.generatePositionRemap(values, 3);
+    const first = new Map<number, number>();
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      const key = remap[vertex] * position.count + same[vertex];
+      if (!first.has(key)) {
+        first.set(key, vertex);
+      }
+      remap[vertex] = first.get(key)!;
+    }
+  };
   if (uv) {
     const places = new Float32Array(position.count * 3);
     for (let vertex = 0; vertex < position.count; vertex++) {
       places[vertex * 3] = uv.getX(vertex);
       places[vertex * 3 + 1] = uv.getY(vertex);
     }
-    const samePlace = MeshoptSimplifier.generatePositionRemap(places, 3);
-    const first = new Map<number, number>();
+    splitBy(places);
+  }
+  if (normal) {
+    const ways = new Float32Array(position.count * 3);
     for (let vertex = 0; vertex < position.count; vertex++) {
-      const key = remap[vertex] * position.count + samePlace[vertex];
-      if (!first.has(key)) {
-        first.set(key, vertex);
-      }
-      remap[vertex] = first.get(key)!;
+      // + 0: −0 would be another value than 0
+      ways[vertex * 3] = Math.round(normal.getX(vertex) / NORMAL_STEP) + 0;
+      ways[vertex * 3 + 1] = Math.round(normal.getY(vertex) / NORMAL_STEP) + 0;
+      ways[vertex * 3 + 2] = Math.round(normal.getZ(vertex) / NORMAL_STEP) + 0;
     }
+    splitBy(ways);
   }
   const index = geometry.getIndex();
   const corners = index ? index.count : position.count;
@@ -74,7 +93,7 @@ const weld = (geometry: THREE.BufferGeometry, uv?: THREE.BufferAttribute) => {
 };
 
 /** one mesh simplified in a worker – on the main thread where workers cannot start */
-const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number, flags = SIMPLIFY_FLAGS) =>
+const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number, flags: string[]) =>
   new Promise<Uint32Array>((resolve, reject) => {
     let worker: Worker;
     try {
@@ -91,9 +110,15 @@ const simplifyMesh = (points: Float32Array, indices: Uint32Array, target: number
       worker.terminate();
       reject(new Error(event.message));
     };
-    // the points stay here: the new geometry uses them
-    worker.postMessage({ points, indices, target, flags }, [indices.buffer]);
+    // both were made for this call: they move, not copied
+    worker.postMessage({ points, indices, target, flags }, [points.buffer, indices.buffer]);
   });
+
+/** a mesh's normals if they tell its few hard edges; undefined where it has none or shades each face flat */
+const hardEdgeNormals = (geometry: THREE.BufferGeometry, points: number) => {
+  const normal = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
+  return normal && new Set(weld(geometry, undefined, normal).indices).size <= points * MOST_HARD ? normal : undefined;
+};
 
 /** the triangles of one material in a mesh */
 interface Part {
@@ -115,11 +140,15 @@ const partsOf = (mesh: THREE.Mesh): Part[] => {
   }));
 };
 
-/** one of several parts of a mesh, made coarser with only the points it uses: all of them for each part would take long */
+/**
+ * One part of a mesh, made coarser with only the points it uses: copies of a point that no triangle uses would hold it
+ * in its place – in a mesh without an index (STL) all of them –, and all points for each part would take long.
+ */
 const simplifyPart = async (points: Float32Array, indices: Uint32Array, target: number, flags: string[]) => {
-  const numbers = new Map<number, number>();
-  const own = indices.map((vertex) => numbers.get(vertex) ?? (numbers.set(vertex, numbers.size), numbers.size - 1));
-  const used = [...numbers.keys()];
+  /** the new number of each point, from 1; 0: not used yet */
+  const numbers = new Uint32Array(points.length / 3);
+  const used: number[] = [];
+  const own = indices.map((vertex) => (numbers[vertex] ||= used.push(vertex)) - 1);
   const places = new Float32Array(used.length * 3);
   used.forEach((vertex, number) => places.set(points.subarray(vertex * 3, vertex * 3 + 3), number * 3));
   return (await simplifyMesh(places, own, target, flags)).map((number) => used[number]);
@@ -148,26 +177,34 @@ export const simplifyToLimit = async (meshes: THREE.Mesh[], limit: number) => {
       continue;
     }
     const geometry = mesh.geometry;
-    const welded = new Map<THREE.BufferAttribute | undefined, ReturnType<typeof weld>>();
-    const weldBy = (uv?: THREE.BufferAttribute) => welded.get(uv) ?? welded.set(uv, weld(geometry, uv)).get(uv)!;
+    const plain = weld(geometry);
+    const { points } = plain;
+    let normal = hardEdgeNormals(geometry, new Set(plain.indices).size);
+    const welded = new Map<THREE.BufferAttribute | undefined, Uint32Array>();
+    const weldBy = (uv?: THREE.BufferAttribute) => welded.get(uv) ?? welded.set(uv, weld(geometry, uv, normal).indices).get(uv)!;
     const coarse = new THREE.BufferGeometry();
     const made: Uint32Array[] = [];
     let start = 0;
     for (const part of own) {
-      const { points, indices } = weldBy((part.map && uvAttribute(geometry, part.map)) || undefined);
+      const uv = (part.map && uvAttribute(geometry, part.map)) || undefined;
       const cut = (all: Uint32Array) => all.slice(part.start, part.start + part.count);
-      let simplified: Uint32Array = cut(indices);
+      let simplified: Uint32Array = cut(weldBy(uv));
       if (!stays(part)) {
         const target = Math.max(3, Math.floor((part.count / 3) * share) * 3);
-        if (own.length > 1) {
-          // where two materials meet both sides keep their points, or gaps would open between them
-          simplified = await simplifyPart(points, simplified, target, [...SIMPLIFY_FLAGS, 'LockBorder']);
-        } else {
-          simplified = await simplifyMesh(points, simplified, target);
+        // where two materials meet both sides keep their points, or gaps would open between them
+        const flags = own.length > 1 ? [...SIMPLIFY_FLAGS, 'LockBorder'] : SIMPLIFY_FLAGS;
+        const coarser = (indices: Uint32Array) => simplifyPart(points, indices, target, flags);
+        simplified = await coarser(simplified);
+        if (normal && simplified.length > target * 1.1) {
+          // hard edges go first: they are told by the angle again
+          normal = undefined;
+          welded.clear();
+          simplified = await coarser(cut(weldBy(uv)));
         }
         if ((part.map || own.length > 1) && simplified.length > target * 1.1) {
           // too many seams to get there: better a picture torn at them, or a gap, than a part of the model missing
-          simplified = await simplifyPart(points, cut(weldBy().indices), target, SIMPLIFY_FLAGS);
+          simplified = await simplifyPart(points, cut(plain.indices), target, SIMPLIFY_FLAGS);
+          normal = undefined;
         }
       }
       made.push(simplified);
@@ -176,10 +213,10 @@ export const simplifyToLimit = async (meshes: THREE.Mesh[], limit: number) => {
       }
       start += simplified.length;
     }
-    coarse.setAttribute('position', new THREE.BufferAttribute([...welded.values()][0].points, 3));
+    coarse.setAttribute('position', new THREE.BufferAttribute(points, 3));
     for (const [name, attribute] of Object.entries(geometry.attributes)) {
-      // the corners keep their numbers, so pictures and vertex colours stay as they were
-      if (name.startsWith('uv') || name === 'color') {
+      // the corners keep their numbers, so pictures, vertex colours and shading stay as they were
+      if (name.startsWith('uv') || name === 'color' || (name === 'normal' && normal)) {
         coarse.setAttribute(name, attribute);
       }
     }

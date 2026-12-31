@@ -84,6 +84,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- **Big STL files come in coarser again, not cut off**: meshes that keep three points of their own for every triangle stayed as fine as they were, however many triangles they had.
+- **Hard edges stay when a big file is made coarser**: the body lines of a car or a gentle bevel keep their place and stay lines, as the file shades them. Until now they were smoothed away.
+- **STL files without directions for their faces** (`0 0 0`, as many programs write them) no longer show every edge as a line.
 - **Big files whose meshes have several materials come in whole**: such meshes (usual in FBX files) are now made coarser too when a file has more than 200,000 triangles. Until now they kept their detail, and parts of the model were missing.
 - **OBJ files whose objects have lines keep their faces:** they came in without them.
 

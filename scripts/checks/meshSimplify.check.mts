@@ -89,4 +89,44 @@ for (let corner = 0; corner < mixed.geometry.index!.count; corner += 3) {
 }
 assert.equal([...sides.values()].filter((count) => count !== 2).length, 0, 'no gap where materials meet');
 
+// a gentle fold the file shades hard (a car's body line): it stays where it is, and the normals still tell it apart
+const plate = new THREE.PlaneGeometry(2, 2, 100, 100).toNonIndexed();
+const { position: places, normal: ways } = plate.attributes;
+const height = (x: number, y: number) => 0.1 * Math.abs(x) + 0.05 * Math.cos(2 * y);
+for (let corner = 0; corner < places.count; corner++) {
+  const [x, y] = [places.getX(corner), places.getY(corner)];
+  const first = corner - (corner % 3);
+  const side = Math.sign(places.getX(first) + places.getX(first + 1) + places.getX(first + 2)) || 1;
+  // the triangle's side is taken from all its corners, before they are moved: x stays as it is
+  places.setZ(corner, height(x, y));
+  const way = new THREE.Vector3(-0.1 * side, 0.1 * Math.sin(2 * y), 1).normalize();
+  ways.setXYZ(corner, way.x, way.y, way.z);
+}
+const folded = new THREE.Mesh(plate);
+await simplifyToLimit([folded], 1000);
+const { position: left, normal: shading } = folded.geometry.attributes;
+assert.ok(triangles(folded) <= 1000, `${triangles(folded)} triangles with a fold`);
+assert.ok(shading, 'the normals stay');
+let foldLength = 0;
+for (let corner = 0; corner < folded.geometry.index!.count; corner += 3) {
+  const own = [0, 1, 2].map((k) => folded.geometry.index!.getX(corner + k));
+  const xs = own.map((vertex) => left.getX(vertex));
+  assert.ok(Math.min(...xs) > -1e-6 || Math.max(...xs) < 1e-6, 'no triangle reaches over the fold');
+  const side = Math.sign(xs.reduce((sum, x) => sum + x, 0));
+  assert.ok(
+    own.every((vertex) => shading.getX(vertex) * side < 0),
+    'shaded as its own side',
+  );
+  const on = own.filter((vertex) => Math.abs(left.getX(vertex)) < 1e-6);
+  foldLength += on.length === 2 ? Math.abs(left.getY(on[0]) - left.getY(on[1])) : 0;
+}
+assert.ok(Math.abs(foldLength - 4) < 1e-4, `the whole fold, from both sides: ${foldLength}`);
+
+// each face shaded flat (STL): hard edges everywhere tell nothing, the mesh still gets coarse
+const flat = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64).toNonIndexed());
+flat.geometry.computeVertexNormals();
+await simplifyToLimit([flat], 2000);
+assert.ok(triangles(flat) <= 2000 && triangles(flat) > 500, `${triangles(flat)} triangles shaded flat`);
+assert.ok(!flat.geometry.getAttribute('normal'));
+
 console.log('mesh simplify ok');

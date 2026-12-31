@@ -130,6 +130,8 @@ const tellsSoft = (normals: number[], positions: number[]) => {
   return false;
 };
 
+/** a corner the file gives no direction */
+const NO_NORMAL = [NaN, NaN, NaN];
 /** a corner no picture lies on */
 const NO_PLACE = [NaN, NaN];
 /** a tint this bright (linear) changes nothing to be seen */
@@ -435,7 +437,8 @@ export const sceneToEntities = async (
             const at = index ? index.getX(corner) : corner;
             if (shading) {
               normal.fromBufferAttribute(shading, at).applyNormalMatrix(normalMatrix);
-              normals.push(normal.x, normal.y, normal.z);
+              // 0 0 0, as many programs write into an STL file, says nothing: NaN leaves the edges to their angle
+              normals.push(...(normal.lengthSq() > 0 ? normal.toArray() : NO_NORMAL));
             }
             uvs.push(...(uv ? placeOn(map, uv, at) : NO_PLACE));
             uvs2?.push(...(uv2 ? placeOn(map2, uv2, at) : NO_PLACE));
