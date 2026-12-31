@@ -53,7 +53,9 @@ const figureOf = (api: ScriptApi, id: number): GlbFigure => {
     morphNames: Object.keys(ARKIT),
     pieces: pieces.map((piece) => {
       const made = api.editor.model.material(piece.material);
-      const weights = (index: number) => weightsOfPiece(piece, index, byVertex, indexOf);
+      // worked out once: every one of the face's 52 shapes asks for them
+      const shares = piece.vertices.map((_, index) => weightsOfPiece(piece, index, byVertex, indexOf));
+      const weights = (index: number) => shares[index];
       return {
         vertices: piece.vertices,
         faces: piece.faces,

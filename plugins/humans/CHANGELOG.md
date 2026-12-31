@@ -6,6 +6,10 @@
 
 - **Teeth, gums and a tongue** in the mouth of every human: 32 teeth of their own shape, the upper ones a little over the lower. They follow every slider, move with the jaw and the tongue's bones – in expressions, lip sync and face recordings – and go into the .glb and .fbx. Teeth or a tongue worn from the library take their place. A human made earlier gets them when it is built again (move a slider).
 
+### Changed
+
+- **The .glb and .fbx export is faster**: each point's skin weights are worked out once instead of for every one of the face's 52 shapes.
+
 ## [1.25.0] – Shap3D.ai 0.30.0
 
 ### Changed
