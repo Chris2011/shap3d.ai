@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import { SMOOTH_MIN_COS, pictureTint, shownColors, type Entities, type Instance } from '../../core/model';
+import { SMOOTH_MIN_COS, pictureTint, shownColors, smoothKnown, type Entities, type Instance } from '../../core/model';
 import { glowLook, mapTexture, mapTile, textureAxes, textureTile, tileUv } from '../../core/textures';
 import { materialShader, bakeSurface, type BakeFace } from '../surfaceShaders';
 import { MAP_SLOTS } from '../importTexture';
@@ -79,7 +79,7 @@ export const modelToThree = (editor: Editor, { gradients = true, lines = false }
     // per material the normal of each corner: across soft edges smoothed as the view shows them, else the face's own
     const normalsByMat = new Map<string, number[]>();
     const polygonsByMat = new Map<string, number[][]>();
-    const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
+    const faceLooks = smoothKnown();
     for (const face of ents.faces.values()) {
       if (face.hidden || (face.tag && hidden.has(face.tag))) {
         continue;

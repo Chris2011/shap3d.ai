@@ -14,6 +14,7 @@ import {
   shownColors,
   type Instance,
   type EntityRef,
+  smoothKnown,
 } from '../core/model';
 import type { Model } from '../core/document';
 import { CameraRig } from './camera';
@@ -1028,7 +1029,7 @@ export class Viewer {
     const mono = style.faceStyle === 'monochrome' || style.faceStyle === 'hiddenline';
     // a pattern made for walls is one colour on a small part: without a size of its own, it fits what it is on
     const halfSize = this.partsSphere(ents)?.radius ?? Infinity;
-    const faceLooks = new Map<number, { normal: THREE.Vector3; area: number }>();
+    const faceLooks = smoothKnown();
     const fittedMaterials = new Map<MaterialDef, MaterialDef>();
     const fitted = (material: MaterialDef) => {
       let result = fittedMaterials.get(material);

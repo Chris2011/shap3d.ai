@@ -63,6 +63,10 @@ export const runScript = (editor: Editor, code: string, label = 'undo.script'): 
 const usesPluginExtension = (code: string) =>
   [...code.matchAll(/\.\s*([A-Za-z_$][\w$]*)\s*\(/g)].some(([, name]) => PLUGIN_EXTENSIONS.has(name));
 
+/** does it call one right on `s3d`? Then the worker cannot finish it, and need not try. */
+const callsPluginExtension = (code: string) =>
+  [...code.matchAll(/\b(?:s3d|fw|su)\s*\.\s*([A-Za-z_$][\w$]*)\s*\(/g)].some(([, name]) => PLUGIN_EXTENSIONS.has(name));
+
 /** so many runs may wait for a script's parts – each one waits for one part, and parts are remembered */
 const MAX_SCRIPT_RERUNS = 200;
 
@@ -103,6 +107,11 @@ export const runScriptAsync = async (editor: Editor, code: string, label = 'undo
 
 /** Worker part of `runScriptAsync` (its own function so the status handling around it stays short). */
 const runScriptInWorker = async (editor: Editor, code: string, label: string): Promise<RunResult> => {
+  if (callsPluginExtension(code)) {
+    // the status shows before the main thread is busy
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return runScriptRerunning(editor, code, label);
+  }
   const seed = editor.model.toJSON();
   try {
     const worker = new Worker(new URL('./scriptWorker.ts', import.meta.url), { type: 'module' });

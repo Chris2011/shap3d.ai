@@ -185,6 +185,13 @@ export const MESH_POINT_TOLERANCE = 1e-7;
 
 export type EntityRef = { kind: 'edge' | 'face' | 'instance'; id: number };
 
+/** what `smoothNormal` works out once: each face's normal and area, and the faces at each soft edge of a corner */
+export interface SmoothKnown {
+  looks: Map<number, { normal: V3; area: number }>;
+  joined: Map<number, Face[][]>;
+}
+export const smoothKnown = (): SmoothKnown => ({ looks: new Map(), joined: new Map() });
+
 /** A collection of raw geometry (SketchUp "Entities"): vertices, edges, faces and instances. */
 export class Entities {
   vertices = new Map<number, Vertex>();
@@ -1442,14 +1449,14 @@ export class Entities {
   /**
    * How a face looks lit at one of its corners: averaged with the faces around that corner that are joined by soft
    * edges, so a curve made of flat strips looks round. Faces turned by more than `minCos` keep their own corner,
-   * and big faces count for more, so a flat side stays flat.
+   * and big faces count for more, so a flat side stays flat. `known` keeps what the corners of one build share.
    */
-  smoothNormal(face: Face, vertexId: number, minCos: number, known: Map<number, { normal: V3; area: number }>) {
+  smoothNormal(face: Face, vertexId: number, minCos: number, known: SmoothKnown) {
     const lookOf = (of: Face) => {
-      let look = known.get(of.id);
+      let look = known.looks.get(of.id);
       if (!look) {
         look = { normal: this.faceNormal(of), area: this.faceArea(of) };
-        known.set(of.id, look);
+        known.looks.set(of.id, look);
       }
       return look;
     };
@@ -1457,11 +1464,14 @@ export class Entities {
     const sum = own.clone().multiplyScalar(lookOf(face).area);
     const seen = new Set([face.id]);
     const pending = [face];
-    const softEdges = this.edgesOfVertex(vertexId).filter((edge) => edge.soft);
+    let joined = known.joined.get(vertexId);
+    if (!joined) {
+      joined = this.edgesOfVertex(vertexId).flatMap((edge) => (edge.soft ? [this.facesOfEdge(edge.id)] : []));
+      known.joined.set(vertexId, joined);
+    }
     while (pending.length) {
       const current = pending.pop()!;
-      for (const edge of softEdges) {
-        const faces = this.facesOfEdge(edge.id);
+      for (const faces of joined) {
         if (!faces.includes(current)) {
           continue;
         }
