@@ -678,4 +678,147 @@ assert.equal(insertPlace(slanted), null);
   assert.ok(corner(300, 700, -200).applyMatrix4(placed).distanceTo(wanted) < 1e-4);
 });
 
+// filled areas: rings inside each other by the hatch's style, sides of every kind in any direction
+type Pairs = (string | number)[][];
+const ringOf = (...corners: number[][]): Pairs => [
+  [92, 2],
+  [72, 1],
+  [73, 1],
+  [93, corners.length],
+  ...corners.flatMap(([x, y, bulge = 0]) => [
+    [10, x],
+    [20, y],
+    [42, bulge],
+  ]),
+  [97, 1],
+  [330, '1F'],
+];
+const boxRing = (from: number, to: number) => ringOf([from, from], [to, from], [to, to], [from, to]);
+const sides = (count: number, ...body: Pairs): Pairs => [[92, 1], [93, count], ...body, [97, 0]];
+const hatch = (rings: Pairs[], { style = 0, filling = 1, more = [] as Pairs } = {}): Pairs => [
+  [0, 'HATCH'],
+  [8, 'Fill'],
+  [62, 1],
+  ...[
+    [10, 0],
+    [20, 0],
+    [30, 5],
+    [210, 0],
+    [220, 0],
+    [230, 1],
+  ].filter(([code]) => !more.some(([other]) => other === code)),
+  ...more,
+  [2, 'ANSI31'],
+  [70, filling],
+  [91, rings.length],
+  ...rings.flat(),
+  [75, style],
+  [98, 1],
+  [10, 77],
+  [20, 77],
+];
+const filled = (...body: Pairs) => {
+  const { fills, skipped } = parseDxf(dxf([...section('ENTITIES', body), [0, 'EOF']]));
+  return { areas: fills.flatMap(({ areas }) => areas), fills, skipped };
+};
+const areaOf = (ring: number[][]) =>
+  Math.abs(ring.reduce((sum, [x, y], at) => sum + x * ring[(at + 1) % ring.length][1] - ring[(at + 1) % ring.length][0] * y, 0)) / 2;
+const nested = [boxRing(4, 6), boxRing(0, 10), boxRing(2, 8)];
+const summed = (style: number) => filled(...hatch(nested, { style })).areas.map((area) => [areaOf(area.outer), area.holes.map(areaOf)]);
+assert.deepEqual(summed(0), [
+  [4, []],
+  [100, [36]],
+]);
+assert.deepEqual(summed(1), [[100, [36]]]);
+assert.deepEqual(summed(2), [[100, []]]);
+const plain = filled(...hatch([boxRing(0, 1)]), ...hatch([boxRing(3, 4)], { filling: 0 }), [0, 'HATCH'], [8, 'Fill']);
+assert.equal(plain.fills.length, 1, 'one group for a layer');
+assert.deepEqual(
+  plain.areas.map(({ color }) => color),
+  ['#ff0000', '#ff8080'],
+);
+assert.deepEqual(plain.areas[0].outer[2], [1, 1, 5], 'at the height of the hatch');
+assert.deepEqual(plain.skipped, { HATCH: 1 });
+const near = (real: number, wanted: number, share = 0.02) => assert.ok(Math.abs(real - wanted) <= wanted * share, `${real} for ${wanted}`);
+const one = (rings: Pairs[], more: Pairs = []) => {
+  const { areas } = filled(...hatch(rings, { more }));
+  assert.equal(areas.length, 1);
+  return areas[0].outer;
+};
+// a half circle over a line that runs the wrong way, the arc clockwise from (−1, 0) over the top: its angles are mirrored
+const upper = one([
+  sides(2, [72, 1], [10, -1], [20, 0], [11, 1], [21, 0], [72, 2], [10, 0], [20, 0], [40, 1], [50, 180], [51, 360], [73, 0]),
+]);
+near(areaOf(upper), Math.PI / 2);
+assert.ok(
+  upper.every(([, y]) => y > -1e-9),
+  'the upper half',
+);
+near(areaOf(one([ringOf([-1, 0, 1], [1, 0, 1])])), Math.PI);
+near(areaOf(one([sides(1, [72, 2], [10, 9], [20, 9], [40, 2], [50, 0], [51, 360], [73, 1])])), 4 * Math.PI);
+// a quarter of an ellipse, half axes 4 and 2, with the two lines to its centre
+const quarterSide = [
+  [72, 3],
+  [10, 0],
+  [20, 0],
+  [11, 4],
+  [21, 0],
+  [40, 0.5],
+  [50, 0],
+  [51, 90],
+  [73, 1],
+];
+near(
+  areaOf(one([sides(3, ...quarterSide, [72, 1], [10, 0], [20, 2], [11, 0], [21, 0], [72, 1], [10, 0], [20, 0], [11, 4], [21, 0])])),
+  2 * Math.PI,
+);
+// a parabola y = x (2 − x) as a spline, closed by a line: its area is 4/3
+const parabola = [[72, 4], [94, 2], [73, 0], [74, 0], [95, 6], [96, 3], ...[0, 0, 0, 1, 1, 1].map((knot) => [40, knot])];
+near(
+  areaOf(
+    one([
+      sides(2, ...parabola, [10, 0], [20, 0], [10, 1], [20, 2], [10, 2], [20, 0], [97, 0], [72, 1], [10, 2], [20, 0], [11, 0], [21, 0]),
+    ]),
+  ),
+  4 / 3,
+);
+// mirrored: x the other way, the height below
+assert.deepEqual(
+  one([boxRing(1, 2)], [[230, -1]])[1].map((part) => part + 0),
+  [-2, 1, -5],
+);
+const solids = filled(
+  ...[
+    [0, 'SOLID'],
+    [8, '0'],
+    [10, 0],
+    [20, 0],
+    [11, 2],
+    [21, 0],
+    [12, 0],
+    [22, 2],
+    [13, 2],
+    [23, 2],
+  ],
+  ...[
+    [0, 'SOLID'],
+    [8, '0'],
+    [10, 0],
+    [20, 0],
+    [11, 2],
+    [21, 0],
+    [12, 0],
+    [22, 2],
+    [13, 0],
+    [23, 2],
+  ],
+).areas;
+assert.deepEqual(
+  solids.map(({ outer, color }) => [outer.length, areaOf(outer), color]),
+  [
+    [4, 4, '#808080'],
+    [3, 2, '#808080'],
+  ],
+);
+
 console.log('dxf ok');

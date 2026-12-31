@@ -1,7 +1,9 @@
 // Reading an ASCII DXF drawing into straight segments and triangles: lines, polylines (with arcs from their bulges), circles, arcs,
-// ellipses and splines, faces, meshes and texts, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
+// ellipses and splines, faces, meshes, filled areas and texts, each with its layer, the blocks with where they are inserted, and the drawing's unit. Plain
 // text only – checked in scripts/checks/dxf.check.mts.
-// shortcut: hatches and solids (3DSOLID, in a closed format) are counted as left out – read them when drawings need them.
+// shortcut: solids (3DSOLID, in a closed format) are counted as left out – read them when drawings need them.
+// shortcut: a hatch's pattern becomes a lighter tone, not its strokes – draw them when a plan must show them.
+import { hatchRegions, type Region } from './dxfHatch.ts';
 
 export type Point3 = [number, number, number];
 
@@ -31,6 +33,12 @@ export interface DxfMesh {
   colors: (string | null)[];
 }
 
+/** the filled areas of a layer, in the drawing's axes */
+export interface DxfFill {
+  layer: string;
+  areas: (Region & { color: string })[];
+}
+
 /** lines of text in a plane: placed like a block (see DxfInsert), `across` 0 … 1 from their left to their right end */
 export interface DxfText {
   lines: string[];
@@ -54,11 +62,12 @@ export interface DxfLayer {
   isHidden: boolean;
 }
 
-/** a block's lines, meshes, texts and inserts, measured from its base point */
+/** a block's lines, meshes, filled areas, texts and inserts, measured from its base point */
 export interface DxfBlock {
   base: Point3;
   segments: DxfSegment[];
   meshes: DxfMesh[];
+  fills: DxfFill[];
   texts: DxfText[];
   inserts: DxfInsert[];
 }
@@ -66,6 +75,7 @@ export interface DxfBlock {
 export interface DxfDrawing {
   segments: DxfSegment[];
   meshes: DxfMesh[];
+  fills: DxfFill[];
   texts: DxfText[];
   inserts: DxfInsert[];
   /** the blocks by name – only those with something in them */
@@ -117,6 +127,11 @@ const fromPlane = (point: Point3, up?: Point3): Point3 => {
   return [0, 1, 2].map((part) => axes.reduce((sum, axis, k) => sum + axis[part] * point[k], 0)) as Point3;
 };
 
+/** filled black or white, as the background asks: seen on both */
+const FILL_COLOR = '#808080';
+/** more corners than this in all filled areas together make the app slow */
+const MAX_FILL_CORNERS = 100_000;
+
 const hex = (parts: number[]) => `#${parts.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
 
 /** a colour of AutoCAD's numbered palette (1 … 255) – null for 7, which is black or white, and for no colour */
@@ -148,7 +163,7 @@ export const paletteColor = (index: number): string | null => {
 const CIRCLE_SEGMENTS = 24;
 
 /** points along an arc about `centre` from angle `from` by `sweep` (radians, positive = counter-clockwise) */
-const arcPoints = (centre: Point3, radius: number, from: number, sweep: number): Point3[] => {
+export const arcPoints = (centre: Point3, radius: number, from: number, sweep: number): Point3[] => {
   const count = Math.max(2, Math.ceil((CIRCLE_SEGMENTS * Math.abs(sweep)) / (2 * Math.PI)));
   return Array.from({ length: count + 1 }, (_, index) => {
     const angle = from + (sweep * index) / count;
@@ -344,9 +359,10 @@ const pairsOf = (text: string): [number, string][] => {
 
 export const parseDxf = (text: string): DxfDrawing => {
   const pairs = pairsOf(text);
-  const top: DxfBlock = { base: [0, 0, 0], segments: [], meshes: [], texts: [], inserts: [] };
-  const isEmpty = ({ segments, meshes, texts, inserts }: DxfBlock) =>
-    !segments.length && !meshes.length && !texts.length && !inserts.length;
+  const emptyBlock = (base: Point3): DxfBlock => ({ base, segments: [], meshes: [], fills: [], texts: [], inserts: [] });
+  const top = emptyBlock([0, 0, 0]);
+  const isEmpty = ({ segments, meshes, fills, texts, inserts }: DxfBlock) =>
+    ![segments, meshes, fills, texts, inserts].some((list) => list.length);
   const blocks: Record<string, DxfBlock> = {};
   const layers = new Map<string, DxfLayer>();
   const skipped: Record<string, number> = {};
@@ -386,6 +402,23 @@ export const parseDxf = (text: string): DxfDrawing => {
   };
   /** the loose faces (3DFACE) of each layer, in the drawing or the block being read */
   let loose = new Map<string, DxfMesh>();
+
+  let fillCorners = 0;
+  /** areas given in the plane that faces `up`; false when there are none or too many */
+  const addFill = (regions: Region[], layer: string, color: string, up?: Point3) => {
+    const corners = regions.reduce((sum, { outer, holes }) => sum + outer.length + holes.flat().length, 0);
+    if (!target || !corners || fillCorners + corners > MAX_FILL_CORNERS) {
+      return false;
+    }
+    fillCorners += corners;
+    let fill = target.fills.find((one) => one.layer === layer);
+    if (!fill) {
+      target.fills.push((fill = { layer, areas: [] }));
+    }
+    const placed = (ring: Point3[]) => ring.map((corner) => fromPlane(corner, up));
+    fill.areas.push(...regions.map(({ outer, holes }) => ({ outer: placed(outer), holes: holes.map(placed), color })));
+    return true;
+  };
 
   /** an old-style POLYLINE being collected from its VERTEX entities */
   let polyline: {
@@ -616,6 +649,27 @@ export const parseDxf = (text: string): DxfDrawing => {
           addFaces(mesh, [corners], colorOf());
           break;
         }
+        case 'HATCH': {
+          const color = colorOf() ?? FILL_COLOR;
+          // a pattern lets the paper through: half way to white
+          const tone = number(70) ? color : hex([1, 3, 5].map((digit) => (parseInt(color.slice(digit, digit + 2), 16) + 255) / 2));
+          if (!addFill(hatchRegions(body), layer, tone, up) && target) {
+            skipped[type] = (skipped[type] ?? 0) + 1;
+          }
+          break;
+        }
+        case 'SOLID':
+        case 'TRACE': {
+          // its last two corners are swapped; a triangle says the third twice
+          const [a, b, c, d = c] = [10, 11, 12, 13].flatMap((code) => pointsAt(code).slice(0, 1));
+          const outer = [a, b, d, c].filter(
+            (corner, k, all) => corner?.every(Number.isFinite) && !(k === 3 && String(corner) === String(all[2])),
+          );
+          if (!addFill(outer.length > 2 ? [{ outer, holes: [] }] : [], layer, colorOf() ?? FILL_COLOR, up) && target) {
+            skipped[type] = (skipped[type] ?? 0) + 1;
+          }
+          break;
+        }
         case 'TEXT':
         case 'ATTRIB': {
           const [sideways, upwards] = [number(72), number(73)];
@@ -679,7 +733,7 @@ export const parseDxf = (text: string): DxfDrawing => {
           break;
         case 'BLOCK': {
           const name = body.find(([code]) => code === 2)?.[1] ?? '';
-          target = blocks[name] = { base: [number(10), number(20), number(30)], segments: [], meshes: [], texts: [], inserts: [] };
+          target = blocks[name] = emptyBlock([number(10), number(20), number(30)]);
           loose = new Map();
           break;
         }
@@ -739,6 +793,7 @@ export const parseDxf = (text: string): DxfDrawing => {
   return {
     segments: top.segments,
     meshes: top.meshes,
+    fills: top.fills,
     texts: top.texts,
     inserts: top.inserts.filter((insert) => blocks[insert.block]),
     blocks,

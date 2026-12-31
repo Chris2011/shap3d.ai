@@ -1,6 +1,7 @@
-// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag, each mesh and each text a group in it – one undo step. Closed
-// flat outlines become faces (ready to push/pull), as when drawing them. Each block becomes a component, placed where the
-// drawing inserts it – change one door and every door changes.
+// Importing a DXF drawing: its lines as edges in a new group at the origin, each layer a tag, each mesh,
+// each text and the filled areas of a layer a group in it – one undo step. Closed flat outlines become faces (ready to
+// push/pull), as when drawing them. Each block becomes a component, placed where the drawing inserts it – change one
+// door and every door changes.
 import * as THREE from 'three';
 import type { Editor } from '../../../engine/editor';
 import type { Definition, Entities } from '../../../core/model';
@@ -23,6 +24,8 @@ const FONT = 'roboto';
 const CAPITAL = 1 / 0.711;
 /** texts lie this far above their plane, in heights of a capital: in a floor's own face they would flicker */
 const TEXT_LIFT = 0.02;
+/** filled areas lie above their outlines' own faces by this share of their size, but at most so far (metres) – below the texts */
+const FILL_LIFT = { share: 0.0002, most: 0.001 };
 /** for texts that are black or white, as the background asks: seen on both */
 const TEXT_COLOR = '#808080';
 /** blocks inside blocks inside … – deeper than this is a loop in the file */
@@ -44,7 +47,7 @@ export const importDxf = async (file: File, editor: Editor) => {
   } catch {
     throw new Error(t('imports.errors.dxfUnreadable', { name: file.name }));
   }
-  if (![drawing.segments, drawing.meshes, drawing.texts, drawing.inserts].some((list) => list.length)) {
+  if (![drawing.segments, drawing.meshes, drawing.fills, drawing.texts, drawing.inserts].some((list) => list.length)) {
     throw new Error(t('imports.errors.dxfEmpty'));
   }
   // a drawing without a unit is taken as millimetres, as most CAD drawings are
@@ -85,7 +88,11 @@ export const importDxf = async (file: File, editor: Editor) => {
   /** blocks that are one mesh and no more, by it: its faces lie in the component itself, not in a group in there */
   const plain = new Map<DxfMesh, DxfBlock>();
   for (const block of Object.values(drawing.blocks)) {
-    if (block.meshes.length === 1 && block.meshes[0].layer === '0' && !block.segments.length && !block.texts.length) {
+    if (
+      block.meshes.length === 1 &&
+      block.meshes[0].layer === '0' &&
+      ![block.segments, block.fills, block.texts].some((list) => list.length)
+    ) {
       plain.set(block.meshes[0], block);
     }
   }
@@ -166,6 +173,29 @@ export const importDxf = async (file: File, editor: Editor) => {
           entities.addInstance(group, new THREE.Matrix4().makeTranslation(at), title).tag = tagOf(mesh.layer);
         }
       }
+      const filled = block.fills.flatMap(({ areas }) => areas.flatMap(({ outer }) => outer.map(point)));
+      const fillSize = new THREE.Box3().setFromPoints(filled).getSize(new THREE.Vector3()).length();
+      block.fills.forEach(({ layer, areas }, k) => {
+        const title = layer === '0' ? 'Hatch' : layer; // i18n-ignore – fallback name
+        const group = model.newDefinition(model.uniqueDefName(title), false);
+        const { entities: inside } = group;
+        const corner = (at: Point3) => inside.addVertex(point(at).sub(point(base)));
+        for (const { outer, holes, color } of areas) {
+          const rings = holes.map((hole) => hole.map(corner));
+          inside.createFaceRaw(outer.map(corner), rings, { material: color, backMaterial: color });
+        }
+        faceCount += inside.faces.size;
+        // a hatch has no lines of its own around it
+        inside.edges.forEach((edge) => (edge.hidden = true));
+        const [face] = inside.faces.values();
+        if (!face) {
+          return;
+        }
+        const away = inside.faceNormal(face);
+        // towards who looks at the plan; one layer over the other, as the drawing has them
+        const lift = Math.min(FILL_LIFT.most, fillSize * FILL_LIFT.share) * (away.z < 0 ? -1 : 1) * (1 + k / block.fills.length);
+        entities.addInstance(group, new THREE.Matrix4().makeTranslation(away.multiplyScalar(lift)), title).tag = tagOf(layer);
+      });
       for (const text of block.texts.filter((one) => written.has(one))) {
         const title = text.lines.join(' ').trim().slice(0, 40);
         const group = model.newDefinition(model.uniqueDefName(title), false);

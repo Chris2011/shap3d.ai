@@ -8,6 +8,7 @@
 - **DXF export with faces**: _With faces (3D)_ writes the model's faces with their colours and layers, groups and components as blocks, for CAD programs that show 3D. Lines alone stay the default, as laser cutters need them.
 - **Texts of DXF drawings come in** as flat letters, each text a group: single and multi-line ones and the attributes of blocks, with their place, height, direction and colour.
 - **Colours of DXF drawings come in**: faces in their own colour or their layer's, the tags in the colour of their layers. Layers that are off or frozen come in as hidden tags, and invisible parts, as in dynamic blocks, stay out.
+- **Hatches and filled areas of DXF drawings come in** (`HATCH`, `SOLID`, `TRACE`) as faces in their colour, with their holes, one group for each layer. A pattern comes as a lighter tone, not as its strokes.
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
 - **Rows and columns of a DXF block come in whole**, not only the first copy.
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.
