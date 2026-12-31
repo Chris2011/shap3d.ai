@@ -13,6 +13,10 @@
 - **Ted no longer appears twice**: the picture of him in his bubble is gone, he stands right below it.
 - **His winter hat looks real**: red felt with folds and a fur cuff, bent over at the top, its tip hanging down at the side with a fur bobble. The tip has weight: it swings when he nods, shakes or turns his head.
 
+### Fixed
+
+- **Mouse and keyboard settings, more tools and other menus open over Ted**, no longer behind him.
+
 ## [1.1.0] – 2026-12-02 · Shap3D.ai 0.15.0
 
 ### Added

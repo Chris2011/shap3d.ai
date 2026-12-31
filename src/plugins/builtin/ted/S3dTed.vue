@@ -1,5 +1,6 @@
 <template>
-  <div v-if="!away" class="s3d-ted fixed z-50" :style="{ left: '64px', bottom: '72px' }">
+  <!-- below the toolbars (z-24 and up) and what they open, but over a plugin's workspace (z-29) -->
+  <div v-if="!away" class="s3d-ted fixed" :class="workspaceState.active ? 'z-29' : 'z-23'" :style="{ left: '64px', bottom: '72px' }">
     <section
       v-if="tedState.open"
       class="s3d-panel absolute bottom-full mb-2 flex max-h-[60vh] w-[19rem] flex-col gap-2 overflow-auto p-3 text-[0.8125rem] shadow-[0_4px_18px_rgba(0,0,0,.18)]"
@@ -251,6 +252,7 @@ import S3dCheckbox from '../../../components/ui/S3dCheckbox.vue';
 import S3dCloseButton from '../../../components/ui/S3dCloseButton.vue';
 import S3dTextInput from '../../../components/ui/S3dTextInput.vue';
 import { PANEL_INFO, showPanel } from '../../../components/panelState';
+import { workspaceState } from '../../uiExtensions';
 import { TOOL_INFO } from '../../../engine/setup';
 import { hasMessage, language, t } from '../../../i18n';
 import { searchHelp, type HelpEntry } from './helpSearch';
