@@ -46,6 +46,8 @@ export interface MaterialDef {
   hair?: boolean;
   /** kg/m³ – gives solids their mass in Entity Info; missing = unknown */
   density?: number;
+  /** the pattern where a section cuts a body of it (engine/hatches.ts) – missing = the model's (`settings.sectionHatch`) */
+  hatch?: string;
 }
 export type MaterialMapKind = 'normal' | 'roughness' | 'metalness' | 'ao' | 'glow';
 /** an HDR or EXR picture as light, reflections and sky (saved with the model) */

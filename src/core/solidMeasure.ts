@@ -22,7 +22,7 @@ interface Part {
   material: string | undefined;
 }
 
-const mostUsedMaterial = (level: Entities, inherit: string | undefined) => {
+export const mostUsedMaterial = (level: Entities, inherit: string | undefined) => {
   const counts = new Map<string | undefined, number>();
   for (const face of level.faces.values()) {
     const material = face.material ?? inherit;

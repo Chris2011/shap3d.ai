@@ -105,3 +105,7 @@ export const hatchTexture = (id: HatchId): THREE.CanvasTexture | null => {
 
 /** a pattern id from a saved model, or a plain fill for one this version does not know */
 export const hatchOf = (id: string | undefined): HatchId => ((HATCHES as readonly string[]).includes(id ?? '') ? (id as HatchId) : 'solid');
+
+/** the pattern a cut through a material shows: its own, or the one the model has for all */
+export const cutHatch = (material: { hatch?: string } | undefined, ofModel: string | undefined): HatchId =>
+  hatchOf(material?.hatch ?? ofModel);

@@ -48,7 +48,8 @@ import { QUALITY_LOOKS, viewQuality, type QualityLook, type ViewQuality } from '
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { drawingAxesMatrix } from './drawingAxes';
 import { sectionScope, cutsPath } from './sectionScope';
-import { hatchOf, hatchTexture } from './hatches';
+import { mostUsedMaterial } from '../core/solidMeasure';
+import { cutHatch, hatchTexture, type HatchId } from './hatches';
 
 /**
  * Night scene: the model's sky/ground colours are pushed towards a night sky, faces get moonlight and
@@ -308,6 +309,8 @@ interface EntityParts {
     base: { opacity: number; transparent: boolean; depthWrite: boolean };
   }[];
   lines: { geometry: LineSegmentsGeometry; material: LineMaterial } | null;
+  /** what most of its faces show – a cut through it takes this material's pattern */
+  material: string | undefined;
 }
 
 /** meshes with fewer triangle corners are picked without a tree */
@@ -837,6 +840,7 @@ export class Viewer {
       mesh.userData.ctx = context;
       mesh.userData.tri = part.triangles;
       mesh.userData.materials = part.materials;
+      mesh.userData.bodyMaterial = parts.material;
       // what display looks start from
       mesh.userData.faded = faded;
       mesh.userData.shared = true;
@@ -985,7 +989,7 @@ export class Viewer {
     showHidden: boolean,
   ): EntityParts {
     const style = this.model.settings.style;
-    const parts: EntityParts = { faces: [], lines: null };
+    const parts: EntityParts = { faces: [], lines: null, material: mostUsedMaterial(ents, inheritMat) };
     const fadeCol = (color: THREE.Color) => (faded ? color.clone().lerp(new THREE.Color(1, 1, 1), 0.6) : color);
 
     // ---- faces
@@ -2327,7 +2331,8 @@ export class Viewer {
 
   /**
    * Fills where section planes cut closed things: seen through the cut, a closed body shows more backs than fronts. Those
-   * pixels are counted in the stencil buffer, and the plane is drawn where the count is not zero.
+   * pixels are counted in the stencil buffer, and the plane is drawn where the count is not zero – once for the bodies of
+   * each pattern.
    */
   private renderSectionFills(cam: THREE.Camera) {
     const style = this.model?.settings.style;
@@ -2345,8 +2350,18 @@ export class Viewer {
     const savedOverride = this.scene.overrideMaterial;
     const savedBackground = this.scene.background;
     this.scene.background = null;
+    const byHatch = new Map<HatchId, THREE.Mesh[]>();
+    const hatchOfMaterial = new Map<string | undefined, HatchId>();
     for (const mesh of meshes) {
-      mesh.layers.enable(layer);
+      const name: string | undefined = mesh.userData.bodyMaterial;
+      const id = hatchOfMaterial.get(name) ?? cutHatch(this.model.material(name), this.model.settings.sectionHatch);
+      hatchOfMaterial.set(name, id);
+      const bodies = byHatch.get(id);
+      if (bodies) {
+        bodies.push(mesh);
+      } else {
+        byHatch.set(id, [mesh]);
+      }
     }
     cam.layers.set(layer);
     const count = (side: THREE.Side, operation: THREE.StencilOp, clippingPlanes: THREE.Plane[]) =>
@@ -2365,8 +2380,7 @@ export class Viewer {
     const box = this.model.bounds();
     const size = box.isEmpty() ? 100 : box.getBoundingSphere(new THREE.Sphere()).radius * 4;
     const capGeometry = new THREE.PlaneGeometry(size, size);
-    const hatch = hatchTexture(hatchOf(this.model.settings.sectionHatch));
-    for (const plane of this.cutPlanes) {
+    const fill = (plane: THREE.Plane, hatch: THREE.Texture | null) => {
       this.renderer.clearStencil();
       const others = this.clipPlanes.filter((other) => other !== plane);
       const backs = count(THREE.BackSide, THREE.IncrementWrapStencilOp, this.clipPlanes);
@@ -2405,15 +2419,19 @@ export class Viewer {
       cap.updateMatrixWorld(true);
       this.renderer.render(cap, cam);
       capMaterial.dispose();
+    };
+    for (const [id, bodies] of byHatch) {
+      bodies.forEach((mesh) => mesh.layers.enable(layer));
+      for (const plane of this.cutPlanes) {
+        fill(plane, hatchTexture(id));
+      }
+      bodies.forEach((mesh) => mesh.layers.disable(layer));
     }
     capGeometry.dispose();
     this.renderer.clearStencil();
     this.scene.background = savedBackground;
     this.scene.overrideMaterial = savedOverride;
     cam.layers.mask = savedLayers;
-    for (const mesh of meshes) {
-      mesh.layers.disable(layer);
-    }
   }
 
   /** darkens corners and contact points over the frame – opaque faces cast it, glass does not */
