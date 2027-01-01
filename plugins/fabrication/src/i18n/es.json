@@ -6,7 +6,7 @@
     "fabrication": {
       "plugin": {
         "name": "Cortes para fabricación",
-        "description": "Corta el cuerpo seleccionado en placas numeradas a una distancia fija – una pila para cortar con láser –, las coloca en la mesa y las guarda como SVG (rojo: cortar, azul: grabar)."
+        "description": "Corta el cuerpo seleccionado en placas numeradas a una distancia fija – una pila para cortar con láser –, las coloca en la mesa y las guarda como SVG o DXF (rojo: cortar, azul: grabar)."
       },
       "fields": {
         "axis": "Cortes perpendiculares al",
@@ -24,9 +24,11 @@
         "select": "Selecciona los grupos que cortar – un cuerpo cerrado da placas cerradas.",
         "summary": "{plates} placas en {sheets} hojas",
         "save": "Guardar SVG",
+        "saveDxf": "Guardar DXF",
         "hint": "Los cortes se ven en el modelo mientras este panel está abierto. Cada placa lleva su número en el centro; apílalas en ese orden."
       },
       "export": "Cortes para fabricación (SVG)",
+      "exportDxf": "Cortes para fabricación (DXF)",
       "file": "Cortes",
       "undo": {
         "settings": "Ajustes de los cortes"

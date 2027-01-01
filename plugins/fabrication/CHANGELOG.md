@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Save the plates as DXF** (_Save DXF_, _File › Export_) for laser and CNC programs: closed outlines on the layer `CUT`, numbers on `ENGRAVE`, the frames of the sheets on `SHEET`, in mm.
+
+### Changed
+
+- **Outlines have only the points they need**: until now straight sides were cut in pieces wherever two triangles of the body meet.
 
 ## [1.0.1] – Shap3D.ai 0.14.0 (unreleased)
 

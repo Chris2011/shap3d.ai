@@ -6,7 +6,7 @@
     "fabrication": {
       "plugin": {
         "name": "Découpes pour la fabrication",
-        "description": "Découpe le corps sélectionné en plaques numérotées à pas fixe – une pile à découper au laser –, les dispose sur le plateau et les enregistre en SVG (rouge : découpe, bleu : gravure)."
+        "description": "Découpe le corps sélectionné en plaques numérotées à pas fixe – une pile à découper au laser –, les dispose sur le plateau et les enregistre en SVG ou DXF (rouge : découpe, bleu : gravure)."
       },
       "fields": {
         "axis": "Coupes perpendiculaires à",
@@ -24,9 +24,11 @@
         "select": "Sélectionnez les groupes à découper – un corps fermé donne des plaques fermées.",
         "summary": "{plates} plaques sur {sheets} feuilles",
         "save": "Enregistrer en SVG",
+        "saveDxf": "Enregistrer en DXF",
         "hint": "Les coupes s’affichent dans le modèle tant que ce panneau est ouvert. Chaque plaque porte son numéro au milieu ; empilez-les dans cet ordre."
       },
       "export": "Découpes pour la fabrication (SVG)",
+      "exportDxf": "Découpes pour la fabrication (DXF)",
       "file": "Découpes",
       "undo": {
         "settings": "Réglages des découpes"

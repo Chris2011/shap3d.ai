@@ -22,9 +22,14 @@
     <p v-if="!state.groups" class="s3d-fb-hint">{{ t('fabrication.panel.select') }}</p>
     <template v-else>
       <p class="s3d-fb-summary">{{ t('fabrication.panel.summary', { plates: state.plates.length, sheets: state.layout.sheets }) }}</p>
-      <button class="s3d-btn" :disabled="!state.plates.length" @click="context.commands.run('export-fabrication.svg')">
-        {{ t('fabrication.panel.save') }}
-      </button>
+      <div class="s3d-fb-save">
+        <button class="s3d-btn" :disabled="!state.plates.length" @click="context.commands.run('export-fabrication.svg')">
+          {{ t('fabrication.panel.save') }}
+        </button>
+        <button class="s3d-btn" :disabled="!state.plates.length" @click="context.commands.run('export-fabrication.dxf')">
+          {{ t('fabrication.panel.saveDxf') }}
+        </button>
+      </div>
     </template>
     <p class="s3d-fb-hint">{{ t('fabrication.panel.hint') }}</p>
   </div>
@@ -36,7 +41,7 @@ import { currentPlates, saveSettings, usePreview, type FabricationSettings } fro
 import { pluginContext, t } from './runtime';
 import type { Axis } from './slicing';
 
-/** Sections for fabrication: the axis and spacing of the cuts, the laser's bed, how many plates and sheets – and the SVG. */
+/** Sections for fabrication: the axis and spacing of the cuts, the laser's bed, how many plates and sheets – and the files. */
 const context = pluginContext();
 const AXES: Axis[] = ['z', 'x', 'y'];
 const SIZES = ['spacing', 'width', 'height', 'gap'] as const;

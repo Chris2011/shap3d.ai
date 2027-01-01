@@ -6,7 +6,7 @@
     "fabrication": {
       "plugin": {
         "name": "Fertigungs-Schnitte",
-        "description": "Schneidet den gewählten Körper in festem Abstand in nummerierte Platten – einen Stapel zum Laserschneiden –, legt sie auf die Arbeitsfläche und speichert sie als SVG (rot: schneiden, blau: gravieren)."
+        "description": "Schneidet den gewählten Körper in festem Abstand in nummerierte Platten – einen Stapel zum Laserschneiden –, legt sie auf die Arbeitsfläche und speichert sie als SVG oder DXF (rot: schneiden, blau: gravieren)."
       },
       "fields": {
         "axis": "Schnitte quer zur",
@@ -24,9 +24,11 @@
         "select": "Wähle die Gruppen aus, die geschnitten werden sollen – ein geschlossener Körper gibt geschlossene Platten.",
         "summary": "{plates} Platten auf {sheets} Bögen",
         "save": "SVG speichern",
+        "saveDxf": "DXF speichern",
         "hint": "Die Schnitte erscheinen im Modell, solange dieses Panel offen ist. Jede Platte trägt ihre Nummer in der Mitte; staple sie in dieser Reihenfolge."
       },
       "export": "Fertigungs-Schnitte (SVG)",
+      "exportDxf": "Fertigungs-Schnitte (DXF)",
       "file": "Schnitte",
       "undo": {
         "settings": "Einstellungen der Schnitte"
