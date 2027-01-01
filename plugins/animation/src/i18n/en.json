@@ -329,6 +329,7 @@
         "animatePath": "Makes a group follow the lines of another group, from its start at frame `from` to its end at `to`, turned along it.",
         "animateLookAt": "Turns a group so its front always points at another one (null: no more).",
         "animateCamera": "A camera (made on first use of its name, with a shot if it is the first), keyed at a frame: position, target, lens; or looking at a group, or flying along a path. Returns its name.",
+        "animateExplode": "The parts of a group move apart (amount 1) or back together (0) as keyframes, from frame `frame` to frame `to`.",
         "animateShot": "From this frame on the film is seen through that camera.",
         "animateSun": "The sun's hour (0 … 24) and the daylight (0 … 1) at a frame.",
         "animateLight": "A lamp or a spot (made on first use of its name), keyed at a frame: position, target, brightness, colour, range and a spot’s cone (angle, degrees from its axis).",
@@ -506,7 +507,10 @@
         "apart": "Pull apart",
         "together": "Put together",
         "hint": "Only in the view – the model stays as it is. After a change the parts are shown apart from where they are; an undo puts them back.",
-        "noGroup": "Name a group: s3d.explode(group, amount)."
+        "noGroup": "Name a group: s3d.explode(group, amount).",
+        "key": "Add to the timeline",
+        "keyHint": "Writes the move to the slider’s position as keyframes, one second long from the frame shown. At 0 % the parts go back together.",
+        "order": "The move must end after it starts: to > frame."
       },
       "shapes": {
         "title": "Shapes"

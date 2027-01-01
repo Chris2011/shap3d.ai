@@ -1,5 +1,11 @@
 # Changelog – Animation plugin
 
+## [Unreleased]
+
+### Added
+
+- **The exploded view as keyframes**: _Add to the timeline_ writes the move to the slider’s position, one second long from the frame shown, so an assembly comes apart and together again in a film and in exported files. In scripts `s3d.animateExplode(group, { frame, to, amount })`.
+
 ## [1.11.0] – 2026-12-27 · Shap3D.ai 0.39.0
 
 ### Changed

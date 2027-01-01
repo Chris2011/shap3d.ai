@@ -20,6 +20,8 @@
         <button class="s3d-btn" @click="animateExplode(context, 1)">{{ t('animation.explode.apart') }}</button>
         <button class="s3d-btn" @click="animateExplode(context, 0)">{{ t('animation.explode.together') }}</button>
       </div>
+      <button class="s3d-btn" @click="keyExplode(context, t('animation.undo.key'))">{{ t('animation.explode.key') }}</button>
+      <p class="s3d-an-hint">{{ t('animation.explode.keyHint') }}</p>
     </template>
     <p class="s3d-an-hint">{{ t('animation.explode.hint') }}</p>
   </div>
@@ -27,10 +29,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { animateExplode, partsOf, showExplode, useExplode } from './exploding';
+import { animateExplode, keyExplode, partsOf, showExplode, useExplode } from './exploding';
 import { pluginContext, t } from './runtime';
 
-/** The exploded view: the parts of the chosen assembly moved apart in the view – a slider and eased moves. */
+/** The exploded view: the parts of the chosen assembly moved apart in the view – a slider, eased moves and keys. */
 const context = pluginContext();
 const explode = useExplode();
 // the model and the selection are not reactive – the editor bumps ui.revision and ui.selRev

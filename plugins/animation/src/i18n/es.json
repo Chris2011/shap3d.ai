@@ -329,6 +329,7 @@
         "animatePath": "Hace que un grupo siga las líneas de otro grupo, desde su inicio en el fotograma `from` hasta su final en `to`, girando con ellas.",
         "animateLookAt": "Gira un grupo para que su frente apunte siempre a otro (null: ya no).",
         "animateCamera": "Una cámara (creada al usar su nombre por primera vez, con un plano si es la primera), con clave en un fotograma: posición, objetivo, focal; o mirando a un grupo, o volando por una trayectoria. Devuelve su nombre.",
+        "animateExplode": "Las piezas de un grupo se separan (amount 1) o vuelven a juntarse (0) como fotogramas clave, del fotograma `frame` al `to`.",
         "animateShot": "Desde este fotograma la película se ve por esa cámara.",
         "animateSun": "La hora del sol (0 … 24) y la luz del día (0 … 1) en un fotograma.",
         "animateLight": "Una lámpara o un foco (creado al usar el nombre por primera vez), con clave en un fotograma: posición, objetivo, brillo, color, alcance y cono de un foco (angle, grados desde su eje).",
@@ -506,7 +507,10 @@
         "apart": "Separar",
         "together": "Juntar",
         "hint": "Solo en la vista – el modelo queda como está. Tras un cambio las piezas se separan desde su nuevo sitio; deshacer las devuelve.",
-        "noGroup": "Indica un grupo: s3d.explode(grupo, cantidad)."
+        "noGroup": "Indica un grupo: s3d.explode(grupo, cantidad).",
+        "key": "Añadir a la línea de tiempo",
+        "keyHint": "Escribe el movimiento hasta la posición del control como fotogramas clave, durante un segundo desde el fotograma mostrado. Con 0 % las piezas vuelven a juntarse.",
+        "order": "El movimiento debe terminar después de empezar: to > frame."
       },
       "shapes": {
         "title": "Formas"

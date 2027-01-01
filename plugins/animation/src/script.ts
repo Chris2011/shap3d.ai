@@ -22,6 +22,7 @@ import {
   type Tracks,
   type Vec,
 } from './data';
+import { writeExplode } from './exploding';
 import { clipAdded, clipBlended, clipChange, clipRemoved, clipRenamed, clipsIn, shapesIn } from './fields';
 import { limitRotation, placementAt, placementOf, poseAt } from './pose';
 import { bonesOf, figureOf, rigRootOf, writeBone } from './rig';
@@ -33,7 +34,7 @@ import { withShape } from './weights';
 /**
  * The script functions – s3d.animate(), s3d.animateKeys(), s3d.animatePath(), s3d.animateLookAt(),
  * s3d.animateCamera(), s3d.animateShot(), s3d.animateSun(), s3d.animateLight(), s3d.animateMaterial(),
- * s3d.animateScene(), s3d.animatePlay(), s3d.animateRender(), s3d.animateBone(), s3d.animatePose() and
+ * s3d.animateExplode(), s3d.animateScene(), s3d.animatePlay(), s3d.animateRender(), s3d.animateBone(), s3d.animatePose() and
  * s3d.animateClear(). A script runs as one undo step,
  * so they write the animation directly.
  */
@@ -370,6 +371,21 @@ export const scriptShot = (_api: ScriptApi, options: { frame: number; camera: st
     scene.shots.push({ id: newId(), name: options.name ?? camera.name, frame: options.frame, camera: camera.id });
     scene.shots.sort((a, b) => a.frame - b.frame);
   });
+
+/** s3d.animateExplode(group, { frame, to, amount }) – a group's parts move apart (amount 1) or together (0) */
+export const scriptExplode = (_api: ScriptApi, target: TargetRef, options: { frame?: number; to?: number; amount?: number } = {}) => {
+  const parts = [...resolveTarget(target).definition.entities.instances.values()];
+  if (!parts.length) {
+    throw new Error(t('animation.explode.empty'));
+  }
+  const frame = options.frame ?? Math.round(useAnimationState().frame);
+  const end = options.to ?? frame + Math.round(sceneAnimation().fps);
+  if (!(end > frame)) {
+    throw new Error(t('animation.explode.order'));
+  }
+  writeExplode(parts, options.amount ?? 1, frame, end);
+  changed();
+};
 
 /** s3d.animateSun({ frame, hour, daylight, interp }) – the sun's hour (0 … 24) and how much daylight there is (0 … 1) */
 export const scriptSun = (_api: ScriptApi, options: { frame?: number; hour?: number; daylight?: number; interp?: Interpolation }) => {

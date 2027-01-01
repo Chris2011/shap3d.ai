@@ -329,6 +329,7 @@
         "animatePath": "Lässt eine Gruppe den Linien einer anderen Gruppe folgen, von ihrem Anfang bei Bild `from` bis zu ihrem Ende bei `to`, mitgedreht.",
         "animateLookAt": "Dreht eine Gruppe so, dass ihre Vorderseite immer auf eine andere zeigt (null: nicht mehr).",
         "animateCamera": "Eine Kamera (beim ersten Gebrauch ihres Namens angelegt, mit Schnitt, wenn sie die erste ist), in einem Bild gekeyt: Position, Ziel, Brennweite; oder auf eine Gruppe schauend oder einen Pfad entlang fliegend. Gibt ihren Namen zurück.",
+        "animateExplode": "Die Teile einer Gruppe gehen als Schlüsselbilder auseinander (amount 1) oder wieder zusammen (0), von Bild `frame` bis Bild `to`.",
         "animateShot": "Ab diesem Bild zeigt der Film diese Kamera.",
         "animateSun": "Uhrzeit der Sonne (0 … 24) und Tageslicht (0 … 1) in einem Bild.",
         "animateLight": "Eine Lampe oder ein Spot (beim ersten Gebrauch des Namens angelegt), in einem Bild gekeyt: Position, Ziel, Helligkeit, Farbe, Reichweite und Kegel eines Spots (angle, Grad ab seiner Achse).",
@@ -506,7 +507,10 @@
         "apart": "Auseinanderziehen",
         "together": "Zusammensetzen",
         "hint": "Nur in der Ansicht – das Modell bleibt, wie es ist. Nach einer Änderung werden die Teile von ihrer neuen Lage aus auseinandergezogen; Rückgängig setzt sie zurück.",
-        "noGroup": "Eine Gruppe angeben: s3d.explode(gruppe, anteil)."
+        "noGroup": "Eine Gruppe angeben: s3d.explode(gruppe, anteil).",
+        "key": "In die Zeitleiste",
+        "keyHint": "Schreibt die Bewegung zur Stellung des Reglers als Schlüsselbilder, eine Sekunde lang ab dem gezeigten Bild. Bei 0 % gehen die Teile wieder zusammen.",
+        "order": "Die Bewegung muss nach ihrem Anfang enden: to > frame."
       },
       "shapes": {
         "title": "Formen"

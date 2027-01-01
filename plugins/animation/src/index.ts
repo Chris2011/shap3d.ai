@@ -47,6 +47,7 @@ import {
   scriptShape,
   scriptSkin,
   scriptScene,
+  scriptExplode,
   scriptShot,
   scriptSun,
   takeScriptRequest,
@@ -269,6 +270,12 @@ const plugin: S3dPlugin = {
       },
       's3d.explode(group, amount)',
       "const box = s3d.group('Box', () => { s3d.box([0, 0, 0], 1, 1, 0.5); s3d.box([0, 0, 0.5], 1, 1, 0.1); });\ns3d.explode(box, 0.6);",
+    );
+    extend(
+      'animateExplode',
+      scriptExplode,
+      's3d.animateExplode(group, { frame, to, amount })',
+      "const box = s3d.group('Box', () => { s3d.box([0, 0, 0], 1, 1, 0.5); s3d.box([0, 0, 0.5], 1, 1, 0.1); });\ns3d.animateExplode(box, { frame: 1, to: 25 });\ns3d.animateExplode(box, { frame: 49, to: 73, amount: 0 });",
     );
     extend('animateShot', scriptShot, 's3d.animateShot({ frame, camera, name })', "s3d.animateShot({ frame: 49, camera: 'Close-up' });");
     extend(
