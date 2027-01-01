@@ -1,6 +1,6 @@
 # Changelog – Brick designer plugin
 
-## [Unreleased]
+## [1.1.0] – Shap3D.ai 0.40.0
 
 ### Added
 

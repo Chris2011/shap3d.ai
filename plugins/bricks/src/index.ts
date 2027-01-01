@@ -25,7 +25,7 @@ const MODE = 'designer';
 const plugin: S3dPlugin = {
   id: 'bricks',
   name: 'bricks.plugin.name',
-  version: '1.0.0',
+  version: '1.1.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'bricks.plugin.description',

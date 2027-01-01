@@ -1,6 +1,6 @@
 # Changelog – Humans
 
-## [Unreleased]
+## [1.26.0] – Shap3D.ai 0.40.0
 
 ### Added
 
