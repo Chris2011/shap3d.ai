@@ -94,7 +94,6 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **STL files without directions for their faces** (`0 0 0`, as many programs write them) no longer show every edge as a line.
 - **Big files whose meshes have several materials come in whole**: such meshes (usual in FBX files) are now made coarser too when a file has more than 200,000 triangles. Until now they kept their detail, and parts of the model were missing.
 - **OBJ files whose objects have lines keep their faces:** they came in without them.
-
 - **Levels of detail no longer lie on top of each other** when a file keeps them under names like `Tree_LOD0`, `Tree_LOD1`: only the finest comes in, and the import message says how many were left out. Levels laid out side by side all stay.
 - **Collision bodies of game files no longer cover the model:** parts named after a mesh of the file as Unreal does (`UCX_Crate_01`, also `UBX_`, `USP_`, `UCP_`, and beside `Crate_LOD0`), or as Godot does (`Crate-colonly`), stay out, and the import message says how many. A file that holds nothing else still comes in.
 
