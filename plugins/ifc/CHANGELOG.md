@@ -4,6 +4,8 @@
 
 ### Added
 
+- **Properties can be edited** in the _IFC properties_ panel: change, add and remove them – text, number, yes/no, length, area or volume. New ones go into the standard set of the class (`Pset_WallCommon` …) unless you name another.
+- **`s3d.ifc(group, { class, properties … })`** sets the class, attributes and properties of a group in scripts.
 - **Type objects are read** (`IfcWallType`, `IfcDoorStyle` …): the panel shows the type of an element with its property sets and quantities. An element without a material of its own takes its type's – Revit often says it only there.
 - **The export writes the types back**, with their GlobalIds, property sets and quantities.
 - **Elements that place the same geometry come in as copies of one component** (`IfcMappedItem`): edit one chair and all of them follow. Each copy keeps its own IFC data – GlobalId, class, property sets –, which the panel shows and edits for that copy alone.

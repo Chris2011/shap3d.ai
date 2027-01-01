@@ -10,12 +10,14 @@
       },
       "errors": {
         "unreadable": "No se pudo leer el archivo IFC.",
-        "noGeometry": "El archivo IFC no contiene geometría."
+        "noGeometry": "El archivo IFC no contiene geometría.",
+        "noGroup": "No se ha indicado ningún grupo."
       },
       "imported": "{file} ({schema}): {elements} elementos, {classes} clases IFC, {triangles} triángulos",
       "undo": {
         "classify": "Clase IFC",
-        "edit": "Atributo IFC"
+        "edit": "Atributo IFC",
+        "property": "Propiedad IFC"
       },
       "panel": {
         "title": "Propiedades IFC",
@@ -32,7 +34,25 @@
         "sharedData": "Estos datos IFC pertenecen al componente y valen para sus {count} copias.",
         "remove": "Quitar datos IFC",
         "yes": "sí",
-        "no": "no"
+        "no": "no",
+        "removeProperty": "Quitar propiedad",
+        "addProperty": "Añadir propiedad",
+        "propertySet": "Conjunto",
+        "propertyName": "Nombre",
+        "propertyKind": "Clase",
+        "propertyValue": "Valor",
+        "add": "Añadir",
+        "kinds": {
+          "text": "Texto",
+          "number": "Número",
+          "yesNo": "Sí/No",
+          "length": "Longitud",
+          "area": "Área",
+          "volume": "Volumen"
+        }
+      },
+      "script": {
+        "ifc": "Define la clase IFC, los atributos y las propiedades de un grupo (null quita una propiedad) y devuelve sus datos IFC"
       }
     }
   }

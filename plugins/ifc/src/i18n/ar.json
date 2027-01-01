@@ -10,12 +10,14 @@
       },
       "errors": {
         "unreadable": "تعذّرت قراءة ملف IFC.",
-        "noGeometry": "لا يحتوي ملف IFC على أي هندسة."
+        "noGeometry": "لا يحتوي ملف IFC على أي هندسة.",
+        "noGroup": "لم تُحدَّد أي مجموعة."
       },
       "imported": "{file} ({schema}): {elements} عنصر، {classes} فئة IFC، {triangles} مثلث",
       "undo": {
         "classify": "فئة IFC",
-        "edit": "سمة IFC"
+        "edit": "سمة IFC",
+        "property": "خاصية IFC"
       },
       "panel": {
         "title": "خصائص IFC",
@@ -32,7 +34,25 @@
         "sharedData": "بيانات IFC هذه تخص المكوّن وتنطبق على جميع النسخ ({count}).",
         "remove": "إزالة بيانات IFC",
         "yes": "نعم",
-        "no": "لا"
+        "no": "لا",
+        "removeProperty": "إزالة الخاصية",
+        "addProperty": "إضافة خاصية",
+        "propertySet": "المجموعة",
+        "propertyName": "الاسم",
+        "propertyKind": "الصنف",
+        "propertyValue": "القيمة",
+        "add": "إضافة",
+        "kinds": {
+          "text": "نص",
+          "number": "رقم",
+          "yesNo": "نعم/لا",
+          "length": "طول",
+          "area": "مساحة",
+          "volume": "حجم"
+        }
+      },
+      "script": {
+        "ifc": "يعيّن فئة IFC وسمات المجموعة وخصائصها (null يزيل خاصية) ويعيد بيانات IFC الخاصة بها"
       }
     }
   }

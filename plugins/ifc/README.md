@@ -20,7 +20,8 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - Copies of a group share one geometry (`IfcMappedItem`), except mirrored or stretched ones.
   - Types (`IfcWallType` …) are written with their property sets.
   - GlobalIds of imported elements are written back, so a round trip keeps their identity.
-- **“IFC properties” panel** – right-click a group › _IFC properties…_ (or _Plugins › IFC properties…_). It shows the IFC data of the selected group or component, sets or removes its class (the class also becomes its tag) and edits predefined type, object type and material. Property sets and quantities are shown read-only.
+- **“IFC properties” panel** – right-click a group › _IFC properties…_ (or _Plugins › IFC properties…_). It shows the IFC data of the selected group or component, sets or removes its class (the class also becomes its tag) and edits predefined type, object type and material. Properties can be changed, added and removed – lengths, areas and volumes in metres; quantities are shown read-only.
+- **Scripts** – `s3d.ifc(group, { class: 'IfcWall', properties: { Pset_WallCommon: { FireRating: 'F90' } } })` classifies a group; `null` as a value removes a property.
 - **Languages** – English, German, French, Spanish and Arabic; the plugin follows the app's language live.
 
 ## Limits
@@ -58,6 +59,7 @@ plugins/ifc/
     ifcCopies.ts    finds the elements of a file that place the same geometry
     exportIfc.ts    writes IFC4 (STEP) by hand – no WebAssembly needed
     ifcData.ts      the IFC data kept on a group, class tags, GlobalIds
+    ifcProperties.ts  changes to the property sets
     ifcClasses.ts   the IFC4 element classes the export can write
     panel.ts        the "IFC properties" panel
     i18n/*.json     the texts: en (source), de, fr, es, ar

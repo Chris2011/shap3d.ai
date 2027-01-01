@@ -2,6 +2,7 @@ import type { Component } from 'vue';
 import type { PluginContext } from '../../../src/plugins/types';
 import { CLASS_CHOICES } from './ifcClasses';
 import { ensureClassTag, ifcHolder, ifcOf, setIfc, typeOf, type IfcData, type IfcValue } from './ifcData';
+import { commonSet, PROPERTY_TYPES, typedNumber, unitOf, withProperty, type PropertyKind } from './ifcProperties';
 import { formatNumber, t } from './runtime';
 
 type Field = keyof Omit<IfcData, 'class' | 'type' | 'properties' | 'quantities'>;
@@ -10,11 +11,11 @@ const muted = 'font-size:.75rem;opacity:.75';
 
 /**
  * The "IFC properties" panel: the IFC data of the selected group or component – class, attributes
- * and (read-only) property sets and quantities. A Vue component built with the app's Vue (context.vue),
+ * property sets and (read-only) quantities and what its type says. A Vue component built with the app's Vue (context.vue),
  * so the package needs no build step for templates.
  */
 export const createPanel = (context: PluginContext): Component => {
-  const { h, computed, defineComponent } = context.vue;
+  const { h, computed, defineComponent, reactive } = context.vue;
   const editor = context.editor;
 
   return defineComponent({
@@ -104,6 +105,121 @@ export const createPanel = (context: PluginContext): Component => {
         });
       };
 
+      const setProperty = (setName: string, name: string, value: IfcValue | undefined) => {
+        const current = selected.value;
+        if (current?.data) {
+          editor.commit('ifc.undo.property', () => setIfc(ifcHolder(current.instance), withProperty(current.data!, setName, name, value)));
+        }
+      };
+
+      /** a yes/no value as a list, everything else as a text field */
+      const yesNo = (value: boolean, label: string, onChange: (value: boolean) => void) =>
+        h(
+          'select',
+          {
+            class: 's3d-input',
+            'aria-label': label,
+            value: String(value),
+            onChange: (event: Event) => onChange((event.target as HTMLSelectElement).value === 'true'),
+          },
+          [h('option', { value: 'true' }, t('ifc.panel.yes')), h('option', { value: 'false' }, t('ifc.panel.no'))],
+        );
+      const propertyInput = (setName: string, name: string, { value, type }: IfcValue) => {
+        if (typeof value === 'boolean') {
+          return yesNo(value, name, (changed) => setProperty(setName, name, { value: changed, type }));
+        }
+        const change = (event: Event) => {
+          const field = event.target as HTMLInputElement;
+          const changed = typeof value === 'number' ? typedNumber(field.value) : field.value;
+          if (changed === null) {
+            // not a number: back to what it was
+            field.value = String(value);
+            return;
+          }
+          setProperty(setName, name, { value: changed, type });
+        };
+        return h('input', { class: 's3d-input', 'aria-label': name, value: String(value ?? ''), onChange: change });
+      };
+      const propertyRow = (setName: string, name: string, value: IfcValue) =>
+        h('div', { key: `${setName}|${name}`, class: 's3d-row', style: 'font-size:.75rem' }, [
+          h('span', { class: 's3d-label', style: 'overflow:hidden;text-overflow:ellipsis', title: name }, name),
+          propertyInput(setName, name, value),
+          typeof value.value === 'number' && unitOf(value.type) ? h('span', { style: muted }, unitOf(value.type)) : null,
+          h(
+            'button',
+            {
+              class: 's3d-btn small',
+              title: t('ifc.panel.removeProperty'),
+              'aria-label': `${t('ifc.panel.removeProperty')}: ${name}`,
+              onClick: () => setProperty(setName, name, undefined),
+            },
+            '×',
+          ),
+        ]);
+
+      /** the property to add */
+      const added = reactive({ set: '', name: '', kind: 'text' as PropertyKind, value: '', yes: true });
+      const addedValue = () =>
+        added.kind === 'yesNo' ? added.yes : added.kind === 'text' ? added.value.trim() || null : typedNumber(added.value);
+      const addProperty = (data: IfcData) => {
+        const value = addedValue();
+        if (added.name.trim() && value !== null) {
+          setProperty(added.set.trim() || commonSet(data.class), added.name.trim(), { value, type: PROPERTY_TYPES[added.kind] });
+          added.name = '';
+          added.value = '';
+        }
+      };
+      const addedField = (key: 'set' | 'name' | 'value', label: string, extra: Record<string, unknown> = {}) =>
+        h('input', {
+          class: 's3d-input',
+          'aria-label': label,
+          value: added[key],
+          onInput: (event: Event) => (added[key] = (event.target as HTMLInputElement).value),
+          ...extra,
+        });
+      const addForm = (data: IfcData) => [
+        h('div', { class: 's3d-section-title' }, t('ifc.panel.addProperty')),
+        row(
+          t('ifc.panel.propertySet'),
+          addedField('set', t('ifc.panel.propertySet'), { list: 's3d-ifc-sets', placeholder: commonSet(data.class) }),
+        ),
+        h(
+          'datalist',
+          { id: 's3d-ifc-sets' },
+          Object.keys(data.properties ?? {}).map((setName) => h('option', { value: setName })),
+        ),
+        row(t('ifc.panel.propertyName'), addedField('name', t('ifc.panel.propertyName'))),
+        row(
+          t('ifc.panel.propertyKind'),
+          h(
+            'select',
+            {
+              class: 's3d-input',
+              'aria-label': t('ifc.panel.propertyKind'),
+              value: added.kind,
+              onChange: (event: Event) => (added.kind = (event.target as HTMLSelectElement).value as PropertyKind),
+            },
+            (Object.keys(PROPERTY_TYPES) as PropertyKind[]).map((kind) => {
+              const unit = unitOf(PROPERTY_TYPES[kind]);
+              return h('option', { value: kind }, t(`ifc.panel.kinds.${kind}`) + (unit ? ` (${unit})` : ''));
+            }),
+          ),
+        ),
+        row(
+          t('ifc.panel.propertyValue'),
+          added.kind === 'yesNo'
+            ? yesNo(added.yes, t('ifc.panel.propertyValue'), (value) => (added.yes = value))
+            : addedField('value', t('ifc.panel.propertyValue'), {
+                onKeydown: (event: KeyboardEvent) => event.key === 'Enter' && addProperty(data),
+              }),
+        ),
+        h(
+          'button',
+          { class: 's3d-btn small', disabled: !added.name.trim() || addedValue() === null, onClick: () => addProperty(data) },
+          t('ifc.panel.add'),
+        ),
+      ];
+
       const row = (label: string, content: ReturnType<typeof h>) =>
         h('div', { class: 's3d-row' }, [h('span', { class: 's3d-label' }, label), content]);
       const input = (value: string, onChange: (value: string) => void, extra: Record<string, unknown> = {}) =>
@@ -154,8 +270,12 @@ export const createPanel = (context: PluginContext): Component => {
             const typeName = type.name ?? type.class;
             children.push(row(t('ifc.panel.type'), h('span', { title: type.class }, typeName)));
           }
+          for (const [setName, values] of Object.entries(data.properties ?? {})) {
+            children.push(h('div', { class: 's3d-section-title' }, setName));
+            children.push(...Object.entries(values).map(([name, value]) => propertyRow(setName, name, value)));
+          }
+          children.push(...addForm(data));
           for (const [sets, suffix] of [
-            [data.properties, ''],
             [data.quantities, ''],
             [type?.properties, ` (${t('ifc.panel.type')})`],
             [type?.quantities, ` (${t('ifc.panel.type')})`],
@@ -174,7 +294,11 @@ export const createPanel = (context: PluginContext): Component => {
             }
           }
           children.push(
-            h('button', { class: 's3d-btn small', style: 'margin-top:.5rem', onClick: () => setClass('') }, t('ifc.panel.remove')),
+            h(
+              'button',
+              { class: 's3d-btn small', style: 'display:block;margin-top:.75rem', onClick: () => setClass('') },
+              t('ifc.panel.remove'),
+            ),
           );
         }
         return h('div', children);

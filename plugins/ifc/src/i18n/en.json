@@ -10,12 +10,14 @@
       },
       "errors": {
         "unreadable": "The IFC file could not be read.",
-        "noGeometry": "The IFC file contains no geometry."
+        "noGeometry": "The IFC file contains no geometry.",
+        "noGroup": "No group given."
       },
       "imported": "{file} ({schema}): {elements} elements, {classes} IFC classes, {triangles} triangles",
       "undo": {
         "classify": "IFC class",
-        "edit": "IFC attribute"
+        "edit": "IFC attribute",
+        "property": "IFC property"
       },
       "panel": {
         "title": "IFC properties",
@@ -32,7 +34,25 @@
         "sharedData": "These IFC data belong to the component and apply to all {count} copies.",
         "remove": "Remove IFC data",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "removeProperty": "Remove property",
+        "addProperty": "Add property",
+        "propertySet": "Set",
+        "propertyName": "Name",
+        "propertyKind": "Kind",
+        "propertyValue": "Value",
+        "add": "Add",
+        "kinds": {
+          "text": "Text",
+          "number": "Number",
+          "yesNo": "Yes/No",
+          "length": "Length",
+          "area": "Area",
+          "volume": "Volume"
+        }
+      },
+      "script": {
+        "ifc": "Sets the IFC class, attributes and properties of a group (null takes a property away) and returns its IFC data"
       }
     }
   }

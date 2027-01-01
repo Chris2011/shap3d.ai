@@ -10,12 +10,14 @@
       },
       "errors": {
         "unreadable": "Die IFC-Datei konnte nicht gelesen werden.",
-        "noGeometry": "Die IFC-Datei enthält keine Geometrie."
+        "noGeometry": "Die IFC-Datei enthält keine Geometrie.",
+        "noGroup": "Keine Gruppe angegeben."
       },
       "imported": "{file} ({schema}): {elements} Elemente, {classes} IFC-Klassen, {triangles} Dreiecke",
       "undo": {
         "classify": "IFC-Klasse",
-        "edit": "IFC-Attribut"
+        "edit": "IFC-Attribut",
+        "property": "IFC-Eigenschaft"
       },
       "panel": {
         "title": "IFC-Eigenschaften",
@@ -32,7 +34,25 @@
         "sharedData": "Diese IFC-Daten gehören zur Komponente und gelten für alle {count} Kopien.",
         "remove": "IFC-Daten entfernen",
         "yes": "ja",
-        "no": "nein"
+        "no": "nein",
+        "removeProperty": "Eigenschaft entfernen",
+        "addProperty": "Eigenschaft hinzufügen",
+        "propertySet": "Satz",
+        "propertyName": "Name",
+        "propertyKind": "Art",
+        "propertyValue": "Wert",
+        "add": "Hinzufügen",
+        "kinds": {
+          "text": "Text",
+          "number": "Zahl",
+          "yesNo": "Ja/Nein",
+          "length": "Länge",
+          "area": "Fläche",
+          "volume": "Volumen"
+        }
+      },
+      "script": {
+        "ifc": "Setzt IFC-Klasse, Attribute und Eigenschaften einer Gruppe (null entfernt eine Eigenschaft) und gibt ihre IFC-Daten zurück"
       }
     }
   }

@@ -6,12 +6,15 @@
 // web-ifc is not part of this module: it ships next to it in the package (web-ifc-api.js, web-ifc.wasm)
 // and is loaded on the first import. All texts are message keys (i18n/<language>.json).
 import type { Editor } from '../../../src/engine/editor';
+import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
+import type { ScriptApi } from '../../../src/scripting/api';
 import { exportIfc } from './exportIfc';
-import { IFC_PLUGIN } from './ifcData';
+import { ensureClassTag, IFC_PLUGIN, ifcHolder, ifcOf, setIfc, type IfcData } from './ifcData';
+import { scriptValue, withProperty, type ScriptValue } from './ifcProperties';
 import { importIfc } from './importIfc';
 import { createPanel } from './panel';
-import { MESSAGES, useRuntime } from './runtime';
+import { MESSAGES, t, useRuntime } from './runtime';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
 import PLUGIN_ICON from '../docs/icon.svg?raw';
 
@@ -20,6 +23,11 @@ const VERSION = '1.0.1';
 const oneGroupSelected = (editor: Editor) => {
   const selection = editor.selected();
   return selection.length === 1 && selection[0].kind === 'instance';
+};
+
+/** what a script says about a group; everything left out stays as it is */
+type IfcCall = Partial<Pick<IfcData, 'class' | 'predefinedType' | 'objectType' | 'description' | 'longName' | 'material'>> & {
+  properties?: Record<string, Record<string, ScriptValue | null>>;
 };
 
 const plugin: S3dPlugin = {
@@ -49,6 +57,35 @@ const plugin: S3dPlugin = {
     });
 
     context.panels.register({ id: 'properties', label: 'ifc.panel.title', icon: 'tags', component: createPanel(context), tile: 'last' });
+
+    /** IFC class, attributes and properties of a group; null takes a property away. Returns the group's IFC data. */
+    const scriptIfc = (_api: ScriptApi, group: { inst?: Instance }, { properties = {}, ...attributes }: IfcCall = {}) => {
+      const instance = group?.inst;
+      if (!instance) {
+        throw new Error(t('ifc.errors.noGroup'));
+      }
+      const previous = ifcOf(instance);
+      const given = Object.keys(attributes).length || Object.keys(properties).length;
+      if (!given) {
+        return previous;
+      }
+      let data: IfcData = { class: 'IfcBuildingElementProxy', ...previous, ...attributes };
+      for (const [setName, values] of Object.entries(properties)) {
+        for (const [name, value] of Object.entries(values)) {
+          data = withProperty(data, setName, name, value === null ? undefined : scriptValue(value));
+        }
+      }
+      setIfc(ifcHolder(instance), data);
+      instance.tag = ensureClassTag(context.editor.model, data.class);
+      return data;
+    };
+    context.script.extend('ifc', scriptIfc, {
+      category: 'Plugins',
+      signature: 's3d.ifc(group, { class, predefinedType, objectType, description, longName, material, properties })',
+      description: 'ifc.script.ifc',
+      example:
+        "const wall = s3d.box([0, 0, 0], 4, 0.24, 2.5);\ns3d.ifc(wall, { class: 'IfcWall', properties: { Pset_WallCommon: { FireRating: 'F90', LoadBearing: true } } });",
+    });
 
     context.ui.addContextMenuEntry({
       label: 'ifc.panel.contextEntry',
