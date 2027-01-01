@@ -1472,6 +1472,10 @@
         "title": "Coque, arrondi et chanfrein",
         "desc": "Coque : le corps évidé, parois de thickness ; open donne les directions dont les faces restent ouvertes ('z' le dessus, '-x' …, ou une liste). Arrondi/chanfrein : les arêtes extérieures arrondies de radius ou chanfreinées de size – toutes, ou celles dans la direction along et/ou bordant la face tournée vers on. Les trois restent des procédures, leur taille réglable dans Infos sur l’entité ; elles agissent sur un groupe fermé simple et renvoient le nouveau."
       },
+      "printCheck": {
+        "title": "Vérifier pour l’impression 3D",
+        "desc": "Le corps vérifié pour l’impression 3D : arêtes ouvertes, arêtes à 3 faces ou plus, faces retournées, porte-à-faux au-delà de overhang degrés de la verticale (45 par défaut) et parois plus fines que wall (0,8 mm par défaut). Renvoie leur nombre et la paroi la plus fine en mètres."
+      },
       "sketches": {
         "title": "Esquisses cotées",
         "desc": "face.dimension({ height }) fait d’une face isolée une esquisse dont les longueurs restent modifiables. Les côtés sont numérotés à partir de 1 comme dans la vue ; sides donne leurs longueurs, constraints les conditions. length(side, value) fixe la longueur d’un côté, set(index, value) la valeur d’une condition (le diamètre d’un cercle), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) l’extrude, reshape(outline, holes) la redessine dans son propre x/y. Chaque changement résout l’esquisse ; toutes renvoient l’esquisse."
@@ -2166,6 +2170,7 @@
     "printCheck": {
       "title": "Impression 3D",
       "overhang": "Porte-à-faux dès (° de la verticale)",
+      "wall": "Paroi la plus fine permise",
       "run": "Vérifier pour l’impression 3D",
       "noFaces": "Ce groupe n’a pas de faces propres – vérifiez les groupes qu’il contient.",
       "ok": "Prêt à imprimer : fermé, chaque arête entre deux faces, toutes les faces vers l’extérieur.",
@@ -2174,6 +2179,8 @@
       "crowdedEdges": "Arêtes à 3+ faces",
       "flippedFaces": "Faces inversées",
       "overhangFaces": "Porte-à-faux",
+      "thinFaces": "Parois trop fines",
+      "thinnest": "la plus fine : {length}",
       "show": "Montrer",
       "nested": "Les groupes qu’il contient ne sont pas vérifiés.",
       "turn": "Retourner",

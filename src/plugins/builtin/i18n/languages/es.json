@@ -1472,6 +1472,10 @@
         "title": "Vaciado, redondeo y chaflán",
         "desc": "Vaciado: el cuerpo hueco, paredes de grosor thickness; open indica las direcciones cuyas caras quedan abiertas ('z' arriba, '-x' …, o una lista). Redondeo/chaflán: las aristas exteriores redondeadas con radius o achaflanadas de ancho size; todas, o las que van según along y/o bordean la cara orientada hacia on. Los tres siguen siendo procedimientos, su tamaño ajustable en Información de entidad; actúan sobre un grupo cerrado simple y devuelven el nuevo."
       },
+      "printCheck": {
+        "title": "Comprobar para impresión 3D",
+        "desc": "El cuerpo comprobado para la impresión 3D: aristas abiertas, aristas con 3 o más caras, caras invertidas, voladizos de más de overhang grados respecto a la vertical (45 por defecto) y paredes más finas que wall (0,8 mm por defecto). Devuelve cuántos hay y la pared más fina en metros."
+      },
       "sketches": {
         "title": "Bocetos acotados",
         "desc": "face.dimension({ height }) convierte una cara aislada en un boceto cuyas longitudes siguen siendo modificables. Los lados se numeran desde 1 como en la vista; sides da sus longitudes, constraints las condiciones. length(side, value) fija la longitud de un lado, set(index, value) el valor de una condición (el diámetro de un círculo), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) lo extruye, reshape(outline, holes) lo redibuja en su propio x/y. Cada cambio resuelve el boceto de nuevo; todos devuelven el boceto."
@@ -2166,6 +2170,7 @@
     "printCheck": {
       "title": "Impresión 3D",
       "overhang": "Voladizo desde (° respecto a la vertical)",
+      "wall": "Pared más fina permitida",
       "run": "Comprobar para impresión 3D",
       "noFaces": "Este grupo no tiene caras propias – comprueba los grupos que contiene.",
       "ok": "Listo para imprimir: cerrado, cada arista entre dos caras, todas las caras hacia fuera.",
@@ -2174,6 +2179,8 @@
       "crowdedEdges": "Aristas con 3+ caras",
       "flippedFaces": "Caras invertidas",
       "overhangFaces": "Voladizos",
+      "thinFaces": "Paredes demasiado finas",
+      "thinnest": "la más fina: {length}",
       "show": "Mostrar",
       "nested": "Los grupos que contiene no se comprueban.",
       "turn": "Invertir",

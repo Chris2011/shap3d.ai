@@ -70,6 +70,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **The 3D printing check finds walls that are too thin**: faces with less than 0.8 mm (or what you enter) behind them, and how thin the thinnest wall is. In scripts `group.printCheck({ overhang, wall })` gives all findings.
 - **Plugins can show work in the background in the status bar**: `ui.addStatusBarItem({ text, share? })`, a text with a small progress bar.
 - **Lines of imported files come in** as edges without faces – outlines, axes and drawings in glTF, OBJ and Collada files, in the groups they lie in. A line along the edge of a face is that edge. A file of lines alone opens too.
 - **Edges without faces go into GLB, glTF and OBJ files** as lines; they were left out. The objects of an OBJ file are named after their groups.

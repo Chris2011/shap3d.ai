@@ -1472,6 +1472,10 @@
         "title": "Aushöhlen, Abrunden & Fasen",
         "desc": "Aushöhlen: der Körper hohl, Wände thickness dick; open nennt die Richtungen, deren Flächen offen bleiben ('z' oben, '-x' …, oder eine Liste). Abrunden/Fasen: die Außenkanten mit radius gerundet oder size breit gefast – alle, oder die entlang einer Achse (along) und/oder an der Fläche in Richtung on. Alle drei bleiben Procedures, ihre Größe in Elementinformationen änderbar; sie wirken auf eine einfache geschlossene Gruppe und geben die neue zurück."
       },
+      "printCheck": {
+        "title": "Für 3D-Druck prüfen",
+        "desc": "Der Körper für den 3D-Druck geprüft: offene Kanten, Kanten mit 3+ Flächen, umgedrehte Flächen, Überhänge steiler als overhang Grad zur Senkrechten (Standard 45) und Wände dünner als wall (Standard 0,8 mm). Gibt zurück, wie viele es sind, und die dünnste Wand in Metern."
+      },
       "sketches": {
         "title": "Bemaßte Skizzen",
         "desc": "face.dimension({ height }) macht aus einer allein stehenden Fläche eine Skizze, deren Längen änderbar bleiben. Seiten sind ab 1 nummeriert wie in der Ansicht; sides listet ihre Längen, constraints die Bedingungen. length(side, value) setzt die Länge einer Seite, set(index, value) den Wert einer Bedingung (beim Kreis den Durchmesser), constrain('horizontal' | 'vertical', side), constrain('parallel' | 'perpendicular' | 'equal', side, side), constrain('tangent', side, arc), remove(index), height(value) zieht hoch, reshape(outline, holes) zeichnet neu in ihrem eigenen x/y. Jede Änderung löst die Skizze neu; alle geben die Skizze zurück."
@@ -2166,6 +2170,7 @@
     "printCheck": {
       "title": "3D-Druck",
       "overhang": "Überhang ab (° zur Senkrechten)",
+      "wall": "Dünnste erlaubte Wand",
       "run": "Für 3D-Druck prüfen",
       "noFaces": "Diese Gruppe hat keine eigenen Flächen – prüfe die Gruppen darin.",
       "ok": "Druckfertig: geschlossen, jede Kante zwischen zwei Flächen, alle Flächen außen.",
@@ -2174,6 +2179,8 @@
       "crowdedEdges": "Kanten mit 3+ Flächen",
       "flippedFaces": "Umgedrehte Flächen",
       "overhangFaces": "Überhänge",
+      "thinFaces": "Zu dünne Wände",
+      "thinnest": "dünnste {length}",
       "show": "Zeigen",
       "nested": "Gruppen darin werden nicht geprüft.",
       "turn": "Umdrehen",

@@ -2,16 +2,19 @@
 // and opening the group with the faces or edges of one finding selected.
 import * as THREE from 'three';
 import type { Editor } from '../editor';
-import type { EntityRef, Instance } from '../../core/model';
+import type { Entities, EntityRef, Instance } from '../../core/model';
 import { printCheck, type CheckFace, type PrintCheck } from '../../core/printCheck';
+import { wallThickness, type WallFace, type WallThickness } from '../../core/wallThickness';
 
 /** checks the group's own faces (groups inside it are left out) – null when it has none */
-export const checkForPrinting = (editor: Editor, group: Instance, overhang = 45): PrintCheck | null => {
-  const entities = group.definition.entities;
+export const checkForPrinting = (editor: Editor, group: Instance, overhang = 45): PrintCheck | null =>
+  checkEntities(group.definition.entities, editor.contextMatrix.clone().multiply(group.matrix), overhang);
+
+/** checks faces that lie at `world` in the model */
+export const checkEntities = (entities: Entities, world: THREE.Matrix4, overhang = 45): PrintCheck | null => {
   if (!entities.faces.size) {
     return null;
   }
-  const world = editor.contextMatrix.clone().multiply(group.matrix);
   const normalMatrix = new THREE.Matrix3().getNormalMatrix(world);
   const positions = new Map<number, [number, number, number]>();
   const at = (id: number) => {
@@ -31,6 +34,23 @@ export const checkForPrinting = (editor: Editor, group: Instance, overhang = 45)
     area: entities.faceArea(face) * Math.abs(world.determinant()) ** (2 / 3),
   }));
   return printCheck(faces, at, overhang);
+};
+
+/** how thick the walls between these faces are, as they lie at `world`; `flipped`: the faces the check found turned round */
+export const checkWalls = (entities: Entities, world: THREE.Matrix4, flipped: number[], limit: number): WallThickness => {
+  const turned = new Set(flipped);
+  const mirrored = world.determinant() < 0;
+  const faces = [...entities.faces.values()].map((face): WallFace => {
+    const corners = [...face.outer, ...face.holes.flat()].map((id) => entities.positionOf(id).clone().applyMatrix4(world));
+    const order = turned.has(face.id) !== mirrored ? [0, 2, 1] : [0, 1, 2];
+    const indices = entities.faceTriangles(face);
+    const triangles: number[] = [];
+    for (let at = 0; at < indices.length; at += 3) {
+      order.forEach((corner) => triangles.push(...corners[indices[at + corner]].toArray()));
+    }
+    return { id: face.id, triangles };
+  });
+  return wallThickness(faces, limit);
 };
 
 /** opens the group and selects what one finding names: edges (vertex pairs) or faces */
