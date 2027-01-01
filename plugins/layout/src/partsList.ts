@@ -9,6 +9,8 @@ export interface PartsRow {
   /** its sides in metres, longest first */
   size: [number, number, number];
   count: number;
+  /** the values of the attributes asked for, in their order */
+  attributes: string[];
 }
 
 /** a part as found in the model, before equal ones are counted together */
@@ -16,15 +18,26 @@ export interface FoundPart {
   name: string;
   material: string;
   size: [number, number, number];
+  attributes?: Record<string, string>;
 }
 
-/** equal parts (same name, material and size to the millimetre) in one row; sorted by name, then biggest first */
-export const partsTable = (parts: FoundPart[]): PartsRow[] => {
+/** the attributes a list shows – a sheet from a file may hold anything there */
+export const attributeColumns = (element: PartsListElement): string[] =>
+  Array.isArray(element.attributes) ? element.attributes.filter((name) => typeof name === 'string') : [];
+
+/** every attribute the parts have, by name */
+export const attributeNames = (parts: FoundPart[]): string[] =>
+  [...new Set(parts.flatMap((part) => Object.keys(part.attributes ?? {})))].sort((a, b) => a.localeCompare(b));
+
+/** equal parts (same name, material, size to the millimetre and values of `attributes`) in one row; sorted by name, then biggest first */
+export const partsTable = (parts: FoundPart[], attributes: string[] = []): PartsRow[] => {
   const rows = new Map<string, PartsRow>();
   for (const part of parts) {
     const size = [...part.size].sort((a, b) => b - a) as [number, number, number];
-    const key = [part.name, part.material, ...size.map((side) => Math.round(side * 1000))].join('|');
-    const row = rows.get(key) ?? { name: part.name, material: part.material, size, count: 0 };
+    const own = new Map(Object.entries(part.attributes ?? {}));
+    const values = attributes.map((name) => own.get(name) ?? '');
+    const key = JSON.stringify([part.name, part.material, ...size.map((side) => Math.round(side * 1000)), ...values]);
+    const row = rows.get(key) ?? { name: part.name, material: part.material, size, count: 0, attributes: values };
     row.count++;
     rows.set(key, row);
   }
@@ -37,6 +50,15 @@ export const partsHeight = (element: PartsListElement, rows: number) => rowHeigh
 
 /** the columns' share of the width: position, count, name, material, size */
 const COLUMNS = [0.06, 0.07, 0.31, 0.2, 0.36];
+/** an attribute's column next to them, before all are fitted into the width */
+const ATTRIBUTE_COLUMN = 0.2;
+/** position and count keep their width, the others make room for the attributes */
+const columnShares = (attributes: number) => {
+  const [position, count, ...others] = COLUMNS;
+  const room = 1 - position - count;
+  const shares = [...others, ...Array.from({ length: attributes }, () => ATTRIBUTE_COLUMN)];
+  return [position, count, ...shares.map((share) => (share * room) / (room + attributes * ATTRIBUTE_COLUMN))];
+};
 
 const escapeXml = (value: string) => value.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!);
 const mm = (value: number) => Number(value.toFixed(3));
@@ -48,7 +70,7 @@ const fit = (text: string, width: number, size: number) => {
 
 /**
  * The table as SVG: a frame, a bold heading, a line under every row and between the columns. `headings` are the five
- * column titles, `sizeText` writes a part's sides (in the model's units), `empty` stands in a table without parts.
+ * column titles and those of the attributes, `sizeText` writes a part's sides (in the model's units), `empty` stands in a table without parts.
  */
 export const partsSvg = (
   element: PartsListElement,
@@ -60,7 +82,8 @@ export const partsSvg = (
   const { x, y, w, size } = element;
   const step = rowHeight(element);
   const h = partsHeight(element, rows.length);
-  const lefts = COLUMNS.map((_, index) => x + COLUMNS.slice(0, index).reduce((sum, share) => sum + share, 0) * w);
+  const columns = columnShares(headings.length - COLUMNS.length);
+  const lefts = columns.map((_, index) => x + columns.slice(0, index).reduce((sum, share) => sum + share, 0) * w);
   const stroke = escapeXml(element.style?.stroke ?? '#000');
   const lines = [
     `<rect x="${mm(x)}" y="${mm(y)}" width="${mm(w)}" height="${mm(h)}" fill="#fff" stroke="${stroke}" stroke-width="0.35"/>`,
@@ -71,7 +94,7 @@ export const partsSvg = (
     ...lefts.slice(1).map((left) => `<path d="M${mm(left)} ${mm(y)}V${mm(y + h)}" stroke="${stroke}" stroke-width="0.18"/>`),
   ];
   const cell = (column: number, row: number, text: string, bold = false) => {
-    const width = COLUMNS[column] * w - size;
+    const width = columns[column] * w - size;
     const weight = bold ? ' font-weight="700"' : '';
     return `<text x="${mm(lefts[column] + size / 2)}" y="${mm(y + step * row + step * 0.68)}" font-size="${size}" fill="${stroke}"${weight}>${escapeXml(fit(text, width, size))}</text>`;
   };
@@ -80,7 +103,7 @@ export const partsSvg = (
     texts.push(cell(2, 1, empty));
   }
   rows.forEach((row, index) => {
-    [String(index + 1), String(row.count), row.name, row.material, sizeText(row.size)].forEach((text, column) =>
+    [String(index + 1), String(row.count), row.name, row.material, sizeText(row.size), ...row.attributes].forEach((text, column) =>
       texts.push(cell(column, index + 1, text)),
     );
   });

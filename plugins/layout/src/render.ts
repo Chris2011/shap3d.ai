@@ -25,7 +25,7 @@ import { pluginContext, t, formatNumber, locale } from './runtime';
 import { angleTo, arcPath } from './geometry';
 import { symbolById, symbolMarkup } from './symbols';
 import { sectionCutPath, withSection } from './section';
-import { partsSvg } from './partsList';
+import { attributeColumns, partsSvg } from './partsList';
 import { currentParts } from './partsModel';
 import { arcPoints, lineTextLayout, pointAlong, polylineLength, type Point2 } from './lineTypes';
 
@@ -511,8 +511,11 @@ const elementMarkup = (
     case 'parts':
       return partsSvg(
         element,
-        currentParts(),
-        ['number', 'count', 'name', 'material', 'size'].map((column) => t(`layout.parts.columns.${column}`)),
+        currentParts(element),
+        [
+          ...['number', 'count', 'name', 'material', 'size'].map((column) => t(`layout.parts.columns.${column}`)),
+          ...attributeColumns(element),
+        ],
         (size) => size.map((side) => pluginContext().editor.fmt(side)).join(' × '),
         t('layout.parts.empty'),
       );

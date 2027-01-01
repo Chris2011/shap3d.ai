@@ -201,6 +201,8 @@ export interface PartsListElement extends Base {
   w: number;
   /** letter height in mm */
   size: number;
+  /** names of the parts' attributes shown as columns of their own */
+  attributes?: string[];
 }
 /** elements kept together – they move, copy and delete as one */
 export interface GroupElement extends Base {

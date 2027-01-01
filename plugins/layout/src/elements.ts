@@ -135,7 +135,7 @@ export const elementBounds = (element: LayoutElement): Box => {
     case 'group':
       return unionBox(element.elements.map(elementBounds));
     case 'parts':
-      return { x: element.x, y: element.y, w: element.w, h: partsHeight(element, currentParts().length) };
+      return { x: element.x, y: element.y, w: element.w, h: partsHeight(element, currentParts(element).length) };
   }
 };
 
