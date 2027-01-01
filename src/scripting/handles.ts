@@ -28,6 +28,8 @@ import type { PatternParams } from '../core/patternProcedure';
 import { isSolid } from '../core/solids';
 import { DEFAULT_HOLE, holeSpec, type HoleSpec } from '../core/holes';
 import { addHoles } from '../engine/commands/holes';
+import { checkEntities, checkWalls } from '../engine/commands/printCheck';
+import { printable } from '../core/printCheck';
 import { VARIABLE_PATTERN } from '../core/variables';
 import { expressionKey } from '../core/variableProcedures';
 import { t } from '../i18n';
@@ -340,6 +342,26 @@ export class GroupHandle {
       ...(opts.spacing !== undefined ? this.typed('spacing', opts.spacing) : {}),
       ...(circular ? { angle: opts.angle ?? 360, center: `${centre.x};${centre.y};${centre.z}` } : {}),
     } satisfies Partial<PatternParams>);
+  }
+  /**
+   * This body checked for 3D printing, as in Entity Info: `overhang` in degrees from the vertical, `wall` the thinnest
+   * wall allowed. Returns how many edges and faces are wrong, and the `thinnest` wall (null: none found).
+   */
+  printCheck(opts: { overhang?: number; wall?: number | string } = {}) {
+    const check = checkEntities(this.inst.definition.entities, this.inst.matrix, opts.overhang);
+    if (!check) {
+      throw new Error(t('printCheck.noFaces'));
+    }
+    const walls = checkWalls(this.inst.definition.entities, this.inst.matrix, check.flippedFaces, this.api.length(opts.wall ?? 0.0008));
+    return {
+      printable: printable(check) && !walls.thinFaces.length,
+      openEdges: check.openEdges.length,
+      crowdedEdges: check.crowdedEdges.length,
+      flippedFaces: check.flippedFaces.length,
+      overhangFaces: check.overhangFaces.length,
+      thinFaces: walls.thinFaces.length,
+      thinnest: walls.thinnest,
+    };
   }
   /**
    * This body made hollow, its walls `thickness` thick – the faces facing `open` ('z' up, '-x' …, or a vector) left

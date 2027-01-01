@@ -389,6 +389,16 @@ const ENTRIES: ApiEntry[] = [
       "s3d.box([0, 0, 0], 0.4, 0.3, 0.25).shell(0.01, { open: 'z' });\ns3d.box([0.6, 0, 0], 0.4, 0.3, 0.1).roundEdges(0.03, { along: 'z' });\ns3d.box([1.2, 0, 0], 0.3, 0.3, 0.3).chamferEdges(0.02, { on: 'z' });",
   },
   {
+    id: 'printCheck',
+    category: 'Gruppen & Komponenten',
+    title: 'api.printCheck.title',
+    signature: 'g.printCheck({ overhang, wall })',
+    desc: 'api.printCheck.desc',
+    returns: '{ printable, openEdges, crowdedEdges, flippedFaces, overhangFaces, thinFaces, thinnest }',
+    example:
+      "const cup = s3d.box([0, 0, 0], 0.06, 0.06, 0.08).shell(0.0006, { open: 'z' });\nconst check = cup.printCheck({ wall: 0.0008 });\ns3d.log(check.printable, check.thinFaces, check.thinnest);",
+  },
+  {
     id: 'sketches',
     category: 'Gruppen & Komponenten',
     title: 'api.sketches.title',
