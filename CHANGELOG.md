@@ -85,6 +85,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- **Emptying the workspace frees the memory of big imports**: what was deleted stayed in the model unseen, in the autosave and in saved files too. Components are gone from the panel then as well; undo brings everything back. Deleted groups leave the model at once, deleted components can still be placed again.
+- **Undo steps take less memory** after a reload or a change of tabs, where each one kept the whole model again, and their limit of 256 MB holds.
+- **Pasted components are complete** when they were purged meanwhile or come from another model tab.
 - **Big STL files come in coarser again, not cut off**: meshes that keep three points of their own for every triangle stayed as fine as they were, however many triangles they had.
 - **Hard edges stay when a big file is made coarser**: the body lines of a car or a gentle bevel keep their place and stay lines, as the file shades them. Until now they were smoothed away.
 - **STL files without directions for their faces** (`0 0 0`, as many programs write them) no longer show every edge as a line.

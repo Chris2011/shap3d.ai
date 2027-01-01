@@ -322,8 +322,8 @@ export class Model implements DefinitionRegistry {
     return `${base}#${i}`;
   }
 
-  /** Definitions (groups/components) that no instance refers to any more. */
-  unusedDefinitions(): number[] {
+  /** Definitions (groups/components) that no instance refers to any more; `groups`: only what no component to place needs either. */
+  unusedDefinitions(groups = false): number[] {
     const used = new Set<number>();
     const walk = (entities: Entities) => {
       for (const instance of entities.instances.values()) {
@@ -334,13 +334,48 @@ export class Model implements DefinitionRegistry {
       }
     };
     walk(this.root);
+    if (groups) {
+      for (const definition of this.definitions.values()) {
+        if (definition.isComponent && !used.has(definition.id)) {
+          used.add(definition.id);
+          walk(definition.entities);
+        }
+      }
+    }
     return [...this.definitions.keys()].filter((id) => !used.has(id));
   }
 
-  /** Remove definitions that are not referenced anymore. */
-  purge() {
-    for (const id of this.unusedDefinitions()) {
+  /** Remove definitions that are not referenced anymore; `groups`: components stay, they can be placed again. */
+  purge(groups = false) {
+    for (const id of this.unusedDefinitions(groups)) {
       this.definitions.delete(id);
+    }
+  }
+
+  /**
+   * The components of copied groups, for pasting: gone from the model meanwhile, or copied in another one, they come
+   * (back) into it. Changes `entities`, which must not be part of the model.
+   */
+  adopt(entities: Entities, inComponent = false) {
+    for (const instance of entities.instances.values()) {
+      const { definition } = instance;
+      const known = this.definitions.get(definition.id);
+      if (known === definition) {
+        continue;
+      }
+      if (known && definition.isComponent && known.isComponent && known.name === definition.name) {
+        instance.definition = known;
+        continue;
+      }
+      // pasting copies groups, except those inside a component, which is placed as it is
+      const needed = definition.isComponent || inComponent;
+      this.adopt(definition.entities, needed && !known);
+      if (needed && known) {
+        // another model's component may have the id of one here
+        instance.definition = this.cloneDefinition(definition);
+      } else if (needed) {
+        this.definitions.set(definition.id, definition);
+      }
     }
   }
 

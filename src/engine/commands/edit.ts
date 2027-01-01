@@ -17,6 +17,8 @@ export const deleteSelection = (editor: Editor) => {
   editor.commit('commands.delete', () => {
     editor.entities.erase(refs);
     editor.clearSelection();
+    // a deleted group can not be placed again – undo brings it back
+    editor.model.purge(true);
   });
 };
 
@@ -80,6 +82,7 @@ export const paste = (editor: Editor, inPlace = false) => {
     return;
   }
   editor.commit(inPlace ? 'commands.pasteInPlace' : 'commands.paste', () => {
+    editor.model.adopt(clip);
     const refs = editor.entities.merge(clip, editor.contextInverse, editor.model, undefined, true);
     editor.select(refs);
   });
@@ -168,6 +171,7 @@ export const clearAll = (editor: Editor) => {
     model.dimensions = [];
     model.labels = [];
     model.sections = [];
+    model.purge();
   });
   editor.toast(t('toast.cleared'));
 };

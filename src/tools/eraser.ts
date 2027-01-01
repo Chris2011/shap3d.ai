@@ -137,6 +137,7 @@ export class EraserTool extends Tool {
       }
       editor.entities.removeOrphanVertices();
       const model = editor.model;
+      model.purge(true);
       model.labels = model.labels.filter((label) => !annotations.has(label.id));
       model.dimensions = model.dimensions.filter((dimension) => !annotations.has(dimension.id));
       model.guides = model.guides.filter((guide) => !annotations.has(guide.id));

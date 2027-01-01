@@ -1,6 +1,6 @@
 import { localize, t } from '../../i18n';
 import type { Instance } from '../../core/model';
-import { createSnapshotPacker, HISTORY_BUDGET_BYTES, unpackSnapshot } from '../history';
+import { packSnapshot, stepsToDrop, unpackSnapshot } from '../history';
 import { EditorTools } from './editorTools';
 import type { HistoryEntry } from './tool';
 
@@ -8,7 +8,6 @@ import type { HistoryEntry } from './tool';
 export abstract class EditorHistory extends EditorTools {
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
-  private packSnapshot = createSnapshotPacker();
   private commitDepth = 0;
   /** told of every step taken, undone or redone, with its label – e.g. Ted noticing how the model is built */
   historyListeners: ((kind: 'step' | 'undo' | 'redo', label: string) => void)[] = [];
@@ -49,16 +48,20 @@ export abstract class EditorHistory extends EditorTools {
     this.tellHistory('step', label);
     return result;
   }
+  /** the newest step of a stack */
+  private top(stack: HistoryEntry[]) {
+    return stack[stack.length - 1]?.snap;
+  }
   /** a new undo step; the oldest ones go when there are too many or they take too much memory */
   private pushUndo(label: string, snap: any, path: number[]) {
-    this.undoStack.push({ label, snap: this.packSnapshot(snap), path });
-    let bytes = 0;
-    for (const entry of [...this.undoStack, ...this.redoStack]) {
-      bytes += entry.snap.bytes;
-    }
-    while (this.undoStack.length > 1 && (this.undoStack.length > 100 || bytes > HISTORY_BUDGET_BYTES)) {
-      bytes -= this.undoStack.shift()!.snap.bytes;
-    }
+    this.undoStack.push({ label, snap: packSnapshot(snap, this.top(this.undoStack)), path });
+    this.undoStack.splice(
+      0,
+      stepsToDrop(
+        this.undoStack.map((entry) => entry.snap),
+        100,
+      ),
+    );
   }
   /** inside an undo step (commit or a long-running operation)? */
   changing() {
@@ -153,7 +156,7 @@ export abstract class EditorHistory extends EditorTools {
     }
     this.redoStack.push({
       label: entry.label,
-      snap: this.packSnapshot(this.snapshot()),
+      snap: packSnapshot(this.snapshot(), entry.snap, this.top(this.redoStack)),
       path: this.activePath.map((instance) => instance.id),
     });
     this.restore(unpackSnapshot(entry.snap), entry.path);
@@ -171,7 +174,7 @@ export abstract class EditorHistory extends EditorTools {
     }
     this.undoStack.push({
       label: entry.label,
-      snap: this.packSnapshot(this.snapshot()),
+      snap: packSnapshot(this.snapshot(), this.top(this.undoStack), entry.snap),
       path: this.activePath.map((instance) => instance.id),
     });
     this.restore(unpackSnapshot(entry.snap), entry.path);
