@@ -1,5 +1,5 @@
 import type * as WebIfc from 'web-ifc';
-import type { IfcData, IfcPropertySets, IfcTypes, IfcValue } from './ifcData';
+import type { IfcData, IfcMap, IfcPropertySets, IfcTypes, IfcValue } from './ifcData';
 
 /**
  * The IFC reader, in a worker (ifcWorker.ts): web-ifc (WebAssembly) parses the file and triangulates every
@@ -63,6 +63,21 @@ interface UnitScales {
   volume: number;
 }
 
+const PREFIXES: Record<string, number> = { KILO: 1e3, HECTO: 1e2, DECA: 10, DECI: 0.1, CENTI: 0.01, MILLI: 0.001, MICRO: 1e-6 };
+
+/** the factor from a unit of the file to metres (power 1), square metres (2) or cubic metres (3) */
+const unitFactor = (api: IfcAPI, modelId: number, unit: any, power: number) => {
+  /** an SI unit with its prefix, e.g. MILLI + SQUARE_METRE = 1e-6 */
+  const siFactor = (siUnit: any) => (PREFIXES[plain(siUnit?.Prefix)] ?? 1) ** power;
+  if (!unit.ConversionFactor) {
+    return siFactor(unit);
+  }
+  // a conversion-based unit (inch, square foot …): its factor is given in an SI unit
+  const measure = api.GetLine(modelId, unit.ConversionFactor.value);
+  const base = measure.UnitComponent ? api.GetLine(modelId, measure.UnitComponent.value) : null;
+  return Number(plain(measure.ValueComponent)) * siFactor(base);
+};
+
 /** reads the project's units – files often use millimetres for lengths but square metres for areas */
 const readUnits = (api: IfcAPI, modelId: number): UnitScales => {
   const scales: UnitScales = { length: 1, area: 1, volume: 1 };
@@ -71,10 +86,7 @@ const readUnits = (api: IfcAPI, modelId: number): UnitScales => {
   if (!units) {
     return scales;
   }
-  const prefixes: Record<string, number> = { KILO: 1e3, HECTO: 1e2, DECA: 10, DECI: 0.1, CENTI: 0.01, MILLI: 0.001, MICRO: 1e-6 };
   const kinds: Record<string, [keyof UnitScales, number]> = { LENGTHUNIT: ['length', 1], AREAUNIT: ['area', 2], VOLUMEUNIT: ['volume', 3] };
-  /** an SI unit with its prefix, e.g. MILLI + SQUARE_METRE = 1e-6 */
-  const siFactor = (unit: any, power: number) => (prefixes[plain(unit?.Prefix)] ?? 1) ** power;
   for (const handle of api.GetLine(modelId, units.value).Units ?? []) {
     const unit = api.GetLine(modelId, handle.value);
     const kind = kinds[plain(unit.UnitType)];
@@ -82,16 +94,41 @@ const readUnits = (api: IfcAPI, modelId: number): UnitScales => {
       continue;
     }
     const [key, power] = kind;
-    if (unit.ConversionFactor) {
-      // a conversion-based unit (inch, square foot …): its factor is given in an SI unit
-      const measure = api.GetLine(modelId, unit.ConversionFactor.value);
-      const base = measure.UnitComponent ? api.GetLine(modelId, measure.UnitComponent.value) : null;
-      scales[key] = Number(plain(measure.ValueComponent)) * siFactor(base, power);
-    } else {
-      scales[key] = siFactor(unit, power);
-    }
+    scales[key] = unitFactor(api, modelId, unit, power);
   }
   return scales;
+};
+
+/** where the file lies on the map, if it says so – from IFC 4 on */
+const readMap = (api: IfcAPI, modelId: number, scales: UnitScales): IfcMap | undefined => {
+  const conversions = api.GetLineIDsWithType(modelId, webIfc.IFCMAPCONVERSION);
+  const conversion = conversions.size() ? api.GetLine(modelId, conversions.get(0)) : null;
+  const system = conversion?.TargetCRS ? api.GetLine(modelId, conversion.TargetCRS.value) : null;
+  const name = text(system?.Name);
+  if (!name) {
+    return undefined;
+  }
+  const number = (attribute: any) => Number(plain(attribute) ?? 0);
+  // without a unit of its own the map is in the file's
+  const mapUnit = system.MapUnit ? unitFactor(api, modelId, api.GetLine(modelId, system.MapUnit.value), 1) : scales.length;
+  const scale = number(conversion.Scale);
+  const xAxis: [number, number] = [number(conversion.XAxisAbscissa), number(conversion.XAxisOrdinate)];
+  return withoutEmpty({
+    eastings: number(conversion.Eastings) * mapUnit,
+    northings: number(conversion.Northings) * mapUnit,
+    height: number(conversion.OrthogonalHeight) * mapUnit,
+    xAxis: xAxis.some(Boolean) ? xAxis : undefined,
+    // the file's scale also turns its units into the map's
+    scale: scale ? Number(((scale * mapUnit) / scales.length).toPrecision(12)) : 1,
+    system: withoutEmpty({
+      name,
+      description: text(system.Description),
+      geodeticDatum: text(system.GeodeticDatum),
+      verticalDatum: text(system.VerticalDatum),
+      projection: text(system.MapProjection),
+      zone: text(system.MapZone),
+    }),
+  });
 };
 
 /** property values and quantities in file units → metres, square metres, cubic metres */
@@ -308,6 +345,10 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
       }
     });
 
+    // web-ifc moves everything close to its origin: where that lies in the file (Y up → Z up)
+    const moved = api.GetCoordinationMatrix(modelId);
+    const origin: [number, number, number] = [0 - moved[12], moved[14], 0 - moved[13]];
+
     const productNode = (id: number): ProductNode => {
       const line = api.GetLine(modelId, id);
       const ifcClass = api.GetNameFromTypeCode(line.type);
@@ -348,7 +389,7 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
     if (!triangles) {
       throw new Error('ifc.errors.noGeometry');
     }
-    return { project, types, schema, triangles, skipped };
+    return { project, types, origin, map: readMap(api, modelId, scales), schema, triangles, skipped };
   } finally {
     api.CloseModel(modelId);
   }

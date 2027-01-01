@@ -13,11 +13,13 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - **Type objects** (`IfcWallType`, `IfcDoorStyle` …) with their property sets and quantities; the panel shows them with each element of the type.
   - One material per colour, named after the IFC material.
   - Elements that place the same geometry (`IfcMappedItem`) become copies of one component, each with IFC data of its own.
+  - The model is placed on the ground at the origin like every import, and its coordinates in the file are kept. A further file of the same building is placed where it lies to the first.
 - **Export as IFC4** – _File › Export › IFC4_:
   - The spatial structure comes from groups classified as site, building, storey or space; anything outside it goes into a default site › building › storey.
   - Classified groups become their IFC class (classes the export cannot write become an `IfcBuildingElementProxy` with the class as object type). Unclassified groups become proxies, and unclassified groups inside an element become part of its geometry.
   - Geometry is written as triangulated face sets in metres, with a surface style per material, `IfcMaterial`, property sets, quantities and tags as presentation layers.
   - Copies of a group share one geometry (`IfcMappedItem`), except mirrored or stretched ones.
+  - An imported model goes back to the coordinates of its file, with its place on the map.
   - Types (`IfcWallType` …) are written with their property sets.
   - GlobalIds of imported elements are written back, so a round trip keeps their identity.
 - **“IFC properties” panel** – right-click a group › _IFC properties…_ (or _Plugins › IFC properties…_). It shows the IFC data of the selected group or component, sets or removes its class (the class also becomes its tag) and edits predefined type, object type and material. Properties can be changed, added and removed – lengths, areas and volumes in metres; quantities are shown read-only.
@@ -28,7 +30,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 
 - Geometry is triangles: no parametric walls or extrusions, and openings are already cut into the walls.
 - Types (`IfcWallType` …) are shown read-only, and types of spaces are not written.
-- No georeferencing (`IfcMapConversion`). The model is placed on the ground at the origin like every import.
+- The place on the map (`IfcMapConversion`) is kept but not shown; latitude, longitude and true north of the file are not read.
 - Imports are capped at 200,000 triangles like every other format.
 - Copies of a component you classify here share their IFC data; the export gives each copy its own GlobalId.
 

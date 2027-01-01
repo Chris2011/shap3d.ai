@@ -8,6 +8,7 @@ import type * as DocumentModule from '../../../src/core/document.ts';
 import type * as ExportModule from '../src/exportIfc.ts';
 import { readIfc, type ProductNode } from '../src/ifcRead.ts';
 import type * as CopiesModule from '../src/ifcCopies.ts';
+import type * as DataModule from '../src/ifcData.ts';
 import type * as RuntimeModule from '../src/runtime.ts';
 
 const server = await createServer({
@@ -23,6 +24,7 @@ const THREE = await load<typeof ThreeModule>('three');
 const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 const { useRuntime } = await load<typeof RuntimeModule>('/plugins/ifc/src/runtime.ts');
 const { exportIfc } = await load<typeof ExportModule>('/plugins/ifc/src/exportIfc.ts');
+const { sharedOrigin } = await load<typeof DataModule>('/plugins/ifc/src/ifcData.ts');
 const { findCopies } = await load<typeof CopiesModule>('/plugins/ifc/src/ifcCopies.ts');
 after(() => server.close());
 useRuntime({ THREE } as never);
@@ -203,4 +205,45 @@ test('types go out and come back with their property sets, each element with its
   assert.deepEqual([chair.class, chair.predefinedType, chair.elementType], ['IfcFurnitureType', 'USERDEFINED', 'Chair']);
   assert.deepEqual([slab.class, slab.predefinedType, slab.guid === guid], ['IfcSlabType', 'NOTDEFINED', false]);
   assert.deepEqual(slab.properties, properties);
+});
+
+test('a model goes back to its place in the file and on the map', async () => {
+  const { model, definition } = pyramid();
+  model.root.addInstance(definition, new THREE.Matrix4().setPosition(3, 0, 0), 'Post');
+  const map = {
+    eastings: 391234.5,
+    northings: 5819876.25,
+    height: 34.2,
+    xAxis: [0.8, 0.6] as [number, number],
+    scale: 0.9996,
+    system: { name: 'EPSG:25833', geodeticDatum: 'ETRS89', projection: 'UTM', zone: '33N' },
+  };
+  const origin: [number, number, number] = [120, -45, 7];
+  model.pluginData = { ifc: { place: { origin, map } } };
+  const text = write(model);
+  const corner = async (file: string) => {
+    const result = await readIfc(urls, new TextEncoder().encode(file));
+    const box = new THREE.Box3().setFromPoints((await read(file))[0].mesh!.vertices.map((point) => new THREE.Vector3(...point)));
+    return { map: result.map, corner: box.min.toArray().map((value, axis) => Math.round((value + result.origin[axis]) * 1000) / 1000) };
+  };
+  assert.deepEqual(await corner(text), { map, corner: [123, -45, 7] });
+
+  // the same in a file in millimetres, with a map in metres
+  const inMillimetres = text
+    .replace('.LENGTHUNIT.,$,', '.LENGTHUNIT.,.MILLI.,')
+    .replace(/(IFCPROJECTEDCRS\(.*),\$\);/, '$1,#9000);\n#9000=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);')
+    .replace('0.9996)', '0.0009996)');
+  assert.deepEqual(await corner(inMillimetres), { map, corner: [0.123, -0.045, 0.007] });
+
+  // without a place nothing moves
+  model.pluginData = undefined;
+  assert.deepEqual(await corner(write(model)), { map: undefined, corner: [3, 0, 0] });
+});
+
+test('a further file shares the origin only when it is close by on the same map', () => {
+  const place = { origin: [1000, 0, 0] as [number, number, number] };
+  assert.equal(sharedOrigin(place, undefined, [1030, 20, 3]), place.origin);
+  assert.equal(sharedOrigin(place, undefined, [9000, 0, 0]), undefined);
+  assert.equal(sharedOrigin(place, { eastings: 1 } as never, [1030, 20, 3]), undefined);
+  assert.equal(sharedOrigin(undefined, undefined, [0, 0, 0]), undefined);
 });

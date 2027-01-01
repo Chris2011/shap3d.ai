@@ -4,6 +4,8 @@
 
 ### Added
 
+- **An imported model is exported at its place**: the coordinates of its file and its place on the map (`IfcMapConversion`, `IfcProjectedCRS`) are kept. Until now every export lay at the origin and did not fit the other models of the building.
+- **Further files of a building line up** with the one imported first (up to 2 km apart, on the same map) instead of each being centred.
 - **Properties can be edited** in the _IFC properties_ panel: change, add and remove them – text, number, yes/no, length, area or volume. New ones go into the standard set of the class (`Pset_WallCommon` …) unless you name another.
 - **`s3d.ifc(group, { class, properties … })`** sets the class, attributes and properties of a group in scripts.
 - **Type objects are read** (`IfcWallType`, `IfcDoorStyle` …): the panel shows the type of an element with its property sets and quantities. An element without a material of its own takes its type's – Revit often says it only there.

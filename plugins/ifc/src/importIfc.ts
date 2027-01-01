@@ -2,7 +2,7 @@ import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition } from '../../../src/core/model';
 import { pluginContext, t, THREE } from './runtime';
-import { addTypes, ensureClassTag, isSpatial, setIfc } from './ifcData';
+import { addTypes, ensureClassTag, ifcOf, isSpatial, placeOf, setIfc, setPlace, sharedOrigin, type IfcPlace } from './ifcData';
 import { findCopies } from './ifcCopies';
 import type { ProductNode } from './ifcRead';
 // oxlint-disable-next-line import/default -- made by the build
@@ -40,7 +40,7 @@ const readInWorker = async (file: File) => {
 /** Imports an .ifc file as nested groups – one undo step, placed on the ground at the origin. */
 export const importIfc = async (file: File, editor: Editor) => {
   const meshes = pluginContext().meshes;
-  const { project, types, schema, triangles, skipped } = await readInWorker(file);
+  const { project, types, origin, map, schema, triangles, skipped } = await readInWorker(file);
   const model = editor.model;
   let elements = 0;
   const classes = new Set<string>();
@@ -159,12 +159,21 @@ export const importIfc = async (file: File, editor: Editor) => {
     model.materials.push(...newMaterials);
     addTypes(model, types);
     const { definition } = build(project);
-    // on the ground, centred on the origin – like every other import
+    // on the ground, centred on the origin – like every other import –, or where it lies to the IFC files already there
     const box = definition.entities.bounds();
     if (box.isEmpty()) {
       throw new Error(t('ifc.errors.noGeometry'));
     }
-    const shift = new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -box.min.z);
+    const middle = [(box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.min.z];
+    const inFile = (point: number[]) => point.map((value, axis) => value + origin[axis]) as IfcPlace['origin'];
+    const atRoot = editor.entities === model.root;
+    const others = atRoot && [...model.root.instances.values()].some((instance) => ifcOf(instance)?.class === 'IfcProject');
+    const shared = others ? sharedOrigin(placeOf(model), map, inFile(middle)) : undefined;
+    const from = shared ? shared.map((value, axis) => value - origin[axis]) : middle;
+    if (atRoot && !others) {
+      setPlace(model, { origin: inFile(middle), ...(map && { map }) });
+    }
+    const shift = new THREE.Matrix4().makeTranslation(-from[0], -from[1], -from[2]);
     const instance = editor.entities.addInstance(definition, shift, project.name);
     instance.tag = ensureClassTag(model, 'IfcProject');
     editor.select([{ kind: 'instance', id: instance.id }]);

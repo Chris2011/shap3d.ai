@@ -79,15 +79,56 @@ export const setIfc = (holder: IfcHolder, data: IfcData | undefined) => {
   holder.pluginData = Object.keys(pluginData).length ? pluginData : undefined;
 };
 
+/** Where a file lies on the map (`IfcMapConversion`), in metres, and the map's coordinate system (`IfcProjectedCRS`). */
+export interface IfcMap {
+  eastings: number;
+  northings: number;
+  height: number;
+  /** the direction of the file's x axis on the map */
+  xAxis?: [number, number];
+  scale: number;
+  system: { name: string; description?: string; geodeticDatum?: string; verticalDatum?: string; projection?: string; zone?: string };
+}
+
+/** Where the model lies: an import is moved to the origin, the export puts it back. */
+export interface IfcPlace {
+  /** the model's origin in the coordinates of the file (metres) */
+  origin: [number, number, number];
+  map?: IfcMap;
+}
+
+const modelIfc = (model: Model) => model.pluginData?.[IFC_PLUGIN] as { types?: IfcTypes; place?: IfcPlace } | undefined;
+
+export const placeOf = (model: Model) => modelIfc(model)?.place;
+
+/** Call it inside editor.commit for undo. */
+export const setPlace = (model: Model, place: IfcPlace) => {
+  model.pluginData = { ...model.pluginData, [IFC_PLUGIN]: { ...modelIfc(model), place } };
+};
+
+/** how far apart files may lie to be parts of one project (metres) */
+const SAME_SITE = 2000;
+
+/**
+ * The model's origin that a further file shares: that of the files already there when it is on the same map and close by
+ * (architecture, structure, services of one building). `middle`: the file's own, in its coordinates.
+ */
+export const sharedOrigin = (place: IfcPlace | undefined, map: IfcMap | undefined, middle: IfcPlace['origin']) =>
+  place &&
+  JSON.stringify(place.map) === JSON.stringify(map) &&
+  Math.hypot(...middle.map((value, axis) => value - place.origin[axis])) < SAME_SITE
+    ? place.origin
+    : undefined;
+
 /** The types of the model, by GlobalId – once in the model instead of on each of their elements. */
-const typesOf = (model: Model) => (model.pluginData?.[IFC_PLUGIN] as { types?: IfcTypes } | undefined)?.types;
+const typesOf = (model: Model) => modelIfc(model)?.types;
 
 export const typeOf = (model: Model, data: IfcData | undefined) => (data?.type ? typesOf(model)?.[data.type] : undefined);
 
 /** Adds types to the model. Call it inside editor.commit for undo. */
 export const addTypes = (model: Model, types: IfcTypes) => {
   if (Object.keys(types).length) {
-    model.pluginData = { ...model.pluginData, [IFC_PLUGIN]: { types: { ...typesOf(model), ...types } } };
+    model.pluginData = { ...model.pluginData, [IFC_PLUGIN]: { ...modelIfc(model), types: { ...typesOf(model), ...types } } };
   }
 };
 

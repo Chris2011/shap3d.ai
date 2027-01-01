@@ -2,7 +2,18 @@ import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition, Entities } from '../../../src/core/model';
 import { exportClass, exportType, type ElementClass } from './ifcClasses';
-import { ifcOf, isGuid, isSpatial, newGuid, typeOf, type IfcData, type IfcPropertySets, type IfcTypeData, type IfcValue } from './ifcData';
+import {
+  ifcOf,
+  isGuid,
+  isSpatial,
+  newGuid,
+  placeOf,
+  typeOf,
+  type IfcData,
+  type IfcPropertySets,
+  type IfcTypeData,
+  type IfcValue,
+} from './ifcData';
 import { THREE } from './runtime';
 
 /**
@@ -139,8 +150,19 @@ export const exportIfc = (editor: Editor, application: string): string => {
       ref(add('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)')),
     ])})`,
   );
+  // an imported model goes back to where it was in its file: everything hangs on the placement of the site
+  const place = placeOf(model);
+  const siteAxis = place ? add(`IFCAXIS2PLACEMENT3D(${ref(add(`IFCCARTESIANPOINT(${list(place.origin.map(stepReal))})`))},$,$)`) : axis;
+  if (place?.map) {
+    const { eastings, northings, height, xAxis, scale, system } = place.map;
+    const names = [system.name, system.description, system.geodeticDatum, system.verticalDatum, system.projection, system.zone];
+    const target = add(`IFCPROJECTEDCRS(${names.map(stepString).join(',')},$)`);
+    const numbers = [eastings, northings, height].map(stepReal).join(',');
+    const turn = xAxis ? xAxis.map(stepReal).join(',') : '$,$';
+    add(`IFCMAPCONVERSION(${ref(context)},${ref(target)},${numbers},${turn},${stepReal(scale)})`);
+  }
   const placementIn = (parentPlacement: number | null) =>
-    add(`IFCLOCALPLACEMENT(${parentPlacement ? ref(parentPlacement) : '$'},${ref(axis)})`);
+    add(`IFCLOCALPLACEMENT(${parentPlacement ? `${ref(parentPlacement)},${ref(axis)}` : `$,${ref(siteAxis)}`})`);
 
   // surface styles per model material
   const styles = new Map<string, number>();

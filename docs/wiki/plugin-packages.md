@@ -60,9 +60,9 @@ npm run build
 Then _Plugins › Load plugin folder…_ and pick `plugins/ifc/dist`.
 
 - **Import** of IFC 2x3, IFC 4 and IFC 4.3: project › site › building › storey and aggregated elements become nested groups, each IFC class becomes a tag (spaces, zones and openings start hidden), and the IFC class, GlobalId, attributes, property sets and quantities (in metres) are kept on the group. Elements that place the same geometry become copies of one component.
-- **Export as IFC4** (_Export › IFC4_): spatial structure from classified groups (or a default storey), elements in their IFC class, triangulated geometry with materials and colours, property sets and quantities; GlobalIds of imported elements are written back.
+- **Export as IFC4** (_Export › IFC4_): spatial structure from classified groups (or a default storey), elements in their IFC class, triangulated geometry with materials and colours, property sets and quantities; GlobalIds and coordinates of imported elements are written back.
 - **IFC properties** panel (right-click › _IFC properties…_): shows the IFC data of a group, sets its class and edits its properties; `s3d.ifc(group, { class, properties })` does so in scripts.
-- **Limits:** triangles only (no parametric walls), types are read-only, no georeferencing, 200,000 triangles per import.
+- **Limits:** triangles only (no parametric walls), types are read-only, 200,000 triangles per import.
 
 Details in [its README](../../plugins/ifc/README.md).
 
