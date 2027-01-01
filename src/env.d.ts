@@ -21,3 +21,10 @@ declare module 'three/examples/jsm/libs/meshopt_simplifier.module.js' {
     generatePositionRemap(positions: Float32Array, stride: number): Uint32Array;
   };
 }
+/** the part of three's USD loader that builds the objects – without types, only the method the app adds lines in */
+declare module 'three/examples/jsm/loaders/usd/USDComposer.js' {
+  import type { Object3D } from 'three';
+  export class USDComposer {
+    applyTransform(object: Object3D, fields: object, attributes?: Record<string, unknown>): void;
+  }
+}

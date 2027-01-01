@@ -15,6 +15,7 @@ import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { svgUnitMetres } from './svgUnits';
 import { fbxOfScene } from './fbxExport';
+import { fillLines, nameLines } from './usdLines';
 import { readBlend } from './blend/blendScene';
 import { loadUfbx, readFbx } from './ufbxScene';
 import type { LoadedScene } from '../../fileFormats';
@@ -169,9 +170,10 @@ const readScene = async (ext: string, file: File, manager: THREE.LoadingManager)
 /** the model as USDZ – the materials as they are exported to glTF, in the metres and Z up of the model */
 export const exportUsdz = async (editor: Editor) => {
   // the exporter's materials do not take up vertex colours
-  const scene = modelToThree(editor, { gradients: false });
+  const scene = modelToThree(editor, { gradients: false, lines: true });
+  const lines = nameLines(scene);
   await imageTexturesReady();
-  const bytes = await new USDZExporter().parseAsync(scene);
+  const bytes = fillLines(await new USDZExporter().parseAsync(scene), lines);
   return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'model/vnd.usdz+zip' });
 };
 

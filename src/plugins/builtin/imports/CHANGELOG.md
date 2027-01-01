@@ -12,6 +12,7 @@
 - **Splines and ellipses of DXF drawings come in** as edges, closed ones as faces: Inkscape, Illustrator and CorelDRAW write every curve as a spline. Until now they were left out.
 - **Rows and columns of a DXF block come in whole**, not only the first copy.
 - **Lines and curves of FBX files come in** as edges without faces – splines of 3ds Max, NURBS curves of Maya, loose edges of Blender –, and exported FBX files hold such edges.
+- **Lines of USD files come in** as edges without faces (`BasisCurves`: straight ones and curves), and exported USDZ files hold such edges. Hair – more than 1,000 curves in one object – stays out.
 - **NURBS surfaces of FBX files come in** as faces, as finely as the file says, with their material. Trimmed ones still stay out.
 - **The import message says what an FBX file holds and the import leaves out**: hidden parts, coarser levels of detail, trimmed surfaces – also when nothing else is in the file.
 - **FBX files hold a second set of texture coordinates**, read and written: a relief, gloss, metal or glow picture that lies otherwise than the colour picture does so in the file too. Until now such pictures stayed out of exported files and lay wrong in imported ones.
