@@ -1,8 +1,8 @@
 import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition, Entities } from '../../../src/core/model';
-import { exportClass } from './ifcClasses';
-import { ifcOf, isGuid, isSpatial, newGuid, type IfcData, type IfcPropertySets, type IfcValue } from './ifcData';
+import { exportClass, exportType, type ElementClass } from './ifcClasses';
+import { ifcOf, isGuid, isSpatial, newGuid, typeOf, type IfcData, type IfcPropertySets, type IfcTypeData, type IfcValue } from './ifcData';
 import { THREE } from './runtime';
 
 /**
@@ -115,7 +115,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
   };
   const usedGuids = new Set<string>();
   /** the stored GlobalId – unless another copy of the same group already used it */
-  const guidFor = (data?: IfcData) => {
+  const guidFor = (data?: { guid?: string }) => {
     let guid = isGuid(data?.guid) && !usedGuids.has(data.guid) ? data.guid : newGuid();
     while (usedGuids.has(guid)) {
       guid = newGuid();
@@ -322,6 +322,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
   const contained = new Map<number, number[]>();
   const layers = new Map<string, number[]>();
   const materialUse = new Map<string, number[]>();
+  /** the elements of each type – of one class each, as IFC wants it */
+  const typeUse = new Map<string, { type: IfcTypeData; element: ElementClass; ids: number[] }>();
   const propertyUse: { element: number; data: IfcData }[] = [];
   const push = <K>(map: Map<K, number[]>, key: K, value: number) => (map.get(key) ?? map.set(key, []).get(key)!).push(value);
 
@@ -413,6 +415,11 @@ export const exportIfc = (editor: Editor, application: string): string => {
     if (data) {
       propertyUse.push({ element: id, data });
     }
+    const type = typeOf(model, data);
+    if (type) {
+      const key = `${data!.type}|${target.name}`;
+      (typeUse.get(key) ?? typeUse.set(key, { type, element: target, ids: [] }).get(key)!).ids.push(id);
+    }
     return id;
   };
 
@@ -503,7 +510,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
     const material = add(`IFCMATERIAL(${stepString(name)},$,$)`);
     add(`IFCRELASSOCIATESMATERIAL(${guidFor()},$,$,$,${list(elements.map(ref))},${ref(material)})`);
   }
-  const writeSets = (owner: number, sets: IfcPropertySets | undefined, quantities: boolean) => {
+  const writeSets = (sets: IfcPropertySets | undefined, quantities: boolean) => {
+    const written: number[] = [];
     for (const [setName, values] of Object.entries(sets ?? {})) {
       const items: number[] = [];
       for (const [name, value] of Object.entries(values)) {
@@ -515,18 +523,46 @@ export const exportIfc = (editor: Editor, application: string): string => {
         }
       }
       if (items.length) {
-        const set = add(
-          quantities
-            ? `IFCELEMENTQUANTITY(${guidFor()},$,${stepString(setName)},$,$,${list(items.map(ref))})`
-            : `IFCPROPERTYSET(${guidFor()},$,${stepString(setName)},$,${list(items.map(ref))})`,
+        written.push(
+          add(
+            quantities
+              ? `IFCELEMENTQUANTITY(${guidFor()},$,${stepString(setName)},$,$,${list(items.map(ref))})`
+              : `IFCPROPERTYSET(${guidFor()},$,${stepString(setName)},$,${list(items.map(ref))})`,
+          ),
         );
-        add(`IFCRELDEFINESBYPROPERTIES(${guidFor()},$,$,$,(${ref(owner)}),${ref(set)})`);
       }
     }
+    return written;
   };
+  const writeAllSets = (data: { properties?: IfcPropertySets; quantities?: IfcPropertySets }) => [
+    ...writeSets(data.properties, false),
+    ...writeSets(data.quantities, true),
+  ];
   for (const { element: id, data } of propertyUse) {
-    writeSets(id, data.properties, false);
-    writeSets(id, data.quantities, true);
+    for (const set of writeAllSets(data)) {
+      add(`IFCRELDEFINESBYPROPERTIES(${guidFor()},$,$,$,(${ref(id)}),${ref(set)})`);
+    }
+  }
+  for (const { type, element: elementClass, ids } of typeUse.values()) {
+    // a value of another class (or of IFC 2x3's styles) means nothing here
+    const predefined = type.class === `${elementClass.name}Type` ? type.predefinedType : undefined; // i18n-ignore – IFC class name
+    const { name, rest } = exportType(elementClass, predefined && stepEnum(predefined));
+    const sets = writeAllSets(type);
+    const attributes = [
+      guidFor(type),
+      '$',
+      stepString(type.name),
+      stepString(type.description),
+      '$',
+      sets.length ? list(sets.map(ref)) : '$',
+      '$',
+      '$',
+      // IFC asks for it where the predefined type is USERDEFINED
+      stepString(type.elementType ?? (predefined === 'USERDEFINED' ? type.name : undefined)),
+      ...rest,
+    ];
+    const id = add(`${name.toUpperCase()}(${attributes.join(',')})`);
+    add(`IFCRELDEFINESBYTYPE(${guidFor()},$,$,$,${list(ids.map(ref))},${ref(id)})`);
   }
   for (const [name, representations] of layers) {
     add(`IFCPRESENTATIONLAYERASSIGNMENT(${stepString(name)},$,${list(representations.map(ref))},$)`);

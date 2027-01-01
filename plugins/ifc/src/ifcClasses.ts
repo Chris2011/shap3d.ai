@@ -145,5 +145,18 @@ export const exportClass = (ifcClass: string | undefined): ElementClass => {
   return { name: known, attributes, predefinedAt: PREDEFINED_AT[known] ?? (attributes >= 9 ? 8 : -1) };
 };
 
+/** The type object of an element class in IFC4: its name and the attributes after ElementType; `predefined` in STEP form. */
+export const exportType = (element: ElementClass, predefined = '.NOTDEFINED.'): { name: string; rest: string[] } => {
+  const special: Record<string, string[]> = {
+    // i18n-ignore-start – IFC class names and values
+    IfcDoor: [predefined, '.NOTDEFINED.', '$', '$'],
+    IfcWindow: [predefined, '.NOTDEFINED.', '$', '$'],
+    IfcFurniture: ['.NOTDEFINED.', predefined],
+    IfcMechanicalFastener: [predefined, '$', '$'],
+    // i18n-ignore-end
+  };
+  return { name: `${element.name}Type`, rest: special[element.name] ?? (element.predefinedAt < 0 ? [] : [predefined]) }; // i18n-ignore – IFC class name
+};
+
 /** every class that can be chosen for a group, the spatial structure first */
 export const CLASS_CHOICES = ['IfcSite', 'IfcBuilding', 'IfcBuildingStorey', 'IfcSpace', ...Object.keys(ELEMENT_ATTRIBUTES)];

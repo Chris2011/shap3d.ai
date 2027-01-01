@@ -159,3 +159,48 @@ test('IFC data of a copy go before those of its component', async () => {
     guids,
   );
 });
+
+test('types go out and come back with their property sets, each element with its own', async () => {
+  const { model, definition } = pyramid();
+  const guid = '0aaaaaaaaaaaaaaaaaaaa3';
+  const wall = { class: 'IfcWallType', name: 'Brick 240', guid, predefinedType: 'SOLIDWALL', description: 'outside' };
+  const properties = {
+    Pset_WallCommon: { FireRating: { value: 'F90', type: 'IFCLABEL' }, LoadBearing: { value: true, type: 'IFCBOOLEAN' } },
+  };
+  const quantities = { Base: { Width: { value: 0.24, type: 'IFCQUANTITYLENGTH' } } };
+  model.pluginData = {
+    ifc: {
+      types: {
+        [guid]: { ...wall, properties, quantities },
+        door: { class: 'IfcDoorStyle', name: 'Single' },
+        chair: { class: 'IfcFurnitureType', name: 'Chair', predefinedType: 'USERDEFINED' },
+        unused: { class: 'IfcSlabType', name: 'Slab' },
+      },
+    },
+  };
+  // the last one got another class in the panel: a type of that class of its own
+  const elements = [
+    ['IfcWall', guid],
+    ['IfcWall', guid],
+    ['IfcDoor', 'door'],
+    ['IfcFurniture', 'chair'],
+    ['IfcSlab', guid],
+  ];
+  elements.forEach(([ifcClass, type], index) => {
+    const copy = model.root.addInstance(definition, new THREE.Matrix4().setPosition(index * 5, 0, 0), `${index}`);
+    copy.pluginData = { ifc: { class: ifcClass, type } };
+  });
+  const text = write(model);
+  assert.equal(count(text, 'IFCWALLTYPE'), 1);
+  assert.equal(count(text, 'IFCRELDEFINESBYTYPE'), 4);
+
+  const { types } = await readIfc(urls, new TextEncoder().encode(text));
+  const nodes = (await read(text)).sort((a, b) => Number(a.name) - Number(b.name));
+  const [first, second, door, chair, slab] = nodes.map((node) => types[node.data.type!]);
+  assert.equal(first, second);
+  assert.deepEqual(first, { ...wall, properties, quantities });
+  assert.deepEqual([door.class, door.name, door.predefinedType], ['IfcDoorType', 'Single', 'NOTDEFINED']);
+  assert.deepEqual([chair.class, chair.predefinedType, chair.elementType], ['IfcFurnitureType', 'USERDEFINED', 'Chair']);
+  assert.deepEqual([slab.class, slab.predefinedType, slab.guid === guid], ['IfcSlabType', 'NOTDEFINED', false]);
+  assert.deepEqual(slab.properties, properties);
+});

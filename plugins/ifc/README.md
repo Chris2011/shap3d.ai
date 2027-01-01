@@ -10,6 +10,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - The spatial structure (project › site › building › storey) and aggregated elements (a roof made of slabs) become nested groups. Every element is a group with its origin at the bottom centre of its geometry.
   - **IFC classes become tags**, as in SketchUp (`IfcWall`, `IfcSlab` …). Spaces, spatial zones and openings start hidden because they are volumes that hide the building.
   - **Kept on the group:** IFC class, GlobalId, predefined type, object type, description, material name, property sets and quantities. Lengths, areas and volumes are converted from the file's units (millimetres, feet …) to metres. The data are saved with the model and stay there while the plugin is off.
+  - **Type objects** (`IfcWallType`, `IfcDoorStyle` …) with their property sets and quantities; the panel shows them with each element of the type.
   - One material per colour, named after the IFC material.
   - Elements that place the same geometry (`IfcMappedItem`) become copies of one component, each with IFC data of its own.
 - **Export as IFC4** – _File › Export › IFC4_:
@@ -17,6 +18,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - Classified groups become their IFC class (classes the export cannot write become an `IfcBuildingElementProxy` with the class as object type). Unclassified groups become proxies, and unclassified groups inside an element become part of its geometry.
   - Geometry is written as triangulated face sets in metres, with a surface style per material, `IfcMaterial`, property sets, quantities and tags as presentation layers.
   - Copies of a group share one geometry (`IfcMappedItem`), except mirrored or stretched ones.
+  - Types (`IfcWallType` …) are written with their property sets.
   - GlobalIds of imported elements are written back, so a round trip keeps their identity.
 - **“IFC properties” panel** – right-click a group › _IFC properties…_ (or _Plugins › IFC properties…_). It shows the IFC data of the selected group or component, sets or removes its class (the class also becomes its tag) and edits predefined type, object type and material. Property sets and quantities are shown read-only.
 - **Languages** – English, German, French, Spanish and Arabic; the plugin follows the app's language live.
@@ -24,7 +26,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 ## Limits
 
 - Geometry is triangles: no parametric walls or extrusions, and openings are already cut into the walls.
-- Type objects (`IfcWallType` …) and their property sets are not read.
+- Types (`IfcWallType` …) are shown read-only, and types of spaces are not written.
 - No georeferencing (`IfcMapConversion`). The model is placed on the ground at the origin like every import.
 - Imports are capped at 200,000 triangles like every other format.
 - Copies of a component you classify here share their IFC data; the export gives each copy its own GlobalId.
