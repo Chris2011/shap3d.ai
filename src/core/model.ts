@@ -173,7 +173,13 @@ export class Definition {
   ) {}
 }
 
-const ekey = (vertexA: number, vertexB: number) => (vertexA < vertexB ? `${vertexA}_${vertexB}` : `${vertexB}_${vertexA}`);
+/** two ids below this fit into one exact number */
+const ID_ROOM = 2 ** 26;
+/** the key of an edge: a number, faster to look up than a text – that only where an id is too large for it */
+const ekey = (vertexA: number, vertexB: number): number | string => {
+  const [low, high] = vertexA < vertexB ? [vertexA, vertexB] : [vertexB, vertexA];
+  return high < ID_ROOM ? low * ID_ROOM + high : `${low}_${high}`;
+};
 const PLANE_TOL = 1e-5;
 /** soft edges up to this angle (50°, so a tube of eight sides is round) join faces into one round surface; sharper soft edges only hide their line */
 export const SMOOTH_MIN_COS = Math.cos((50 * Math.PI) / 180);
@@ -198,7 +204,7 @@ export class Entities {
   edges = new Map<number, Edge>();
   faces = new Map<number, Face>();
   instances = new Map<number, Instance>();
-  private keyIndex = new Map<string, number>();
+  private keyIndex = new Map<number | string, number>();
   private vEdges = new Map<number, Set<number>>();
   private eFaces = new Map<number, Set<number>>();
 
@@ -246,6 +252,17 @@ export class Entities {
   }
   faceNormal(face: Face): V3 {
     return polygonNormal(this.facePoints(face));
+  }
+  /** `faceNormal` that works each face out once – only while the faces do not change */
+  private knownNormals() {
+    const known = new Map<number, V3>();
+    return (face: Face) => {
+      let normal = known.get(face.id);
+      if (!normal) {
+        known.set(face.id, (normal = this.faceNormal(face)));
+      }
+      return normal;
+    };
   }
   faceVertices(face: Face): number[] {
     return this.loops(face).flat();
@@ -1342,11 +1359,15 @@ export class Entities {
       while (leader.has(root)) {
         root = leader.get(root)!;
       }
-      if (root !== id) {
-        leader.set(id, root);
+      // all on the way point straight to it: chains across a flat area would grow as long as it is
+      for (let at = id; at !== root;) {
+        const next = leader.get(at)!;
+        leader.set(at, root);
+        at = next;
       }
       return root;
     };
+    const normalOf = this.knownNormals();
     for (const edge of this.edges.values()) {
       const faces = this.facesOfEdge(edge.id);
       if (
@@ -1354,9 +1375,8 @@ export class Entities {
         faces[0].material === faces[1].material &&
         faces[0].backMaterial === faces[1].backMaterial &&
         // opposite normals too: slivers folded over by rounding in the file would pinch the outline
-        Math.abs(this.faceNormal(faces[0]).dot(this.faceNormal(faces[1]))) > 1 - 1e-6 &&
-        Math.abs(this.positionOf(faces[1].outer[0]).clone().sub(this.positionOf(faces[0].outer[0])).dot(this.faceNormal(faces[0]))) <
-          PLANE_TOL &&
+        Math.abs(normalOf(faces[0]).dot(normalOf(faces[1]))) > 1 - 1e-6 &&
+        Math.abs(this.positionOf(faces[1].outer[0]).clone().sub(this.positionOf(faces[0].outer[0])).dot(normalOf(faces[0]))) < PLANE_TOL &&
         (pictures || !faces.some(hasCornerValues)) &&
         this.samePicture(faces[0], faces[1])
       ) {
@@ -1963,6 +1983,7 @@ export class Entities {
   /** Soften edges between faces that meet at a shallow angle (default 20°). */
   autoSoften(edgeIds: Iterable<number>, maxDeg = 20) {
     const cosLimit = Math.cos((maxDeg * Math.PI) / 180);
+    const normalOf = this.knownNormals();
     for (const id of edgeIds) {
       const edge = this.edges.get(id);
       if (!edge) {
@@ -1972,7 +1993,7 @@ export class Entities {
       if (faces.length !== 2) {
         continue;
       }
-      const cosAngle = this.faceNormal(faces[0]).dot(this.faceNormal(faces[1]));
+      const cosAngle = normalOf(faces[0]).dot(normalOf(faces[1]));
       if (cosAngle > cosLimit && cosAngle < 1 - 1e-6) {
         edge.soft = true;
       }
@@ -1985,6 +2006,7 @@ export class Entities {
    * like soft ones. A change of material stays visible. Not for drawn models: a line on a face is meant.
    */
   softenFlatEdges(edgeIds: Iterable<number>) {
+    const normalOf = this.knownNormals();
     for (const id of edgeIds) {
       const edge = this.edges.get(id);
       const faces = edge ? this.facesOfEdge(id) : [];
@@ -1993,7 +2015,7 @@ export class Entities {
         faces.length === 2 &&
         faces[0].material === faces[1].material &&
         // opposite normals: a sliver folded back onto its neighbour by rounding in the file
-        Math.abs(this.faceNormal(faces[0]).dot(this.faceNormal(faces[1]))) >= 1 - 1e-6
+        Math.abs(normalOf(faces[0]).dot(normalOf(faces[1]))) >= 1 - 1e-6
       ) {
         edge.soft = true;
       }

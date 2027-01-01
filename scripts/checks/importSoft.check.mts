@@ -75,6 +75,17 @@ try {
       assert.ok(tube.smoothNormal(face, vertex, SMOOTH_MIN_COS, known).distanceTo(out) < 1e-6);
     }
   }
+  // edges are found by the numbers of their ends, also by numbers too large for one key
+  const numbered = new Entities();
+  const room = 2 ** 26;
+  const ends = [1, 2, room - 1, room, room + 1, 2 ** 40].map((id) => numbered.rawVertex(new THREE.Vector3(id, 0, 0), id));
+  const pairs = ends.flatMap((start, k) => ends.slice(k + 1).map((end) => [start, end]));
+  const made = pairs.map(([start, end]) => numbered.createEdgeRaw(start, end).id);
+  assert.equal(new Set(made).size, pairs.length, 'each pair an edge of its own');
+  assert.deepEqual(
+    pairs.map(([start, end]) => numbered.edgeBetween(end, start)?.id),
+    made,
+  );
   console.log('importSoft: ok');
 } finally {
   await server.close();

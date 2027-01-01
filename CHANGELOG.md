@@ -80,7 +80,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Round models show sooner**: shading soft edges smoothly takes about half the time, in the view and in exports.
 - **Scripts that call a plugin's function start at once** instead of trying in the background first, where such functions never work.
 - **Coarse curves look round**: soft edges up to 50° (was 30°) are shaded smoothly, so a tube of eight sides shows no flat strips any more, in the view and in exported files. A click takes such a curve as one surface.
-- **Big files come in faster**: about twice as fast with 200,000 triangles, three times for small, fine parts such as 3D prints. Files of many parts use several processor cores at once.
+- **Big files come in faster**: about twice as fast with 200,000 triangles, three times for small, fine parts such as 3D prints. Files of many parts use several processor cores at once. One big mesh is built in about half the computing time again.
 
 ### Fixed
 
