@@ -133,6 +133,7 @@
         "emptySheet": "La hoja está vacía: toma «Ventana» en la barra de arriba y arrastra un rectángulo en el papel para mostrar tu modelo."
       },
       "elements": {
+        "parts": "Lista de piezas",
         "viewport": "Ventana",
         "text": "Texto",
         "label": "Etiqueta",
@@ -385,7 +386,8 @@
           "size": "Medidas"
         },
         "empty": "No hay grupos ni componentes en el modelo",
-        "hint": "Las filas salen del modelo cada vez que se dibuja la hoja: las piezas iguales (nombre, material, medidas) se cuentan en una fila. Tira de su lado izquierdo o derecho para cambiar el ancho."
+        "attributes": "Atributos como columnas",
+        "hint": "Las filas salen del modelo cada vez que se dibuja la hoja: las piezas iguales (nombre, material, medidas) se cuentan en una fila. Tira de su lado izquierdo o derecho para cambiar el ancho. Los atributos de los componentes pueden tener su propia columna."
       }
     }
   }

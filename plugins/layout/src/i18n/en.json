@@ -133,6 +133,7 @@
         "emptySheet": "The sheet is empty: take “Viewport” in the bar above and drag a rectangle on the paper to show your model."
       },
       "elements": {
+        "parts": "Parts list",
         "viewport": "Viewport",
         "text": "Text",
         "label": "Label",
@@ -385,7 +386,8 @@
           "size": "Size"
         },
         "empty": "No groups or components in the model",
-        "hint": "The rows come from the model whenever the sheet is drawn: equal parts (name, material, size) are counted in one row. Pull its left or right side to change the width."
+        "attributes": "Attributes as columns",
+        "hint": "The rows come from the model whenever the sheet is drawn: equal parts (name, material, size) are counted in one row. Pull its left or right side to change the width. Attributes of the components can be columns of their own."
       }
     }
   }

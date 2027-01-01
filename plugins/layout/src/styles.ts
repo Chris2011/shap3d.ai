@@ -45,6 +45,7 @@ const CSS = `
 .s3d-lo-field .s3d-input { flex: 1; min-width: 0; }
 .s3d-lo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.5rem; }
 .s3d-lo-grid .s3d-lo-field > span { width: 1rem; }
+.s3d-lo-columns { border: 0; margin: 0.5rem 0 0; padding: 0; max-height: 12rem; overflow: auto; }
 .s3d-lo-hint { font-size: 0.75rem; color: var(--s3d-text-2); margin: 0.5rem 0 0; }
 .s3d-lo-danger { margin-top: 0.5rem; }
 .s3d-lo-tool-group { position: relative; display: inline-flex; }

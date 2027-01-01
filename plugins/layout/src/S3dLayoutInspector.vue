@@ -223,6 +223,12 @@
           <span>{{ t('layout.text.size') }}</span>
           <input class="s3d-input" type="number" min="1.5" step="0.5" :value="element.size" @change="update({ size: number($event) })" />
         </label>
+        <fieldset v-if="partAttributes.length" class="s3d-lo-columns">
+          <legend>{{ t('layout.parts.attributes') }}</legend>
+          <label v-for="name in partAttributes" :key="name" class="s3d-check">
+            <input type="checkbox" :checked="attributeColumns(element).includes(name)" @change="toggleAttribute(name)" /> {{ name }}
+          </label>
+        </fieldset>
       </template>
       <div v-else-if="'w' in element" class="s3d-lo-grid">
         <label v-for="key in ['x', 'y', 'w', 'h'] as const" :key="key" class="s3d-lo-field">
@@ -451,6 +457,8 @@ import {
   ungroupElement,
 } from './edit';
 import { explodeRect } from './geometry';
+import { attributeColumns, attributeNames } from './partsList';
+import { currentFound } from './partsModel';
 import { DASH_NAMES, PATTERN_NAMES, viewportUnder } from './render';
 import { LINE_TEXTS, MAX_LINE_TEXT } from './lineTypes';
 import { pluginContext, t } from './runtime';
@@ -544,6 +552,16 @@ const selectionLayer = computed(() => {
 });
 const moveToLayer = (id: string) => changeElements(pageId(), ids.value, (item) => (item.layer = id));
 const setup = computed(() => setupOf(props.document));
+/** the attributes a parts list can show: those of the model's parts, and chosen ones no part has any more */
+const partAttributes = computed(() =>
+  element.value?.type === 'parts' ? [...new Set([...attributeNames(currentFound()), ...attributeColumns(element.value)])] : [],
+);
+const toggleAttribute = (name: string) => {
+  if (element.value?.type === 'parts') {
+    const shown = attributeColumns(element.value);
+    update({ attributes: shown.includes(name) ? shown.filter((other) => other !== name) : [...shown, name] });
+  }
+};
 const updateSetup = (values: Partial<DocumentSetup>) => changeDocument((stored) => (stored.setup = { ...stored.setup, ...values }));
 
 const group = () => emit('select', [groupElements(pageId(), ids.value)]);

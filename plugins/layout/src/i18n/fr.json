@@ -133,6 +133,7 @@
         "emptySheet": "La feuille est vide : prenez « Fenêtre » dans la barre ci-dessus et tracez un rectangle sur le papier pour montrer votre modèle."
       },
       "elements": {
+        "parts": "Nomenclature",
         "viewport": "Fenêtre",
         "text": "Texte",
         "label": "Étiquette",
@@ -385,7 +386,8 @@
           "size": "Dimensions"
         },
         "empty": "Aucun groupe ni composant dans le modèle",
-        "hint": "Les lignes viennent du modèle à chaque dessin de la feuille : les pièces égales (nom, matériau, dimensions) sont comptées sur une ligne. Tirez son côté gauche ou droit pour changer la largeur."
+        "attributes": "Attributs en colonnes",
+        "hint": "Les lignes viennent du modèle à chaque dessin de la feuille : les pièces égales (nom, matériau, dimensions) sont comptées sur une ligne. Tirez son côté gauche ou droit pour changer la largeur. Les attributs des composants peuvent avoir leur propre colonne."
       }
     }
   }

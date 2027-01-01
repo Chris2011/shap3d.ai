@@ -133,6 +133,7 @@
         "emptySheet": "Das Blatt ist leer: Nimm oben „Ansichtsfenster“ und zieh ein Rechteck auf dem Papier auf, um dein Modell zu zeigen."
       },
       "elements": {
+        "parts": "Stückliste",
         "viewport": "Ansichtsfenster",
         "text": "Text",
         "label": "Beschriftung",
@@ -385,7 +386,8 @@
           "size": "Maße"
         },
         "empty": "Keine Gruppen oder Komponenten im Modell",
-        "hint": "Die Zeilen kommen bei jedem Zeichnen des Blatts aus dem Modell: gleiche Teile (Name, Material, Maße) stehen gezählt in einer Zeile. Die linke oder rechte Seite ziehen ändert die Breite."
+        "attributes": "Attribute als Spalten",
+        "hint": "Die Zeilen kommen bei jedem Zeichnen des Blatts aus dem Modell: gleiche Teile (Name, Material, Maße) stehen gezählt in einer Zeile. Die linke oder rechte Seite ziehen ändert die Breite. Attribute der Komponenten können eigene Spalten sein."
       }
     }
   }
