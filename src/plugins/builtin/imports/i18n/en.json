@@ -26,7 +26,9 @@
         "noFaces": "no faces",
         "svgEmpty": "The SVG file has no closed shapes.",
         "dxfUnreadable": "The DXF file {name} could not be read (only ASCII DXF is supported).",
-        "dxfEmpty": "The DXF file has no lines, polylines, circles, arcs or faces."
+        "dxfEmpty": "The DXF file has no lines, polylines, circles, arcs or faces.",
+        "paper": "Paper “{paper}” is unknown – possible: {papers}.",
+        "scale": "The scale must be more than 0, e.g. 50 for 1:50 – not {scale}."
       },
       "plugin": {
         "name": "Import formats",
@@ -40,7 +42,11 @@
         "faces": "With faces (3D)",
         "size": "Width",
         "current": "Like the 3D view",
-        "thick": "Outlines thicker"
+        "thick": "Outlines thicker",
+        "pdf": "View as PDF",
+        "paper": "Paper",
+        "scale": "Scale (parallel projection)",
+        "fit": "Fit to the page"
       },
       "dxfDone": "{name}: {count} edges, {layers} layers as tags.",
       "dxfNoUnit": "The drawing names no unit – read as millimetres.",
@@ -50,7 +56,8 @@
         "dxf": "Import DXF"
       },
       "script": {
-        "fbx": "Saves the whole model as an .fbx (binary, centimetres, y up) once the script is done: groups and components with their names and places, faces with their materials, pictures inside the file. With the Animation plugin also skeleton, weights, shapes and motion."
+        "fbx": "Saves the whole model as an .fbx (binary, centimetres, y up) once the script is done: groups and components with their names and places, faces with their materials, pictures inside the file. With the Animation plugin also skeleton, weights, shapes and motion.",
+        "pdf": "Saves the view as a PDF with sharp lines once the script is done. With scale (50 for 1:50) in parallel projection around the middle of the view, without it the whole view fits on the page."
       }
     }
   }

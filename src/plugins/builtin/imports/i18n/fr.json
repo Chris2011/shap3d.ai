@@ -26,7 +26,9 @@
         "noFaces": "aucune face",
         "svgEmpty": "Le fichier SVG ne contient aucune forme fermée.",
         "dxfUnreadable": "Le fichier DXF {name} n’a pas pu être lu (seul le DXF ASCII est pris en charge).",
-        "dxfEmpty": "Le fichier DXF ne contient ni lignes, ni polylignes, ni cercles, ni arcs, ni faces."
+        "dxfEmpty": "Le fichier DXF ne contient ni lignes, ni polylignes, ni cercles, ni arcs, ni faces.",
+        "paper": "Le papier « {paper} » n’existe pas – possibles : {papers}.",
+        "scale": "L’échelle doit être supérieure à 0, p. ex. 50 pour 1:50 – pas {scale}."
       },
       "plugin": {
         "name": "Formats d’import",
@@ -40,7 +42,11 @@
         "faces": "Avec les faces (3D)",
         "size": "Largeur",
         "current": "Comme la vue 3D",
-        "thick": "Contours plus épais"
+        "thick": "Contours plus épais",
+        "pdf": "Vue en PDF",
+        "paper": "Papier",
+        "scale": "Échelle (projection parallèle)",
+        "fit": "Ajuster à la page"
       },
       "dxfDone": "{name} : {count} arêtes, {layers} calques en balises.",
       "dxfNoUnit": "Le dessin n’indique pas d’unité – lu en millimètres.",
@@ -50,7 +56,8 @@
         "dxf": "Importer un DXF"
       },
       "script": {
-        "fbx": "Enregistre tout le modèle en .fbx (binaire, centimètres, Y vers le haut) une fois le script terminé : groupes et composants avec leur nom et leur position, faces avec leurs matériaux, images dans le fichier. Avec le plugin Animation, aussi le squelette, les poids, les formes et le mouvement."
+        "fbx": "Enregistre tout le modèle en .fbx (binaire, centimètres, Y vers le haut) une fois le script terminé : groupes et composants avec leur nom et leur position, faces avec leurs matériaux, images dans le fichier. Avec le plugin Animation, aussi le squelette, les poids, les formes et le mouvement.",
+        "pdf": "Enregistre la vue en PDF avec des lignes nettes dès que le script est terminé. Avec scale (50 pour 1:50), en projection parallèle autour du milieu de la vue ; sans, toute la vue tient sur la page."
       }
     }
   }

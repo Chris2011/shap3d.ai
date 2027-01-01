@@ -269,6 +269,15 @@ export class CameraRig {
     return true;
   }
 
+  /** where a moving camera is heading, at once – for what has to show the view it ends in */
+  finish() {
+    // what comes after a move may be another one
+    while (this.tween) {
+      this.tween.startedAt = -Infinity;
+      this.update();
+    }
+  }
+
   private changed() {
     this.syncOrtho();
     this.onChange();

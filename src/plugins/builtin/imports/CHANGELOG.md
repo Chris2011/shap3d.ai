@@ -1,5 +1,11 @@
 # Changelog – Import formats
 
+## [Unreleased]
+
+### Added
+
+- **The view as PDF** (_View as PDF_ in the export menu, `s3d.exportPdf({ paper, scale, thick })`): its lines stay sharp at any size, on A4 to A0. In a drawing scale from 1:1 to 1:500, seen in parallel projection, or the whole view fitted to the page.
+
 ## [1.16.0] – Shap3D.ai 0.40.0
 
 ### Added

@@ -1,4 +1,6 @@
+import { download } from '../../../engine/commands/files';
 import type { S3dPlugin } from '../../types';
+import { PAPERS, placeOnSheet, SCALES, sheetPdf, type Paper } from './viewPdf';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -88,6 +90,66 @@ const importsPlugin: S3dPlugin = {
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path stroke-width="1" d="${path(lines.edges)}"/><path stroke-width="${options.thick ? 2.5 : 1}" d="${path(lines.profiles)}"/></g></svg>`;
       },
     });
+    const pdfName = () => `${context.editor.model.name || 'model'}.pdf`; // i18n-ignore – file name
+    /** the view on a sheet; `scale` 50 for 1:50, which draws it in parallel projection */
+    const viewPdf = ({ paper = 'a4', scale, thick = true }: { paper?: Paper; scale?: number; thick?: boolean }) => {
+      const { viewer } = context.editor;
+      // a script's or a click's view still moves
+      viewer.rig.finish();
+      const place = placeOnSheet(viewer, paper, scale);
+      const { width, height, orthoHeight } = place;
+      const { edges, profiles } = context.render.lines({ camera: viewer.rig.getState(), width, height, orthoHeight });
+      const groups = [
+        { lines: edges, width: 0.18 },
+        { lines: profiles, width: thick ? 0.45 : 0.18 },
+      ];
+      return sheetPdf(place, groups, scale ? `1:${scale}` : '');
+    };
+    context.files.registerExporter({
+      id: 'view-pdf',
+      label: 'imports.export.pdf',
+      fileName: pdfName,
+      mimeType: 'application/pdf',
+      options: [
+        {
+          id: 'paper',
+          label: 'imports.export.paper',
+          value: 'a4',
+          choices: Object.keys(PAPERS).map((value) => ({ value, label: value.toUpperCase() })),
+        },
+        {
+          id: 'scale',
+          label: 'imports.export.scale',
+          value: 'fit',
+          choices: [
+            { value: 'fit', label: 'imports.export.fit' },
+            ...SCALES.map((scale) => ({ value: String(scale), label: `1:${scale}` })),
+          ],
+        },
+        { id: 'thick', label: 'imports.export.thick', value: true },
+      ],
+      export: (_editor, { paper, scale, thick }) =>
+        viewPdf({ paper: paper as Paper, scale: scale === 'fit' ? undefined : Number(scale), thick: !!thick }),
+    });
+    context.script.extend(
+      'exportPdf',
+      (_api, options: { paper?: Paper; scale?: number; thick?: boolean } = {}) => {
+        if (options.paper && !Object.keys(PAPERS).includes(options.paper)) {
+          throw new Error(context.i18n.t('imports.errors.paper', { paper: options.paper, papers: Object.keys(PAPERS).join(', ') }));
+        }
+        if (options.scale !== undefined && !(options.scale > 0)) {
+          throw new Error(context.i18n.t('imports.errors.scale', { scale: options.scale }));
+        }
+        // once the script is done: what it built and the camera it set are in the view then
+        setTimeout(() => download(pdfName(), viewPdf(options), 'application/pdf'));
+      },
+      {
+        category: 'Plugins',
+        signature: "s3d.exportPdf({ paper: 'a4' | 'a3' | 'a2' | 'a1' | 'a0', scale, thick })",
+        description: 'imports.script.pdf',
+        example: "s3d.box([0, 0, 0], 2, 1, 1);\ns3d.view('front');\ns3d.exportPdf({ paper: 'a4', scale: 20 });",
+      },
+    );
     context.files.registerExporter({
       id: 'dxf',
       label: 'imports.export.dxf',

@@ -26,7 +26,9 @@
         "noFaces": "sin caras",
         "svgEmpty": "El archivo SVG no contiene formas cerradas.",
         "dxfUnreadable": "No se pudo leer el archivo DXF {name} (solo se admite DXF ASCII).",
-        "dxfEmpty": "El archivo DXF no tiene líneas, polilíneas, círculos, arcos ni caras."
+        "dxfEmpty": "El archivo DXF no tiene líneas, polilíneas, círculos, arcos ni caras.",
+        "paper": "El papel «{paper}» no existe – posibles: {papers}.",
+        "scale": "La escala debe ser mayor que 0, p. ej. 50 para 1:50 – no {scale}."
       },
       "plugin": {
         "name": "Formatos de importación",
@@ -40,7 +42,11 @@
         "faces": "Con caras (3D)",
         "size": "Anchura",
         "current": "Como la vista 3D",
-        "thick": "Contornos más gruesos"
+        "thick": "Contornos más gruesos",
+        "pdf": "Vista como PDF",
+        "paper": "Papel",
+        "scale": "Escala (proyección paralela)",
+        "fit": "Ajustar a la página"
       },
       "dxfDone": "{name}: {count} aristas, {layers} capas como etiquetas.",
       "dxfNoUnit": "El dibujo no indica unidad – leído en milímetros.",
@@ -50,7 +56,8 @@
         "dxf": "Importar DXF"
       },
       "script": {
-        "fbx": "Guarda todo el modelo como .fbx (binario, centímetros, Y hacia arriba) al terminar el script: grupos y componentes con su nombre y posición, caras con sus materiales, imágenes dentro del archivo. Con el plugin Animación, también el esqueleto, los pesos, las formas y el movimiento."
+        "fbx": "Guarda todo el modelo como .fbx (binario, centímetros, Y hacia arriba) al terminar el script: grupos y componentes con su nombre y posición, caras con sus materiales, imágenes dentro del archivo. Con el plugin Animación, también el esqueleto, los pesos, las formas y el movimiento.",
+        "pdf": "Guarda la vista como PDF con líneas nítidas cuando termina el script. Con scale (50 para 1:50), en proyección paralela alrededor del centro de la vista; sin ella, toda la vista cabe en la página."
       }
     }
   }

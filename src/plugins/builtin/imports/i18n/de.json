@@ -26,7 +26,9 @@
         "noFaces": "keine Flächen",
         "svgEmpty": "Die SVG-Datei enthält keine geschlossenen Formen.",
         "dxfUnreadable": "Die DXF-Datei {name} ließ sich nicht lesen (nur ASCII-DXF wird unterstützt).",
-        "dxfEmpty": "Die DXF-Datei enthält keine Linien, Polylinien, Kreise, Bögen oder Flächen."
+        "dxfEmpty": "Die DXF-Datei enthält keine Linien, Polylinien, Kreise, Bögen oder Flächen.",
+        "paper": "Papier „{paper}“ gibt es nicht – möglich: {papers}.",
+        "scale": "Der Maßstab muss größer als 0 sein, z. B. 50 für 1:50 – nicht {scale}."
       },
       "plugin": {
         "name": "Importformate",
@@ -40,7 +42,11 @@
         "faces": "Mit Flächen (3D)",
         "size": "Breite",
         "current": "Wie die 3D-Ansicht",
-        "thick": "Umrisse dicker"
+        "thick": "Umrisse dicker",
+        "pdf": "Ansicht als PDF",
+        "paper": "Papier",
+        "scale": "Maßstab (parallel gesehen)",
+        "fit": "Auf die Seite einpassen"
       },
       "dxfDone": "{name}: {count} Kanten, {layers} Layer als Tags.",
       "dxfNoUnit": "Die Zeichnung nennt keine Einheit – als Millimeter gelesen.",
@@ -50,7 +56,8 @@
         "dxf": "DXF importieren"
       },
       "script": {
-        "fbx": "Speichert das ganze Modell als .fbx (binär, Zentimeter, Y oben), sobald das Skript fertig ist: Gruppen und Komponenten mit Namen und Lage, Flächen mit Materialien, Bilder in der Datei. Mit dem Animation-Plugin auch Skelett, Gewichte, Formen und Bewegung."
+        "fbx": "Speichert das ganze Modell als .fbx (binär, Zentimeter, Y oben), sobald das Skript fertig ist: Gruppen und Komponenten mit Namen und Lage, Flächen mit Materialien, Bilder in der Datei. Mit dem Animation-Plugin auch Skelett, Gewichte, Formen und Bewegung.",
+        "pdf": "Speichert die Ansicht als PDF mit scharfen Linien, sobald das Skript fertig ist. Mit scale (50 für 1:50) parallel gesehen um die Mitte der Ansicht, ohne passt die ganze Ansicht auf die Seite."
       }
     }
   }
