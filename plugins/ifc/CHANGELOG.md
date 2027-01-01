@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Colours are exported as they are seen. Until now they came out much too dark.
 - Mirrored groups are no longer exported inside out.
 
 ### Changed

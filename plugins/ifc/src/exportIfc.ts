@@ -151,7 +151,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
     let style = styles.get(materialName);
     if (style == null) {
       const material = model.material(materialName);
-      const color = new THREE.Color(material?.color ?? '#cccccc');
+      // as they are seen (sRGB), not the linear values three.js reckons with
+      const color = new THREE.Color(material?.color ?? '#cccccc').getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
       const rgb = add(`IFCCOLOURRGB($,${stepReal(color.r)},${stepReal(color.g)},${stepReal(color.b)})`);
       const shading = add(`IFCSURFACESTYLESHADING(${ref(rgb)},${stepReal(1 - (material?.opacity ?? 1))})`);
       style = add(`IFCSURFACESTYLE(${stepString(materialName)},.BOTH.,(${ref(shading)}))`);

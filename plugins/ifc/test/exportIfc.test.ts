@@ -133,7 +133,7 @@ test('copies in another material have their own geometry, single groups no mappi
   assert.equal(count(text, 'IFCMAPPEDITEM'), 4);
   const oak = (await read(text)).filter((node) => node.data.material === 'Oak');
   assert.deepEqual(oak.map((node) => node.name).sort(), ['Post 2', 'Post 3']);
-  assert.equal(new Set(oak[0].mesh!.colors).size, 1);
+  assert.deepEqual([...new Set(oak[0].mesh!.colors)], ['#aa7744|1.00']);
 
   const single = pyramid();
   single.model.root.addInstance(single.definition, new THREE.Matrix4(), 'Post');
