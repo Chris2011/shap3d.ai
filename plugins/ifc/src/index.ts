@@ -18,7 +18,7 @@ import { MESSAGES, t, useRuntime } from './runtime';
 // its icon – docs/icon.svg, which the plugin catalog and portal show too
 import PLUGIN_ICON from '../docs/icon.svg?raw';
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 
 const oneGroupSelected = (editor: Editor) => {
   const selection = editor.selected();

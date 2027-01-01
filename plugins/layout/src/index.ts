@@ -19,7 +19,7 @@ const WORKSPACE = 'sheets';
 const plugin: S3dPlugin = {
   id: 'layout',
   name: 'layout.plugin.name',
-  version: '1.0.1',
+  version: '1.1.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'layout.plugin.description',

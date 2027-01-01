@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-layout",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "LayOut for Shap3D.ai: sheets for plans next to the 3D model – viewports from scenes with a drawing scale, live linked to the model, text, lines, dimensions, title block, SVG export and printing to PDF.",
   "license": "Apache-2.0",
