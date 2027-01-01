@@ -70,6 +70,25 @@ export const chainSegments = (segments: [Point2, Point2][]): Point2[][] => {
   return loops;
 };
 
+/** how far a point may lie off the line between its neighbours to be needless (m) – well below what a laser can do */
+const STRAIGHT = 1e-7;
+
+/** an outline without the points amid its straight sides – a cut finds one wherever it crosses from triangle to triangle */
+export const withoutNeedless = (outline: Point2[]): Point2[] => {
+  const kept: Point2[] = [];
+  outline.forEach((point, index) => {
+    const before = kept[kept.length - 1] ?? outline[outline.length - 1];
+    const after = outline[(index + 1) % outline.length];
+    const [ax, ay, bx, by] = [point[0] - before[0], point[1] - before[1], after[0] - point[0], after[1] - point[1]];
+    const off = Math.abs(ax * by - ay * bx) / Math.hypot(ax + bx, ay + by);
+    // a side that turns straight back is not straight on
+    if (!(off < STRAIGHT && ax * bx + ay * by >= 0)) {
+      kept.push(point);
+    }
+  });
+  return kept;
+};
+
 /**
  * The outlines where the plane `axis = at` cuts the triangles (flat list, 9 numbers each). Each triangle that crosses it
  * gives a segment, turned so the solid lies on its left – the outlines come out counter-clockwise, holes clockwise.
@@ -103,7 +122,9 @@ export const sliceAt = (triangles: number[], axis: Axis, at: number): Point2[][]
     // outside is to the right of the direction of travel: (along.v, −along.u) points along the normal
     segments.push(along[1] * nu - along[0] * nv >= 0 ? [start, end] : [end, start]);
   }
-  return chainSegments(segments);
+  return chainSegments(segments)
+    .map(withoutNeedless)
+    .filter((outline) => outline.length >= 3);
 };
 
 /** the area of an outline (positive counter-clockwise) */

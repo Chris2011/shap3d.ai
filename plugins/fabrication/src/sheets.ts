@@ -1,5 +1,5 @@
-// The plates laid out on sheets of the laser's bed and written as SVG: outlines in red 0.1 mm lines (cut), numbers in blue
-// (engrave), in millimetres – plain numbers and text only, tested in test/slicing.test.ts.
+// The plates laid out on sheets of the laser's bed and written as SVG or DXF: outlines red (cut), numbers blue (engrave),
+// in millimetres – plain numbers and text only, tested in test/slicing.test.ts.
 import type { Plate, Point2 } from './slicing';
 
 export interface SheetSettings {
@@ -59,17 +59,22 @@ export const layoutPlates = (plates: Plate[], settings: SheetSettings): { placed
 
 const mm = (metres: number) => Math.round(metres * 100000) / 100;
 
+/** room between two sheets in the file */
+const BETWEEN = 0.02;
+const totalHeight = (sheets: number, settings: SheetSettings) => sheets * settings.height + Math.max(0, sheets - 1) * BETWEEN;
+/** how high a plate's number is written, in mm */
+const numberSize = (item: PlacedPlate) => Math.max(1.5, Math.min(6, mm(Math.min(item.width, item.height)) / 4));
+
 /** all sheets one below the other (a gap between), each with a thin frame; numbers in the middle of their plates */
 export const sheetsSvg = (
   { placed, sheets }: { placed: PlacedPlate[]; sheets: number },
   settings: SheetSettings,
   label: (number: number) => string,
 ) => {
-  const between = 0.02;
-  const total = sheets * settings.height + Math.max(0, sheets - 1) * between;
+  const total = totalHeight(sheets, settings);
   const parts: string[] = [];
   for (let sheet = 0; sheet < sheets; sheet++) {
-    const top = sheet * (settings.height + between);
+    const top = sheet * (settings.height + BETWEEN);
     parts.push(
       `<rect x="0" y="${mm(top)}" width="${mm(settings.width)}" height="${mm(settings.height)}" fill="none" stroke="#999" stroke-width="0.2"/>`,
     );
@@ -77,7 +82,7 @@ export const sheetsSvg = (
       const point = ([u, v]: Point2) => `${mm(u + item.dx)},${mm(top + item.dy - v)}`;
       const path = item.plate.outlines.map((outline) => `M${outline.map(point).join('L')}Z`).join('');
       parts.push(`<path d="${path}" fill="none" stroke="#ff0000" stroke-width="0.1" fill-rule="evenodd"/>`);
-      const size = Math.max(1.5, Math.min(6, mm(Math.min(item.width, item.height)) / 4));
+      const size = numberSize(item);
       const [cx, cy] = [mm(item.left + item.width / 2), mm(top + item.top + item.height / 2)];
       parts.push(
         `<text x="${cx}" y="${cy}" font-size="${size}" fill="#0000ff" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${label(item.plate.number)}</text>`,
@@ -89,4 +94,50 @@ export const sheetsSvg = (
     parts.join('') +
     '</svg>\n'
   );
+};
+
+/** the DXF's layers with their colour (1 red, 5 blue, 8 grey), so a laser program can leave the frames of the sheets out */
+const DXF_LAYERS = { CUT: 1, ENGRAVE: 5, SHEET: 8 };
+
+/** the same sheets as an ASCII DXF drawing (R12, which every CAD and laser program reads): closed polylines and texts */
+export const sheetsDxf = (
+  { placed, sheets }: { placed: PlacedPlate[]; sheets: number },
+  settings: SheetSettings,
+  label: (number: number) => string,
+) => {
+  const pairs: (string | number)[] = [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$INSUNITS', 70, 4, 0, 'ENDSEC'];
+  pairs.push(0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, Object.keys(DXF_LAYERS).length);
+  for (const [name, color] of Object.entries(DXF_LAYERS)) {
+    pairs.push(0, 'LAYER', 2, name, 70, 0, 62, color, 6, 'CONTINUOUS');
+  }
+  pairs.push(0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES');
+  // y points up in a drawing: the first sheet is still the top one
+  const total = totalHeight(sheets, settings);
+  const at = (x: number, y: number): Point2 => [mm(x), mm(total - y)];
+  const polyline = (layer: keyof typeof DXF_LAYERS, points: Point2[]) => {
+    pairs.push(0, 'POLYLINE', 8, layer, 66, 1, 10, 0, 20, 0, 30, 0, 70, 1);
+    for (const [x, y] of points) {
+      pairs.push(0, 'VERTEX', 8, layer, 10, x, 20, y, 30, 0);
+    }
+    pairs.push(0, 'SEQEND', 8, layer);
+  };
+  for (let sheet = 0; sheet < sheets; sheet++) {
+    const top = sheet * (settings.height + BETWEEN);
+    const bottom = top + settings.height;
+    polyline('SHEET', [at(0, bottom), at(settings.width, bottom), at(settings.width, top), at(0, top)]);
+    for (const item of placed.filter((candidate) => candidate.sheet === sheet)) {
+      for (const outline of item.plate.outlines) {
+        polyline(
+          'CUT',
+          outline.map(([u, v]) => at(u + item.dx, top + item.dy - v)),
+        );
+      }
+      const [x, y] = at(item.left + item.width / 2, top + item.top + item.height / 2);
+      pairs.push(0, 'TEXT', 8, 'ENGRAVE', 10, x, 20, y, 30, 0, 40, numberSize(item), 1, label(item.plate.number));
+      // in the middle of that point, both ways
+      pairs.push(72, 1, 11, x, 21, y, 31, 0, 73, 2);
+    }
+  }
+  pairs.push(0, 'ENDSEC', 0, 'EOF');
+  return pairs.join('\n') + '\n';
 };
