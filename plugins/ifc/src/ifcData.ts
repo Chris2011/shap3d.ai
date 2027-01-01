@@ -1,4 +1,4 @@
-import type { Definition } from '../../../src/core/model';
+import type { Instance } from '../../../src/core/model';
 import type { Model } from '../../../src/core/document';
 import { THREE } from './runtime';
 
@@ -16,6 +16,7 @@ export type IfcPropertySets = Record<string, Record<string, IfcValue>>;
 /**
  * What the plugin keeps on a group/component (`pluginData.ifc`): the IFC class and the data an
  * IFC export needs to write it back – saved with the model, kept while the plugin is off.
+ * Imported copies of one component have it each on their own, everything else on the component.
  */
 export interface IfcData {
   /** IFC entity, e.g. "IfcWall", "IfcBuildingStorey" */
@@ -37,21 +38,29 @@ export const SPATIAL_CLASSES = ['IfcProject', 'IfcSite', 'IfcBuilding', 'IfcBuil
 
 export const isSpatial = (ifcClass: string | undefined) => !!ifcClass && SPATIAL_CLASSES.includes(ifcClass);
 
-/** The IFC data on a group/component, or undefined. */
-export const ifcOf = (definition: Definition): IfcData | undefined => {
-  const data = definition.pluginData?.[IFC_PLUGIN] as IfcData | undefined;
+/** what can keep IFC data: a component, or one copy of it */
+type IfcHolder = Pick<Instance, 'pluginData'>;
+
+const ownIfc = (holder: IfcHolder): IfcData | undefined => {
+  const data = holder.pluginData?.[IFC_PLUGIN] as IfcData | undefined;
   return data?.class ? data : undefined;
 };
 
-/** Stores (or with undefined removes) the IFC data of a group/component. Call it inside editor.commit for undo. */
-export const setIfc = (definition: Definition, data: IfcData | undefined) => {
-  const pluginData = { ...definition.pluginData };
+/** where the IFC data of a copy are: on itself if it has its own, else on its component */
+export const ifcHolder = (instance: Instance): IfcHolder => (ownIfc(instance) ? instance : instance.definition);
+
+/** The IFC data of a group or copy, or undefined. */
+export const ifcOf = (instance: Instance) => ownIfc(ifcHolder(instance));
+
+/** Stores (or with undefined removes) the IFC data of a component or copy. Call it inside editor.commit for undo. */
+export const setIfc = (holder: IfcHolder, data: IfcData | undefined) => {
+  const pluginData = { ...holder.pluginData };
   if (data) {
     pluginData[IFC_PLUGIN] = data;
   } else {
     delete pluginData[IFC_PLUGIN];
   }
-  definition.pluginData = Object.keys(pluginData).length ? pluginData : undefined;
+  holder.pluginData = Object.keys(pluginData).length ? pluginData : undefined;
 };
 
 /** Tags hidden right after an import – spaces and zones are volumes that would hide the building. */

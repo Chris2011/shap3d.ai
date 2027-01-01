@@ -1,8 +1,9 @@
-import type { Vector3 } from 'three';
+import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition } from '../../../src/core/model';
 import { pluginContext, t, THREE } from './runtime';
 import { ensureClassTag, isSpatial, setIfc } from './ifcData';
+import { findCopies } from './ifcCopies';
 import type { ProductNode } from './ifcRead';
 // oxlint-disable-next-line import/default -- made by the build
 import IfcWorker from './ifcWorker.ts?worker&inline';
@@ -12,7 +13,7 @@ import type { IfcWorkerAnswer, IfcWorkerRequest } from './ifcWorker';
  * IFC to model: the file is read in a worker (ifcRead.ts) and the faces are made in another; this module
  * turns that into nested groups – the spatial structure (project › site › building › storey) and one
  * group per element, with its IFC class as tag and its GlobalId, attributes and property sets kept
- * on the group. web-ifc itself is only loaded while an IFC file is read.
+ * on the group. Elements that place the same geometry are copies of one component. web-ifc itself is only loaded while an IFC file is read.
  */
 
 /** reads a file in a worker that is gone afterwards, with web-ifc and all its memory */
@@ -82,7 +83,10 @@ export const importIfc = async (file: File, editor: Editor) => {
     node.children.forEach(collect);
   };
   collect(project);
-  const list = withMesh.map((node) => {
+  const copies = findCopies(withMesh);
+  const sources = new Set([...copies.values()].map((copy) => copy.source));
+  const ownMesh = withMesh.filter((node) => !copies.has(node));
+  const list = ownMesh.map((node) => {
     const mesh = node.mesh!;
     const pivot = new THREE.Vector3();
     if (!isSpatial(node.data.class)) {
@@ -101,11 +105,29 @@ export const importIfc = async (file: File, editor: Editor) => {
     };
   });
   const prepared = await (meshes.prepareAll?.(list) ?? list.map((item) => item.mesh));
-  const facesOf = new Map(withMesh.map((node, index) => [node, prepared[index]]));
+  const facesOf = new Map(ownMesh.map((node, index) => [node, prepared[index]]));
 
-  /** builds a node into a new group */
-  const build = (node: ProductNode): { definition: Definition; pivot: Vector3 } => {
-    const definition = model.newDefinition(model.uniqueDefName(node.name), false);
+  /** a group and where it lies in the world */
+  interface Built {
+    definition: Definition;
+    place: Matrix4;
+  }
+  const components = new Map<ProductNode, Built>();
+  /** builds a node into a new group, or places the component it is a copy of */
+  const build = (node: ProductNode): Built => {
+    const copy = copies.get(node);
+    if (copy) {
+      // the source may come later in the tree
+      const { definition, place } = components.get(copy.source) ?? build(copy.source);
+      elements++;
+      return { definition, place: copy.matrix.clone().multiply(place) };
+    }
+    const known = components.get(node);
+    if (known) {
+      return known;
+    }
+    const isSource = sources.has(node);
+    const definition = model.newDefinition(model.uniqueDefName(node.name), isSource);
     const entities = definition.entities;
     const pivot = pivots.get(node) ?? new THREE.Vector3();
     const faces = facesOf.get(node);
@@ -115,17 +137,22 @@ export const importIfc = async (file: File, editor: Editor) => {
     }
     for (const child of node.children) {
       const built = build(child);
-      const offset = built.pivot.clone().sub(pivot);
-      const instance = entities.addInstance(
-        built.definition,
-        new THREE.Matrix4().makeTranslation(offset.x, offset.y, offset.z),
-        child.name,
-      );
+      const matrix = new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z).multiply(built.place);
+      const instance = entities.addInstance(built.definition, matrix, child.name);
+      if (copies.has(child) || sources.has(child)) {
+        // each copy is an element of its own
+        setIfc(instance, child.data);
+      }
       instance.tag = ensureClassTag(model, child.data.class);
       classes.add(child.data.class);
     }
-    setIfc(definition, node.data);
-    return { definition, pivot };
+    const built = { definition, place: new THREE.Matrix4().makeTranslation(pivot) };
+    if (isSource) {
+      components.set(node, built);
+    } else {
+      setIfc(definition, node.data);
+    }
+    return built;
   };
 
   editor.commit('undo.import', () => {

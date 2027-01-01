@@ -38,7 +38,13 @@ export interface ProductNode {
   data: IfcData;
   name: string;
   /** world-space triangles (Z up, metres) with their colour */
-  mesh?: { vertices: [number, number, number][]; faces: number[][]; colors: string[] };
+  mesh?: {
+    vertices: [number, number, number][];
+    faces: number[][];
+    colors: string[];
+    /** the geometries of the file it is made of, each with its place in the world (column by column) */
+    parts: { geometry: number; color: string; matrix: number[] }[];
+  };
   children: ProductNode[];
 }
 
@@ -203,7 +209,7 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
     let triangles = 0,
       skipped = 0;
     api.StreamAllMeshes(modelId, (flatMesh) => {
-      const mesh = meshes.get(flatMesh.expressID) ?? { vertices: [], faces: [], colors: [] };
+      const mesh = meshes.get(flatMesh.expressID) ?? { vertices: [], faces: [], colors: [], parts: [] };
       for (let g = 0; g < flatMesh.geometries.size(); g++) {
         const placed = flatMesh.geometries.get(g);
         const geometry = api.GetGeometry(modelId, placed.geometryExpressID);
@@ -221,6 +227,12 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
           ]);
         }
         const color = `${colorHex(placed.color)}|${placed.color.w.toFixed(2)}`;
+        mesh.parts.push({
+          geometry: placed.geometryExpressID,
+          color,
+          // rows turned from Y up to Z up, like the vertices
+          matrix: [0, 4, 8, 12].flatMap((column) => [matrix[column], -matrix[column + 2], matrix[column + 1], matrix[column + 3]]),
+        });
         for (let i = 0; i + 2 < indexData.length; i += 3) {
           if (triangles >= MAX_TRIANGLES) {
             skipped++;

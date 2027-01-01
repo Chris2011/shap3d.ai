@@ -165,9 +165,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
   const hasClassified = (definition: Definition): boolean => {
     let found = classifiedInside.get(definition);
     if (found == null) {
-      found = [...definition.entities.instances.values()].some(
-        (instance) => !!ifcOf(instance.definition) || hasClassified(instance.definition),
-      );
+      found = [...definition.entities.instances.values()].some((instance) => !!ifcOf(instance) || hasClassified(instance.definition));
       classifiedInside.set(definition, found);
     }
     return found;
@@ -204,7 +202,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
       return;
     }
     for (const instance of entities.instances.values()) {
-      if (!instance.hidden && !ifcOf(instance.definition) && !hasClassified(instance.definition)) {
+      if (!instance.hidden && !ifcOf(instance) && !hasClassified(instance.definition)) {
         collectTriangles(
           instance.definition.entities,
           matrix.clone().multiply(instance.matrix),
@@ -430,7 +428,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
         continue;
       }
       const definition = instance.definition;
-      const data = ifcOf(definition);
+      const data = ifcOf(instance);
       const world = matrix.clone().multiply(instance.matrix);
       const material = instance.material ?? inherited;
       const name = instance.name || definition.name;

@@ -1,7 +1,7 @@
 import type { Component } from 'vue';
 import type { PluginContext } from '../../../src/plugins/types';
 import { CLASS_CHOICES } from './ifcClasses';
-import { ensureClassTag, ifcOf, setIfc, type IfcData, type IfcValue } from './ifcData';
+import { ensureClassTag, ifcHolder, ifcOf, setIfc, type IfcData, type IfcValue } from './ifcData';
 import { formatNumber, t } from './runtime';
 
 type Field = keyof Omit<IfcData, 'class' | 'properties' | 'quantities'>;
@@ -40,7 +40,13 @@ export const createPanel = (context: PluginContext): Component => {
           }
         };
         count(editor.model.root);
-        return { instance, name: instance.name || instance.definition.name, data: ifcOf(instance.definition), copies };
+        return {
+          instance,
+          name: instance.name || instance.definition.name,
+          data: ifcOf(instance),
+          copies,
+          shared: ifcHolder(instance) !== instance,
+        };
       });
 
       const formatValue = ({ value, type }: IfcValue) => {
@@ -70,16 +76,16 @@ export const createPanel = (context: PluginContext): Component => {
         }
         const name = ifcClass.trim();
         editor.commit('ifc.undo.classify', () => {
-          const definition = current.instance.definition;
-          const previous = ifcOf(definition);
+          const holder = ifcHolder(current.instance);
+          const previous = ifcOf(current.instance);
           if (!name) {
-            setIfc(definition, undefined);
+            setIfc(holder, undefined);
             if (previous && current.instance.tag === previous.class) {
               current.instance.tag = undefined;
             }
             return;
           }
-          setIfc(definition, { ...previous, class: name });
+          setIfc(holder, { ...previous, class: name });
           current.instance.tag = ensureClassTag(editor.model, name);
         });
       };
@@ -94,7 +100,7 @@ export const createPanel = (context: PluginContext): Component => {
           if (data[field] === undefined) {
             delete data[field];
           }
-          setIfc(current.instance.definition, data);
+          setIfc(ifcHolder(current.instance), data);
         });
       };
 
@@ -140,7 +146,7 @@ export const createPanel = (context: PluginContext): Component => {
               ),
             ),
           );
-          if (current.copies > 1) {
+          if (current.shared && current.copies > 1) {
             children.push(h('p', { style: `margin:0 0 .5rem;${muted}` }, t('ifc.panel.sharedData', { count: current.copies })));
           }
           for (const sets of [data.properties, data.quantities]) {

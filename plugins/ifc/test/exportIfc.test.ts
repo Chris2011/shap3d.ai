@@ -7,6 +7,7 @@ import type * as ThreeModule from 'three';
 import type * as DocumentModule from '../../../src/core/document.ts';
 import type * as ExportModule from '../src/exportIfc.ts';
 import { readIfc, type ProductNode } from '../src/ifcRead.ts';
+import type * as CopiesModule from '../src/ifcCopies.ts';
 import type * as RuntimeModule from '../src/runtime.ts';
 
 const server = await createServer({
@@ -22,6 +23,7 @@ const THREE = await load<typeof ThreeModule>('three');
 const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
 const { useRuntime } = await load<typeof RuntimeModule>('/plugins/ifc/src/runtime.ts');
 const { exportIfc } = await load<typeof ExportModule>('/plugins/ifc/src/exportIfc.ts');
+const { findCopies } = await load<typeof CopiesModule>('/plugins/ifc/src/ifcCopies.ts');
 after(() => server.close());
 useRuntime({ THREE } as never);
 
@@ -106,6 +108,15 @@ test('copies share their geometry and stand where they are in the model', async 
       assert.ok(Math.abs(value - shift[axis] - boxes[index][axis]) < 1e-3, `Post ${index}: ${values} / ${boxes[index]}`),
     ),
   );
+  // read back, the three that share their geometry are copies again
+  const copies = findCopies(nodes);
+  assert.equal(copies.size, 2);
+  for (const [node, { source, matrix }] of copies) {
+    source.mesh!.vertices.forEach((point, index) => {
+      const away = new THREE.Vector3(...point).applyMatrix4(matrix).distanceTo(new THREE.Vector3(...node.mesh!.vertices[index]));
+      assert.ok(away < 1e-3, `${node.name}: ${away}`);
+    });
+  }
   for (const node of nodes) {
     assert.ok(volume(node) > 0, `${node.name} is not inside out`);
   }
@@ -127,4 +138,24 @@ test('copies in another material have their own geometry, single groups no mappi
   const single = pyramid();
   single.model.root.addInstance(single.definition, new THREE.Matrix4(), 'Post');
   assert.equal(count(write(single.model), 'IFCMAPPEDITEM'), 0);
+});
+
+test('IFC data of a copy go before those of its component', async () => {
+  const { model, definition } = pyramid();
+  definition.pluginData = { ifc: { class: 'IfcColumn' } };
+  const guids = ['0aaaaaaaaaaaaaaaaaaaa1', '0aaaaaaaaaaaaaaaaaaaa2'];
+  guids.forEach((guid, index) => {
+    const copy = model.root.addInstance(definition, new THREE.Matrix4().setPosition(index * 5, 0, 0), `Chair ${index}`);
+    copy.pluginData = { ifc: { class: 'IfcFurniture', guid } };
+  });
+  model.root.addInstance(definition, new THREE.Matrix4().setPosition(20, 0, 0), 'Post');
+  const nodes = await read(write(model));
+  assert.deepEqual(nodes.map((node) => node.data.class.toUpperCase()).sort(), ['IFCCOLUMN', 'IFCFURNITURE', 'IFCFURNITURE']);
+  assert.deepEqual(
+    nodes
+      .map((node) => node.data.guid)
+      .filter((guid) => guids.includes(guid!))
+      .sort(),
+    guids,
+  );
 });

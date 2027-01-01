@@ -11,6 +11,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - **IFC classes become tags**, as in SketchUp (`IfcWall`, `IfcSlab` …). Spaces, spatial zones and openings start hidden because they are volumes that hide the building.
   - **Kept on the group:** IFC class, GlobalId, predefined type, object type, description, material name, property sets and quantities. Lengths, areas and volumes are converted from the file's units (millimetres, feet …) to metres. The data are saved with the model and stay there while the plugin is off.
   - One material per colour, named after the IFC material.
+  - Elements that place the same geometry (`IfcMappedItem`) become copies of one component, each with IFC data of its own.
 - **Export as IFC4** – _File › Export › IFC4_:
   - The spatial structure comes from groups classified as site, building, storey or space; anything outside it goes into a default site › building › storey.
   - Classified groups become their IFC class (classes the export cannot write become an `IfcBuildingElementProxy` with the class as object type). Unclassified groups become proxies, and unclassified groups inside an element become part of its geometry.
@@ -23,10 +24,10 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 ## Limits
 
 - Geometry is triangles: no parametric walls or extrusions, and openings are already cut into the walls.
-- Type objects (`IfcWallType` …) and their property sets are not read. When a file is opened, identical geometry (`IfcMappedItem`) becomes separate groups instead of one component with copies.
+- Type objects (`IfcWallType` …) and their property sets are not read.
 - No georeferencing (`IfcMapConversion`). The model is placed on the ground at the origin like every import.
 - Imports are capped at 200,000 triangles like every other format.
-- Copies of a component share their IFC data; the export gives each copy its own GlobalId.
+- Copies of a component you classify here share their IFC data; the export gives each copy its own GlobalId.
 
 What changed in which version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -52,6 +53,7 @@ plugins/ifc/
     index.ts        the plugin (id, name, messages, activate)
     runtime.ts      what comes from the app: three.js, t() and number formatting
     importIfc.ts    reads .ifc with web-ifc and builds the nested groups
+    ifcCopies.ts    finds the elements of a file that place the same geometry
     exportIfc.ts    writes IFC4 (STEP) by hand – no WebAssembly needed
     ifcData.ts      the IFC data kept on a group, class tags, GlobalIds
     ifcClasses.ts   the IFC4 element classes the export can write
