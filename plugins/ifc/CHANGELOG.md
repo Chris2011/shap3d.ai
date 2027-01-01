@@ -2,6 +2,14 @@
 
 ## [1.0.1] – Shap3D.ai (unreleased)
 
+### Added
+
+- **Copies share their geometry in the IFC export** (`IfcMappedItem`): a chair placed 100 times is written once, so the file is much smaller and other programs see that the parts are the same. Mirrored or stretched copies keep geometry of their own.
+
+### Fixed
+
+- Mirrored groups are no longer exported inside out.
+
 ### Changed
 
 - The IFC panel has a tile in the right-hand bar.

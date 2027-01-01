@@ -10,7 +10,8 @@ import { THREE } from './runtime';
  * needed. Groups with an IFC class keep it (and their GlobalId and property sets); the spatial
  * structure comes from groups classified as site, building, storey or space, and whatever is
  * outside of it lands in a default storey. Geometry is written as triangulated face sets in world
- * coordinates (metres, Z up), with a surface style and an IfcMaterial per model material.
+ * coordinates (metres, Z up), with a surface style and an IfcMaterial per model material. Copies of a
+ * group share one set (IfcRepresentationMap) that each of them places (IfcMappedItem).
  */
 
 // ------------------------------------------------------------ STEP values
@@ -85,6 +86,26 @@ interface Triangles {
   points: Vector3[];
 }
 
+/** an element's body: its shape and representation in the file, and the material most of it has */
+interface Body {
+  shape: number | null;
+  representation: number | null;
+  mainMaterial?: string;
+}
+
+/** position, turn and size of a copy, or null where IFC's mapping cannot say them (mirrored, stretched, slanted) */
+const mappingOf = (matrix: Matrix4) => {
+  const axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
+  matrix.extractBasis(...axes);
+  const scale = axes[0].length();
+  const even = scale > 0 && axes.every((axis) => Math.abs(axis.length() / scale - 1) < 1e-6);
+  axes.forEach((axis) => axis.normalize());
+  const [x, y, z] = axes;
+  // the third axis lies where the first two put it
+  const square = Math.abs(x.dot(y)) < 1e-6 && x.clone().cross(y).distanceTo(z) < 1e-6;
+  return even && square ? { axes, scale, position: new THREE.Vector3().setFromMatrixPosition(matrix) } : null;
+};
+
 /** Writes the whole model as an IFC4 file. */
 export const exportIfc = (editor: Editor, application: string): string => {
   const lines: string[] = [];
@@ -158,6 +179,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
     byMaterial: Map<string, Triangles>,
     deep: boolean,
   ) => {
+    // a mirrored group turns its triangles inside out
+    const order = matrix.determinant() < 0 ? [0, 2, 1] : [0, 1, 2];
     for (const face of entities.faces.values()) {
       if (face.hidden) {
         continue;
@@ -166,8 +189,15 @@ export const exportIfc = (editor: Editor, application: string): string => {
       const target = byMaterial.get(material) ?? byMaterial.set(material, { points: [] }).get(material)!;
       const corners = [...face.outer, ...face.holes.flat()];
       const indices = entities.faceTriangles(face);
-      for (const index of indices) {
-        target.points.push(entities.positionOf(corners[index]).clone().applyMatrix4(matrix));
+      for (let i = 0; i < indices.length; i += 3) {
+        for (const corner of order) {
+          target.points.push(
+            entities
+              .positionOf(corners[indices[i + corner]])
+              .clone()
+              .applyMatrix4(matrix),
+          );
+        }
       }
     }
     if (!deep) {
@@ -186,8 +216,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
     }
   };
 
-  /** a body representation from triangles; returns the shape and its main material */
-  const shapeOf = (byMaterial: Map<string, Triangles>) => {
+  /** face sets from triangles, one per material, and the main material */
+  const faceSetsOf = (byMaterial: Map<string, Triangles>) => {
     const items: number[] = [];
     let mainMaterial: string | undefined,
       mostTriangles = 0;
@@ -229,11 +259,63 @@ export const exportIfc = (editor: Editor, application: string): string => {
         mainMaterial = material;
       }
     }
+    return { items, mainMaterial };
+  };
+  const representationOf = (type: string, items: number[]) =>
+    add(`IFCSHAPEREPRESENTATION(${ref(body)},'Body','${type}',${list(items.map(ref))})`);
+  const bodyWith = (type: string, items: number[], mainMaterial: string | undefined): Body => {
     if (!items.length) {
       return { shape: null, representation: null, mainMaterial };
     }
-    const representation = add(`IFCSHAPEREPRESENTATION(${ref(body)},'Body','Tessellation',${list(items.map(ref))})`);
+    const representation = representationOf(type, items);
     return { shape: add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${ref(representation)}))`), representation, mainMaterial };
+  };
+  const bodyOf = (byMaterial: Map<string, Triangles>) => {
+    const { items, mainMaterial } = faceSetsOf(byMaterial);
+    return bodyWith('Tessellation', items, mainMaterial); // i18n-ignore – IFC names
+  };
+
+  /** how often each group is placed in the model */
+  const uses = new Map<Definition, number>();
+  const countUses = (entities: Entities) => {
+    for (const instance of entities.instances.values()) {
+      if (!instance.hidden) {
+        uses.set(instance.definition, (uses.get(instance.definition) ?? 0) + 1);
+        countUses(instance.definition.entities);
+      }
+    }
+  };
+  countUses(model.root);
+
+  const point = ({ x, y, z }: Vector3) => list([x, y, z].map(stepReal));
+  /** the geometry of groups with copies, by the material their bare faces get */
+  const shared = new Map<Definition, Map<string, { map: number | null; mainMaterial?: string }>>();
+  /** the body of a group and its unclassified sub-groups – its copies place the same geometry */
+  const bodyOfGroup = (definition: Definition, world: Matrix4, material: string | undefined): Body => {
+    const collect = (matrix: Matrix4) => {
+      const geometry = new Map<string, Triangles>();
+      collectTriangles(definition.entities, matrix, material, geometry, true);
+      return geometry;
+    };
+    const mapping = uses.get(definition)! > 1 ? mappingOf(world) : null;
+    if (!mapping) {
+      return bodyOf(collect(world));
+    }
+    const byMaterial = shared.get(definition) ?? shared.set(definition, new Map()).get(definition)!;
+    let source = byMaterial.get(material ?? '');
+    if (!source) {
+      const { items, mainMaterial } = faceSetsOf(collect(new THREE.Matrix4()));
+      const map = items.length ? add(`IFCREPRESENTATIONMAP(${ref(axis)},${ref(representationOf('Tessellation', items))})`) : null;
+      source = { map, mainMaterial };
+      byMaterial.set(material ?? '', source);
+    }
+    if (!source.map) {
+      return bodyWith('MappedRepresentation', [], source.mainMaterial);
+    }
+    const [x, y, z] = mapping.axes.map((direction) => ref(add(`IFCDIRECTION(${point(direction)})`)));
+    const position = ref(add(`IFCCARTESIANPOINT(${point(mapping.position)})`));
+    const target = add(`IFCCARTESIANTRANSFORMATIONOPERATOR3D(${x},${y},${position},${stepReal(mapping.scale)},${z})`);
+    return bodyWith('MappedRepresentation', [add(`IFCMAPPEDITEM(${ref(source.map)},${ref(target)})`)], source.mainMaterial);
   };
 
   // relations, written at the end
@@ -291,7 +373,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
   const element = (
     data: IfcData | undefined,
     name: string,
-    byMaterial: Map<string, Triangles>,
+    { shape, representation, mainMaterial }: Body,
     container: { id: number; class: string } | null,
     parentElement: number | null,
     tag?: string,
@@ -299,7 +381,6 @@ export const exportIfc = (editor: Editor, application: string): string => {
     const target = exportClass(data?.class);
     const containerId = parentElement ? null : container && container.class !== 'IfcProject' ? container.id : storeyFor();
     const placement = placementIn(placements.get(parentElement ?? containerId!) ?? null);
-    const { shape, representation, mainMaterial } = shapeOf(byMaterial);
     const keepsClass = target.name === data?.class?.replace(/(StandardCase|ElementedCase)$/, '');
     // a class we cannot write keeps its name as ObjectType of the proxy
     const objectType = data?.objectType ?? (data?.class && !keepsClass ? data.class : undefined);
@@ -367,17 +448,15 @@ export const exportIfc = (editor: Editor, application: string): string => {
         const own = new Map<string, Triangles>();
         collectTriangles(definition.entities, world, material, own, false);
         const isSpace = data!.class === 'IfcSpace';
-        const id = spatial(data!.class, data, name, parent, isSpace ? shapeOf(own).shape : null);
+        const id = spatial(data!.class, data, name, parent, isSpace ? bodyOf(own).shape : null);
         const here = { id, class: data!.class };
         if (!isSpace && [...own.values()].some((triangles) => triangles.points.length)) {
-          element(undefined, name, own, here, null, instance.tag);
+          element(undefined, name, bodyOf(own), here, null, instance.tag);
         }
         walk(definition.entities, world, here, null, material);
       } else if (data || !hasClassified(definition)) {
         // an element: its own faces plus unclassified sub-groups; classified sub-groups become its parts
-        const geometry = new Map<string, Triangles>();
-        collectTriangles(definition.entities, world, material, geometry, true);
-        const id = element(data, name, geometry, container, parentElement, instance.tag);
+        const id = element(data, name, bodyOfGroup(definition, world, material), container, parentElement, instance.tag);
         walk(definition.entities, world, container, id, material);
       } else {
         // an unclassified group around classified ones: its own faces become a proxy, the rest goes through
@@ -398,7 +477,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
     const geometry = new Map<string, Triangles>();
     collectTriangles(entities, matrix, inherited, geometry, false);
     if ([...geometry.values()].some((triangles) => triangles.points.length)) {
-      element(undefined, name, geometry, container, parentElement);
+      element(undefined, name, bodyOf(geometry), container, parentElement);
     }
   };
 

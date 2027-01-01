@@ -12,6 +12,7 @@
     "lint:fix": "oxlint --fix src",
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
+    "test": "node --test test/*.test.ts",
     "i18n": "node ../../scripts/i18n.mjs check --package ."
   },
   "dependencies": {

@@ -15,6 +15,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
   - The spatial structure comes from groups classified as site, building, storey or space; anything outside it goes into a default site › building › storey.
   - Classified groups become their IFC class (classes the export cannot write become an `IfcBuildingElementProxy` with the class as object type). Unclassified groups become proxies, and unclassified groups inside an element become part of its geometry.
   - Geometry is written as triangulated face sets in metres, with a surface style per material, `IfcMaterial`, property sets, quantities and tags as presentation layers.
+  - Copies of a group share one geometry (`IfcMappedItem`), except mirrored or stretched ones.
   - GlobalIds of imported elements are written back, so a round trip keeps their identity.
 - **“IFC properties” panel** – right-click a group › _IFC properties…_ (or _Plugins › IFC properties…_). It shows the IFC data of the selected group or component, sets or removes its class (the class also becomes its tag) and edits predefined type, object type and material. Property sets and quantities are shown read-only.
 - **Languages** – English, German, French, Spanish and Arabic; the plugin follows the app's language live.
@@ -22,7 +23,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 ## Limits
 
 - Geometry is triangles: no parametric walls or extrusions, and openings are already cut into the walls.
-- Type objects (`IfcWallType` …) and their property sets are not read. Identical geometry (`IfcMappedItem`) becomes separate groups instead of one component with copies.
+- Type objects (`IfcWallType` …) and their property sets are not read. When a file is opened, identical geometry (`IfcMappedItem`) becomes separate groups instead of one component with copies.
 - No georeferencing (`IfcMapConversion`). The model is placed on the ground at the origin like every import.
 - Imports are capped at 200,000 triangles like every other format.
 - Copies of a component share their IFC data; the export gives each copy its own GlobalId.

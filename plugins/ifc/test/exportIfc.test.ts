@@ -1,0 +1,130 @@
+// The IFC writer: what it writes is read back with web-ifc.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+import type * as ThreeModule from 'three';
+import type * as DocumentModule from '../../../src/core/document.ts';
+import type * as ExportModule from '../src/exportIfc.ts';
+import { readIfc, type ProductNode } from '../src/ifcRead.ts';
+import type * as RuntimeModule from '../src/runtime.ts';
+
+const server = await createServer({
+  configFile: false,
+  root: fileURLToPath(new URL('../../..', import.meta.url)),
+  server: { middlewareMode: true },
+  logLevel: 'error',
+  appType: 'custom',
+  optimizeDeps: { noDiscovery: true },
+});
+const load = <T>(path: string) => server.ssrLoadModule(path) as Promise<T>;
+const THREE = await load<typeof ThreeModule>('three');
+const { Model } = await load<typeof DocumentModule>('/src/core/document.ts');
+const { useRuntime } = await load<typeof RuntimeModule>('/plugins/ifc/src/runtime.ts');
+const { exportIfc } = await load<typeof ExportModule>('/plugins/ifc/src/exportIfc.ts');
+after(() => server.close());
+useRuntime({ THREE } as never);
+
+const webIfc = (name: string) => new URL(`../node_modules/web-ifc/${name}`, import.meta.url);
+const urls = { api: webIfc('web-ifc-api-node.js').href, wasm: fileURLToPath(webIfc('web-ifc-node.wasm')) };
+
+/** a model with a pyramid that is not the same from any side */
+const pyramid = () => {
+  const model = new Model();
+  const definition = model.newDefinition('Post', true);
+  const corners = [
+    [0, 0, 0],
+    [2, 0, 0],
+    [0, 1, 0],
+    [0, 0, 3],
+  ].map(([x, y, z]) => definition.entities.addVertex(new THREE.Vector3(x, y, z)));
+  for (const face of [
+    [0, 2, 1],
+    [0, 1, 3],
+    [1, 2, 3],
+    [2, 0, 3],
+  ]) {
+    definition.entities.createFaceRaw(
+      face.map((corner) => corners[corner]),
+      [],
+    );
+  }
+  return { model, definition };
+};
+const write = (model: InstanceType<typeof Model>) => exportIfc({ model } as never, 'test');
+const read = async (text: string) => {
+  const nodes: ProductNode[] = [];
+  const collect = (node: ProductNode) => {
+    if (node.mesh) {
+      nodes.push(node);
+    }
+    node.children.forEach(collect);
+  };
+  collect((await readIfc(urls, new TextEncoder().encode(text))).project);
+  return nodes;
+};
+const count = (text: string, entity: string) => text.split(`=${entity}(`).length - 1;
+/** the volume inside – below zero when the triangles are inside out */
+const volume = ({ mesh }: ProductNode) =>
+  mesh!.faces.reduce((sum, face) => {
+    const [a, b, c] = face.map((index) => new THREE.Vector3(...mesh!.vertices[index]));
+    return sum + a.dot(b.cross(c)) / 6;
+  }, 0);
+
+test('copies share their geometry and stand where they are in the model', async () => {
+  const { model, definition } = pyramid();
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0.5, 1.2));
+  const places = [
+    new THREE.Matrix4(),
+    new THREE.Matrix4().compose(new THREE.Vector3(10, 2, 1), turn, new THREE.Vector3(1, 1, 1)),
+    new THREE.Matrix4().compose(new THREE.Vector3(0, 20, 0), turn, new THREE.Vector3(2, 2, 2)),
+    // these cannot be said as a mapping and keep triangles of their own
+    new THREE.Matrix4().makeScale(1, 1, 2).setPosition(30, 0, 0),
+    new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(40, 0, 0),
+  ];
+  places.forEach((place, index) => model.root.addInstance(definition, place, `Post ${index}`));
+  const text = write(model);
+  assert.equal(count(text, 'IFCMAPPEDITEM'), 3);
+  assert.equal(count(text, 'IFCREPRESENTATIONMAP'), 1);
+  assert.equal(count(text, 'IFCTRIANGULATEDFACESET'), 3);
+
+  const nodes = await read(text);
+  assert.equal(nodes.length, places.length);
+  const box = (points: ThreeModule.Vector3[]) => {
+    const { min, max } = new THREE.Box3().setFromPoints(points);
+    return [...min.toArray(), ...max.toArray()];
+  };
+  const corners = [...definition.entities.vertices.keys()].map((id) => definition.entities.positionOf(id));
+  // web-ifc moves the whole model to its first corner
+  const boxes = places.map((place) => box(corners.map((corner) => corner.clone().applyMatrix4(place))));
+  const found = places.map((_, index) =>
+    box(nodes.find((node) => node.name === `Post ${index}`)!.mesh!.vertices.map((point) => new THREE.Vector3(...point))),
+  );
+  const shift = found[0].map((value, axis) => value - boxes[0][axis]);
+  found.forEach((values, index) =>
+    values.forEach((value, axis) =>
+      assert.ok(Math.abs(value - shift[axis] - boxes[index][axis]) < 1e-3, `Post ${index}: ${values} / ${boxes[index]}`),
+    ),
+  );
+  for (const node of nodes) {
+    assert.ok(volume(node) > 0, `${node.name} is not inside out`);
+  }
+});
+
+test('copies in another material have their own geometry, single groups no mapping', async () => {
+  const { model, definition } = pyramid();
+  model.materials.push({ name: 'Oak', color: '#aa7744', opacity: 1 } as never);
+  for (const [index, material] of [undefined, undefined, 'Oak', 'Oak'].entries()) {
+    model.root.addInstance(definition, new THREE.Matrix4().setPosition(index * 5, 0, 0), `Post ${index}`).material = material;
+  }
+  const text = write(model);
+  assert.equal(count(text, 'IFCREPRESENTATIONMAP'), 2);
+  assert.equal(count(text, 'IFCMAPPEDITEM'), 4);
+  const oak = (await read(text)).filter((node) => node.data.material === 'Oak');
+  assert.deepEqual(oak.map((node) => node.name).sort(), ['Post 2', 'Post 3']);
+  assert.equal(new Set(oak[0].mesh!.colors).size, 1);
+
+  const single = pyramid();
+  single.model.root.addInstance(single.definition, new THREE.Matrix4(), 'Post');
+  assert.equal(count(write(single.model), 'IFCMAPPEDITEM'), 0);
+});
