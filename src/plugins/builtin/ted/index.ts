@@ -23,7 +23,7 @@ const PLUGIN_ICON =
 const tedPlugin: S3dPlugin = {
   id: 'ted',
   name: 'ted.plugin.name',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'ted.plugin.description',

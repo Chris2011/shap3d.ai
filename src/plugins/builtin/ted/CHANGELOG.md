@@ -1,6 +1,6 @@
 # Changelog – Ted M.
 
-## [Unreleased]
+## [1.2.0] – Shap3D.ai 0.40.0
 
 ### Added
 
