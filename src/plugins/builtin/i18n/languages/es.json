@@ -823,7 +823,10 @@
       "loadMap": "Cargar imagen…",
       "removeMap": "Quitar imagen",
       "density": "Densidad",
-      "densityUnknown": "desconocida"
+      "densityUnknown": "desconocida",
+      "hatch": "En sección",
+      "hatchHint": "Patrón donde un plano de sección corta un cuerpo de este material",
+      "hatchAsModel": "como en Estilos"
     },
     "tags": {
       "add": "Añadir etiqueta",
@@ -1490,7 +1493,7 @@
       },
       "material": {
         "title": "Material propio",
-        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'. maps = { normal, roughness, metalness, ao, glow }: imágenes como data URL, puestas como la imagen de color; null quita una. wet (0 a 1): una capa clara encima que refleja la luz: ojos, barniz, pintura de coche. glow (desde 0): brilla por sí mismo; 1 tan claro como se ve, más para lámparas; glowColor = '#rrggbb' da color al brillo, null lo quita."
+        "desc": "Define un material o cambia uno existente. texture = una de las texturas de abajo, size = tamaño de la baldosa en metros. shader = un shader de un plugin (p. ej. 'shaders.wood') con params = { … }. roughness, metalness, subsurface (la luz penetra: piel, cera) y pores (de la piel) de 0 a 1; los dos últimos se ven desde la calidad 'high'. hair: true para tiras con una imagen de pelos, raíces arriba; brillan como pelo y parecen más densas desde la calidad 'high'. maps = { normal, roughness, metalness, ao, glow }: imágenes como data URL, puestas como la imagen de color; null quita una. wet (0 a 1): una capa clara encima que refleja la luz: ojos, barniz, pintura de coche. glow (desde 0): brilla por sí mismo; 1 tan claro como se ve, más para lámparas; glowColor = '#rrggbb' da color al brillo, null lo quita. hatch = patrón en las secciones ('solid', 'diagonal', 'cross', 'concrete', 'insulation', 'earth'), null: el de Estilos."
       },
       "materials": {
         "title": "Listar materiales",
@@ -1909,6 +1912,7 @@
         "sketchValue": "La condición {index} no tiene valor que fijar.",
         "variableUnknown": "No hay ninguna variable «#{name}».",
         "invalidLength": "Longitud no válida: {value}",
+        "unknownHatch": "Patrón desconocido «{hatch}». Permitidos: {allowed}",
         "unknownTexture": "Textura desconocida «{texture}». Permitidas: {allowed}",
         "unknownShader": "Shader desconocido «{shader}»: ¿está activado su plugin? Disponibles: {allowed}",
         "unknownMap": "Imagen desconocida «{map}». Permitidas: {allowed}",

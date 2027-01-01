@@ -35,7 +35,7 @@
         <option v-for="hatch in HATCHES" :key="hatch" :value="hatch">{{ t(`styles.hatch.${hatch}`) }}</option>
       </S3dSelect>
     </S3dFieldRow>
-    <S3dFieldRow v-if="hatchOf(settings.sectionHatch) !== 'solid'" :label="t('styles.sectionHatchSize')">
+    <S3dFieldRow v-if="patterned" :label="t('styles.sectionHatchSize')">
       <S3dTextInput
         class="flex-1"
         :aria-label="t('styles.sectionHatchSize')"
@@ -69,6 +69,10 @@ import { t } from '../../../i18n';
 const MAX_ENVIRONMENT_BYTES = 32 * 1024 * 1024;
 const editor = useEditor();
 const settings = useModel(() => ({ ...editor.model.settings }));
+/** some cut shows a pattern – the model's or a material's own */
+const patterned = useModel(({ model }) =>
+  [model.settings.sectionHatch, ...model.materials.map((material) => material.hatch)].some((id) => hatchOf(id) !== 'solid'),
+);
 const environmentName = useModel(() => editor.model.environment?.name);
 const setSetting = useModelSettings();
 const setEnvironment = (environment: ModelEnvironment | undefined) => {

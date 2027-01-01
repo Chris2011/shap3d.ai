@@ -823,7 +823,10 @@
       "loadMap": "Charger une image…",
       "removeMap": "Retirer l’image",
       "density": "Densité",
-      "densityUnknown": "inconnue"
+      "densityUnknown": "inconnue",
+      "hatch": "En coupe",
+      "hatchHint": "Motif là où un plan de coupe traverse un corps de ce matériau",
+      "hatchAsModel": "comme dans Styles"
     },
     "tags": {
       "add": "Ajouter une balise",
@@ -1490,7 +1493,7 @@
       },
       "material": {
         "title": "Matériau personnalisé",
-        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'. maps = { normal, roughness, metalness, ao, glow } : images en data URL, posées comme l'image de couleur ; null en retire une. wet (0 à 1) : une couche claire par-dessus qui reflète la lumière – yeux, vernis, peinture de voiture. glow (à partir de 0) : il brille par lui-même – 1 aussi clair qu'il paraît, plus pour les lampes ; glowColor = '#rrggbb' donne une couleur à la lueur, null la retire."
+        "desc": "Définit un matériau ou modifie un matériau existant. texture = une des textures ci-dessous, size = taille du carreau en mètres. shader = un shader d'un plugin (p. ex. 'shaders.wood') avec params = { … }. roughness, metalness, subsurface (la lumière y pénètre : peau, cire) et pores (de la peau) de 0 à 1 – les deux derniers se voient dès la qualité 'high'. hair : true pour des bandes avec une image de cheveux, racines en haut – elles brillent comme des cheveux et paraissent plus denses dès la qualité 'high'. maps = { normal, roughness, metalness, ao, glow } : images en data URL, posées comme l'image de couleur ; null en retire une. wet (0 à 1) : une couche claire par-dessus qui reflète la lumière – yeux, vernis, peinture de voiture. glow (à partir de 0) : il brille par lui-même – 1 aussi clair qu'il paraît, plus pour les lampes ; glowColor = '#rrggbb' donne une couleur à la lueur, null la retire. hatch = motif dans les coupes ('solid', 'diagonal', 'cross', 'concrete', 'insulation', 'earth'), null : celui de Styles."
       },
       "materials": {
         "title": "Lister les matériaux",
@@ -1909,6 +1912,7 @@
         "sketchValue": "La condition {index} n’a pas de valeur à régler.",
         "variableUnknown": "Il n’y a pas de variable « #{name} ».",
         "invalidLength": "Longueur invalide : {value}",
+        "unknownHatch": "Motif inconnu « {hatch} ». Autorisés : {allowed}",
         "unknownTexture": "Texture inconnue « {texture} ». Autorisées : {allowed}",
         "unknownShader": "Shader inconnu « {shader} » – son plugin est-il activé ? Disponibles : {allowed}",
         "unknownMap": "Image inconnue « {map} ». Autorisées : {allowed}",

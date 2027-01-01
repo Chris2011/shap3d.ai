@@ -7,6 +7,7 @@ import { TEXTURES, isTextureKind } from '../../core/textures';
 import { SURFACE_SHADERS, surfaceShader } from '../../engine/surfaceShaders';
 import { MATERIAL_LIBRARY, libraryMaterial } from '../../core/materialLibrary';
 import { t } from '../../i18n';
+import { HATCHES } from '../../engine/hatches';
 import type { ScriptLog } from '../scriptTypes';
 import type { MaterialMapKind } from '../../core/document';
 
@@ -111,7 +112,7 @@ export class ScriptBase {
    * { opacity, texture: 'holz'|'ziegel'|'stein'|'gras'|'fliesen'|'beton'|'metall'|'stoff'|'wasser'|'marmor'|'dach'|'parkett', size: meters,
    *   shader: a shader of a plugin, e.g. 'shaders.wood', params: { … },
    *   roughness, metalness, wet (a clear layer that mirrors: eyes, varnish), subsurface (light goes into it), pores (of skin) – 0 … 1 each,
-   *   glow (it shines by itself; 1 as bright as it looks, more for lamps), glowColor ('#rrggbb', null: as it looks),
+   *   glow (it shines by itself; 1 as bright as it looks, more for lamps), glowColor ('#rrggbb', null: as it looks), hatch (the pattern in a section, null: the model's),
    *   hair: true for strips with a picture of hairs,
    *   maps: { normal, roughness, metalness, ao, glow } – pictures as data URLs, laid on like the colour picture; null removes one }.
    */
@@ -134,6 +135,7 @@ export class ScriptBase {
           glow?: number;
           glowColor?: string | null;
           hair?: boolean;
+          hatch?: string | null;
           maps?: Partial<Record<string, string | null>>;
         } = 1,
   ) {
@@ -181,6 +183,12 @@ export class ScriptBase {
     }
     if (options.hair !== undefined) {
       material.hair = !!options.hair || undefined;
+    }
+    if (options.hatch !== undefined) {
+      if (options.hatch && !(HATCHES as readonly string[]).includes(options.hatch)) {
+        throw new Error(t('script.errors.unknownHatch', { hatch: options.hatch, allowed: HATCHES.join(', ') }));
+      }
+      material.hatch = options.hatch || undefined;
     }
     if (options.maps) {
       const maps = { ...material.maps };

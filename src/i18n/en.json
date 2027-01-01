@@ -823,7 +823,10 @@
       "loadMap": "Load picture…",
       "removeMap": "Remove picture",
       "density": "Density",
-      "densityUnknown": "unknown"
+      "densityUnknown": "unknown",
+      "hatch": "In sections",
+      "hatchHint": "Pattern where a section plane cuts a body of this material",
+      "hatchAsModel": "as in Styles"
     },
     "tags": {
       "add": "Add tag",
@@ -1490,7 +1493,7 @@
       },
       "material": {
         "title": "Own material",
-        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao, glow }: pictures as data URLs, laid on like the colour picture; null removes one. wet (0 to 1): a clear layer over it that mirrors the light – eyes, varnish, car paint. glow (0 or more): it shines by itself – 1 as bright as it looks, more for lamps; glowColor = '#rrggbb' gives the glow a colour, null takes it away."
+        "desc": "Defines a material or changes an existing one. texture = one of the textures below, size = tile size in metres. shader = a shader of a plugin (e.g. 'shaders.wood') with params = { … }. roughness, metalness, subsurface (light goes into it: skin, wax) and pores (of skin) from 0 to 1 – the last two show from quality 'high' on. hair: true for strips with a picture of hairs, roots at its top – they shine like hair and look denser from quality 'high' on. maps = { normal, roughness, metalness, ao, glow }: pictures as data URLs, laid on like the colour picture; null removes one. wet (0 to 1): a clear layer over it that mirrors the light – eyes, varnish, car paint. glow (0 or more): it shines by itself – 1 as bright as it looks, more for lamps; glowColor = '#rrggbb' gives the glow a colour, null takes it away. hatch = the pattern where a section cuts it ('solid', 'diagonal', 'cross', 'concrete', 'insulation', 'earth'), null: the one set in Styles."
       },
       "materials": {
         "title": "List materials",
@@ -1909,6 +1912,7 @@
         "sketchValue": "Condition {index} has no value to set.",
         "variableUnknown": "There is no variable “#{name}”.",
         "invalidLength": "Invalid length: {value}",
+        "unknownHatch": "Unknown pattern “{hatch}”. Allowed: {allowed}",
         "unknownTexture": "Unknown texture “{texture}”. Allowed: {allowed}",
         "unknownShader": "Unknown shader “{shader}” – is its plugin on? Available: {allowed}",
         "unknownMap": "Unknown picture “{map}”. Allowed: {allowed}",

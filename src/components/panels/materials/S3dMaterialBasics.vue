@@ -28,20 +28,33 @@
       @keydown.stop
     /><span class="w-10 text-end">kg/m³</span>
   </S3dFieldRow>
+  <S3dFieldRow :label="t('materials.hatch')" :title="t('materials.hatchHint')">
+    <S3dSelect
+      class="flex-1"
+      :aria-label="t('materials.hatch')"
+      :model-value="shown.hatch ?? ''"
+      @update:model-value="liveEdit(() => (material.hatch = String($event) || undefined))"
+    >
+      <option value="">{{ t('materials.hatchAsModel') }}</option>
+      <option v-for="hatch in HATCHES" :key="hatch" :value="hatch">{{ t(`styles.hatch.${hatch}`) }}</option>
+    </S3dSelect>
+  </S3dFieldRow>
 </template>
 
 <script setup lang="ts">
 import S3dColorPicker from '../../ui/S3dColorPicker.vue';
 import S3dFieldRow from '../../ui/S3dFieldRow.vue';
 import S3dRangeSlider from '../../ui/S3dRangeSlider.vue';
+import S3dSelect from '../../ui/S3dSelect.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import type { MaterialDef } from '../../../core/document';
+import { HATCHES } from '../../../engine/hatches';
 import { useModel } from '../../../composables/useModel';
 import { useLiveEdit } from '../../../composables/useLiveEdit';
 import { useMaterialLibrary } from '../../../composables/useMaterialLibrary';
 import { t, formatNumber, normalizeNumberInput } from '../../../i18n';
 
-/** Name, colour and opacity of a material. */
+/** Name, colour, opacity, density and section pattern of a material. */
 const props = defineProps<{ material: MaterialDef }>();
 // the material object stays the same when it changes – a copy per model change re-renders the values
 const shown = useModel(() => ({ ...props.material }));

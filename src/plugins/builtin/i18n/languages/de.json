@@ -823,7 +823,10 @@
       "loadMap": "Bild laden…",
       "removeMap": "Bild entfernen",
       "density": "Dichte",
-      "densityUnknown": "unbekannt"
+      "densityUnknown": "unbekannt",
+      "hatch": "Im Schnitt",
+      "hatchHint": "Muster, wo eine Schnittebene einen Körper aus diesem Material schneidet",
+      "hatchAsModel": "wie in Stile"
     },
     "tags": {
       "add": "Tag hinzufügen",
@@ -1490,7 +1493,7 @@
       },
       "material": {
         "title": "Eigenes Material",
-        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao, glow }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg. wet (0 bis 1): eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack. glow (ab 0): Es leuchtet von selbst – 1 so hell, wie es aussieht, mehr für Lampen; glowColor = '#rrggbb' gibt dem Leuchten eine Farbe, null nimmt sie weg."
+        "desc": "Definiert ein Material oder ändert ein vorhandenes. texture = eine der Texturen unten, size = Kachelgröße in Metern. shader = ein Shader eines Plugins (z. B. 'shaders.wood') mit params = { … }. roughness, metalness, subsurface (Licht dringt ein: Haut, Wachs) und pores (Hautporen) von 0 bis 1 – die letzten beiden sind ab Qualität 'high' zu sehen. hair: true für Streifen mit einem Bild von Haaren, oben die Wurzeln – sie glänzen wie Haar und wirken dichter, ab Qualität 'high'. maps = { normal, roughness, metalness, ao, glow }: Bilder als Data-URLs, gelegt wie das Farbbild; null nimmt eins weg. wet (0 bis 1): eine klare Schicht darüber, die das Licht spiegelt – Augen, Lack, Autolack. glow (ab 0): Es leuchtet von selbst – 1 so hell, wie es aussieht, mehr für Lampen; glowColor = '#rrggbb' gibt dem Leuchten eine Farbe, null nimmt sie weg. hatch = Muster in Schnittflächen ('solid', 'diagonal', 'cross', 'concrete', 'insulation', 'earth'), null: das aus Stile."
       },
       "materials": {
         "title": "Materialien auflisten",
@@ -1909,6 +1912,7 @@
         "sketchValue": "Bedingung {index} hat keinen Wert zum Setzen.",
         "variableUnknown": "Es gibt keine Variable „#{name}“.",
         "invalidLength": "Ungültige Länge: {value}",
+        "unknownHatch": "Unbekanntes Muster „{hatch}“. Erlaubt: {allowed}",
         "unknownTexture": "Unbekannte Textur „{texture}“. Erlaubt: {allowed}",
         "unknownShader": "Unbekannter Shader „{shader}“ – ist sein Plugin an? Verfügbar: {allowed}",
         "unknownMap": "Unbekanntes Bild „{map}“. Erlaubt: {allowed}",

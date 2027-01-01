@@ -424,10 +424,10 @@ const ENTRIES: ApiEntry[] = [
     category: 'Materialien',
     title: 'api.material.title',
     signature:
-      "s3d.material(name, '#rrggbb', { opacity, texture, size, shader, params, roughness, metalness, wet, subsurface, pores, glow, glowColor, hair, maps })",
+      "s3d.material(name, '#rrggbb', { opacity, texture, size, shader, params, roughness, metalness, wet, subsurface, pores, glow, glowColor, hair, hatch, maps })",
     desc: 'api.material.desc',
     example:
-      "s3d.material('Mein Rot', '#c0392b', { texture: 'ziegel', size: 0.6 });\nsu.box([0, 0, 0], 2, 0.3, 1.2, { material: 'Mein Rot' });\n// Rauheit aus einem Bild (data URL), null nimmt es wieder weg\ns3d.material('Mein Rot', '#c0392b', { maps: { roughness: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==' } });\n// eine Lampe, die warm leuchtet\ns3d.material('Lampe', '#ffffff', { glow: 2, glowColor: '#ffd9a0' });\nsu.box([0, 1, 0], 0.2, 0.2, 0.2, { material: 'Lampe' });",
+      "s3d.material('Mein Rot', '#c0392b', { texture: 'ziegel', size: 0.6 });\nsu.box([0, 0, 0], 2, 0.3, 1.2, { material: 'Mein Rot' });\n// Rauheit aus einem Bild (data URL), null nimmt es wieder weg\ns3d.material('Mein Rot', '#c0392b', { maps: { roughness: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==' } });\n// eine Lampe, die warm leuchtet\ns3d.material('Lampe', '#ffffff', { glow: 2, glowColor: '#ffd9a0' });\nsu.box([0, 1, 0], 0.2, 0.2, 0.2, { material: 'Lampe' });\n// Muster in Schnittflächen\ns3d.material('Beton', '#b0b0b0', { hatch: 'concrete' });",
   },
   {
     id: 'materials',
