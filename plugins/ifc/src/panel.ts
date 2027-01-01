@@ -1,10 +1,10 @@
 import type { Component } from 'vue';
 import type { PluginContext } from '../../../src/plugins/types';
 import { CLASS_CHOICES } from './ifcClasses';
-import { ensureClassTag, ifcHolder, ifcOf, setIfc, type IfcData, type IfcValue } from './ifcData';
+import { ensureClassTag, ifcHolder, ifcOf, setIfc, typeOf, type IfcData, type IfcValue } from './ifcData';
 import { formatNumber, t } from './runtime';
 
-type Field = keyof Omit<IfcData, 'class' | 'properties' | 'quantities'>;
+type Field = keyof Omit<IfcData, 'class' | 'type' | 'properties' | 'quantities'>;
 
 const muted = 'font-size:.75rem;opacity:.75';
 
@@ -149,9 +149,19 @@ export const createPanel = (context: PluginContext): Component => {
           if (current.shared && current.copies > 1) {
             children.push(h('p', { style: `margin:0 0 .5rem;${muted}` }, t('ifc.panel.sharedData', { count: current.copies })));
           }
-          for (const sets of [data.properties, data.quantities]) {
+          const type = typeOf(editor.model, data);
+          if (type) {
+            const typeName = type.name ?? type.class;
+            children.push(row(t('ifc.panel.type'), h('span', { title: type.class }, typeName)));
+          }
+          for (const [sets, suffix] of [
+            [data.properties, ''],
+            [data.quantities, ''],
+            [type?.properties, ` (${t('ifc.panel.type')})`],
+            [type?.quantities, ` (${t('ifc.panel.type')})`],
+          ] as const) {
             for (const [setName, values] of Object.entries(sets ?? {})) {
-              children.push(h('div', { class: 's3d-section-title' }, setName));
+              children.push(h('div', { class: 's3d-section-title' }, setName + suffix));
               for (const [property, value] of Object.entries(values)) {
                 const shown = formatValue(value);
                 children.push(

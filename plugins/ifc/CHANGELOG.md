@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Type objects are read** (`IfcWallType`, `IfcDoorStyle` …): the panel shows the type of an element with its property sets and quantities. An element without a material of its own takes its type's – Revit often says it only there.
 - **Elements that place the same geometry come in as copies of one component** (`IfcMappedItem`): edit one chair and all of them follow. Each copy keeps its own IFC data – GlobalId, class, property sets –, which the panel shows and edits for that copy alone.
 - **Copies share their geometry in the IFC export** (`IfcMappedItem`): a chair placed 100 times is written once, so the file is much smaller and other programs see that the parts are the same. Mirrored or stretched copies keep geometry of their own.
 

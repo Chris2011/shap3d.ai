@@ -26,6 +26,7 @@
         "predefinedType": "Vordefinierter Typ",
         "objectType": "Objekttyp",
         "material": "Material",
+        "type": "Typ",
         "guidHint": "Aus dem IFC-Import übernommen, damit Hin- und Rückweg die Identität behalten",
         "guidOnExport": "wird beim Export erzeugt",
         "sharedData": "Diese IFC-Daten gehören zur Komponente und gelten für alle {count} Kopien.",

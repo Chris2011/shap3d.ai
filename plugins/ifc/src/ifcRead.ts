@@ -1,5 +1,5 @@
 import type * as WebIfc from 'web-ifc';
-import type { IfcData, IfcPropertySets, IfcValue } from './ifcData';
+import type { IfcData, IfcPropertySets, IfcTypes, IfcValue } from './ifcData';
 
 /**
  * The IFC reader, in a worker (ifcWorker.ts): web-ifc (WebAssembly) parses the file and triangulates every
@@ -111,9 +111,44 @@ const toMetres = (value: IfcValue, scales: UnitScales): IfcValue => {
 
 const QUANTITY_VALUES = ['LengthValue', 'AreaValue', 'VolumeValue', 'CountValue', 'WeightValue', 'TimeValue'];
 
+/** property sets and quantity sets of an element or a type */
+interface Sets {
+  properties: IfcPropertySets;
+  quantities: IfcPropertySets;
+}
+
+/** adds the property set or quantity set `id` of the file to `targets` – other kinds of sets are left out */
+const readSet = (api: IfcAPI, modelId: number, scales: UnitScales, id: number, targets: Sets[]) => {
+  const set = api.GetLine(modelId, id);
+  const isQuantities = set.type === webIfc.IFCELEMENTQUANTITY;
+  if (set.type !== webIfc.IFCPROPERTYSET && !isQuantities) {
+    return;
+  }
+  const values: Record<string, IfcValue> = {};
+  for (const handle of (isQuantities ? set.Quantities : set.HasProperties) ?? []) {
+    const item = api.GetLine(modelId, handle.value);
+    const name = text(item.Name);
+    if (!name) {
+      continue;
+    }
+    if (isQuantities) {
+      const key = QUANTITY_VALUES.find((candidate) => item[candidate]);
+      if (key) {
+        values[name] = toMetres({ value: Number(plain(item[key])), type: api.GetNameFromTypeCode(item.type).toUpperCase() }, scales);
+      }
+    } else if (item.type === webIfc.IFCPROPERTYSINGLEVALUE && item.NominalValue) {
+      values[name] = toMetres({ value: plain(item.NominalValue), type: item.NominalValue.name ?? 'IFCLABEL' }, scales);
+    }
+  }
+  const setName = text(set.Name) ?? (isQuantities ? 'Quantities' : 'Properties'); // i18n-ignore – IFC names
+  for (const target of targets) {
+    (isQuantities ? target.quantities : target.properties)[setName] = values;
+  }
+};
+
 /** property sets and quantity sets of every element, by element id */
 const readPropertySets = (api: IfcAPI, modelId: number, scales: UnitScales) => {
-  const result = new Map<number, { properties: IfcPropertySets; quantities: IfcPropertySets }>();
+  const result = new Map<number, Sets>();
   const relations = api.GetLineIDsWithType(modelId, webIfc.IFCRELDEFINESBYPROPERTIES);
   for (let i = 0; i < relations.size(); i++) {
     const relation = api.GetLine(modelId, relations.get(i));
@@ -121,35 +156,57 @@ const readPropertySets = (api: IfcAPI, modelId: number, scales: UnitScales) => {
     if (definition == null) {
       continue;
     }
-    const set = api.GetLine(modelId, definition);
-    const isQuantities = set.type === webIfc.IFCELEMENTQUANTITY;
-    if (set.type !== webIfc.IFCPROPERTYSET && !isQuantities) {
-      continue;
-    }
-    const values: Record<string, IfcValue> = {};
-    for (const handle of (isQuantities ? set.Quantities : set.HasProperties) ?? []) {
-      const item = api.GetLine(modelId, handle.value);
-      const name = text(item.Name);
-      if (!name) {
-        continue;
-      }
-      if (isQuantities) {
-        const key = QUANTITY_VALUES.find((candidate) => item[candidate]);
-        if (key) {
-          values[name] = toMetres({ value: Number(plain(item[key])), type: api.GetNameFromTypeCode(item.type).toUpperCase() }, scales);
-        }
-      } else if (item.type === webIfc.IFCPROPERTYSINGLEVALUE && item.NominalValue) {
-        values[name] = toMetres({ value: plain(item.NominalValue), type: item.NominalValue.name ?? 'IFCLABEL' }, scales);
-      }
-    }
-    const setName = text(set.Name) ?? (isQuantities ? 'Quantities' : 'Properties'); // i18n-ignore – IFC names
-    for (const handle of relation.RelatedObjects ?? []) {
-      const entry = result.get(handle.value) ?? { properties: {}, quantities: {} };
-      (isQuantities ? entry.quantities : entry.properties)[setName] = values;
-      result.set(handle.value, entry);
-    }
+    const targets = ((relation.RelatedObjects ?? []) as { value: number }[]).map(({ value }) => {
+      const entry = result.get(value) ?? { properties: {}, quantities: {} };
+      result.set(value, entry);
+      return entry;
+    });
+    readSet(api, modelId, scales, definition, targets);
   }
   return result;
+};
+
+/** leaves out what the file does not say */
+const withoutEmpty = <T extends object>(data: T): T =>
+  Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== undefined && (typeof value !== 'object' || Object.keys(value).length)),
+  ) as T;
+
+/** the type objects (`IfcWallType` …) that elements have, and which element has which */
+const readTypes = (api: IfcAPI, modelId: number, scales: UnitScales) => {
+  const types: IfcTypes = {};
+  /** by element id: the key of its type, and the type's id in the file */
+  const ofElement = new Map<number, { key: string; id: number }>();
+  const relations = api.GetLineIDsWithType(modelId, webIfc.IFCRELDEFINESBYTYPE);
+  for (let i = 0; i < relations.size(); i++) {
+    const relation = api.GetLine(modelId, relations.get(i));
+    const id = relation.RelatingType?.value;
+    if (id == null) {
+      continue;
+    }
+    const line = api.GetLine(modelId, id);
+    const guid = text(line.GlobalId);
+    const key = guid ?? `#${id}`;
+    if (!types[key]) {
+      const sets: Sets = { properties: {}, quantities: {} };
+      for (const handle of line.HasPropertySets ?? []) {
+        readSet(api, modelId, scales, handle.value, [sets]);
+      }
+      types[key] = withoutEmpty({
+        class: api.GetNameFromTypeCode(line.type),
+        name: text(line.Name),
+        guid,
+        predefinedType: text(line.PredefinedType),
+        elementType: text(line.ElementType),
+        description: text(line.Description),
+        ...sets,
+      });
+    }
+    for (const handle of relation.RelatedObjects ?? []) {
+      ofElement.set(handle.value, { key, id });
+    }
+  }
+  return { types, ofElement };
 };
 
 /** the name of the material associated with each element (material, layer set, list …) */
@@ -201,7 +258,9 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
   }
   try {
     const schema = api.GetModelSchema(modelId);
-    const propertySets = readPropertySets(api, modelId, readUnits(api, modelId));
+    const scales = readUnits(api, modelId);
+    const propertySets = readPropertySets(api, modelId, scales);
+    const { types, ofElement } = readTypes(api, modelId, scales);
     const materials = readMaterials(api, modelId);
 
     // geometry per product – web-ifc hands out Y-up metres, our world is Z-up
@@ -252,23 +311,19 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
     const productNode = (id: number): ProductNode => {
       const line = api.GetLine(modelId, id);
       const ifcClass = api.GetNameFromTypeCode(line.type);
-      const sets = propertySets.get(id);
-      const data: IfcData = {
+      const type = ofElement.get(id);
+      const data: IfcData = withoutEmpty({
         class: ifcClass,
         guid: text(line.GlobalId),
         predefinedType: text(line.PredefinedType),
         objectType: text(line.ObjectType),
         description: text(line.Description),
         longName: text(line.LongName),
-        material: materials.get(id),
-        properties: sets && Object.keys(sets.properties).length ? sets.properties : undefined,
-        quantities: sets && Object.keys(sets.quantities).length ? sets.quantities : undefined,
-      };
-      for (const key of Object.keys(data) as (keyof IfcData)[]) {
-        if (data[key] === undefined) {
-          delete data[key];
-        }
-      }
+        // often only the type has one
+        material: materials.get(id) ?? (type && materials.get(type.id)),
+        ...propertySets.get(id),
+        type: type?.key,
+      });
       return { id, data, name: text(line.Name) ?? text(line.LongName) ?? ifcClass, mesh: meshes.get(id), children: [] };
     };
 
@@ -293,7 +348,7 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
     if (!triangles) {
       throw new Error('ifc.errors.noGeometry');
     }
-    return { project, schema, triangles, skipped };
+    return { project, types, schema, triangles, skipped };
   } finally {
     api.CloseModel(modelId);
   }

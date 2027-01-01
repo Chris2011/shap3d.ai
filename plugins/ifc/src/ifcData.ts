@@ -31,7 +31,23 @@ export interface IfcData {
   material?: string;
   properties?: IfcPropertySets;
   quantities?: IfcPropertySets;
+  /** its type object, by key in the model's types (see typeOf) */
+  type?: string;
 }
+
+/** A type object (`IfcWallType`, in IFC 2x3 also `IfcDoorStyle`): what all elements of this type have in common. */
+export interface IfcTypeData {
+  class: string;
+  name?: string;
+  guid?: string;
+  predefinedType?: string;
+  elementType?: string;
+  description?: string;
+  properties?: IfcPropertySets;
+  quantities?: IfcPropertySets;
+}
+
+export type IfcTypes = Record<string, IfcTypeData>;
 
 /** The spatial structure: these become nested containers, everything else is an element. */
 export const SPATIAL_CLASSES = ['IfcProject', 'IfcSite', 'IfcBuilding', 'IfcBuildingStorey', 'IfcSpace'];
@@ -61,6 +77,18 @@ export const setIfc = (holder: IfcHolder, data: IfcData | undefined) => {
     delete pluginData[IFC_PLUGIN];
   }
   holder.pluginData = Object.keys(pluginData).length ? pluginData : undefined;
+};
+
+/** The types of the model, by GlobalId – once in the model instead of on each of their elements. */
+const typesOf = (model: Model) => (model.pluginData?.[IFC_PLUGIN] as { types?: IfcTypes } | undefined)?.types;
+
+export const typeOf = (model: Model, data: IfcData | undefined) => (data?.type ? typesOf(model)?.[data.type] : undefined);
+
+/** Adds types to the model. Call it inside editor.commit for undo. */
+export const addTypes = (model: Model, types: IfcTypes) => {
+  if (Object.keys(types).length) {
+    model.pluginData = { ...model.pluginData, [IFC_PLUGIN]: { types: { ...typesOf(model), ...types } } };
+  }
 };
 
 /** Tags hidden right after an import – spaces and zones are volumes that would hide the building. */

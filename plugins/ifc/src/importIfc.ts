@@ -2,7 +2,7 @@ import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition } from '../../../src/core/model';
 import { pluginContext, t, THREE } from './runtime';
-import { ensureClassTag, isSpatial, setIfc } from './ifcData';
+import { addTypes, ensureClassTag, isSpatial, setIfc } from './ifcData';
 import { findCopies } from './ifcCopies';
 import type { ProductNode } from './ifcRead';
 // oxlint-disable-next-line import/default -- made by the build
@@ -40,7 +40,7 @@ const readInWorker = async (file: File) => {
 /** Imports an .ifc file as nested groups – one undo step, placed on the ground at the origin. */
 export const importIfc = async (file: File, editor: Editor) => {
   const meshes = pluginContext().meshes;
-  const { project, schema, triangles, skipped } = await readInWorker(file);
+  const { project, types, schema, triangles, skipped } = await readInWorker(file);
   const model = editor.model;
   let elements = 0;
   const classes = new Set<string>();
@@ -157,6 +157,7 @@ export const importIfc = async (file: File, editor: Editor) => {
 
   editor.commit('undo.import', () => {
     model.materials.push(...newMaterials);
+    addTypes(model, types);
     const { definition } = build(project);
     // on the ground, centred on the origin – like every other import
     const box = definition.entities.bounds();
