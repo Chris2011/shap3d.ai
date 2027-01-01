@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Editor } from '../editor';
 import type { Entities, EntityRef, Instance } from '../../core/model';
 import { printCheck, type CheckFace, type PrintCheck } from '../../core/printCheck';
+import { worldTriangles } from '../printMarks';
 import { wallThickness, type WallFace, type WallThickness } from '../../core/wallThickness';
 
 /** checks the group's own faces (groups inside it are left out) – null when it has none */
@@ -40,16 +41,10 @@ export const checkEntities = (entities: Entities, world: THREE.Matrix4, overhang
 export const checkWalls = (entities: Entities, world: THREE.Matrix4, flipped: number[], limit: number): WallThickness => {
   const turned = new Set(flipped);
   const mirrored = world.determinant() < 0;
-  const faces = [...entities.faces.values()].map((face): WallFace => {
-    const corners = [...face.outer, ...face.holes.flat()].map((id) => entities.positionOf(id).clone().applyMatrix4(world));
-    const order = turned.has(face.id) !== mirrored ? [0, 2, 1] : [0, 1, 2];
-    const indices = entities.faceTriangles(face);
-    const triangles: number[] = [];
-    for (let at = 0; at < indices.length; at += 3) {
-      order.forEach((corner) => triangles.push(...corners[indices[at + corner]].toArray()));
-    }
-    return { id: face.id, triangles };
-  });
+  const faces = [...entities.faces.keys()].map((id): WallFace => ({
+    id,
+    triangles: worldTriangles(entities, id, world, turned.has(id) !== mirrored),
+  }));
   return wallThickness(faces, limit);
 };
 

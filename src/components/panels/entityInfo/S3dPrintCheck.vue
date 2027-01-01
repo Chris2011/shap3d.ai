@@ -17,8 +17,15 @@
           {{ t(fit ? 'printCheck.ok' : 'printCheck.notOk') }}
         </p>
         <div v-for="row in rows" :key="row.key" class="s3d-row">
-          <span class="s3d-label">{{ t(`printCheck.${row.key}`) }}</span>
-          <span class="flex items-center gap-1.5">
+          <span class="s3d-label">
+            <span
+              v-if="row.count"
+              class="mr-1 inline-block size-2.5 rounded-full"
+              :style="{ background: MARK_COLORS[row.key] }"
+              aria-hidden="true"
+            />{{ t(`printCheck.${row.key}`) }}
+          </span>
+          <span class="flex flex-wrap items-center gap-1.5">
             {{ row.text }}
             <S3dButton v-if="row.count && !group.definition.procedure" @click="row.show()">{{ t('printCheck.show') }}</S3dButton>
             <S3dButton v-if="row.fix && row.count && !group.definition.procedure" @click="row.fix()">
@@ -33,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import S3dButton from '../../ui/S3dButton.vue';
 import S3dTextInput from '../../ui/S3dTextInput.vue';
 import type { Instance } from '../../../core/model';
@@ -41,12 +48,13 @@ import { printable, type PrintCheck } from '../../../core/printCheck';
 import { formatLength, parseLength } from '../../../core/units';
 import type { WallThickness } from '../../../core/wallThickness';
 import { checkForPrinting, checkWalls, showFinding, turnFacesRound } from '../../../engine/commands/printCheck';
+import { buildMarks, MARK_COLORS, showMarks } from '../../../engine/printMarks';
 import { useEditor } from '../../keys';
 import { t } from '../../../i18n';
 
 /**
- * The selected group checked for 3D printing: open and crowded edges, faces turned round, overhangs, thin walls – each can be shown,
- * faces turned round can be turned back.
+ * The selected group checked for 3D printing: open and crowded edges, faces turned round, overhangs, thin walls – in colour
+ * on the body while the findings hold; each can be shown, faces turned round can be turned back.
  */
 const props = defineProps<{ group: Instance }>();
 const editor = useEditor();
@@ -59,6 +67,20 @@ watch(
   () => [props.group, editor.ui.revision],
   () => (result.value = null),
 );
+let hideMarks: (() => void) | null = null;
+const clearMarks = () => {
+  hideMarks?.();
+  hideMarks = null;
+};
+watch(result, (found) => {
+  clearMarks();
+  if (found?.check) {
+    const world = editor.contextMatrix.clone().multiply(found.group.matrix);
+    const findings = { ...found.check, thinFaces: found.walls?.thinFaces ?? [] };
+    hideMarks = showMarks(editor, buildMarks(found.group.definition.entities, world, findings));
+  }
+});
+onScopeDispose(clearMarks);
 const run = () => {
   const check = checkForPrinting(editor, props.group, Math.min(89, Math.max(0, Number(overhang.value) || 0)));
   const limit = parseLength(wall.value, 'mm') ?? 0;
@@ -80,15 +102,20 @@ const rows = computed(() => {
   const { check, walls, group } = found;
   const show = (finding: Parameters<typeof showFinding>[2]) => () => showFinding(editor, group, finding);
   return [
-    { key: 'openEdges', count: check.openEdges.length, text: String(check.openEdges.length), show: show({ edges: check.openEdges }) },
     {
-      key: 'crowdedEdges',
+      key: 'openEdges' as const,
+      count: check.openEdges.length,
+      text: String(check.openEdges.length),
+      show: show({ edges: check.openEdges }),
+    },
+    {
+      key: 'crowdedEdges' as const,
       count: check.crowdedEdges.length,
       text: String(check.crowdedEdges.length),
       show: show({ edges: check.crowdedEdges }),
     },
     {
-      key: 'flippedFaces',
+      key: 'flippedFaces' as const,
       count: check.flippedFaces.length,
       text: String(check.flippedFaces.length),
       show: show({ faces: check.flippedFaces }),
@@ -99,13 +126,13 @@ const rows = computed(() => {
       },
     },
     {
-      key: 'overhangFaces',
+      key: 'overhangFaces' as const,
       count: check.overhangFaces.length,
       text: check.overhangFaces.length ? `${check.overhangFaces.length} · ${editor.fmtArea(check.overhangArea)}` : '0',
       show: show({ faces: check.overhangFaces }),
     },
     {
-      key: 'thinFaces',
+      key: 'thinFaces' as const,
       count: walls?.thinFaces.length ?? 0,
       text:
         walls?.thinnest == null

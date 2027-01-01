@@ -4,6 +4,9 @@ import { faceGeometry, printCheck, printable, type CheckFace } from '../../src/c
 
 import { wallThickness, type WallFace } from '../../src/core/wallThickness.ts';
 
+import * as THREE from 'three';
+import { buildMarks, MARK_COLORS } from '../../src/engine/printMarks.ts';
+
 type V3 = [number, number, number];
 
 /** a body from points and faces (outlines as point indices, facing out unless said) */
@@ -168,4 +171,31 @@ const prism = (height: number): WallFace[] => {
   }));
 };
 assert.deepEqual(wallThickness(prism(Math.sqrt(3) / 2), 0.05).thinFaces, []);
+
+// the findings in colour: two triangles of one square, moved up by 1 – thin wins over an overhang
+const square = {
+  faces: new Map([[7, { id: 7, outer: [0, 1, 2, 3], holes: [] }]]),
+  positionOf: (id: number) =>
+    new THREE.Vector3(
+      ...(
+        [
+          [0, 0, 0],
+          [1, 0, 0],
+          [1, 1, 0],
+          [0, 1, 0],
+        ] as V3[]
+      )[id],
+    ),
+  faceTriangles: () => [0, 1, 2, 0, 2, 3],
+};
+const none = { openEdges: [], crowdedEdges: [], flippedFaces: [], overhangFaces: [], thinFaces: [] };
+const marksOf = (found: object) => buildMarks(square as never, new THREE.Matrix4().makeTranslation(0, 0, 1), { ...none, ...found });
+assert.equal(marksOf({}).children.length, 0);
+const marks = marksOf({ overhangFaces: [7], thinFaces: [7, 99], openEdges: [[0, 1]] });
+assert.equal(marks.children.length, 2, 'faces and open edges');
+const marked = (marks.children[0] as THREE.Mesh).geometry;
+assert.equal(marked.getAttribute('position').count, 6);
+assert.equal(marked.getAttribute('position').getZ(0), 1);
+const red = new THREE.Color().fromBufferAttribute(marked.getAttribute('color') as THREE.BufferAttribute, 0);
+assert.equal(`#${red.getHexString()}`, MARK_COLORS.thinFaces);
 console.log('printCheck ok');
