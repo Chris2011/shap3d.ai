@@ -43,6 +43,8 @@ export const forgetScene = () => {
   scene = null;
 };
 export const currentPose = () => pose;
+/** another part of the plugin has placed the group: the next frame puts it where the keys say again; was it there by keys? */
+export const forgetPlace = (instance: Instance) => placed.delete(instance);
 
 /** a colour (0 … 1 each) as CSS */
 const hex = (color: Vec) =>

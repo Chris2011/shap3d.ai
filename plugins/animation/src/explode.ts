@@ -1,6 +1,9 @@
 // The exploded view's numbers: how far each part of an assembly moves out – plain numbers only, tested in
 // test/explode.test.ts; exploding.ts shows the parts there (display.place, the model stays as it is).
 
+import { evaluate, setKey } from './curves.ts';
+import type { Tracks } from './data.ts';
+
 export type Vec = [number, number, number];
 
 /** how far the parts move at 100 %: their distance from the assembly's middle, this many times over */
@@ -22,6 +25,20 @@ export const explodeOffsets = (centres: Vec[], amount: number, lift = 0): Vec[] 
       return [0, 0, lift * share];
     }
     return away.map((value) => value * share) as Vec;
+  });
+};
+
+/**
+ * Keys a part's move: from where its keys put it at `frame` (without any: where it rests) to `offset` away from its
+ * rest at `end`. Keys between the two go, they would bend the move.
+ */
+export const keyOffset = (tracks: Tracks, rest: Vec, offset: Vec, frame: number, end: number) => {
+  (['x', 'y', 'z'] as const).forEach((channel, axis) => {
+    const track = (tracks[channel] ??= { keys: [] });
+    const from = track.keys.length ? evaluate(track, frame, channel) : rest[axis];
+    track.keys = track.keys.filter((key) => key.frame <= frame || key.frame >= end);
+    setKey(track, frame, from, channel);
+    setKey(track, end, Math.round((rest[axis] + offset[axis]) * 1e6) / 1e6, channel);
   });
 };
 

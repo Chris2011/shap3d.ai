@@ -33,7 +33,7 @@ export const onAnimationChange = (listener: () => void) => {
   afterChange = listener;
 };
 
-const changed = () => {
+export const animationChanged = () => {
   forgetScene();
   useAnimationState().revision++;
   afterChange();
@@ -46,7 +46,7 @@ export const editScene = (label: string, change: (scene: SceneAnimation) => void
     change(scene);
     writeScene(scene);
   });
-  changed();
+  animationChanged();
 };
 
 const copyObject = (instance: Instance): ObjectAnimation => structuredClone(objectAnimation(instance)) ?? { tracks: {} };
@@ -60,7 +60,7 @@ export const editObjects = (label: string, instances: Instance[], change: (anima
       writeObject(instance, animation);
     }
   });
-  changed();
+  animationChanged();
 };
 
 const trackOf = (tracks: Tracks, channel: string): Track => (tracks[channel] ??= { keys: [] });
@@ -357,7 +357,7 @@ const editPicked = (label: string, picked: PickedKey[], change: (track: Track, f
       writeScene(scene);
     }
   });
-  changed();
+  animationChanged();
 };
 
 export const deleteKeys = (picked: PickedKey[]) => {

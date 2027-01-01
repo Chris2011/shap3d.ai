@@ -4,8 +4,15 @@
 import { reactive } from 'vue';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
-import { ease, explodeOffsets, type Vec } from './explode';
+import { forgetPlace, showFrame } from './apply';
+import { objectAnimation, sceneAnimation, writeObject, writeScene } from './data';
+import { ease, explodeOffsets, keyOffset, type Vec } from './explode';
+import { animationChanged } from './keying';
+import { setFrame } from './player';
+import { placementOf } from './pose';
 import { THREE } from './runtime';
+import { pivotOf } from './scene';
+import { useAnimationState } from './state';
 
 let state: { amount: number; parts: number } | null = null;
 /** how far apart the parts are shown (0–1) and how many there are – made on first use */
@@ -29,28 +36,38 @@ export const partsOf = (context: PluginContext) => {
 /** a part's box in its parent's coordinates */
 const boxOf = (part: Instance) => part.definition.entities.bounds().clone().applyMatrix4(part.matrix);
 
+/** how far each of the parts is from its place at `amount`, in their parent's coordinates */
+const offsetsOf = (parts: Instance[], amount: number) => {
+  const boxes = parts.map(boxOf);
+  const all = boxes.reduce((sum, box) => sum.union(box), new THREE.Box3());
+  // a part right in the middle rises by half the assembly's size
+  const lift = all.isEmpty() ? 0 : all.getSize(new THREE.Vector3()).length() / 2;
+  return explodeOffsets(
+    boxes.map((box) => box.getCenter(new THREE.Vector3()).toArray() as Vec),
+    amount,
+    lift,
+  );
+};
+
 /** shows the parts `amount` apart (0: where they are – the view gives them back) */
 export const showExplode = (context: PluginContext, amount: number) => {
   const explode = useExplode();
   if (!shown.length) {
     shown = partsOf(context);
   }
-  const boxes = shown.map(boxOf);
-  const all = boxes.reduce((sum, box) => sum.union(box), new THREE.Box3());
-  // a part right in the middle rises by half the assembly's size
-  const lift = all.isEmpty() ? 0 : all.getSize(new THREE.Vector3()).length() / 2;
-  const offsets = explodeOffsets(
-    boxes.map((box) => box.getCenter(new THREE.Vector3()).toArray() as Vec),
-    amount,
-    lift,
-  );
+  const offsets = offsetsOf(shown, amount);
   shown.forEach((part, index) =>
     context.display.place(part, amount > 0 ? new THREE.Matrix4().makeTranslation(...offsets[index]).multiply(part.matrix) : null),
   );
   explode.amount = amount;
   explode.parts = shown.length;
   if (amount <= 0) {
+    // parts with keys go back to where those say
+    const keyed = shown.filter(forgetPlace);
     shown = [];
+    if (keyed.length) {
+      showFrame(useAnimationState().frame);
+    }
   }
 };
 
@@ -67,6 +84,33 @@ export const animateExplode = (context: PluginContext, amount: number) => {
     }
   };
   frame = requestAnimationFrame(step);
+};
+
+/** writes the parts' move from where they are at `start` to `amount` apart at `end` (inside an undo step) */
+export const writeExplode = (parts: Instance[], amount: number, start: number, end: number) => {
+  const offsets = offsetsOf(parts, amount);
+  parts.forEach((part, index) => {
+    const animation = structuredClone(objectAnimation(part)) ?? { tracks: {} };
+    const { x, y, z } = placementOf(part.matrix, pivotOf(part, animation));
+    keyOffset(animation.tracks, [x, y, z], offsets[index], start, end);
+    writeObject(part, animation);
+  });
+  const scene = sceneAnimation();
+  if (end > scene.end) {
+    writeScene({ ...scene, end });
+  }
+};
+
+/** keys the move to the amount shown: one second from the frame shown on, which then is the move's last */
+export const keyExplode = (context: PluginContext, label: string) => {
+  const { amount } = useExplode();
+  const parts = shown.length ? [...shown] : partsOf(context);
+  resetExplode(context);
+  const start = Math.round(useAnimationState().frame);
+  const end = start + Math.round(sceneAnimation().fps);
+  context.editor.commit(label, () => writeExplode(parts, amount, start, end));
+  animationChanged();
+  setFrame(end);
 };
 
 /** puts every part back at once – when the plugin goes */

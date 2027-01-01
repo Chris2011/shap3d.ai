@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SPREAD, ease, explodeOffsets, type Vec } from '../src/explode.ts';
+import { evaluate } from '../src/curves.ts';
+import type { Tracks } from '../src/data.ts';
+import { SPREAD, ease, explodeOffsets, keyOffset, type Vec } from '../src/explode.ts';
 
 test('the parts move away from the middle of all, in proportion to their distance', () => {
   const centres: Vec[] = [
@@ -31,4 +33,37 @@ test('a part in the middle rises; no parts, no offsets; the move is eased', () =
   assert.deepEqual(offsets[0], [0, 0, 2 * SPREAD]);
   assert.deepEqual(explodeOffsets([], 1), []);
   assert.deepEqual([ease(0), ease(0.5), ease(1), ease(2)], [0, 0.5, 1, 1]);
+});
+
+test('a part is keyed from where it is at the frame to its offset, and back to its rest', () => {
+  const tracks: Tracks = {};
+  const at = (frame: number) => (['x', 'y', 'z'] as const).map((channel) => evaluate(tracks[channel]!, frame));
+  keyOffset(tracks, [1, 2, 3], [3, 0, -1], 1, 25);
+  assert.deepEqual(
+    [at(1), at(25), at(40)],
+    [
+      [1, 2, 3],
+      [4, 2, 2],
+      [4, 2, 2],
+    ],
+  );
+  // it stays apart until it goes together
+  keyOffset(tracks, [1, 2, 3], [0, 0, 0], 49, 73);
+  assert.deepEqual(
+    [at(25), at(37), at(49), at(73)],
+    [
+      [4, 2, 2],
+      [4, 2, 2],
+      [4, 2, 2],
+      [1, 2, 3],
+    ],
+  );
+  // another move over the same frames takes its place, from where the part is then
+  const half = at(13);
+  keyOffset(tracks, [1, 2, 3], [0, 9, 0], 13, 30);
+  assert.deepEqual([at(13), at(30)], [half, [1, 11, 3]]);
+  assert.deepEqual(
+    tracks.x!.keys.map((key) => key.frame),
+    [1, 13, 30, 49, 73],
+  );
 });
