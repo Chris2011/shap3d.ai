@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { evaluate } from '../src/curves.ts';
 import type { Tracks } from '../src/data.ts';
-import { SPREAD, ease, explodeOffsets, keyOffset, type Vec } from '../src/explode.ts';
+import { SPREAD, ease, explodeOffsets, keyOffset, sceneExplode, type Vec } from '../src/explode.ts';
 
 test('the parts move away from the middle of all, in proportion to their distance', () => {
   const centres: Vec[] = [
@@ -66,4 +66,12 @@ test('a part is keyed from where it is at the frame to its offset, and back to i
     tracks.x!.keys.map((key) => key.frame),
     [1, 13, 30, 49, 73],
   );
+});
+
+test('what a scene keeps of the exploded view is read with care', () => {
+  assert.deepEqual(sceneExplode({ amount: 0.5, parts: [3, 4] }), { amount: 0.5, parts: [3, 4] });
+  assert.deepEqual(sceneExplode({ amount: 7, parts: [3, 'x', null] }), { amount: 1, parts: [3] });
+  for (const nothing of [undefined, null, 5, {}, { amount: 0, parts: [3] }, { amount: NaN, parts: [3] }, { amount: 1, parts: 3 }]) {
+    assert.equal(sceneExplode(nothing), undefined);
+  }
 });

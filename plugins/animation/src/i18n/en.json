@@ -506,7 +506,7 @@
         "amount": "Apart",
         "apart": "Pull apart",
         "together": "Put together",
-        "hint": "Only in the view – the model stays as it is. After a change the parts are shown apart from where they are; an undo puts them back.",
+        "hint": "Only in the view – the model stays as it is. After a change the parts are shown apart from where they are; an undo puts them back. Scenes keep how far apart the parts are.",
         "noGroup": "Name a group: s3d.explode(group, amount).",
         "key": "Add to the timeline",
         "keyHint": "Writes the move to the slider’s position as keyframes, one second long from the frame shown. At 0 % the parts go back together.",

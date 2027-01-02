@@ -506,7 +506,7 @@
         "amount": "Auseinander",
         "apart": "Auseinanderziehen",
         "together": "Zusammensetzen",
-        "hint": "Nur in der Ansicht – das Modell bleibt, wie es ist. Nach einer Änderung werden die Teile von ihrer neuen Lage aus auseinandergezogen; Rückgängig setzt sie zurück.",
+        "hint": "Nur in der Ansicht – das Modell bleibt, wie es ist. Nach einer Änderung werden die Teile von ihrer neuen Lage aus auseinandergezogen; Rückgängig setzt sie zurück. Szenen merken sich, wie weit die Teile auseinander sind.",
         "noGroup": "Eine Gruppe angeben: s3d.explode(gruppe, anteil).",
         "key": "In die Zeitleiste",
         "keyHint": "Schreibt die Bewegung zur Stellung des Reglers als Schlüsselbilder, eine Sekunde lang ab dem gezeigten Bild. Bei 0 % gehen die Teile wieder zusammen.",

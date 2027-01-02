@@ -506,7 +506,7 @@
         "amount": "Écart",
         "apart": "Éclater",
         "together": "Rassembler",
-        "hint": "Seulement dans la vue – le modèle reste tel quel. Après une modification, les pièces sont écartées depuis leur nouvelle place ; une annulation les remet.",
+        "hint": "Seulement dans la vue – le modèle reste tel quel. Après une modification, les pièces sont écartées depuis leur nouvelle place ; une annulation les remet. Les scènes retiennent l’écart des pièces.",
         "noGroup": "Indiquez un groupe : s3d.explode(groupe, part).",
         "key": "Ajouter à la chronologie",
         "keyHint": "Écrit le mouvement vers la position du curseur en images clés, pendant une seconde à partir de l’image affichée. À 0 %, les pièces se rassemblent.",

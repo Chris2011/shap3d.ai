@@ -6,7 +6,7 @@ import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
 import { forgetPlace, showFrame } from './apply';
 import { objectAnimation, sceneAnimation, writeObject, writeScene } from './data';
-import { ease, explodeOffsets, keyOffset, type Vec } from './explode';
+import { ease, explodeOffsets, keyOffset, sceneExplode, type SceneExplode, type Vec } from './explode';
 import { animationChanged } from './keying';
 import { setFrame } from './player';
 import { placementOf } from './pose';
@@ -72,12 +72,13 @@ export const showExplode = (context: PluginContext, amount: number) => {
 };
 
 /** moves the parts to `amount` over 0.8 s */
-export const animateExplode = (context: PluginContext, amount: number) => {
+export const animateExplode = (context: PluginContext, amount: number, parts = shown.length ? shown : partsOf(context)) => {
   cancelAnimationFrame(frame);
   const from = useExplode().amount;
   const start = performance.now();
   const step = (now: number) => {
     const time = (now - start) / 800;
+    shown = parts;
     showExplode(context, from + (amount - from) * ease(time));
     if (time < 1) {
       frame = requestAnimationFrame(step);
@@ -119,6 +120,36 @@ export const resetExplode = (context: PluginContext) => {
   if (shown.length) {
     showExplode(context, 0);
   }
+};
+
+/** the exploded view as a scene keeps it – undefined while nothing is apart */
+export const captureExplode = (): SceneExplode | undefined =>
+  shown.length ? { amount: useExplode().amount, parts: shown.map((part) => part.id) } : undefined;
+
+/** every instance of the model, once per component */
+const allInstances = (entities: Entities, seen = new Set<Entities>()): Instance[] => {
+  if (seen.has(entities)) {
+    return [];
+  }
+  seen.add(entities);
+  return [...entities.instances.values()].flatMap((instance) => [instance, ...allInstances(instance.definition.entities, seen)]);
+};
+
+/** a scene was chosen: its parts move apart, any others go back; without an exploded view all go together */
+export const applyExplode = (context: PluginContext, value: unknown) => {
+  const wanted = sceneExplode(value);
+  const ids = new Set(wanted?.parts);
+  const parts = ids.size ? allInstances(context.editor.model.root).filter((instance) => ids.has(instance.id)) : [];
+  if (!wanted || !parts.length) {
+    if (shown.length) {
+      animateExplode(context, 0);
+    }
+    return;
+  }
+  if (shown.length !== parts.length || shown.some((part) => !parts.includes(part))) {
+    resetExplode(context);
+  }
+  animateExplode(context, wanted.amount, parts);
 };
 
 /** is the instance still somewhere in the model (an undo brings back copies, not the same objects) */

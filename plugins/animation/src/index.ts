@@ -18,7 +18,7 @@ import S3dAnimTimeline from './S3dAnimTimeline.vue';
 import { OBJECT_FORMAT, SCENE_FORMAT, validObjectAnimation, validSceneAnimation } from './data';
 import { DEMOS } from './demos';
 import { drawAnimation } from './drawing';
-import { refreshExplode, resetExplode, showExplode } from './exploding';
+import { applyExplode, captureExplode, refreshExplode, resetExplode, showExplode } from './exploding';
 import { addCamera, keySelected, selectedInstances } from './keying';
 import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, POSE_TOOL_ID } from './names';
 import { connect, exportedMotion, jumpTo, setFrame, setLookThrough, togglePlay } from './player';
@@ -132,6 +132,8 @@ const plugin: S3dPlugin = {
       ),
     );
     context.onDispose(() => resetExplode(context));
+    // apps before 0.41.0 do not have it
+    context.display.scenes?.({ capture: captureExplode, apply: (value) => applyExplode(context, value) });
     context.tools.register({
       id: 'joint',
       name: 'animation.tools.joint',

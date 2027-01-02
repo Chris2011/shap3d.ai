@@ -506,7 +506,7 @@
         "amount": "Separación",
         "apart": "Separar",
         "together": "Juntar",
-        "hint": "Solo en la vista – el modelo queda como está. Tras un cambio las piezas se separan desde su nuevo sitio; deshacer las devuelve.",
+        "hint": "Solo en la vista – el modelo queda como está. Tras un cambio las piezas se separan desde su nuevo sitio; deshacer las devuelve. Las escenas guardan la separación de las piezas.",
         "noGroup": "Indica un grupo: s3d.explode(grupo, cantidad).",
         "key": "Añadir a la línea de tiempo",
         "keyHint": "Escribe el movimiento hasta la posición del control como fotogramas clave, durante un segundo desde el fotograma mostrado. Con 0 % las piezas vuelven a juntarse.",
