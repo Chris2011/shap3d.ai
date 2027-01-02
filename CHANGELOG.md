@@ -71,6 +71,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Scenes from scripts**: `s3d.scene(name, { view, position, target, fov, ortho, hidden })` adds a scene or changes the one of that name, `s3d.scenes()` lists them, `s3d.removeScene(name)` takes one away.
 - **Plugins keep what they show with a scene** (`display.scenes` for plugins): the exploded view of the _Animation_ plugin is part of a scene now.
 
 ### Fixed

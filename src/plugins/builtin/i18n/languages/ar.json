@@ -1503,6 +1503,10 @@
         "title": "العرض",
         "desc": "اختيار عرض قياسي والتكبير لإظهار الكل (بعد تنفيذ السكربت)."
       },
+      "scene": {
+        "title": "المشاهد",
+        "desc": "ينشئ مشهدًا – أو يغيّر المشهد الذي يحمل هذا الاسم: عرض قياسي يظهر فيه النموذج كله (view) أو كاميرا (position و target)، والنمط كما هو الآن، والوسوم المخفية فيه (hidden). تعطي s3d.scenes() الأسماء، وتزيل s3d.removeScene(name) مشهدًا."
+      },
       "camera": {
         "title": "الكاميرا",
         "desc": "وضع الكاميرا في موضع وتوجيهها نحو هدف."
@@ -1910,6 +1914,7 @@
         "sketchKind": "شرط غير معروف „{kind}“ – استخدم horizontal أو vertical أو parallel أو perpendicular أو equal أو tangent.",
         "sketchSide": "لا يوجد في الرسم ضلع {side} – أضلاعه من 1 إلى {count}.",
         "sketchValue": "الشرط {index} ليس له قيمة تُضبط.",
+        "sceneCamera": "تحتاج كاميرا المشهد إلى الاثنين: position و target.",
         "variableUnknown": "لا يوجد متغير „#{name}“.",
         "invalidLength": "طول غير صالح: {value}",
         "unknownHatch": "نقش غير معروف «{hatch}». المسموح: {allowed}",

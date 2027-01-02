@@ -1503,6 +1503,10 @@
         "title": "View",
         "desc": "Pick a standard view and zoom to everything (done after the script)."
       },
+      "scene": {
+        "title": "Scenes",
+        "desc": "Makes a scene – or changes the one of that name: a standard view with the whole model in it (view) or a camera (position and target), the style as it is now, and the tags hidden in it (hidden). s3d.scenes() lists the names, s3d.removeScene(name) takes one away."
+      },
       "camera": {
         "title": "Camera",
         "desc": "Put the camera at a position and point it at a target."
@@ -1910,6 +1914,7 @@
         "sketchKind": "Unknown condition “{kind}” – use horizontal, vertical, parallel, perpendicular, equal or tangent.",
         "sketchSide": "The sketch has no side {side} – its sides are 1 to {count}.",
         "sketchValue": "Condition {index} has no value to set.",
+        "sceneCamera": "A scene’s camera needs both: position and target.",
         "variableUnknown": "There is no variable “#{name}”.",
         "invalidLength": "Invalid length: {value}",
         "unknownHatch": "Unknown pattern “{hatch}”. Allowed: {allowed}",

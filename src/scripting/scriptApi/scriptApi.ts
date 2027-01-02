@@ -1,4 +1,5 @@
-import type { StyleSettings } from '../../core/document';
+import type { Scene, StyleSettings } from '../../core/document';
+import { CameraRig } from '../../engine/camera';
 import { newId } from '../../core/model';
 import { parseExpression } from '../../core/units';
 import { isVariableName } from '../../core/variables';
@@ -8,6 +9,20 @@ import { isQuality, QUALITY_LEVELS, viewQuality, type ViewQuality } from '../../
 import { toVec, type Pt } from '../points';
 import { ScriptRoundSolids } from './scriptRoundSolids';
 import { recordParametricShapes } from '../parametric';
+
+/** what a scene made by a script shows – without a camera: the one it has, a new scene the view 'iso' */
+export interface SceneOptions {
+  /** a standard view with the whole model, as it is now, in it */
+  view?: 'top' | 'front' | 'back' | 'left' | 'right' | 'iso' | 'bottom';
+  /** or the camera's place and what it looks at */
+  position?: Pt;
+  target?: Pt;
+  fov?: number;
+  /** parallel projection */
+  ortho?: boolean;
+  /** tags hidden in the scene – without it those hidden now */
+  hidden?: string[];
+}
 
 /**
  * The `s3d` object available to scripts. Units are meters unless strings like "50cm" are used.
@@ -88,6 +103,47 @@ export class ScriptApi extends ScriptRoundSolids {
   }
   view(name: 'top' | 'front' | 'back' | 'left' | 'right' | 'iso' | 'bottom') {
     this.cameraAfter = () => this.editor.viewer.rig.standardView(name, this.editor.model.bounds());
+  }
+  /** A scene by its name, added or changed: a camera, the style as it is now and the tags hidden in it. */
+  scene(name: string, options: SceneOptions = {}) {
+    const { scenes, settings, tags } = this.editor.model;
+    const found = scenes.find((scene) => scene.name === name);
+    if (!options.position !== !options.target) {
+      throw new Error(t('script.errors.sceneCamera'));
+    }
+    // a rig of its own: in the worker there is no view
+    const rig = new CameraRig();
+    rig.applyState({ ...(found?.camera ?? rig.getState()) }, false);
+    rig.isOrtho = options.ortho ?? rig.isOrtho;
+    rig.setFov(options.fov ?? rig.persp.fov);
+    if (options.position && options.target) {
+      rig.persp.position.copy(toVec(options.position));
+      rig.target.copy(toVec(options.target));
+    } else if (options.view || !found) {
+      rig.standardView(options.view ?? 'iso', this.editor.model.bounds(), false);
+    }
+    const scene: Scene = {
+      ...found,
+      id: found?.id ?? newId(),
+      name,
+      camera: rig.getState(),
+      style: { ...settings.style },
+      hiddenTags: options.hidden ?? tags.filter((tag) => !tag.visible).map((tag) => tag.name),
+      // the picture no longer fits
+      thumbnail: undefined,
+    };
+    if (found) {
+      Object.assign(found, scene);
+    } else {
+      scenes.push(scene);
+    }
+  }
+  /** the names of the scenes */
+  scenes() {
+    return this.editor.model.scenes.map((scene) => scene.name);
+  }
+  removeScene(name: string) {
+    this.editor.model.scenes = this.editor.model.scenes.filter((scene) => scene.name !== name);
   }
   shadows(enabled = true, hour?: number) {
     this.editor.model.settings.shadows = enabled;

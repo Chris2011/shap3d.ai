@@ -457,6 +457,15 @@ const ENTRIES: ApiEntry[] = [
     example: 's3d.box([0, 0, 0], 1, 1, 1);\nsu.camera([4, -4, 3], [0.5, 0.5, 0.5]);',
   },
   {
+    id: 'scene',
+    category: 'Ansicht & Szene',
+    title: 'api.scene.title',
+    signature: 's3d.scene(name, { view, position, target, fov, ortho, hidden })  s3d.scenes()  s3d.removeScene(name)',
+    desc: 'api.scene.desc',
+    example:
+      "s3d.box([0, 0, 0], 2, 1, 1);\ns3d.box([0, 0, 1], 2, 1, 0.2).tag('Dach');\ns3d.scene('Ansicht', { view: 'iso' });\ns3d.scene('Grundriss', { view: 'top', ortho: true, hidden: ['Dach'] });\ns3d.scene('Ecke', { position: [4, -4, 3], target: [1, 0.5, 0.5] });\ns3d.log(s3d.scenes());",
+  },
+  {
     id: 'shadows',
     category: 'Ansicht & Szene',
     title: 'api.shadows.title',

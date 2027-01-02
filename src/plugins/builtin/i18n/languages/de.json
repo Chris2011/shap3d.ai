@@ -1503,6 +1503,10 @@
         "title": "Ansicht",
         "desc": "Standardansicht wählen und auf alles zoomen (wird nach dem Skript ausgeführt)."
       },
+      "scene": {
+        "title": "Szenen",
+        "desc": "Legt eine Szene an – oder ändert die mit diesem Namen: eine Standardansicht mit dem ganzen Modell darin (view) oder eine Kamera (position und target), den Stil, wie er gerade ist, und die Tags, die in ihr ausgeblendet sind (hidden). s3d.scenes() nennt die Namen, s3d.removeScene(name) entfernt eine."
+      },
       "camera": {
         "title": "Kamera",
         "desc": "Kamera an eine Position setzen und auf ein Ziel ausrichten."
@@ -1910,6 +1914,7 @@
         "sketchKind": "Unbekannte Bedingung „{kind}“ – nimm horizontal, vertical, parallel, perpendicular, equal oder tangent.",
         "sketchSide": "Die Skizze hat keine Seite {side} – ihre Seiten sind 1 bis {count}.",
         "sketchValue": "Bedingung {index} hat keinen Wert zum Setzen.",
+        "sceneCamera": "Die Kamera einer Szene braucht beides: position und target.",
         "variableUnknown": "Es gibt keine Variable „#{name}“.",
         "invalidLength": "Ungültige Länge: {value}",
         "unknownHatch": "Unbekanntes Muster „{hatch}“. Erlaubt: {allowed}",

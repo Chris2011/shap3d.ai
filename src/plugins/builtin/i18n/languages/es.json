@@ -1503,6 +1503,10 @@
         "title": "Vista",
         "desc": "Elegir una vista estándar y hacer zoom a todo (se ejecuta tras el script)."
       },
+      "scene": {
+        "title": "Escenas",
+        "desc": "Crea una escena – o cambia la de ese nombre: una vista estándar con todo el modelo (view) o una cámara (position y target), el estilo tal como está y las etiquetas ocultas en ella (hidden). s3d.scenes() da los nombres, s3d.removeScene(name) quita una."
+      },
       "camera": {
         "title": "Cámara",
         "desc": "Situar la cámara en una posición y orientarla hacia un objetivo."
@@ -1910,6 +1914,7 @@
         "sketchKind": "Condición desconocida «{kind}»: usa horizontal, vertical, parallel, perpendicular, equal o tangent.",
         "sketchSide": "El boceto no tiene lado {side}: sus lados van de 1 a {count}.",
         "sketchValue": "La condición {index} no tiene valor que fijar.",
+        "sceneCamera": "La cámara de una escena necesita ambos: position y target.",
         "variableUnknown": "No hay ninguna variable «#{name}».",
         "invalidLength": "Longitud no válida: {value}",
         "unknownHatch": "Patrón desconocido «{hatch}». Permitidos: {allowed}",

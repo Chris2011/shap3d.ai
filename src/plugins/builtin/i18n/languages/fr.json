@@ -1503,6 +1503,10 @@
         "title": "Vue",
         "desc": "Choisir une vue standard et zoomer sur tout (exécuté après le script)."
       },
+      "scene": {
+        "title": "Scènes",
+        "desc": "Crée une scène – ou modifie celle de ce nom : une vue standard avec tout le modèle (view) ou une caméra (position et target), le style tel qu’il est et les tags qui y sont masqués (hidden). s3d.scenes() donne les noms, s3d.removeScene(name) en retire une."
+      },
       "camera": {
         "title": "Caméra",
         "desc": "Placer la caméra à une position et la diriger vers une cible."
@@ -1910,6 +1914,7 @@
         "sketchKind": "Condition inconnue « {kind} » – utilisez horizontal, vertical, parallel, perpendicular, equal ou tangent.",
         "sketchSide": "L’esquisse n’a pas de côté {side} – ses côtés vont de 1 à {count}.",
         "sketchValue": "La condition {index} n’a pas de valeur à régler.",
+        "sceneCamera": "La caméra d’une scène a besoin des deux : position et target.",
         "variableUnknown": "Il n’y a pas de variable « #{name} ».",
         "invalidLength": "Longueur invalide : {value}",
         "unknownHatch": "Motif inconnu « {hatch} ». Autorisés : {allowed}",
