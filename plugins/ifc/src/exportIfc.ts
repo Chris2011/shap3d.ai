@@ -1,6 +1,7 @@
 import type { Matrix4, Vector3 } from 'three';
 import type { Editor } from '../../../src/engine/editor';
 import type { Definition, Entities } from '../../../src/core/model';
+import { classOfType, exportClass2x3, exportType2x3, predefined2x3 } from './ifc2x3Classes';
 import { exportClass, exportType, type ElementClass } from './ifcClasses';
 import {
   ifcOf,
@@ -17,12 +18,13 @@ import {
 import { THREE } from './runtime';
 
 /**
- * The IFC4 writer: walks the model and writes a STEP file (ISO 10303-21) by hand – no WebAssembly
+ * The IFC4 and IFC 2x3 writer: walks the model and writes a STEP file (ISO 10303-21) by hand – no WebAssembly
  * needed. Groups with an IFC class keep it (and their GlobalId and property sets); the spatial
  * structure comes from groups classified as site, building, storey or space, and whatever is
  * outside of it lands in a default storey. Geometry is written as triangulated face sets in world
  * coordinates (metres, Z up), with a surface style and an IfcMaterial per model material. Copies of a
- * group share one set (IfcRepresentationMap) that each of them places (IfcMappedItem).
+ * group share one set (IfcRepresentationMap) that each of them places (IfcMappedItem). IFC 2x3 has no
+ * triangle sets: there every triangle is a face of its own in a brep or, where it is open, a surface model.
  */
 
 // ------------------------------------------------------------ STEP values
@@ -117,8 +119,14 @@ const mappingOf = (matrix: Matrix4) => {
   return even && square ? { axes, scale, position: new THREE.Vector3().setFromMatrixPosition(matrix) } : null;
 };
 
-/** Writes the whole model as an IFC4 file. */
-export const exportIfc = (editor: Editor, application: string): string => {
+export type IfcSchema = 'IFC4' | 'IFC2X3';
+
+/** measures that came with IFC4 */
+const NEW_MEASURES = /^IFC(AREADENSITY|NONNEGATIVELENGTH|SOUNDPOWERLEVEL|SOUNDPRESSURELEVEL|TEMPERATURERATEOFCHANGE)MEASURE$/;
+
+/** Writes the whole model as an IFC file. */
+export const exportIfc = (editor: Editor, application: string, schema: IfcSchema = 'IFC4'): string => {
+  const old = schema === 'IFC2X3';
   const lines: string[] = [];
   const add = (entity: string) => {
     lines.push(`#${lines.length + 1}=${entity};`);
@@ -137,6 +145,18 @@ export const exportIfc = (editor: Editor, application: string): string => {
   const model = editor.model;
   const rootData = { project: undefined as IfcData | undefined, projectName: model.name || 'Shap3D.ai' }; // i18n-ignore
 
+  // IFC 2x3 wants to know who made each thing; no person is named
+  const ownerHistory = () => {
+    const name = stepString('Shap3D.ai'); // i18n-ignore
+    const organization = ref(add(`IFCORGANIZATION($,${name},$,$,$)`));
+    const person = ref(add(`IFCPERSON($,${name},$,$,$,$,$,$)`));
+    const user = ref(add(`IFCPERSONANDORGANIZATION(${person},${organization},$)`));
+    const version = stepString(application.split(' ').pop());
+    const writer = ref(add(`IFCAPPLICATION(${organization},${version},${stepString(application)},${name})`));
+    return ref(add(`IFCOWNERHISTORY(${user},${writer},$,.ADDED.,$,$,$,${Math.floor(Date.now() / 1000)})`));
+  };
+  const owner = old ? ownerHistory() : '$';
+
   // shared geometry context
   const origin = add('IFCCARTESIANPOINT((0.,0.,0.))');
   const axis = add(`IFCAXIS2PLACEMENT3D(${ref(origin)},$,$)`);
@@ -153,7 +173,8 @@ export const exportIfc = (editor: Editor, application: string): string => {
   // an imported model goes back to where it was in its file: everything hangs on the placement of the site
   const place = placeOf(model);
   const siteAxis = place ? add(`IFCAXIS2PLACEMENT3D(${ref(add(`IFCCARTESIANPOINT(${list(place.origin.map(stepReal))})`))},$,$)`) : axis;
-  if (place?.map) {
+  // IFC 2x3 cannot say it
+  if (place?.map && !old) {
     const { eastings, northings, height, xAxis, scale, system } = place.map;
     const names = [system.name, system.description, system.geodeticDatum, system.verticalDatum, system.projection, system.zone];
     const target = add(`IFCPROJECTEDCRS(${names.map(stepString).join(',')},$)`);
@@ -176,8 +197,12 @@ export const exportIfc = (editor: Editor, application: string): string => {
       // as they are seen (sRGB), not the linear values three.js reckons with
       const color = new THREE.Color(material?.color ?? '#cccccc').getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
       const rgb = add(`IFCCOLOURRGB($,${stepReal(color.r)},${stepReal(color.g)},${stepReal(color.b)})`);
-      const shading = add(`IFCSURFACESTYLESHADING(${ref(rgb)},${stepReal(1 - (material?.opacity ?? 1))})`);
+      const look = `${ref(rgb)},${stepReal(1 - (material?.opacity ?? 1))}`;
+      const shading = add(old ? `IFCSURFACESTYLERENDERING(${look},$,$,$,$,$,$,.NOTDEFINED.)` : `IFCSURFACESTYLESHADING(${look})`);
       style = add(`IFCSURFACESTYLE(${stepString(materialName)},.BOTH.,(${ref(shading)}))`);
+      if (old) {
+        style = add(`IFCPRESENTATIONSTYLEASSIGNMENT((${ref(style)}))`);
+      }
       styles.set(materialName, style);
     }
     return style;
@@ -237,6 +262,30 @@ export const exportIfc = (editor: Editor, application: string): string => {
     }
   };
 
+  /** the triangles as single faces: a brep if they close, so that other programs can take its volume, else a surface */
+  const facesOf = (coordinates: string[], triangles: number[][]) => {
+    const edges = new Map<string, number>();
+    for (const corners of triangles) {
+      corners.forEach((corner, i) => {
+        const next = corners[(i + 1) % 3];
+        const key = `${Math.min(corner, next)},${Math.max(corner, next)}`;
+        edges.set(key, (edges.get(key) ?? 0) + (corner < next ? 1 : 1000));
+      });
+    }
+    // every edge once in each direction
+    const closed = [...edges.values()].every((sides) => sides === 1001);
+    const points = coordinates.map((coordinate) => ref(add(`IFCCARTESIANPOINT(${coordinate})`)));
+    const faces = triangles.map((corners) => {
+      const loop = add(`IFCPOLYLOOP(${list(corners.map((corner) => points[corner - 1]))})`);
+      return ref(add(`IFCFACE((${ref(add(`IFCFACEOUTERBOUND(${ref(loop)},.T.)`))}))`));
+    });
+    return closed
+      ? add(`IFCFACETEDBREP(${ref(add(`IFCCLOSEDSHELL(${list(faces)})`))})`)
+      : add(`IFCFACEBASEDSURFACEMODEL((${ref(add(`IFCCONNECTEDFACESET(${list(faces)})`))}))`);
+  };
+  /** the type of a representation that holds them */
+  const MESH_TYPE = old ? 'SurfaceModel' : 'Tessellation'; // i18n-ignore – IFC names
+
   /** face sets from triangles, one per material, and the main material */
   const faceSetsOf = (byMaterial: Map<string, Triangles>) => {
     const items: number[] = [];
@@ -248,7 +297,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
       }
       const pointIndex = new Map<string, number>();
       const coordinates: string[] = [];
-      const indices: string[] = [];
+      const indices: number[][] = [];
       for (let i = 0; i < triangles.points.length; i += 3) {
         const corners = [0, 1, 2].map((corner) => {
           const point = triangles.points[i + corner];
@@ -262,14 +311,15 @@ export const exportIfc = (editor: Editor, application: string): string => {
           return index;
         });
         if (new Set(corners).size === 3) {
-          indices.push(list(corners));
+          indices.push(corners);
         }
       }
       if (!indices.length) {
         continue;
       }
-      const pointList = add(`IFCCARTESIANPOINTLIST3D(${list(coordinates)})`);
-      const faceSet = add(`IFCTRIANGULATEDFACESET(${ref(pointList)},$,$,${list(indices)},$)`);
+      const faceSet = old
+        ? facesOf(coordinates, indices)
+        : add(`IFCTRIANGULATEDFACESET(${ref(add(`IFCCARTESIANPOINTLIST3D(${list(coordinates)})`))},$,$,${list(indices.map(list))},$)`);
       const style = styleFor(material || undefined);
       if (style) {
         add(`IFCSTYLEDITEM(${ref(faceSet)},(${ref(style)}),$)`);
@@ -293,7 +343,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
   };
   const bodyOf = (byMaterial: Map<string, Triangles>) => {
     const { items, mainMaterial } = faceSetsOf(byMaterial);
-    return bodyWith('Tessellation', items, mainMaterial); // i18n-ignore – IFC names
+    return bodyWith(MESH_TYPE, items, mainMaterial);
   };
 
   /** how often each group is placed in the model */
@@ -326,7 +376,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
     let source = byMaterial.get(material ?? '');
     if (!source) {
       const { items, mainMaterial } = faceSetsOf(collect(new THREE.Matrix4()));
-      const map = items.length ? add(`IFCREPRESENTATIONMAP(${ref(axis)},${ref(representationOf('Tessellation', items))})`) : null;
+      const map = items.length ? add(`IFCREPRESENTATIONMAP(${ref(axis)},${ref(representationOf(MESH_TYPE, items))})`) : null;
       source = { map, mainMaterial };
       byMaterial.set(material ?? '', source);
     }
@@ -355,9 +405,16 @@ export const exportIfc = (editor: Editor, application: string): string => {
   let defaultSite: number | null = null,
     defaultBuilding: number | null = null,
     defaultStorey: number | null = null;
+  /** IFC 2x3 asks only whether a space is inside */
+  const spaceKind = (predefined: string | undefined) => {
+    if (old) {
+      return predefined === 'INTERNAL' || predefined === 'EXTERNAL' ? stepEnum(predefined) : '.NOTDEFINED.';
+    }
+    return predefined ? stepEnum(predefined) : '$';
+  };
   const spatial = (ifcClass: string, data: IfcData | undefined, name: string, parent: number, shape: number | null = null) => {
     const placement = placementIn(placements.get(parent) ?? null);
-    const head = `${guidFor(data)},$,${stepString(name)},${stepString(data?.description)},${stepString(data?.objectType)},${ref(placement)}`;
+    const head = `${guidFor(data)},${owner},${stepString(name)},${stepString(data?.description)},${stepString(data?.objectType)},${ref(placement)}`;
     const longName = stepString(data?.longName);
     const entity =
       ifcClass === 'IfcSite'
@@ -366,7 +423,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
           ? `IFCBUILDING(${head},$,${longName},.ELEMENT.,$,$,$)`
           : ifcClass === 'IfcBuildingStorey'
             ? `IFCBUILDINGSTOREY(${head},$,${longName},.ELEMENT.,$)`
-            : `IFCSPACE(${head},${shape ? ref(shape) : '$'},${longName},.ELEMENT.,${data?.predefinedType ? stepEnum(data.predefinedType) : '$'},$)`;
+            : `IFCSPACE(${head},${shape ? ref(shape) : '$'},${longName},.ELEMENT.,${spaceKind(data?.predefinedType)},$)`;
     const id = add(entity);
     placements.set(id, placement);
     push(aggregates, parent, id);
@@ -401,15 +458,24 @@ export const exportIfc = (editor: Editor, application: string): string => {
     parentElement: number | null,
     tag?: string,
   ) => {
-    const target = exportClass(data?.class);
+    const target = old ? exportClass2x3(data?.class) : exportClass(data?.class);
     const containerId = parentElement ? null : container && container.class !== 'IfcProject' ? container.id : storeyFor();
     const placement = placementIn(placements.get(parentElement ?? containerId!) ?? null);
     const keepsClass = target.name === data?.class?.replace(/(StandardCase|ElementedCase)$/, '');
     // a class we cannot write keeps its name as ObjectType of the proxy
-    const objectType = data?.objectType ?? (data?.class && !keepsClass ? data.class : undefined);
+    let objectType = data?.objectType ?? (data?.class && !keepsClass ? data.class : undefined);
+    let predefined = keepsClass ? data?.predefinedType : undefined;
+    if (old) {
+      // most classes of IFC 2x3 have no predefined type, or not this one
+      const known = predefined2x3(target.source, predefined);
+      if (predefined !== 'USERDEFINED' && (target.predefinedAt < 0 || known !== (predefined ?? known))) {
+        objectType ??= predefined === 'NOTDEFINED' ? undefined : predefined;
+      }
+      predefined = known;
+    }
     const attributes = [
       guidFor(data),
-      '$',
+      owner,
       stepString(name),
       stepString(data?.description),
       stepString(objectType),
@@ -418,7 +484,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
       '$',
     ];
     for (let i = attributes.length; i < target.attributes; i++) {
-      attributes.push(i === target.predefinedAt && data?.predefinedType && keepsClass ? stepEnum(data.predefinedType) : '$');
+      attributes.push(i === target.predefinedAt && predefined ? stepEnum(predefined) : '$');
     }
     const id = add(`${target.name.toUpperCase()}(${attributes.join(',')})`);
     placements.set(id, placement);
@@ -439,8 +505,9 @@ export const exportIfc = (editor: Editor, application: string): string => {
     }
     const type = typeOf(model, data);
     if (type) {
-      const key = `${data!.type}|${target.name}`;
-      (typeUse.get(key) ?? typeUse.set(key, { type, element: target, ids: [] }).get(key)!).ids.push(id);
+      const ofType = classOfType(target, type.class);
+      const key = `${data!.type}|${ofType.source}`;
+      (typeUse.get(key) ?? typeUse.set(key, { type, element: ofType, ids: [] }).get(key)!).ids.push(id);
     }
     return id;
   };
@@ -514,7 +581,7 @@ export const exportIfc = (editor: Editor, application: string): string => {
   walkLoose(model.root, new THREE.Matrix4(), null, null, undefined, rootData.projectName);
   walk(model.root, new THREE.Matrix4(), null, null);
   lines[project.id - 1] =
-    `#${project.id}=IFCPROJECT(${guidFor(rootData.project)},$,${stepString(rootData.projectName)},${stepString(rootData.project?.description)},$,${stepString(
+    `#${project.id}=IFCPROJECT(${guidFor(rootData.project)},${owner},${stepString(rootData.projectName)},${stepString(rootData.project?.description)},$,${stepString(
       rootData.project?.longName,
     )},$,(${ref(context)}),${ref(units)});`;
   if (rootData.project) {
@@ -523,14 +590,14 @@ export const exportIfc = (editor: Editor, application: string): string => {
 
   // relations
   for (const [parent, children] of aggregates) {
-    add(`IFCRELAGGREGATES(${guidFor()},$,$,$,${ref(parent)},${list(children.map(ref))})`);
+    add(`IFCRELAGGREGATES(${guidFor()},${owner},$,$,${ref(parent)},${list(children.map(ref))})`);
   }
   for (const [structure, elements] of contained) {
-    add(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${guidFor()},$,$,$,${list(elements.map(ref))},${ref(structure)})`);
+    add(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${guidFor()},${owner},$,$,${list(elements.map(ref))},${ref(structure)})`);
   }
   for (const [name, elements] of materialUse) {
-    const material = add(`IFCMATERIAL(${stepString(name)},$,$)`);
-    add(`IFCRELASSOCIATESMATERIAL(${guidFor()},$,$,$,${list(elements.map(ref))},${ref(material)})`);
+    const material = add(`IFCMATERIAL(${stepString(name)}${old ? '' : ',$,$'})`);
+    add(`IFCRELASSOCIATESMATERIAL(${guidFor()},${owner},$,$,${list(elements.map(ref))},${ref(material)})`);
   }
   const writeSets = (sets: IfcPropertySets | undefined, quantities: boolean) => {
     const written: number[] = [];
@@ -538,18 +605,22 @@ export const exportIfc = (editor: Editor, application: string): string => {
       const items: number[] = [];
       for (const [name, value] of Object.entries(values)) {
         if (!quantities) {
-          items.push(add(`IFCPROPERTYSINGLEVALUE(${stepString(name)},$,${stepValue(value)},$)`));
+          items.push(
+            add(
+              `IFCPROPERTYSINGLEVALUE(${stepString(name)},$,${stepValue(old && NEW_MEASURES.test(value.type) ? { ...value, type: 'IFCREAL' } : value)},$)`,
+            ),
+          );
         } else if (QUANTITY_TYPES.includes(value.type) && typeof value.value === 'number') {
           const amount = value.type === 'IFCQUANTITYCOUNT' ? stepReal(Math.round(value.value)) : stepReal(value.value);
-          items.push(add(`${value.type}(${stepString(name)},$,$,${amount},$)`));
+          items.push(add(`${value.type}(${stepString(name)},$,$,${amount}${old ? '' : ',$'})`));
         }
       }
       if (items.length) {
         written.push(
           add(
             quantities
-              ? `IFCELEMENTQUANTITY(${guidFor()},$,${stepString(setName)},$,$,${list(items.map(ref))})`
-              : `IFCPROPERTYSET(${guidFor()},$,${stepString(setName)},$,${list(items.map(ref))})`,
+              ? `IFCELEMENTQUANTITY(${guidFor()},${owner},${stepString(setName)},$,$,${list(items.map(ref))})`
+              : `IFCPROPERTYSET(${guidFor()},${owner},${stepString(setName)},$,${list(items.map(ref))})`,
           ),
         );
       }
@@ -562,17 +633,19 @@ export const exportIfc = (editor: Editor, application: string): string => {
   ];
   for (const { element: id, data } of propertyUse) {
     for (const set of writeAllSets(data)) {
-      add(`IFCRELDEFINESBYPROPERTIES(${guidFor()},$,$,$,(${ref(id)}),${ref(set)})`);
+      add(`IFCRELDEFINESBYPROPERTIES(${guidFor()},${owner},$,$,(${ref(id)}),${ref(set)})`);
     }
   }
   for (const { type, element: elementClass, ids } of typeUse.values()) {
     // a value of another class (or of IFC 2x3's styles) means nothing here
-    const predefined = type.class === `${elementClass.name}Type` ? type.predefinedType : undefined; // i18n-ignore – IFC class name
-    const { name, rest } = exportType(elementClass, predefined && stepEnum(predefined));
+    const predefined = type.class === `${elementClass.source}Type` ? type.predefinedType : undefined; // i18n-ignore – IFC class name
+    const { name, elementType, rest } = old
+      ? exportType2x3(elementClass, predefined)
+      : exportType(elementClass, predefined && stepEnum(predefined));
     const sets = writeAllSets(type);
     const attributes = [
       guidFor(type),
-      '$',
+      owner,
       stepString(type.name),
       stepString(type.description),
       '$',
@@ -580,11 +653,17 @@ export const exportIfc = (editor: Editor, application: string): string => {
       '$',
       '$',
       // IFC asks for it where the predefined type is USERDEFINED
-      stepString(type.elementType ?? (predefined === 'USERDEFINED' ? type.name : undefined)),
+      ...(elementType
+        ? [
+            stepString(
+              type.elementType ?? (predefined === 'USERDEFINED' ? type.name : rest.includes('.USERDEFINED.') ? predefined : undefined),
+            ),
+          ]
+        : []),
       ...rest,
     ];
     const id = add(`${name.toUpperCase()}(${attributes.join(',')})`);
-    add(`IFCRELDEFINESBYTYPE(${guidFor()},$,$,$,${list(ids.map(ref))},${ref(id)})`);
+    add(`IFCRELDEFINESBYTYPE(${guidFor()},${owner},$,$,${list(ids.map(ref))},${ref(id)})`);
   }
   for (const [name, representations] of layers) {
     add(`IFCPRESENTATIONLAYERASSIGNMENT(${stepString(name)},$,${list(representations.map(ref))},$)`);
@@ -595,9 +674,9 @@ export const exportIfc = (editor: Editor, application: string): string => {
   return [
     'ISO-10303-21;',
     'HEADER;',
-    "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
+    `FILE_DESCRIPTION(('ViewDefinition [${old ? 'CoordinationView_V2.0' : 'ReferenceView_V1.2'}]'),'2;1');`,
     `FILE_NAME(${stepString(fileName)},'${timestamp}',(''),(''),${stepString(application)},${stepString(application)},'');`,
-    "FILE_SCHEMA(('IFC4'));",
+    `FILE_SCHEMA(('${schema}'));`,
     'ENDSEC;',
     'DATA;',
     ...lines,

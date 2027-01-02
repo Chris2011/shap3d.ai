@@ -132,6 +132,8 @@ const PREDEFINED_AT: Record<string, number> = {
 
 export interface ElementClass {
   name: string;
+  /** the class of IFC4 it stands for – another one where IFC 2x3 has to write something more general */
+  source: string;
   attributes: number;
   /** index of PredefinedType, -1 = the class has none */
   predefinedAt: number;
@@ -142,11 +144,19 @@ export const exportClass = (ifcClass: string | undefined): ElementClass => {
   const name = (ifcClass ?? '').replace(/(StandardCase|ElementedCase)$/, '');
   const known = ELEMENT_ATTRIBUTES[name] ? name : 'IfcBuildingElementProxy';
   const attributes = ELEMENT_ATTRIBUTES[known];
-  return { name: known, attributes, predefinedAt: PREDEFINED_AT[known] ?? (attributes >= 9 ? 8 : -1) };
+  return { name: known, source: known, attributes, predefinedAt: PREDEFINED_AT[known] ?? (attributes >= 9 ? 8 : -1) };
 };
 
-/** The type object of an element class in IFC4: its name and the attributes after ElementType; `predefined` in STEP form. */
-export const exportType = (element: ElementClass, predefined = '.NOTDEFINED.'): { name: string; rest: string[] } => {
+export interface TypeClass {
+  name: string;
+  /** whether it has an ElementType */
+  elementType: boolean;
+  /** the attributes after that */
+  rest: string[];
+}
+
+/** The type object of an element class in IFC4; `predefined` in STEP form. */
+export const exportType = ({ source, predefinedAt }: ElementClass, predefined = '.NOTDEFINED.'): TypeClass => {
   const special: Record<string, string[]> = {
     // i18n-ignore-start – IFC class names and values
     IfcDoor: [predefined, '.NOTDEFINED.', '$', '$'],
@@ -155,7 +165,7 @@ export const exportType = (element: ElementClass, predefined = '.NOTDEFINED.'): 
     IfcMechanicalFastener: [predefined, '$', '$'],
     // i18n-ignore-end
   };
-  return { name: `${element.name}Type`, rest: special[element.name] ?? (element.predefinedAt < 0 ? [] : [predefined]) }; // i18n-ignore – IFC class name
+  return { name: `${source}Type`, elementType: true, rest: special[source] ?? (predefinedAt < 0 ? [] : [predefined]) }; // i18n-ignore – IFC class name
 };
 
 /** every class that can be chosen for a group, the spatial structure first */
