@@ -252,6 +252,7 @@ const deleteObject = (editor: Editor, input: Input) => {
   }
   editor.commit('remote.undo.delete', () => {
     parent.instances.delete(instance.id);
+    editor.model.purge(true);
   });
   editor.pruneSelection();
   editor.selectionChanged();

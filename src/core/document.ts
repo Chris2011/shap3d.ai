@@ -324,8 +324,11 @@ export class Model implements DefinitionRegistry {
     return `${base}#${i}`;
   }
 
-  /** Definitions (groups/components) that no instance refers to any more; `groups`: only what no component to place needs either. */
-  unusedDefinitions(groups = false): number[] {
+  /**
+   * Definitions (groups/components) that no instance refers to any more; `groups`: only what no component to place needs
+   * either – but for those in `dropped`.
+   */
+  unusedDefinitions(groups = false, dropped?: Set<number>): number[] {
     const used = new Set<number>();
     const walk = (entities: Entities) => {
       for (const instance of entities.instances.values()) {
@@ -338,7 +341,7 @@ export class Model implements DefinitionRegistry {
     walk(this.root);
     if (groups) {
       for (const definition of this.definitions.values()) {
-        if (definition.isComponent && !used.has(definition.id)) {
+        if (definition.isComponent && !used.has(definition.id) && !dropped?.has(definition.id)) {
           used.add(definition.id);
           walk(definition.entities);
         }
@@ -347,9 +350,9 @@ export class Model implements DefinitionRegistry {
     return [...this.definitions.keys()].filter((id) => !used.has(id));
   }
 
-  /** Remove definitions that are not referenced anymore; `groups`: components stay, they can be placed again. */
-  purge(groups = false) {
-    for (const id of this.unusedDefinitions(groups)) {
+  /** Remove definitions that are not referenced anymore; `groups`: components stay but for the `dropped`, they can be placed again. */
+  purge(groups = false, dropped?: Set<number>) {
+    for (const id of this.unusedDefinitions(groups, dropped)) {
       this.definitions.delete(id);
     }
   }

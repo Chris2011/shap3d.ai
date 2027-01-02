@@ -160,6 +160,7 @@ export const runJson = (editor: Editor, text: string): RunResult => {
       } else if (doc.zoomExtents !== false) {
         api.zoomExtents();
       }
+      api.tidy();
     });
     api.afterRun();
     return { ok: true, logs: api.logs, durationMs: performance.now() - startedAt };

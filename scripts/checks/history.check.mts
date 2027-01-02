@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import { packSnapshot, stepsToDrop, unpackSnapshot, type PackedSnapshot } from '../../src/engine/history.ts';
 import type * as DocumentModule from '../../src/core/document.ts';
 import type * as ModelModule from '../../src/core/model.ts';
+import type * as WorkerModule from '../../src/scripting/scriptWorker.ts';
 
 // ------------------------------------------------------------ texts
 const snapshot = (name: string, ...contents: string[]) => ({
@@ -99,6 +100,41 @@ try {
   other.definitions.set(nut.id, nut);
   paste(other);
   assert.ok(names(other).includes('nut') && names(other).includes('screw'));
+
+  // ---------------------------------------------------------- scripts
+  // a worker's own listener – not wanted here
+  Object.assign(globalThis, { addEventListener: () => {} });
+  const { run } = (await server.ssrLoadModule('/src/scripting/scriptWorker.ts')) as typeof WorkerModule;
+  const script = (code: string, seed?: unknown) => {
+    const result = run({ code, seed });
+    assert.ok(result.ok, result.error);
+    return result.model as { definitions: { name: string; isComponent: boolean }[]; root: { instances: unknown[] } };
+  };
+  const shelves = script("s3d.group('A', () => s3d.box([0, 0, 0], 1, 1, 1)); s3d.component('C', () => s3d.box([3, 0, 0], 1, 1, 1));");
+  const count = shelves.definitions.length;
+  assert.equal(script('s3d.clear();', shelves).definitions.length, 0, 'nothing stays of an emptied model');
+  // run again and again, as while writing it
+  let again: unknown = shelves;
+  for (let runs = 0; runs < 3; runs++) {
+    again = script(
+      "s3d.clear(); s3d.group('A', () => s3d.box([0, 0, 0], 1, 1, 1)); s3d.component('C', () => s3d.box([3, 0, 0], 1, 1, 1));",
+      again,
+    );
+  }
+  assert.equal((again as typeof shelves).definitions.length, count, 'no leftovers of the runs before');
+  const nested = script("s3d.clear(); s3d.component('D', () => s3d.box([0, 0, 0], 1, 1, 1));", shelves).definitions;
+  assert.deepEqual(
+    nested.filter((definition) => definition.isComponent).map((definition) => definition.name),
+    ['D'],
+    'a new one stays, placed or not',
+  );
+  const left = script('s3d.editor.model.root.instances.clear();', shelves);
+  assert.ok(left.definitions.length && left.definitions.some((definition) => definition.isComponent), 'without clear a component stays');
+  assert.ok(left.definitions.length < count, 'the group is gone');
+  // a handle still copies what was cleared
+  const copied = script("const g = s3d.group('A', () => s3d.box([0, 0, 0], 1, 1, 1)); s3d.clear(); g.copy([5, 0, 0]);");
+  assert.equal(copied.root.instances.length, 1);
+  assert.ok(copied.definitions.length);
 } finally {
   await server.close();
 }

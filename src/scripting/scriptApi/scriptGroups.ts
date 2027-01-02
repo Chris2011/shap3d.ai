@@ -82,6 +82,15 @@ export class ScriptGroups extends ScriptBase {
       this.editor.model.dimensions = [];
       this.editor.model.labels = [];
       this.editor.model.sections = [];
+      this.cleared = new Set(this.editor.model.definitions.keys());
     }
+  }
+  private cleared?: Set<number>;
+  /**
+   * at the script's end, inside its undo step: deleted groups leave the model, and the components from before a `clear`
+   * that are not placed again. Not at once – the script may still copy what it has a handle of
+   */
+  tidy() {
+    this.editor.model.purge(true, this.cleared);
   }
 }

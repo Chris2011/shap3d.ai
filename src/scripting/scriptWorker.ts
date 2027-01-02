@@ -113,6 +113,7 @@ export const run = (request: ScriptWorkerRequest): ScriptWorkerResponse => {
     } else if (result !== undefined) {
       api.logs.push({ kind: 'result', text: typeof result === 'string' ? result : JSON.stringify(result) });
     }
+    api.tidy();
     api.afterRun(); // harmless here: routes the camera command through the stub rig above
     return {
       ok: true,

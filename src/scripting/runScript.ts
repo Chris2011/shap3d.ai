@@ -45,6 +45,7 @@ export const runScript = (editor: Editor, code: string, label = 'undo.script'): 
       } else if (result !== undefined) {
         api.logs.push({ kind: 'result', text: typeof result === 'string' ? result : JSON.stringify(result) });
       }
+      api.tidy();
     });
     api.afterRun();
     return { ok: true, logs: api.logs, durationMs: performance.now() - startedAt };

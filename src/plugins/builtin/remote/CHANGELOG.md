@@ -7,6 +7,10 @@
 - The connection listens for focus and visibility with `useEventListener` (VueUse) instead of own listeners.
 - An icon of its own in the plugin manager.
 
+### Fixed
+
+- A deleted group leaves the model, in the file and in memory too.
+
 ### Security
 
 - REST, MCP, AI proxy and converter check the Host header (DNS rebinding) and the connection: from elsewhere only with the token `S3D_REMOTE_TOKEN`. Browsers only from the app's own origin – not from another port of this computer.

@@ -67,6 +67,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [OpenSCAD](plugins/openscad/CHANGELOG.md) (package)                    | **1.2.0** | **1.4.0** | **1.4.1** |
 | [IFC](plugins/ifc/CHANGELOG.md) (package)                              | –         | –         | –         | –         | **1.0.0** | 1.0.0     |
 
+## [Unreleased]
+
+### Fixed
+
+- **What a script deletes leaves the model**, in the file and in memory too, and `s3d.clear()` takes the old components along unless the script places them again. Until now a script run again and again with `s3d.clear()` left a hidden copy of everything each time.
+
 ## [0.40.0] – 2027-01-01
 
 ### Added
