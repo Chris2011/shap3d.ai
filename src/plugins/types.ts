@@ -12,6 +12,7 @@ import type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 import type { PluginAtmosphere, PluginLight, PluginSun } from '../engine/pluginLighting';
 import type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
 import type { MotionSource } from '../engine/exportMotion';
+import type { SceneExtra } from '../engine/scenes';
 import type { ApiCategory } from '../scripting/catalog';
 import type { ContextMenuEntry, StatusBarItem, TopBarButton } from './uiExtensions';
 import type { ViewRequest, ViewLines } from '../engine/viewRender';
@@ -27,6 +28,7 @@ export type { DataChange, DataTarget, PluginDataFormat } from './pluginData';
 export type { PluginLight, PluginAtmosphere, PluginSun } from '../engine/pluginLighting';
 export type { DisplayLook, DisplayMaterialLook, DisplaySkin } from '../engine/viewer';
 export type { MotionSource } from '../engine/exportMotion';
+export type { SceneExtra } from '../engine/scenes';
 
 /**
  * A Shap3D.ai plugin: an ES module whose default export is this object.
@@ -463,6 +465,12 @@ export interface PluginContext {
      * `place` and `skin` show then. Returns how to take it back.
      */
     motion: (source: MotionSource) => () => void;
+    /**
+     * keeps what the plugin shows with scenes: `capture` gives it as plain JSON when a scene is added or updated
+     * (undefined: nothing), `apply` shows it when one is chosen – undefined for scenes without it. Returns how to
+     * take it back.
+     */
+    scenes: (extra: SceneExtra) => () => void;
   };
   /**
    * A view of the model rendered on demand – camera, style, hidden tags, size and an optional drawing scale

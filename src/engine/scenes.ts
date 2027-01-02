@@ -23,12 +23,35 @@ export const viewThumbnail = (editor: Editor, width = 192): string | undefined =
   }
 };
 
-/** What a scene stores: camera, style, hidden tags and a preview image. */
-export const captureScene = (editor: Editor): Omit<Scene, 'id' | 'name'> => ({
+/** what a plugin adds to scenes: what it shows now as plain JSON (undefined: nothing), and showing it again */
+export interface SceneExtra {
+  capture: () => unknown;
+  apply: (value: unknown) => void;
+}
+/** by plugin id */
+export const sceneExtras = new Map<string, SceneExtra>();
+
+/** what the plugins show now – data of plugins that are off stays as `previous` has it */
+const capturePlugins = (previous?: Scene['pluginData']) => {
+  const data = { ...previous };
+  for (const [id, extra] of sceneExtras) {
+    const value = extra.capture();
+    if (value === undefined) {
+      delete data[id];
+    } else {
+      data[id] = value;
+    }
+  }
+  return Object.keys(data).length ? data : undefined;
+};
+
+/** What a scene stores: camera, style, hidden tags, what plugins add and a preview image – `previous`: the scene it updates. */
+export const captureScene = (editor: Editor, previous?: Scene): Omit<Scene, 'id' | 'name'> => ({
   camera: editor.viewer.rig.getState(),
   style: { ...editor.model.settings.style },
   hiddenTags: editor.model.tags.filter((tag) => !tag.visible).map((tag) => tag.name),
   thumbnail: viewThumbnail(editor),
+  pluginData: capturePlugins(previous?.pluginData),
 });
 
 /** Adds a scene from the current view (one undo step) and makes it the active one. */
@@ -39,7 +62,7 @@ export const addScene = (editor: Editor) => {
   return scene;
 };
 
-/** Jump to a scene: camera, style and tag visibility (Szenen panel, scene tabs and command palette). */
+/** Jump to a scene: camera, style, tag visibility and what plugins added (Szenen panel, scene tabs and command palette). */
 export const applyScene = (editor: Editor, scene: Scene) => {
   sceneState.active = scene.id;
   editor.viewer.rig.applyState(scene.camera, true);
@@ -51,6 +74,9 @@ export const applyScene = (editor: Editor, scene: Scene) => {
     for (const tag of editor.model.tags) {
       tag.visible = !scene.hiddenTags.includes(tag.name);
     }
+  }
+  for (const [id, extra] of sceneExtras) {
+    extra.apply(scene.pluginData?.[id]);
   }
   editor.invalidate();
 };

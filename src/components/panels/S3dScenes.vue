@@ -49,7 +49,7 @@ const add = () => addScene(editor);
 const update = () => {
   const scene = editor.model.scenes.find((entry) => entry.id === sel.value);
   if (scene) {
-    editor.commit('undo.updateScene', () => Object.assign(scene, captureScene(editor)));
+    editor.commit('undo.updateScene', () => Object.assign(scene, captureScene(editor, scene)));
   }
 };
 const go = (scene: Scene) => applyScene(editor, scene);

@@ -131,6 +131,8 @@ export interface Scene {
   hiddenTags?: string[];
   /** small JPEG of the view (data URL) – shown when hovering the scene tab */
   thumbnail?: string;
+  /** what plugins keep with the scene, by plugin id (see engine/scenes.ts) – plain JSON, kept while the plugin is off */
+  pluginData?: Record<string, unknown>;
 }
 
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';

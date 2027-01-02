@@ -69,6 +69,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ## [Unreleased]
 
+### Added
+
+- **Plugins keep what they show with a scene** (`display.scenes` for plugins): the exploded view of the _Animation_ plugin is part of a scene now.
+
 ### Fixed
 
 - **What a script deletes leaves the model**, in the file and in memory too, and `s3d.clear()` takes the old components along unless the script places them again. Until now a script run again and again with `s3d.clear()` left a hidden copy of everything each time.

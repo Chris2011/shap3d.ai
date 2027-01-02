@@ -30,6 +30,7 @@ import {
   workspaceState,
 } from './uiExtensions';
 import { renderViewImage, renderViewLines } from '../engine/viewRender';
+import { sceneExtras } from '../engine/scenes';
 import { drillHolesAt } from '../engine/commands/holes';
 import { registerShaderResolver, registerSurfaceShader } from '../engine/surfaceShaders';
 import { swatchStyle } from '../utils/materialSwatch';
@@ -679,6 +680,10 @@ export const createPluginContext = (
         motion: (source) => {
           editor.viewer.motionSources.add(source);
           return track(() => editor.viewer.motionSources.delete(source));
+        },
+        scenes: (extra) => {
+          sceneExtras.set(plugin.id, extra);
+          return track(() => sceneExtras.delete(plugin.id));
         },
       };
     })(),
