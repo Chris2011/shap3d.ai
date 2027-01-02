@@ -1,7 +1,7 @@
-// IFC (BIM) for Shap3D.ai – reads IFC files with web-ifc (WebAssembly) and writes IFC4.
+// IFC (BIM) for Shap3D.ai – reads IFC files with web-ifc (WebAssembly) and writes IFC4 and IFC 2x3.
 // - opens .ifc files (Import… / drag & drop): IFC 2x3, IFC 4, IFC 4.3
 // - the spatial structure and one group per element, the IFC class as tag, GlobalId and property sets on the group
-// - exports the model as IFC4
+// - exports the model as IFC4 or IFC 2x3
 // - the "IFC properties" panel to see and set the IFC class of a group
 // web-ifc is not part of this module: it ships next to it in the package (web-ifc-api.js, web-ifc.wasm)
 // and is loaded on the first import. All texts are message keys (i18n/<language>.json).
@@ -9,7 +9,7 @@ import type { Editor } from '../../../src/engine/editor';
 import type { Instance } from '../../../src/core/model';
 import type { S3dPlugin } from '../../../src/plugins/types';
 import type { ScriptApi } from '../../../src/scripting/api';
-import { exportIfc } from './exportIfc';
+import { exportIfc, type IfcSchema } from './exportIfc';
 import { ensureClassTag, IFC_PLUGIN, ifcHolder, ifcOf, setIfc, type IfcData } from './ifcData';
 import { scriptValue, withProperty, type ScriptValue } from './ifcProperties';
 import { importIfc } from './importIfc';
@@ -48,13 +48,16 @@ const plugin: S3dPlugin = {
       import: importIfc,
     });
 
-    context.files.registerExporter({
-      id: 'ifc4',
-      label: 'IFC4',
-      fileName: (editor) => `${editor.model.name || 'model'}.ifc`, // i18n-ignore – file name
-      mimeType: 'application/x-step',
-      export: (editor) => exportIfc(editor, `Shap3D.ai IFC plugin ${VERSION}`), // i18n-ignore – application name in the file
-    });
+    const registerExport = (id: string, label: string, schema: IfcSchema) =>
+      context.files.registerExporter({
+        id,
+        label,
+        fileName: (editor) => `${editor.model.name || 'model'}.ifc`, // i18n-ignore – file name
+        mimeType: 'application/x-step',
+        export: (editor) => exportIfc(editor, `Shap3D.ai IFC plugin ${VERSION}`, schema), // i18n-ignore – application name in the file
+      });
+    registerExport('ifc4', 'IFC4', 'IFC4');
+    registerExport('ifc2x3', 'IFC 2x3', 'IFC2X3');
 
     context.panels.register({ id: 'properties', label: 'ifc.panel.title', icon: 'tags', component: createPanel(context), tile: 'last' });
 

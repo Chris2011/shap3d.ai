@@ -6,7 +6,7 @@
     "ifc": {
       "plugin": {
         "name": "IFC (BIM)",
-        "description": "Ouvre les fichiers IFC (IFC 2x3, IFC 4, IFC 4.3) sous forme de groupes imbriqués avec leurs classes IFC comme balises, leurs GlobalId et leurs jeux de propriétés, et exporte le modèle en IFC4. Le lecteur IFC (web-ifc) est chargé lors de la première importation."
+        "description": "Ouvre les fichiers IFC (IFC 2x3, IFC 4, IFC 4.3) sous forme de groupes imbriqués avec leurs classes IFC comme balises, leurs GlobalId et leurs jeux de propriétés, et exporte le modèle en IFC4 ou IFC 2x3. Le lecteur IFC (web-ifc) est chargé lors de la première importation."
       },
       "errors": {
         "unreadable": "Le fichier IFC n’a pas pu être lu.",

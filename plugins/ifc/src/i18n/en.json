@@ -6,7 +6,7 @@
     "ifc": {
       "plugin": {
         "name": "IFC (BIM)",
-        "description": "Opens IFC files (IFC 2x3, IFC 4, IFC 4.3) as nested groups with their IFC classes as tags, GlobalIds and property sets, and exports the model as IFC4. The IFC reader (web-ifc) is loaded on the first import."
+        "description": "Opens IFC files (IFC 2x3, IFC 4, IFC 4.3) as nested groups with their IFC classes as tags, GlobalIds and property sets, and exports the model as IFC4 or IFC 2x3. The IFC reader (web-ifc) is loaded on the first import."
       },
       "errors": {
         "unreadable": "The IFC file could not be read.",

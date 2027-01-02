@@ -6,7 +6,7 @@
     "ifc": {
       "plugin": {
         "name": "IFC (BIM)",
-        "description": "يفتح ملفات IFC (IFC 2x3 وIFC 4 وIFC 4.3) كمجموعات متداخلة مع فئات IFC كوسوم ومعرّفات GlobalId ومجموعات الخصائص، ويصدّر النموذج بصيغة IFC4. يُحمَّل قارئ IFC ‏(web-ifc) عند أول استيراد."
+        "description": "يفتح ملفات IFC (IFC 2x3 وIFC 4 وIFC 4.3) كمجموعات متداخلة مع فئات IFC كوسوم ومعرّفات GlobalId ومجموعات الخصائص، ويصدّر النموذج بصيغة IFC4 أو IFC 2x3. يُحمَّل قارئ IFC ‏(web-ifc) عند أول استيراد."
       },
       "errors": {
         "unreadable": "تعذّرت قراءة ملف IFC.",

@@ -8,6 +8,7 @@ import type * as DocumentModule from '../../../src/core/document.ts';
 import type * as ExportModule from '../src/exportIfc.ts';
 import { readIfc, type ProductNode } from '../src/ifcRead.ts';
 import type * as CopiesModule from '../src/ifcCopies.ts';
+import type * as ClassesModule from '../src/ifcClasses.ts';
 import type * as DataModule from '../src/ifcData.ts';
 import type * as RuntimeModule from '../src/runtime.ts';
 
@@ -55,7 +56,7 @@ const pyramid = () => {
   }
   return { model, definition };
 };
-const write = (model: InstanceType<typeof Model>) => exportIfc({ model } as never, 'test');
+const write = (model: InstanceType<typeof Model>, schema?: ExportModule.IfcSchema) => exportIfc({ model } as never, 'test 1.0', schema);
 const read = async (text: string) => {
   const nodes: ProductNode[] = [];
   const collect = (node: ProductNode) => {
@@ -246,4 +247,117 @@ test('a further file shares the origin only when it is close by on the same map'
   assert.equal(sharedOrigin(place, undefined, [9000, 0, 0]), undefined);
   assert.equal(sharedOrigin(place, { eastings: 1 } as never, [1030, 20, 3]), undefined);
   assert.equal(sharedOrigin(undefined, undefined, [0, 0, 0]), undefined);
+});
+
+/** every line of a file against its schema: a known entity with as many attributes as it has there (but for the derived ones, *) */
+const checkLines = async (text: string, schema: 'IFC4' | 'IFC2X3') => {
+  const known = ((await import(urls.api)) as Record<string, Record<string, { length: number }>>)[schema];
+  const entities = new Map(Object.entries(known).map(([name, entity]) => [name.toUpperCase(), entity.length]));
+  for (const line of text.match(/^#\d+=.*$/gm)!) {
+    const [, name, values] = /=(\w+)\((.*)\);$/.exec(line)!;
+    let depth = 0;
+    const attributes = [...values.replace(/'[^']*'/g, '').replaceAll('*,', '')].filter((character) => {
+      depth += character === '(' ? 1 : character === ')' ? -1 : 0;
+      return character === ',' && !depth;
+    }).length;
+    assert.equal(attributes + 1, entities.get(name), `${schema}: ${line}`);
+  }
+};
+
+test('every class is written as the schema has it, with its type', async () => {
+  const { CLASS_CHOICES } = await load<typeof ClassesModule>('/plugins/ifc/src/ifcClasses.ts');
+  const { model, definition } = pyramid();
+  const types: DataModule.IfcTypes = {};
+  model.materials.push({ name: 'Oak', color: '#aa7744', opacity: 0.5 } as never);
+  CLASS_CHOICES.forEach((ifcClass, index) => {
+    const copy = model.root.addInstance(definition, new THREE.Matrix4().setPosition(index * 5, 0, 0), ifcClass);
+    copy.material = 'Oak';
+    types[ifcClass] = { class: `${ifcClass}Type`, name: ifcClass, predefinedType: 'USERDEFINED' };
+    const quantities = { Base: { Width: { value: 1, type: 'IFCQUANTITYLENGTH' } } };
+    const properties = { Own: { Loud: { value: 3, type: 'IFCSOUNDPOWERLEVELMEASURE' } } };
+    copy.pluginData = { ifc: { class: ifcClass, type: ifcClass, quantities, properties } };
+  });
+  model.pluginData = { ifc: { types } };
+  for (const schema of ['IFC4', 'IFC2X3'] as const) {
+    const text = write(model, schema);
+    await checkLines(text, schema);
+    const names = (await read(text)).map((node) => node.name);
+    assert.deepEqual(
+      // web-ifc keeps the bodies of spaces to itself
+      CLASS_CHOICES.filter((ifcClass) => ifcClass !== 'IfcSpace' && !names.includes(ifcClass)),
+      [],
+      schema,
+    );
+  }
+});
+
+test('IFC 2x3: bodies, colours, more general classes with their type', async () => {
+  const { model, definition } = pyramid();
+  model.materials.push({ name: 'Oak', color: '#aa7744', opacity: 0.5 } as never);
+  // a pyramid without its bottom is no solid
+  const open = model.newDefinition('Open', false);
+  const corners = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)];
+  open.entities.createFaceRaw(
+    corners.map((corner) => open.entities.addVertex(corner)),
+    [],
+  );
+  const map = { eastings: 1, northings: 2, height: 3, scale: 1, system: { name: 'EPSG:25833' } };
+  model.pluginData = {
+    ifc: {
+      place: { origin: [0, 0, 0], map },
+      types: {
+        pump: { class: 'IfcPumpType', name: 'P1', predefinedType: 'CIRCULATOR' },
+        wall: { class: 'IfcWallType', name: 'W1', predefinedType: 'SOLIDWALL' },
+      },
+    },
+  };
+  const elements = [
+    { class: 'IfcPump', type: 'pump' },
+    // as it is read from IFC 2x3
+    { class: 'IfcFlowMovingDevice', type: 'pump' },
+    { class: 'IfcWall', type: 'wall', predefinedType: 'SOLIDWALL' },
+    { class: 'IfcSlab', predefinedType: 'ROOF' },
+    { class: 'IfcRoof', predefinedType: 'FREEFORM' },
+    { class: 'IfcChimney' },
+  ];
+  elements.forEach((data, index) => {
+    const copy = model.root.addInstance(definition, new THREE.Matrix4().setPosition(index * 5, 0, 0), `${index}`);
+    copy.pluginData = { ifc: data };
+    copy.material = 'Oak';
+  });
+  model.root.addInstance(open, new THREE.Matrix4(), '6');
+  const text = write(model, 'IFC2X3');
+  await checkLines(text, 'IFC2X3');
+  assert.match(text, /FILE_SCHEMA\(\('IFC2X3'\)\)/);
+  assert.equal(count(text, 'IFCFACETEDBREP'), 1);
+  assert.equal(count(text, 'IFCFACEBASEDSURFACEMODEL'), 1);
+  assert.equal(count(text, 'IFCMAPCONVERSION'), 0);
+
+  const { types } = await readIfc(urls, new TextEncoder().encode(text));
+  const nodes = (await read(text)).sort((a, b) => Number(a.name) - Number(b.name));
+  const upper = (node: ProductNode) => [node.data.class.toUpperCase(), node.data.objectType, node.data.predefinedType];
+  assert.deepEqual(nodes.slice(0, 4).map(upper), [
+    ['IFCFLOWMOVINGDEVICE', 'IfcPump', undefined],
+    ['IFCFLOWMOVINGDEVICE', undefined, undefined],
+    ['IFCWALL', 'SOLIDWALL', undefined],
+    ['IFCSLAB', undefined, 'ROOF'],
+  ]);
+  assert.deepEqual(
+    nodes
+      .slice(4, 6)
+      .map(upper)
+      .map(([name, objectType]) => [name, objectType]),
+    [
+      ['IFCROOF', undefined],
+      ['IFCBUILDINGELEMENTPROXY', 'IfcChimney'],
+    ],
+  );
+  const [pump, same, wall] = nodes.map((node) => types[node.data.type!]);
+  assert.equal(pump, same);
+  assert.deepEqual([pump.class, pump.predefinedType], ['IfcPumpType', 'CIRCULATOR']);
+  assert.deepEqual([wall.class, wall.predefinedType, wall.elementType], ['IfcWallType', 'USERDEFINED', 'SOLIDWALL']);
+  assert.deepEqual([...new Set(nodes[0].mesh!.colors)], ['#aa7744|0.50']);
+  for (const node of nodes.slice(0, 6)) {
+    assert.ok(Math.abs(volume(node) - 1) < 1e-3, `${node.name}: ${volume(node)}`);
+  }
 });

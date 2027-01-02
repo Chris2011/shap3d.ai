@@ -49,7 +49,7 @@ With the plugin switched on, _OpenSCAD_ also shows up when you right-click an ob
 
 ## The IFC plugin
 
-The package in [`plugins/ifc/`](../../plugins/ifc) opens **IFC** files (BIM: Revit, ArchiCAD, Allplan, SketchUp …) and exports the model as **IFC4**. It reads them with [web-ifc](https://github.com/ThatOpen/engine_web-ifc) as WebAssembly – no server or converter, so it also works in the desktop app and a static deployment. web-ifc (MPL-2.0, about 7.5 MB) ships in the package, not in the app, and is only loaded on the first IFC import.
+The package in [`plugins/ifc/`](../../plugins/ifc) opens **IFC** files (BIM: Revit, ArchiCAD, Allplan, SketchUp …) and exports the model as **IFC4** or **IFC 2x3**. It reads them with [web-ifc](https://github.com/ThatOpen/engine_web-ifc) as WebAssembly – no server or converter, so it also works in the desktop app and a static deployment. web-ifc (MPL-2.0, about 7.5 MB) ships in the package, not in the app, and is only loaded on the first IFC import.
 
 ```bash
 cd plugins/ifc
@@ -60,7 +60,7 @@ npm run build
 Then _Plugins › Load plugin folder…_ and pick `plugins/ifc/dist`.
 
 - **Import** of IFC 2x3, IFC 4 and IFC 4.3: project › site › building › storey and aggregated elements become nested groups, each IFC class becomes a tag (spaces, zones and openings start hidden), and the IFC class, GlobalId, attributes, property sets and quantities (in metres) are kept on the group. Elements that place the same geometry become copies of one component.
-- **Export as IFC4** (_Export › IFC4_): spatial structure from classified groups (or a default storey), elements in their IFC class, triangulated geometry with materials and colours, property sets and quantities; GlobalIds and coordinates of imported elements are written back.
+- **Export as IFC4 or IFC 2x3** (_Export › IFC4_ / _IFC 2x3_): spatial structure from classified groups (or a default storey), elements in their IFC class, triangulated geometry with materials and colours, property sets and quantities; GlobalIds and coordinates of imported elements are written back.
 - **IFC properties** panel (right-click › _IFC properties…_): shows the IFC data of a group, sets its class and edits its properties; `s3d.ifc(group, { class, properties })` does so in scripts.
 - **Limits:** triangles only (no parametric walls), types are read-only, 200,000 triangles per import.
 

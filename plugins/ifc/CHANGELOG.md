@@ -1,5 +1,15 @@
 # Changelog – IFC (BIM) plugin
 
+## [Unreleased]
+
+### Added
+
+- **Export as IFC 2x3** (_Export › IFC 2x3_), for programs that do not read IFC4. Classes IFC 2x3 lacks become their more general one (a pump an `IfcFlowMovingDevice`) with the class as object type; closed groups become breps, so that volumes can be taken off.
+
+### Fixed
+
+- Elements of a general class with a more specific type, as IFC 2x3 files have them (`IfcFlowTerminal` of an `IfcSanitaryTerminalType`), keep that type on export.
+
 ## [1.1.0] – Shap3D.ai 0.40.0
 
 ### Added
