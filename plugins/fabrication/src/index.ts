@@ -14,7 +14,7 @@ import PLUGIN_ICON from '../docs/icon.svg?raw';
 const fabricationPlugin: S3dPlugin = {
   id: 'fabrication',
   name: 'fabrication.plugin.name',
-  version: '1.1.0',
+  version: '1.2.0',
   author: 'Shap3D.ai',
   icon: PLUGIN_ICON,
   description: 'fabrication.plugin.description',

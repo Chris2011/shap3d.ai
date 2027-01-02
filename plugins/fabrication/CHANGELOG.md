@@ -1,6 +1,6 @@
 # Changelog – Sections for fabrication
 
-## [Unreleased]
+## [1.2.0] – 2027-01-02 · Shap3D.ai 0.41.0
 
 ### Added
 

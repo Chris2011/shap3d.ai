@@ -1,6 +1,6 @@
 {
   "name": "s3d-plugin-ifc",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "IFC (BIM) for Shap3D.ai: opens IFC 2x3, IFC 4 and IFC 4.3 files as nested groups with IFC classes, GlobalIds and property sets, and exports the model as IFC4 or IFC 2x3 – with web-ifc as WebAssembly.",
   "license": "Apache-2.0",

@@ -1,6 +1,6 @@
 # Changelog – IFC (BIM) plugin
 
-## [Unreleased]
+## [1.2.0] – Shap3D.ai 0.41.0
 
 ### Added
 
