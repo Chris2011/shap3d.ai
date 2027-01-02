@@ -10,7 +10,10 @@
       },
       "fields": {
         "axis": "Schnitte quer zur",
+        "cross": "Zweite Schar quer zur",
         "spacing": "Abstand = Plattenstärke (mm)",
+        "crossSpacing": "Abstand der Platten (mm)",
+        "thickness": "Materialstärke = Schlitzbreite (mm)",
         "width": "Arbeitsfläche Breite (mm)",
         "height": "Arbeitsfläche Höhe (mm)",
         "gap": "Abstand zwischen Platten (mm)"
@@ -18,14 +21,17 @@
       "axes": {
         "x": "Roten Achse (x)",
         "y": "Grünen Achse (y)",
-        "z": "Blauen Achse (z)"
+        "z": "Blauen Achse (z)",
+        "none": "Keine – einzelner Stapel"
       },
       "panel": {
         "select": "Wähle die Gruppen aus, die geschnitten werden sollen – ein geschlossener Körper gibt geschlossene Platten.",
         "summary": "{plates} Platten auf {sheets} Bögen",
         "save": "SVG speichern",
         "saveDxf": "DXF speichern",
-        "hint": "Die Schnitte erscheinen im Modell, solange dieses Panel offen ist. Jede Platte trägt ihre Nummer in der Mitte; staple sie in dieser Reihenfolge."
+        "hint": "Die Schnitte erscheinen im Modell, solange dieses Panel offen ist. Jede Platte trägt ihre Nummer in der Mitte; staple sie in dieser Reihenfolge.",
+        "noCross": "Keine Platten: Das Material muss dünner sein als der Abstand der Platten, und mehr als 100 Platten je Schar gehen nicht.",
+        "crossHint": "Platten 1–{count} zuerst aufstellen, Schlitze nach oben; die übrigen von oben in ihre Schlitze stecken. Für festen oder lockeren Sitz die Schlitzbreite um ein Zehntel ändern. Körper mit Hohlräumen können in Teile zerfallen."
       },
       "export": "Fertigungs-Schnitte (SVG)",
       "exportDxf": "Fertigungs-Schnitte (DXF)",
@@ -34,7 +40,7 @@
         "settings": "Einstellungen der Schnitte"
       },
       "script": {
-        "slices": "Setzt die Schnitte (Achse, Abstand, Arbeitsfläche und Abstand in Metern) und gibt zurück, wie viele Platten die Auswahl ergibt."
+        "slices": "Setzt die Schnitte (Achse, Abstand, Arbeitsfläche und Abstand in Metern) und gibt zurück, wie viele Platten die Auswahl ergibt. Mit cross entsteht eine zweite Schar Platten quer dazu, beide zum Zusammenstecken geschlitzt (thickness: Materialstärke)."
       }
     }
   }

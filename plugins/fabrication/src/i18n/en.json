@@ -10,7 +10,10 @@
       },
       "fields": {
         "axis": "Cut across",
+        "cross": "Second stack across the",
         "spacing": "Spacing = plate thickness (mm)",
+        "crossSpacing": "Distance between plates (mm)",
+        "thickness": "Material thickness = slot width (mm)",
         "width": "Bed width (mm)",
         "height": "Bed height (mm)",
         "gap": "Gap between plates (mm)"
@@ -18,14 +21,17 @@
       "axes": {
         "x": "Red axis (x)",
         "y": "Green axis (y)",
-        "z": "Blue axis (z)"
+        "z": "Blue axis (z)",
+        "none": "None – a single stack"
       },
       "panel": {
         "select": "Select the groups to cut – a closed body gives closed plates.",
         "summary": "{plates} plates on {sheets} sheets",
         "save": "Save SVG",
         "saveDxf": "Save DXF",
-        "hint": "The cuts show in the model while this panel is open. Each plate is numbered in the middle of its box; stack them in that order."
+        "hint": "The cuts show in the model while this panel is open. Each plate is numbered in the middle of its box; stack them in that order.",
+        "noCross": "No plates: the material must be thinner than the distance between plates, and a stack can have no more than 100.",
+        "crossHint": "Set up plates 1–{count} first, slots up; push the others into them from above. For a tighter or looser fit change the slot width by a tenth. Bodies with cavities may fall in pieces."
       },
       "export": "Sections for fabrication (SVG)",
       "exportDxf": "Sections for fabrication (DXF)",
@@ -34,7 +40,7 @@
         "settings": "Settings for sections"
       },
       "script": {
-        "slices": "Sets the sections (axis, spacing, bed and gap in metres) and returns how many plates the selection gives."
+        "slices": "Sets the sections (axis, spacing, bed and gap in metres) and returns how many plates the selection gives. With cross there is a second stack of plates across the first, both slotted to plug together (thickness: of the material)."
       }
     }
   }

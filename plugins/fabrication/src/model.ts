@@ -5,12 +5,13 @@ import type { Matrix4 } from 'three';
 import type { Entities, Instance } from '../../../src/core/model';
 import type { PluginContext } from '../../../src/plugins/types';
 import { DEFAULT_SHEET, layoutPlates, type SheetSettings } from './sheets';
-import { DEFAULT_SLICES, slicePlates, type SliceSettings } from './slicing';
+import { DEFAULT_SLICES } from './slicing';
+import { waffle, type WaffleSettings } from './waffle';
 import { THREE } from './runtime';
 
-export interface FabricationSettings extends SliceSettings, SheetSettings {}
+export interface FabricationSettings extends WaffleSettings, SheetSettings {}
 
-export const DEFAULT_SETTINGS: FabricationSettings = { ...DEFAULT_SLICES, ...DEFAULT_SHEET };
+export const DEFAULT_SETTINGS: FabricationSettings = { ...DEFAULT_SLICES, cross: '', thickness: 0.004, ...DEFAULT_SHEET };
 
 /** the settings kept in the model, or the defaults */
 export const settingsOf = (context: PluginContext): FabricationSettings => ({
@@ -67,7 +68,7 @@ export const trianglesOf = (context: PluginContext, groups: Instance[]) => {
 let cache: { key: string; result: ReturnType<typeof compute> } | null = null;
 const compute = (context: PluginContext, settings: FabricationSettings) => {
   const groups = selectedGroups(context);
-  const plates = groups.length ? slicePlates(trianglesOf(context, groups), settings) : [];
+  const plates = groups.length ? waffle(trianglesOf(context, groups), settings) : [];
   return { groups: groups.length, plates, layout: layoutPlates(plates, settings) };
 };
 

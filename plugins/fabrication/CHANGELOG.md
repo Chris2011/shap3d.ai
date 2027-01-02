@@ -1,5 +1,11 @@
 # Changelog – Sections for fabrication
 
+## [Unreleased]
+
+### Added
+
+- **Plates that plug together**: _Second stack across the …_ cuts the body across another axis too, and both stacks get slots where they meet – half the height each, as wide as the material is thick –, like the dividers of a crate. The plates are numbered through, each number beside the slots. In scripts `s3d.slices({ axis, cross, spacing, thickness })`.
+
 ## [1.1.0] – 2027-01-01 · Shap3D.ai 0.40.0
 
 ### Added

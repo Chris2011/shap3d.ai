@@ -10,7 +10,10 @@
       },
       "fields": {
         "axis": "Coupes perpendiculaires à",
+        "cross": "Seconde série perpendiculaire à",
         "spacing": "Pas = épaisseur de plaque (mm)",
+        "crossSpacing": "Distance entre plaques (mm)",
+        "thickness": "Épaisseur du matériau = largeur des fentes (mm)",
         "width": "Largeur du plateau (mm)",
         "height": "Hauteur du plateau (mm)",
         "gap": "Écart entre plaques (mm)"
@@ -18,14 +21,17 @@
       "axes": {
         "x": "L’axe rouge (x)",
         "y": "L’axe vert (y)",
-        "z": "L’axe bleu (z)"
+        "z": "L’axe bleu (z)",
+        "none": "Aucune – une seule pile"
       },
       "panel": {
         "select": "Sélectionnez les groupes à découper – un corps fermé donne des plaques fermées.",
         "summary": "{plates} plaques sur {sheets} feuilles",
         "save": "Enregistrer en SVG",
         "saveDxf": "Enregistrer en DXF",
-        "hint": "Les coupes s’affichent dans le modèle tant que ce panneau est ouvert. Chaque plaque porte son numéro au milieu ; empilez-les dans cet ordre."
+        "hint": "Les coupes s’affichent dans le modèle tant que ce panneau est ouvert. Chaque plaque porte son numéro au milieu ; empilez-les dans cet ordre.",
+        "noCross": "Pas de plaques : le matériau doit être plus fin que la distance entre les plaques, et une série ne peut en avoir plus de 100.",
+        "crossHint": "Dressez d’abord les plaques 1–{count}, fentes vers le haut ; enfoncez-y les autres par le dessus. Pour un ajustement plus serré ou plus lâche, changez la largeur des fentes d’un dixième. Les corps creux peuvent se défaire en morceaux."
       },
       "export": "Découpes pour la fabrication (SVG)",
       "exportDxf": "Découpes pour la fabrication (DXF)",
@@ -34,7 +40,7 @@
         "settings": "Réglages des découpes"
       },
       "script": {
-        "slices": "Règle les découpes (axe, pas, plateau et écart en mètres) et renvoie le nombre de plaques de la sélection."
+        "slices": "Règle les découpes (axe, pas, plateau et écart en mètres) et renvoie le nombre de plaques de la sélection. Avec cross, une seconde série de plaques traverse la première, toutes deux fendues pour s’emboîter (thickness : épaisseur du matériau)."
       }
     }
   }

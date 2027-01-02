@@ -6,13 +6,22 @@
         <option v-for="axis in AXES" :key="axis" :value="axis">{{ t(`fabrication.axes.${axis}`) }}</option>
       </select>
     </label>
-    <label v-for="key in SIZES" :key="key" class="s3d-fb-field">
-      <span>{{ t(`fabrication.fields.${key}`) }}</span>
+    <label class="s3d-fb-field">
+      <span>{{ t('fabrication.fields.cross') }}</span>
+      <select class="s3d-input" :value="cross" @change="saveSettings(context, { cross: valueOf($event) as Axis | '' })">
+        <option value="">{{ t('fabrication.axes.none') }}</option>
+        <option v-for="axis in AXES.filter((name) => name !== state.settings.axis)" :key="axis" :value="axis">
+          {{ t(`fabrication.axes.${axis}`) }}
+        </option>
+      </select>
+    </label>
+    <label v-for="key in cross ? CROSS_SIZES : SIZES" :key="key" class="s3d-fb-field">
+      <span>{{ t(`fabrication.fields.${key === 'spacing' && cross ? 'crossSpacing' : key}`) }}</span>
       <input
         class="s3d-input"
         type="number"
         min="0.1"
-        step="1"
+        :step="key === 'thickness' ? 0.1 : 1"
         :value="Math.round(state.settings[key] * 10000) / 10"
         @change="setSize(key, valueOf($event))"
         @keydown.stop
@@ -20,6 +29,7 @@
     </label>
 
     <p v-if="!state.groups" class="s3d-fb-hint">{{ t('fabrication.panel.select') }}</p>
+    <p v-else-if="cross && !state.plates.length" class="s3d-fb-hint">{{ t('fabrication.panel.noCross') }}</p>
     <template v-else>
       <p class="s3d-fb-summary">{{ t('fabrication.panel.summary', { plates: state.plates.length, sheets: state.layout.sheets }) }}</p>
       <div class="s3d-fb-save">
@@ -31,7 +41,7 @@
         </button>
       </div>
     </template>
-    <p class="s3d-fb-hint">{{ t('fabrication.panel.hint') }}</p>
+    <p class="s3d-fb-hint">{{ cross ? t('fabrication.panel.crossHint', { count: firstStack }) : t('fabrication.panel.hint') }}</p>
   </div>
 </template>
 
@@ -45,6 +55,7 @@ import type { Axis } from './slicing';
 const context = pluginContext();
 const AXES: Axis[] = ['z', 'x', 'y'];
 const SIZES = ['spacing', 'width', 'height', 'gap'] as const;
+const CROSS_SIZES = ['spacing', 'thickness', 'width', 'height', 'gap'] as const;
 const preview = usePreview();
 // the model and the selection are not reactive – the editor bumps ui.revision and ui.selRev
 const state = computed(() => {
@@ -52,6 +63,9 @@ const state = computed(() => {
   void context.editor.ui.selRev;
   return currentPlates(context);
 });
+/** the second stack's axis, '' for a single stack */
+const cross = computed(() => (state.value.settings.cross === state.value.settings.axis ? '' : state.value.settings.cross));
+const firstStack = computed(() => state.value.plates.filter((plate) => plate.axis === state.value.settings.axis).length);
 const valueOf = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
 /** sizes are typed in mm; the gap may be 0 */
 const setSize = (key: keyof FabricationSettings, text: string) => {

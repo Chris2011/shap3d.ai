@@ -150,7 +150,7 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/primitives/dist`.
 
 ## The sections for fabrication plugin
 
-The package in [`plugins/fabrication/`](../../plugins/fabrication) cuts the selected body into numbered plates at a fixed spacing – a stack of layers for a laser cutter – lays them out on the laser's bed and saves them as SVG in mm (red lines to cut, blue numbers to engrave). The cuts are drawn over the model while its panel is open. No dependencies of its own; built like the others:
+The package in [`plugins/fabrication/`](../../plugins/fabrication) cuts the selected body into numbered plates at a fixed spacing – a stack of layers for a laser cutter, or two stacks slotted to plug together – lays them out on the laser's bed and saves them as SVG in mm (red lines to cut, blue numbers to engrave). The cuts are drawn over the model while its panel is open. No dependencies of its own; built like the others:
 
 ```sh
 cd plugins/fabrication
@@ -161,7 +161,7 @@ Then _Plugins › Load plugin folder…_ and pick `plugins/fabrication/dist`.
 
 ![Sections for fabrication: a ring cut into 6 mm layers, the cuts drawn red over the model; the panel with axis, spacing and bed size](../../plugins/fabrication/docs/fabrication.png)
 
-`s3d.slices({ axis, spacing, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
+`s3d.slices({ axis, cross, spacing, thickness, width, height, gap })` sets them from a script. Details in [its README](../../plugins/fabrication/README.md).
 
 ## The parametric components plugin
 

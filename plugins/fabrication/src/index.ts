@@ -54,9 +54,10 @@ const fabricationPlugin: S3dPlugin = {
       },
       {
         category: 'Plugins',
-        signature: "s3d.slices({ axis: 'x' | 'y' | 'z', spacing, width, height, gap })",
+        signature: "s3d.slices({ axis: 'x' | 'y' | 'z', cross: '' | 'x' | 'y' | 'z', spacing, thickness, width, height, gap })",
         description: 'fabrication.script.slices',
-        example: "s3d.slices({ axis: 'z', spacing: 0.006, width: 0.6, height: 0.4 });",
+        example:
+          "s3d.slices({ axis: 'z', cross: '', spacing: 0.006, width: 0.6, height: 0.4 });\n// two stacks that plug together\ns3d.slices({ axis: 'x', cross: 'y', spacing: 0.04, thickness: 0.004 });",
       },
     );
   },

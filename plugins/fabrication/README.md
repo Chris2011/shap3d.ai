@@ -13,10 +13,17 @@ Cuts a body into plates at a fixed spacing – a stack of layers to cut out with
 
 The cuts lie half a spacing in from each end of the body, so the first and the last plate are full. Holes in a plate (the inside of a ring) are cut too. A plate wider or higher than the bed gets a sheet of its own and sticks out.
 
+### Plates that plug together
+
+_Second stack across the …_ makes two stacks across each other, with slots where they meet: the first is open upwards, the second downwards, half the height each. Set the distance between the plates and the thickness of your material, which is how wide the slots get – a tenth of a millimetre less sits tighter, one more looser (the laser's own cut is not taken off). Set up the first stack, then push the plates of the second in from above. A stack can have up to 100 plates. Up is the third axis, so across red and green the slots run up and down.
+
+A slot runs on to the edge of the plate. Over a cavity or an opening this cuts through what lies beyond it, so a hollow body may come in pieces.
+
 ## Scripts
 
 ```js
 s3d.slices({ axis: 'z', spacing: 0.006, width: 0.6, height: 0.4, gap: 0.005 });
+s3d.slices({ axis: 'x', cross: 'y', spacing: 0.04, thickness: 0.004 }); // plug together
 ```
 
 Sets the sections (in metres) and returns how many plates the selection gives. See `docs/demo.js`.

@@ -10,9 +10,8 @@ export const drawCuts = (context: PluginContext, overlay: Overlay) => {
   if (!usePreview().preview) {
     return;
   }
-  const { plates, settings } = currentPlates(context);
-  const [a, u, v] = planeAxes(settings.axis);
-  for (const plate of plates) {
+  for (const plate of currentPlates(context).plates) {
+    const [a, u, v] = planeAxes(plate.axis);
     for (const outline of plate.outlines) {
       const points = outline.map(([pu, pv]) => {
         const point = new THREE.Vector3();

@@ -10,7 +10,10 @@
       },
       "fields": {
         "axis": "Cortes perpendiculares al",
+        "cross": "Segunda serie transversal al",
         "spacing": "Distancia = grosor de placa (mm)",
+        "crossSpacing": "Distancia entre placas (mm)",
+        "thickness": "Grosor del material = ancho de ranura (mm)",
         "width": "Ancho de la mesa (mm)",
         "height": "Alto de la mesa (mm)",
         "gap": "Separación entre placas (mm)"
@@ -18,14 +21,17 @@
       "axes": {
         "x": "Eje rojo (x)",
         "y": "Eje verde (y)",
-        "z": "Eje azul (z)"
+        "z": "Eje azul (z)",
+        "none": "Ninguna – una sola pila"
       },
       "panel": {
         "select": "Selecciona los grupos que cortar – un cuerpo cerrado da placas cerradas.",
         "summary": "{plates} placas en {sheets} hojas",
         "save": "Guardar SVG",
         "saveDxf": "Guardar DXF",
-        "hint": "Los cortes se ven en el modelo mientras este panel está abierto. Cada placa lleva su número en el centro; apílalas en ese orden."
+        "hint": "Los cortes se ven en el modelo mientras este panel está abierto. Cada placa lleva su número en el centro; apílalas en ese orden.",
+        "noCross": "Sin placas: el material debe ser más fino que la distancia entre placas y una serie no puede tener más de 100.",
+        "crossHint": "Coloca primero las placas 1–{count}, con las ranuras hacia arriba; encaja las demás desde arriba. Para un ajuste más firme o más suelto cambia el ancho de ranura una décima. Los cuerpos con huecos pueden quedar en trozos."
       },
       "export": "Cortes para fabricación (SVG)",
       "exportDxf": "Cortes para fabricación (DXF)",
@@ -34,7 +40,7 @@
         "settings": "Ajustes de los cortes"
       },
       "script": {
-        "slices": "Ajusta los cortes (eje, distancia, mesa y separación en metros) y devuelve cuántas placas da la selección."
+        "slices": "Ajusta los cortes (eje, distancia, mesa y separación en metros) y devuelve cuántas placas da la selección. Con cross hay una segunda serie de placas transversal a la primera, ambas ranuradas para encajar (thickness: grosor del material)."
       }
     }
   }
