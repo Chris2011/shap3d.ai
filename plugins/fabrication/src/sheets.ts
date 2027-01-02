@@ -62,8 +62,12 @@ const mm = (metres: number) => Math.round(metres * 100000) / 100;
 /** room between two sheets in the file */
 const BETWEEN = 0.02;
 const totalHeight = (sheets: number, settings: SheetSettings) => sheets * settings.height + Math.max(0, sheets - 1) * BETWEEN;
-/** how high a plate's number is written, in mm */
-const numberSize = (item: PlacedPlate) => Math.max(1.5, Math.min(6, mm(Math.min(item.width, item.height)) / 4));
+/** how high a plate's number is written, in mm, and the middle of it on its sheet */
+const numberOf = ({ plate: { mark }, ...item }: PlacedPlate) => ({
+  size: Math.max(1.5, Math.min(6, mm(Math.min(item.width, item.height)) / 4, mark ? mm(mark.room) / 2 : 6)),
+  x: mark ? mark.at[0] + item.dx : item.left + item.width / 2,
+  y: mark ? item.dy - mark.at[1] : item.top + item.height / 2,
+});
 
 /** all sheets one below the other (a gap between), each with a thin frame; numbers in the middle of their plates */
 export const sheetsSvg = (
@@ -82,10 +86,9 @@ export const sheetsSvg = (
       const point = ([u, v]: Point2) => `${mm(u + item.dx)},${mm(top + item.dy - v)}`;
       const path = item.plate.outlines.map((outline) => `M${outline.map(point).join('L')}Z`).join('');
       parts.push(`<path d="${path}" fill="none" stroke="#ff0000" stroke-width="0.1" fill-rule="evenodd"/>`);
-      const size = numberSize(item);
-      const [cx, cy] = [mm(item.left + item.width / 2), mm(top + item.top + item.height / 2)];
+      const { size, x, y } = numberOf(item);
       parts.push(
-        `<text x="${cx}" y="${cy}" font-size="${size}" fill="#0000ff" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${label(item.plate.number)}</text>`,
+        `<text x="${mm(x)}" y="${mm(top + y)}" font-size="${size}" fill="#0000ff" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${label(item.plate.number)}</text>`,
       );
     }
   }
@@ -132,8 +135,9 @@ export const sheetsDxf = (
           outline.map(([u, v]) => at(u + item.dx, top + item.dy - v)),
         );
       }
-      const [x, y] = at(item.left + item.width / 2, top + item.top + item.height / 2);
-      pairs.push(0, 'TEXT', 8, 'ENGRAVE', 10, x, 20, y, 30, 0, 40, numberSize(item), 1, label(item.plate.number));
+      const number = numberOf(item);
+      const [x, y] = at(number.x, top + number.y);
+      pairs.push(0, 'TEXT', 8, 'ENGRAVE', 10, x, 20, y, 30, 0, 40, number.size, 1, label(item.plate.number));
       // in the middle of that point, both ways
       pairs.push(72, 1, 11, x, 21, y, 31, 0, 73, 2);
     }

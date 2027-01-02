@@ -16,8 +16,12 @@ export const DEFAULT_SLICES: SliceSettings = { axis: 'z', spacing: 0.01 };
 /** a plate: its number, where its plane lies along the axis, and its outlines in the plane's own (u, v) in metres */
 export interface Plate {
   number: number;
+  /** the axis it lies across */
+  axis: Axis;
   at: number;
   outlines: Point2[][];
+  /** where its number fits and how much room is there – without one the middle of the plate */
+  mark?: { at: Point2; room: number };
 }
 
 /** the axis across the planes, and the two axes in them (u, v), so a plate is seen from the positive side of the axis */
@@ -97,6 +101,11 @@ export const sliceAt = (triangles: number[], axis: Axis, at: number): Point2[][]
   const [a, u, v] = FRAMES[axis];
   const segments: [Point2, Point2][] = [];
   for (let index = 0; index + 8 < triangles.length; index += 9) {
+    // most triangles lie wholly on one side
+    const above = triangles[index + a] >= at;
+    if (triangles[index + 3 + a] >= at === above && triangles[index + 6 + a] >= at === above) {
+      continue;
+    }
     const corners: Vec[] = [0, 1, 2].map((corner) => triangles.slice(index + corner * 3, index + corner * 3 + 3) as Vec);
     // a hair off the plane, so a corner lying exactly on it counts to one side
     const sides = corners.map((corner) => corner[a] - at || 1e-12);
@@ -146,7 +155,7 @@ export const slicePlates = (triangles: number[], settings: SliceSettings): Plate
   for (const at of cutPositions(min, max, settings.spacing)) {
     const outlines = sliceAt(triangles, settings.axis, at).filter((outline) => Math.abs(signedArea(outline)) > 1e-10);
     if (outlines.length) {
-      plates.push({ number: plates.length + 1, at, outlines });
+      plates.push({ number: plates.length + 1, axis: settings.axis, at, outlines });
     }
   }
   return plates;
