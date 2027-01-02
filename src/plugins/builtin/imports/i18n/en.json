@@ -44,6 +44,8 @@
         "current": "Like the 3D view",
         "thick": "Outlines thicker",
         "pdf": "View as PDF",
+        "cut": "At 1:{scale} the model does not fit on the page.",
+        "cutFits": "1:{scale} does.",
         "paper": "Paper",
         "scale": "Scale (parallel projection)",
         "fit": "Fit to the page"

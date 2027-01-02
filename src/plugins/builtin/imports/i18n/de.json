@@ -44,6 +44,8 @@
         "current": "Wie die 3D-Ansicht",
         "thick": "Umrisse dicker",
         "pdf": "Ansicht als PDF",
+        "cut": "Bei 1:{scale} passt das Modell nicht ganz aufs Blatt.",
+        "cutFits": "1:{scale} reicht.",
         "paper": "Papier",
         "scale": "Maßstab (parallel gesehen)",
         "fit": "Auf die Seite einpassen"

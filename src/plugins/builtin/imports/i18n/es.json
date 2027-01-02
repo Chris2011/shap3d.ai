@@ -44,6 +44,8 @@
         "current": "Como la vista 3D",
         "thick": "Contornos más gruesos",
         "pdf": "Vista como PDF",
+        "cut": "A 1:{scale} el modelo no cabe entero en la página.",
+        "cutFits": "A 1:{scale} sí.",
         "paper": "Papel",
         "scale": "Escala (proyección paralela)",
         "fit": "Ajustar a la página"

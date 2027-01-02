@@ -42,6 +42,13 @@ export const placeOnSheet = (view: { width: number; height: number }, paper: Pap
   };
 };
 
+/** does what reaches so many metres from the middle of the view, to the side and up or down, lie in the box at 1:scale */
+export const fitsOnSheet = ({ box }: SheetPlace, reach: { x: number; y: number }, scale: number) => {
+  // a tenth of a millimetre is no cut
+  const room = 0.1;
+  return (reach.x * 2000) / scale <= box.width + room && (reach.y * 2000) / scale <= box.height + room;
+};
+
 const number = (value: number) => String(Math.round(value * 1000) / 1000);
 
 /** the PDF of a sheet: groups of traced lines, each with its width in mm, and a word at the bottom right (ASCII) */

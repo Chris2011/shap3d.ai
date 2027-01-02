@@ -1,6 +1,6 @@
 import { download } from '../../../engine/commands/files';
 import type { S3dPlugin } from '../../types';
-import { PAPERS, placeOnSheet, SCALES, sheetPdf, type Paper } from './viewPdf';
+import { fitsOnSheet, PAPERS, placeOnSheet, SCALES, sheetPdf, type Paper } from './viewPdf';
 import german from './i18n/de.json';
 import english from './i18n/en.json';
 import spanish from './i18n/es.json';
@@ -93,12 +93,26 @@ const importsPlugin: S3dPlugin = {
     const pdfName = () => `${context.editor.model.name || 'model'}.pdf`; // i18n-ignore – file name
     /** the view on a sheet; `scale` 50 for 1:50, which draws it in parallel projection */
     const viewPdf = ({ paper = 'a4', scale, thick = true }: { paper?: Paper; scale?: number; thick?: boolean }) => {
-      const { viewer } = context.editor;
+      const { viewer, model } = context.editor;
       // a script's or a click's view still moves
       viewer.rig.finish();
       const place = placeOnSheet(viewer, paper, scale);
       const { width, height, orthoHeight } = place;
       const { edges, profiles } = context.render.lines({ camera: viewer.rig.getState(), width, height, orthoHeight });
+      if (scale) {
+        // as the camera sees it: the middle of the view at 0
+        viewer.rig.persp.updateMatrixWorld();
+        const { min, max } = model.root.bounds(undefined, viewer.rig.persp.matrixWorldInverse, model.hiddenTags());
+        const reach = { x: Math.max(-min.x, max.x), y: Math.max(-min.y, max.y) };
+        if (!fitsOnSheet(place, reach, scale)) {
+          const wider = SCALES.find((candidate) => candidate > scale && fitsOnSheet(place, reach, candidate));
+          context.ui.toast(
+            [context.i18n.t('imports.export.cut', { scale }), wider && context.i18n.t('imports.export.cutFits', { scale: wider })]
+              .filter(Boolean)
+              .join(' '),
+          );
+        }
+      }
       const groups = [
         { lines: edges, width: 0.18 },
         { lines: profiles, width: thick ? 0.45 : 0.18 },

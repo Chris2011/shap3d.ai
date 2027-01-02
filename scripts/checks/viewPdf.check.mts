@@ -1,7 +1,7 @@
 // The view on a sheet of PDF: its place and scale, and a file whose table finds every object.
 // Run: node --experimental-strip-types scripts/checks/viewPdf.check.mts
 import assert from 'node:assert/strict';
-import { placeOnSheet, sheetPdf } from '../../src/plugins/builtin/imports/viewPdf.ts';
+import { fitsOnSheet, placeOnSheet, sheetPdf } from '../../src/plugins/builtin/imports/viewPdf.ts';
 
 // the sheet lies as the view does, the whole view on it, in the middle
 const wide = placeOnSheet({ width: 1600, height: 800 }, 'a4');
@@ -16,6 +16,11 @@ assert.deepEqual(plan.box, { x: 10, y: 10, width: 277, height: 190 });
 assert.equal(plan.orthoHeight, 9.5);
 // as wide for its height as the sheet is, so the scale holds across too
 assert.ok(Math.abs(plan.width / plan.height - 277 / 190) < 1e-3);
+
+// 277 mm across at 1:50 are 13.85 m: 6.925 m to either side
+assert.ok(fitsOnSheet(plan, { x: 6.925, y: 4.75 }, 50));
+assert.ok(!fitsOnSheet(plan, { x: 7, y: 1 }, 50) && !fitsOnSheet(plan, { x: 1, y: 4.8 }, 50));
+assert.ok(fitsOnSheet(plan, { x: 7, y: 4.8 }, 100));
 
 const pdf = sheetPdf(plan, [{ lines: [[0, 0, plan.width, plan.height]], width: 0.18 }], '1:50');
 assert.ok(pdf.startsWith('%PDF-1.4\n') && pdf.endsWith('%%EOF\n'));
