@@ -18,6 +18,7 @@ import S3dAnimTimeline from './S3dAnimTimeline.vue';
 import { OBJECT_FORMAT, SCENE_FORMAT, validObjectAnimation, validSceneAnimation } from './data';
 import { DEMOS } from './demos';
 import { drawAnimation } from './drawing';
+import { sceneExplode } from './explode';
 import { applyExplode, captureExplode, refreshExplode, resetExplode, showExplode } from './exploding';
 import { addCamera, keySelected, selectedInstances } from './keying';
 import { GUIDE_PANEL, JOINT_TOOL_ID, MODE, PANEL, POSE_TOOL_ID } from './names';
@@ -261,17 +262,26 @@ const plugin: S3dPlugin = {
     );
     extend(
       'explode',
-      (_api: unknown, group: { inst?: Instance } | undefined, amount = 1) => {
+      (_api: unknown, group: { inst?: Instance } | undefined, amount = 1, options: { scene?: string } = {}) => {
         if (!group?.inst) {
           throw new Error(context.i18n.t('animation.explode.noGroup'));
+        }
+        if (options.scene !== undefined) {
+          const scene = context.editor.model.scenes.find((candidate) => candidate.name === options.scene);
+          if (!scene) {
+            throw new Error(context.i18n.t('animation.explode.noScene', { name: options.scene }));
+          }
+          const kept = sceneExplode({ amount: Number(amount), parts: [...group.inst.definition.entities.instances.keys()] });
+          scene.pluginData = { ...scene.pluginData, animation: kept };
+          return group;
         }
         context.editor.select([{ kind: 'instance', id: group.inst.id }]);
         // after the script's step – its end puts shown parts back
         requestAnimationFrame(() => showExplode(context, Number(amount)));
         return group;
       },
-      's3d.explode(group, amount)',
-      "const box = s3d.group('Box', () => { s3d.box([0, 0, 0], 1, 1, 0.5); s3d.box([0, 0, 0.5], 1, 1, 0.1); });\ns3d.explode(box, 0.6);",
+      's3d.explode(group, amount, { scene })',
+      "const box = s3d.group('Box', () => { s3d.box([0, 0, 0], 1, 1, 0.5); s3d.box([0, 0, 0.5], 1, 1, 0.1); });\ns3d.explode(box, 0.6);\ns3d.scene('Apart', { view: 'iso' });\ns3d.explode(box, 1, { scene: 'Apart' });",
     );
     extend(
       'animateExplode',
