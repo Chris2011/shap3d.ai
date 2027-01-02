@@ -1,6 +1,6 @@
 # Changelog – Import formats
 
-## [Unreleased]
+## [1.17.0] – Shap3D.ai 0.41.0
 
 ### Added
 

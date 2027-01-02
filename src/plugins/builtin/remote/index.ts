@@ -22,7 +22,7 @@ const REMOTE_ICON =
 const remotePlugin: S3dPlugin = {
   id: 'remote',
   name: 'remote.plugin.name',
-  version: '1.0.1',
+  version: '1.0.2',
   author: 'Shap3D.ai',
   icon: REMOTE_ICON,
   description: 'remote.plugin.description',

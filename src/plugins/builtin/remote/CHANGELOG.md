@@ -1,15 +1,17 @@
 # Changelog – Remote API
 
+## [1.0.2] – Shap3D.ai 0.41.0
+
+### Fixed
+
+- A deleted group leaves the model, in the file and in memory too.
+
 ## [1.0.1] – Unreleased
 
 ### Changed
 
 - The connection listens for focus and visibility with `useEventListener` (VueUse) instead of own listeners.
 - An icon of its own in the plugin manager.
-
-### Fixed
-
-- A deleted group leaves the model, in the file and in memory too.
 
 ### Security
 
