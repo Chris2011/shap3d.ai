@@ -8,7 +8,7 @@ The plugin is a package of its own with its own `package.json` and is **not** pa
 
 - **Open .ifc files** – _File › Import…_ or drag & drop: IFC 2x3, IFC 4 and IFC 4.3.
   - The spatial structure (project › site › building › storey) and aggregated elements (a roof made of slabs) become nested groups. Every element is a group with its origin at the bottom centre of its geometry.
-  - **IFC classes become tags**, as in SketchUp (`IfcWall`, `IfcSlab` …). Spaces, spatial zones and openings start hidden because they are volumes that hide the building.
+  - **IFC classes become tags**, as in SketchUp (`IfcWall`, `IfcSlab` …). Spaces, spatial zones and openings start hidden because they are volumes that hide the building. The elements in a space stay visible.
   - **Kept on the group:** IFC class, GlobalId, predefined type, object type, description, material name, property sets and quantities. Lengths, areas and volumes are converted from the file's units (millimetres, feet …) to metres. The data are saved with the model and stay there while the plugin is off.
   - **Type objects** (`IfcWallType`, `IfcDoorStyle` …) with their property sets and quantities; the panel shows them with each element of the type.
   - One material per colour, named after the IFC material.

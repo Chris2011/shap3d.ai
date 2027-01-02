@@ -304,7 +304,7 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
     const meshes = new Map<number, NonNullable<ProductNode['mesh']>>();
     let triangles = 0,
       skipped = 0;
-    api.StreamAllMeshes(modelId, (flatMesh) => {
+    const readMesh = (flatMesh: WebIfc.FlatMesh) => {
       const mesh = meshes.get(flatMesh.expressID) ?? { vertices: [], faces: [], colors: [], parts: [] };
       for (let g = 0; g < flatMesh.geometries.size(); g++) {
         const placed = flatMesh.geometries.get(g);
@@ -343,7 +343,10 @@ const readWith = async (api: IfcAPI, fileData: Uint8Array) => {
       if (mesh.faces.length) {
         meshes.set(flatMesh.expressID, mesh);
       }
-    });
+    };
+    api.StreamAllMeshes(modelId, readMesh);
+    // it leaves these out
+    api.StreamAllMeshesWithTypes(modelId, [webIfc.IFCSPACE], readMesh);
 
     // web-ifc moves everything close to its origin: where that lies in the file (Y up → Z up)
     const moved = api.GetCoordinationMatrix(modelId);

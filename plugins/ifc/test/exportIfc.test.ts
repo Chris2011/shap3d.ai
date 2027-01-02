@@ -283,8 +283,7 @@ test('every class is written as the schema has it, with its type', async () => {
     await checkLines(text, schema);
     const names = (await read(text)).map((node) => node.name);
     assert.deepEqual(
-      // web-ifc keeps the bodies of spaces to itself
-      CLASS_CHOICES.filter((ifcClass) => ifcClass !== 'IfcSpace' && !names.includes(ifcClass)),
+      CLASS_CHOICES.filter((ifcClass) => !names.includes(ifcClass)),
       [],
       schema,
     );
@@ -359,5 +358,30 @@ test('IFC 2x3: bodies, colours, more general classes with their type', async () 
   assert.deepEqual([...new Set(nodes[0].mesh!.colors)], ['#aa7744|0.50']);
   for (const node of nodes.slice(0, 6)) {
     assert.ok(Math.abs(volume(node) - 1) < 1e-3, `${node.name}: ${volume(node)}`);
+  }
+});
+
+test('spaces are read with their bodies, where they lie, and what is in them', async () => {
+  const { model, definition } = pyramid();
+  definition.pluginData = { ifc: { class: 'IfcSpace' } };
+  const chair = model.newDefinition('Chair', false);
+  chair.pluginData = { ifc: { class: 'IfcFurniture' } };
+  const corners = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)];
+  chair.entities.createFaceRaw(
+    corners.map((corner) => chair.entities.addVertex(corner)),
+    [],
+  );
+  definition.entities.addInstance(chair, new THREE.Matrix4().setPosition(0.1, 0.1, 0), 'Chair');
+  model.root.addInstance(definition, new THREE.Matrix4().setPosition(5, 0, 0), 'Room');
+  for (const schema of ['IFC4', 'IFC2X3'] as const) {
+    const nodes = await read(write(model, schema));
+    const room = nodes.find((node) => node.name === 'Room')!;
+    assert.ok(Math.abs(volume(room) - 1) < 1e-3, schema);
+    assert.deepEqual(
+      room.children.map((node) => node.name),
+      ['Chair'],
+    );
+    const low = (node: ProductNode) => Math.min(...node.mesh!.vertices.map(([x]) => x));
+    assert.ok(Math.abs(low(room.children[0]) - low(room) - 0.1) < 1e-3, schema);
   }
 });

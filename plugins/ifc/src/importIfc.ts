@@ -37,6 +37,9 @@ const readInWorker = async (file: File) => {
   }
 };
 
+/** a space with elements in it: the tag that hides spaces is for its own body only, else it would hide them too */
+const isFurnished = (node: ProductNode) => node.data.class === 'IfcSpace' && node.children.length > 0;
+
 /** Imports an .ifc file as nested groups – one undo step, placed on the ground at the origin. */
 export const importIfc = async (file: File, editor: Editor) => {
   const meshes = pluginContext().meshes;
@@ -133,6 +136,10 @@ export const importIfc = async (file: File, editor: Editor) => {
     const faces = facesOf.get(node);
     if (faces) {
       meshes.build(entities, faces, { smooth: 25 });
+      if (isFurnished(node)) {
+        const tag = ensureClassTag(model, node.data.class);
+        [...entities.faces.values(), ...entities.edges.values()].forEach((part) => (part.tag = tag));
+      }
       elements++;
     }
     for (const child of node.children) {
@@ -143,7 +150,7 @@ export const importIfc = async (file: File, editor: Editor) => {
         // each copy is an element of its own
         setIfc(instance, child.data);
       }
-      instance.tag = ensureClassTag(model, child.data.class);
+      instance.tag = isFurnished(child) ? undefined : ensureClassTag(model, child.data.class);
       classes.add(child.data.class);
     }
     const built = { definition, place: new THREE.Matrix4().makeTranslation(pivot) };

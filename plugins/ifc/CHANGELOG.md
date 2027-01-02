@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- **Spaces** (`IfcSpace`) are imported with their bodies, hidden by their tag as before. Empty ones were left out until now.
+- Furniture and other elements inside a space are visible after the import; the hidden tag of the space hid them too.
 - Elements of a general class with a more specific type, as IFC 2x3 files have them (`IfcFlowTerminal` of an `IfcSanitaryTerminalType`), keep that type on export.
 
 ## [1.1.0] – Shap3D.ai 0.40.0
